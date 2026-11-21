@@ -14,7 +14,11 @@ jobs:
       - name: Check that the design space map lists every entry
         run: scripts/check-map.sh
       - name: Install the oracles (Lua and SQLite; Node ships with the runner)
-        run: sudo apt-get install -y lua5.4 sqlite3
+        # apt downloads as the sandbox user _apt, which cannot resolve DNS on the current runner
+        # image ("Temporary failure resolving 'azure.archive.ubuntu.com'"), so download as root.
+        run: |
+          sudo apt-get -o APT::Sandbox::User=root update
+          sudo apt-get -o APT::Sandbox::User=root install -y lua5.4 sqlite3
       - name: Check that every expected.txt is reproduced by its oracle
         run: scripts/check-expected.sh
 
