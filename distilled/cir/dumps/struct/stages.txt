@@ -1,0 +1,1838 @@
+== stage_cir: structured CIR, with regions, records and cleanup scopes ==
+cir.func @sum_pair(%arg0: !rec_Pair) -> !s64i {
+  %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
+  cir.store %arg0, %0 : !rec_Pair, !cir.ptr<!rec_Pair>
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %3 = cir.load %2 : !cir.ptr<!s64i> -> !s64i
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.load %4 : !cir.ptr<!s64i> -> !s64i
+  %6 = cir.add %3, %5 : !s64i
+  cir.return %6
+}
+cir.func @add_n(%arg0: !s64i, %arg1: !rec_Pair) -> !s64i {
+  %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
+  cir.store %arg1, %0 : !rec_Pair, !cir.ptr<!rec_Pair>
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %3 = cir.load %2 : !cir.ptr<!s64i> -> !s64i
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.load %4 : !cir.ptr<!s64i> -> !s64i
+  %6 = cir.add %arg0, %3 : !s64i
+  %7 = cir.add %6, %5 : !s64i
+  cir.return %7
+}
+cir.func @first_x(%arg0: !rec_TwoD) -> !cir.double {
+  %0 = cir.alloca "q" align(8) : !cir.ptr<!rec_TwoD>
+  cir.store %arg0, %0 : !rec_TwoD, !cir.ptr<!rec_TwoD>
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %3 = cir.load %2 : !cir.ptr<!cir.double> -> !cir.double
+  cir.return %3
+}
+cir.func @make_big(%arg0: !s64i, %arg1: !s64i, %arg2: !s64i) -> !rec_Big {
+  %1 = cir.cmp lt %arg0, %arg1 : !s64i
+  cir.if %1 {
+    %2 = cir.alloca "r" align(8) : !cir.ptr<!rec_Big>
+    %3 = cir.get_member %2[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg0, %3 : !s64i, !cir.ptr<!s64i>
+    %5 = cir.get_member %2[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg1, %5 : !s64i, !cir.ptr<!s64i>
+    %7 = cir.get_member %2[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg2, %7 : !s64i, !cir.ptr<!s64i>
+    %9 = cir.load %2 : !cir.ptr<!rec_Big> -> !rec_Big
+    cir.return %9
+  } else {
+    %11 = cir.alloca "r2" align(8) : !cir.ptr<!rec_Big>
+    %12 = cir.get_member %11[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg1, %12 : !s64i, !cir.ptr<!s64i>
+    %14 = cir.get_member %11[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg0, %14 : !s64i, !cir.ptr<!s64i>
+    %16 = cir.get_member %11[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg2, %16 : !s64i, !cir.ptr<!s64i>
+    %18 = cir.load %11 : !cir.ptr<!rec_Big> -> !rec_Big
+    cir.return %18
+  }
+}
+cir.func @total(%arg0: !rec_Big) -> !s64i {
+  %0 = cir.alloca "t" align(8) : !cir.ptr<!rec_Big>
+  cir.store %arg0, %0 : !rec_Big, !cir.ptr<!rec_Big>
+  %5 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %6 = cir.load %5 : !cir.ptr<!s64i> -> !s64i
+  %3 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %4 = cir.load %3 : !cir.ptr<!s64i> -> !s64i
+  %7 = cir.cmp lt %6, %4 : !s64i
+  cir.if %7 {
+    %8 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %9 = cir.load %8 : !cir.ptr<!s64i> -> !s64i
+    %10 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %11 = cir.load %10 : !cir.ptr<!s64i> -> !s64i
+    %12 = cir.get_member %0[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %13 = cir.load %12 : !cir.ptr<!s64i> -> !s64i
+    %14 = cir.add %9, %11 : !s64i
+    %15 = cir.add %14, %13 : !s64i
+    cir.return %15
+  } else {
+    %17 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %18 = cir.load %17 : !cir.ptr<!s64i> -> !s64i
+    %19 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %20 = cir.load %19 : !cir.ptr<!s64i> -> !s64i
+    %21 = cir.get_member %0[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %22 = cir.load %21 : !cir.ptr<!s64i> -> !s64i
+    %23 = cir.mul %18, %20 : !s64i
+    %24 = cir.add %23, %22 : !s64i
+    cir.return %24
+  }
+}
+cir.func @unused(%arg0: !rec_Big) -> !s64i {
+  %0 = cir.const #cir.int<3> : !s64i
+  cir.return %0
+}
+cir.func @bump(%arg0: !s64i) -> !s64i {
+  %0 = cir.const #cir.int<1> : !s64i
+  %1 = cir.add %arg0, %0 : !s64i
+  cir.return %1
+}
+cir.func @twice(%arg0: !s64i) -> !s64i {
+  %0 = cir.call @bump(%arg0) : (!s64i) -> !s64i
+  %1 = cir.call @bump(%arg0) : (!s64i) -> !s64i
+  %2 = cir.add %0, %1 : !s64i
+  cir.return %2
+}
+cir.func @main() -> !void {
+  %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
+  %1 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %2 = cir.const #cir.int<3> : !s64i
+  cir.store %2, %1 : !s64i, !cir.ptr<!s64i>
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.const #cir.int<4> : !s64i
+  cir.store %5, %4 : !s64i, !cir.ptr<!s64i>
+  %7 = cir.load %0 : !cir.ptr<!rec_Pair> -> !rec_Pair
+  %8 = cir.call @sum_pair(%7) : (!rec_Pair) -> !s64i
+  cir.call @print_int(%8) : (!s64i) -> !void
+  %10 = cir.load %0 : !cir.ptr<!rec_Pair> -> !rec_Pair
+  %11 = cir.const #cir.int<10> : !s64i
+  %12 = cir.call @add_n(%11, %10) : (!s64i, !rec_Pair) -> !s64i
+  cir.call @print_int(%12) : (!s64i) -> !void
+  %14 = cir.const #cir.int<7> : !s64i
+  %15 = cir.cmp eq %8, %14 : !s64i
+  %17 = cir.const #cir.int<42> : !s64i
+  %18 = cir.const #cir.int<43> : !s64i
+  %16 = cir.ternary %15, %17, %18 : !s64i
+  cir.call @print_int(%16) : (!s64i) -> !void
+  %21 = cir.const #cir.int<7> : !s64i
+  %22 = cir.cmp eq %8, %21 : !s64i
+  %23 = cir.const #cir.int<1> : !s64i
+  %24 = cir.const #cir.int<0> : !s64i
+  %20 = cir.ternary %22, %23, %24 : !s64i
+  cir.switch %20 [
+    0: {
+      %26 = cir.const #cir.int<10> : !s64i
+      cir.call @print_int(%26) : (!s64i) -> !void
+      cir.yield
+    }
+    1: {
+      %29 = cir.const #cir.int<11> : !s64i
+      cir.call @print_int(%29) : (!s64i) -> !void
+      cir.yield
+    }
+    default: {
+      %32 = cir.const #cir.int<12> : !s64i
+      cir.call @print_int(%32) : (!s64i) -> !void
+      cir.yield
+    }
+  ]
+  %35 = cir.alloca "q" align(8) : !cir.ptr<!rec_TwoD>
+  %36 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %37 = cir.const #cir.fp<0x4000000000000000> : !cir.double
+  cir.store %37, %36 : !cir.double, !cir.ptr<!cir.double>
+  %39 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %40 = cir.const #cir.fp<0x0000000000000000> : !cir.double
+  cir.store %40, %39 : !cir.double, !cir.ptr<!cir.double>
+  %42 = cir.load %35 : !cir.ptr<!rec_TwoD> -> !rec_TwoD
+  %43 = cir.call @first_x(%42) : (!rec_TwoD) -> !cir.double
+  %44 = cir.cast f64_to_int %43 : !cir.double -> !s64i
+  cir.call @print_int(%44) : (!s64i) -> !void
+  %46 = cir.alloca "big" align(8) : !cir.ptr<!rec_Big>
+  %48 = cir.const #cir.int<7> : !s64i
+  %49 = cir.cmp eq %8, %48 : !s64i
+  cir.if %49 {
+    %50 = cir.const #cir.int<1> : !s64i
+    %51 = cir.const #cir.int<2> : !s64i
+    %52 = cir.const #cir.int<3> : !s64i
+    %53 = cir.call @make_big(%50, %51, %52) : (!s64i, !s64i, !s64i) -> !rec_Big
+    cir.store %53, %46 : !rec_Big, !cir.ptr<!rec_Big>
+    cir.yield
+  } else {
+    %56 = cir.const #cir.int<3> : !s64i
+    %57 = cir.const #cir.int<2> : !s64i
+    %58 = cir.const #cir.int<1> : !s64i
+    %59 = cir.call @make_big(%56, %57, %58) : (!s64i, !s64i, !s64i) -> !rec_Big
+    cir.store %59, %46 : !rec_Big, !cir.ptr<!rec_Big>
+    cir.yield
+  }
+  %62 = cir.load %46 : !cir.ptr<!rec_Big> -> !rec_Big
+  %63 = cir.call @total(%62) : (!rec_Big) -> !s64i
+  cir.call @print_int(%63) : (!s64i) -> !void
+  %65 = cir.alloca "ub" align(8) : !cir.ptr<!rec_Big>
+  %66 = cir.get_member %65[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %67 = cir.const #cir.int<5> : !s64i
+  cir.store %67, %66 : !s64i, !cir.ptr<!s64i>
+  %69 = cir.get_member %65[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %70 = cir.const #cir.int<6> : !s64i
+  cir.store %70, %69 : !s64i, !cir.ptr<!s64i>
+  %72 = cir.get_member %65[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %73 = cir.const #cir.int<7> : !s64i
+  cir.store %73, %72 : !s64i, !cir.ptr<!s64i>
+  %75 = cir.load %65 : !cir.ptr<!rec_Big> -> !rec_Big
+  %76 = cir.call @unused(%75) : (!rec_Big) -> !s64i
+  cir.call @print_int(%76) : (!s64i) -> !void
+  %78 = cir.const #cir.int<5> : !s64i
+  %79 = cir.call @twice(%78) : (!s64i) -> !s64i
+  cir.call @print_int(%79) : (!s64i) -> !void
+  %83 = cir.const #cir.int<2> : !s64i
+  %82 = cir.const #cir.int<2> : !s64i
+  %84 = cir.cmp eq %83, %82 : !s64i
+  cir.if %84 {
+    %85 = cir.const #cir.int<7> : !s64i
+    cir.call @print_int(%85) : (!s64i) -> !void
+    cir.yield
+  } else {
+    %88 = cir.const #cir.int<8> : !s64i
+    cir.call @print_int(%88) : (!s64i) -> !void
+    cir.yield
+  }
+  %93 = cir.const #cir.int<2> : !s64i
+  %92 = cir.const #cir.int<1> : !s64i
+  %94 = cir.cmp lt %93, %92 : !s64i
+  cir.if %94 {
+    %95 = cir.const #cir.int<8> : !s64i
+    cir.call @print_int(%95) : (!s64i) -> !void
+    cir.yield
+  } else {
+    %98 = cir.const #cir.int<9> : !s64i
+    cir.call @print_int(%98) : (!s64i) -> !void
+    cir.yield
+  }
+  %103 = cir.const #cir.int<2> : !s64i
+  %102 = cir.const #cir.int<3> : !s64i
+  %104 = cir.cmp lt %103, %102 : !s64i
+  %105 = cir.const #cir.int<5> : !s64i
+  %106 = cir.const #cir.int<6> : !s64i
+  %101 = cir.ternary %104, %105, %106 : !s64i
+  cir.call @print_int(%101) : (!s64i) -> !void
+  %110 = cir.const #cir.int<3> : !s64i
+  %109 = cir.const #cir.int<2> : !s64i
+  %111 = cir.cmp lt %110, %109 : !s64i
+  %112 = cir.const #cir.int<5> : !s64i
+  %113 = cir.const #cir.int<6> : !s64i
+  %108 = cir.ternary %111, %112, %113 : !s64i
+  cir.call @print_int(%108) : (!s64i) -> !void
+  cir.return
+}
+== stage_simplify: constants folded, constant branches removed, scopes kept for flattening ==
+cir.func @sum_pair(%arg0: !rec_Pair) -> !s64i {
+  %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
+  cir.store %arg0, %0 : !rec_Pair, !cir.ptr<!rec_Pair>
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %3 = cir.load %2 : !cir.ptr<!s64i> -> !s64i
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.load %4 : !cir.ptr<!s64i> -> !s64i
+  %6 = cir.add %3, %5 : !s64i
+  cir.return %6
+}
+cir.func @add_n(%arg0: !s64i, %arg1: !rec_Pair) -> !s64i {
+  %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
+  cir.store %arg1, %0 : !rec_Pair, !cir.ptr<!rec_Pair>
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %3 = cir.load %2 : !cir.ptr<!s64i> -> !s64i
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.load %4 : !cir.ptr<!s64i> -> !s64i
+  %6 = cir.add %arg0, %3 : !s64i
+  %7 = cir.add %6, %5 : !s64i
+  cir.return %7
+}
+cir.func @first_x(%arg0: !rec_TwoD) -> !cir.double {
+  %0 = cir.alloca "q" align(8) : !cir.ptr<!rec_TwoD>
+  cir.store %arg0, %0 : !rec_TwoD, !cir.ptr<!rec_TwoD>
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %3 = cir.load %2 : !cir.ptr<!cir.double> -> !cir.double
+  cir.return %3
+}
+cir.func @make_big(%arg0: !s64i, %arg1: !s64i, %arg2: !s64i) -> !rec_Big {
+  %1 = cir.cmp lt %arg0, %arg1 : !s64i
+  cir.if %1 {
+    %2 = cir.alloca "r" align(8) : !cir.ptr<!rec_Big>
+    %3 = cir.get_member %2[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg0, %3 : !s64i, !cir.ptr<!s64i>
+    %5 = cir.get_member %2[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg1, %5 : !s64i, !cir.ptr<!s64i>
+    %7 = cir.get_member %2[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg2, %7 : !s64i, !cir.ptr<!s64i>
+    %9 = cir.load %2 : !cir.ptr<!rec_Big> -> !rec_Big
+    cir.return %9
+  } else {
+    %11 = cir.alloca "r2" align(8) : !cir.ptr<!rec_Big>
+    %12 = cir.get_member %11[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg1, %12 : !s64i, !cir.ptr<!s64i>
+    %14 = cir.get_member %11[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg0, %14 : !s64i, !cir.ptr<!s64i>
+    %16 = cir.get_member %11[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg2, %16 : !s64i, !cir.ptr<!s64i>
+    %18 = cir.load %11 : !cir.ptr<!rec_Big> -> !rec_Big
+    cir.return %18
+  }
+}
+cir.func @total(%arg0: !rec_Big) -> !s64i {
+  %0 = cir.alloca "t" align(8) : !cir.ptr<!rec_Big>
+  cir.store %arg0, %0 : !rec_Big, !cir.ptr<!rec_Big>
+  %5 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %6 = cir.load %5 : !cir.ptr<!s64i> -> !s64i
+  %3 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %4 = cir.load %3 : !cir.ptr<!s64i> -> !s64i
+  %7 = cir.cmp lt %6, %4 : !s64i
+  cir.if %7 {
+    %8 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %9 = cir.load %8 : !cir.ptr<!s64i> -> !s64i
+    %10 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %11 = cir.load %10 : !cir.ptr<!s64i> -> !s64i
+    %12 = cir.get_member %0[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %13 = cir.load %12 : !cir.ptr<!s64i> -> !s64i
+    %14 = cir.add %9, %11 : !s64i
+    %15 = cir.add %14, %13 : !s64i
+    cir.return %15
+  } else {
+    %17 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %18 = cir.load %17 : !cir.ptr<!s64i> -> !s64i
+    %19 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %20 = cir.load %19 : !cir.ptr<!s64i> -> !s64i
+    %21 = cir.get_member %0[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %22 = cir.load %21 : !cir.ptr<!s64i> -> !s64i
+    %23 = cir.mul %18, %20 : !s64i
+    %24 = cir.add %23, %22 : !s64i
+    cir.return %24
+  }
+}
+cir.func @unused(%arg0: !rec_Big) -> !s64i {
+  %0 = cir.const #cir.int<3> : !s64i
+  cir.return %0
+}
+cir.func @bump(%arg0: !s64i) -> !s64i {
+  %0 = cir.const #cir.int<1> : !s64i
+  %1 = cir.add %arg0, %0 : !s64i
+  cir.return %1
+}
+cir.func @twice(%arg0: !s64i) -> !s64i {
+  %0 = cir.call @bump(%arg0) : (!s64i) -> !s64i
+  %1 = cir.call @bump(%arg0) : (!s64i) -> !s64i
+  %2 = cir.add %0, %1 : !s64i
+  cir.return %2
+}
+cir.func @main() -> !void {
+  %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
+  %1 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %2 = cir.const #cir.int<3> : !s64i
+  cir.store %2, %1 : !s64i, !cir.ptr<!s64i>
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.const #cir.int<4> : !s64i
+  cir.store %5, %4 : !s64i, !cir.ptr<!s64i>
+  %7 = cir.load %0 : !cir.ptr<!rec_Pair> -> !rec_Pair
+  %8 = cir.call @sum_pair(%7) : (!rec_Pair) -> !s64i
+  cir.call @print_int(%8) : (!s64i) -> !void
+  %10 = cir.load %0 : !cir.ptr<!rec_Pair> -> !rec_Pair
+  %11 = cir.const #cir.int<10> : !s64i
+  %12 = cir.call @add_n(%11, %10) : (!s64i, !rec_Pair) -> !s64i
+  cir.call @print_int(%12) : (!s64i) -> !void
+  %14 = cir.const #cir.int<7> : !s64i
+  %15 = cir.cmp eq %8, %14 : !s64i
+  %17 = cir.const #cir.int<42> : !s64i
+  %18 = cir.const #cir.int<43> : !s64i
+  %16 = cir.ternary %15, %17, %18 : !s64i
+  cir.call @print_int(%16) : (!s64i) -> !void
+  %21 = cir.const #cir.int<7> : !s64i
+  %22 = cir.cmp eq %8, %21 : !s64i
+  %23 = cir.const #cir.int<1> : !s64i
+  %24 = cir.const #cir.int<0> : !s64i
+  %20 = cir.ternary %22, %23, %24 : !s64i
+  cir.switch %20 [
+    0: {
+      %26 = cir.const #cir.int<10> : !s64i
+      cir.call @print_int(%26) : (!s64i) -> !void
+      cir.yield
+    }
+    1: {
+      %29 = cir.const #cir.int<11> : !s64i
+      cir.call @print_int(%29) : (!s64i) -> !void
+      cir.yield
+    }
+    default: {
+      %32 = cir.const #cir.int<12> : !s64i
+      cir.call @print_int(%32) : (!s64i) -> !void
+      cir.yield
+    }
+  ]
+  %35 = cir.alloca "q" align(8) : !cir.ptr<!rec_TwoD>
+  %36 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %37 = cir.const #cir.fp<0x4000000000000000> : !cir.double
+  cir.store %37, %36 : !cir.double, !cir.ptr<!cir.double>
+  %39 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %40 = cir.const #cir.fp<0x0000000000000000> : !cir.double
+  cir.store %40, %39 : !cir.double, !cir.ptr<!cir.double>
+  %42 = cir.load %35 : !cir.ptr<!rec_TwoD> -> !rec_TwoD
+  %43 = cir.call @first_x(%42) : (!rec_TwoD) -> !cir.double
+  %44 = cir.cast f64_to_int %43 : !cir.double -> !s64i
+  cir.call @print_int(%44) : (!s64i) -> !void
+  %46 = cir.alloca "big" align(8) : !cir.ptr<!rec_Big>
+  %48 = cir.const #cir.int<7> : !s64i
+  %49 = cir.cmp eq %8, %48 : !s64i
+  cir.if %49 {
+    %50 = cir.const #cir.int<1> : !s64i
+    %51 = cir.const #cir.int<2> : !s64i
+    %52 = cir.const #cir.int<3> : !s64i
+    %53 = cir.call @make_big(%50, %51, %52) : (!s64i, !s64i, !s64i) -> !rec_Big
+    cir.store %53, %46 : !rec_Big, !cir.ptr<!rec_Big>
+    cir.yield
+  } else {
+    %56 = cir.const #cir.int<3> : !s64i
+    %57 = cir.const #cir.int<2> : !s64i
+    %58 = cir.const #cir.int<1> : !s64i
+    %59 = cir.call @make_big(%56, %57, %58) : (!s64i, !s64i, !s64i) -> !rec_Big
+    cir.store %59, %46 : !rec_Big, !cir.ptr<!rec_Big>
+    cir.yield
+  }
+  %62 = cir.load %46 : !cir.ptr<!rec_Big> -> !rec_Big
+  %63 = cir.call @total(%62) : (!rec_Big) -> !s64i
+  cir.call @print_int(%63) : (!s64i) -> !void
+  %65 = cir.alloca "ub" align(8) : !cir.ptr<!rec_Big>
+  %66 = cir.get_member %65[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %67 = cir.const #cir.int<5> : !s64i
+  cir.store %67, %66 : !s64i, !cir.ptr<!s64i>
+  %69 = cir.get_member %65[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %70 = cir.const #cir.int<6> : !s64i
+  cir.store %70, %69 : !s64i, !cir.ptr<!s64i>
+  %72 = cir.get_member %65[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %73 = cir.const #cir.int<7> : !s64i
+  cir.store %73, %72 : !s64i, !cir.ptr<!s64i>
+  %75 = cir.load %65 : !cir.ptr<!rec_Big> -> !rec_Big
+  %76 = cir.call @unused(%75) : (!rec_Big) -> !s64i
+  cir.call @print_int(%76) : (!s64i) -> !void
+  %78 = cir.const #cir.int<5> : !s64i
+  %79 = cir.call @twice(%78) : (!s64i) -> !s64i
+  cir.call @print_int(%79) : (!s64i) -> !void
+  %83 = cir.const #cir.int<2> : !s64i
+  %82 = cir.const #cir.int<2> : !s64i
+  %84 = cir.const #cir.int<1> : !cir.bool
+  %85 = cir.const #cir.int<7> : !s64i
+  cir.call @print_int(%85) : (!s64i) -> !void
+  cir.yield
+  %93 = cir.const #cir.int<2> : !s64i
+  %92 = cir.const #cir.int<1> : !s64i
+  %94 = cir.const #cir.int<0> : !cir.bool
+  %98 = cir.const #cir.int<9> : !s64i
+  cir.call @print_int(%98) : (!s64i) -> !void
+  cir.yield
+  %103 = cir.const #cir.int<2> : !s64i
+  %102 = cir.const #cir.int<3> : !s64i
+  %104 = cir.const #cir.int<1> : !cir.bool
+  %105 = cir.const #cir.int<5> : !s64i
+  %106 = cir.const #cir.int<6> : !s64i
+  %101 = cir.copy %105 : !s64i
+  cir.call @print_int(%101) : (!s64i) -> !void
+  %110 = cir.const #cir.int<3> : !s64i
+  %109 = cir.const #cir.int<2> : !s64i
+  %111 = cir.const #cir.int<0> : !cir.bool
+  %112 = cir.const #cir.int<5> : !s64i
+  %113 = cir.const #cir.int<6> : !s64i
+  %108 = cir.copy %113 : !s64i
+  cir.call @print_int(%108) : (!s64i) -> !void
+  cir.return
+}
+== stage_abi: x86-64 SysV eightbyte classification ==
+@sum_pair: arg 0 'p' : !rec_Pair = [INTEGER, INTEGER], coerced to { !s64i, !s64i }
+@sum_pair: return !s64i = [INTEGER], in rax
+@add_n: arg 0 'n' : !s64i = [INTEGER], passed unchanged
+@add_n: arg 1 'p' : !rec_Pair = [INTEGER, INTEGER], coerced to { !s64i, !s64i }
+@add_n: return !s64i = [INTEGER], in rax
+@first_x: arg 0 'q' : !rec_TwoD = [SSE, SSE], coerced to { !cir.double, !cir.double }
+@first_x: return !cir.double = [SSE], in xmm0
+@make_big: arg 0 'a' : !s64i = [INTEGER], passed unchanged
+@make_big: arg 1 'b' : !s64i = [INTEGER], passed unchanged
+@make_big: arg 2 'c' : !s64i = [INTEGER], passed unchanged
+@make_big: return !rec_Big = [MEMORY], sret pointer in rdi
+@total: arg 0 't' : !rec_Big = [MEMORY], byval pointer in a register
+@total: return !s64i = [INTEGER], in rax
+@unused: arg 0 't' : !rec_Big = [MEMORY], byval pointer in a register
+@unused: return !s64i = [INTEGER], in rax
+@bump: arg 0 'x' : !s64i = [INTEGER], passed unchanged
+@bump: return !s64i = [INTEGER], in rax
+@twice: arg 0 'y' : !s64i = [INTEGER], passed unchanged
+@twice: return !s64i = [INTEGER], in rax
+@main: return !void = [INTEGER], nothing
+== stage_abi: signatures and call sites lowered, regions still nested ==
+cir.func @sum_pair(%arg0: !s64i, %arg1: !s64i) -> !s64i {
+  %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
+  %8 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %arg0, %8 : !s64i, !cir.ptr<!s64i>
+  %10 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %arg1, %10 : !s64i, !cir.ptr<!s64i>
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %3 = cir.load %2 : !cir.ptr<!s64i> -> !s64i
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.load %4 : !cir.ptr<!s64i> -> !s64i
+  %6 = cir.add %3, %5 : !s64i
+  cir.return %6
+}
+cir.func @add_n(%arg0: !s64i, %arg1: !s64i, %arg2: !s64i) -> !s64i {
+  %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
+  %9 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %arg1, %9 : !s64i, !cir.ptr<!s64i>
+  %11 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %arg2, %11 : !s64i, !cir.ptr<!s64i>
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %3 = cir.load %2 : !cir.ptr<!s64i> -> !s64i
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.load %4 : !cir.ptr<!s64i> -> !s64i
+  %6 = cir.add %arg0, %3 : !s64i
+  %7 = cir.add %6, %5 : !s64i
+  cir.return %7
+}
+cir.func @first_x(%arg0: !cir.double, %arg1: !cir.double) -> !cir.double {
+  %0 = cir.alloca "q" align(8) : !cir.ptr<!rec_TwoD>
+  %5 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  cir.store %arg0, %5 : !cir.double, !cir.ptr<!cir.double>
+  %7 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  cir.store %arg1, %7 : !cir.double, !cir.ptr<!cir.double>
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %3 = cir.load %2 : !cir.ptr<!cir.double> -> !cir.double
+  cir.return %3
+}
+cir.func @make_big(%arg0: !cir.ptr<!rec_Big>, %arg1: !s64i, %arg2: !s64i, %arg3: !s64i) -> !rec_Big {
+  %1 = cir.cmp lt %arg1, %arg2 : !s64i
+  cir.if %1 {
+    %2 = cir.alloca "r" align(8) : !cir.ptr<!rec_Big>
+    %3 = cir.get_member %2[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg1, %3 : !s64i, !cir.ptr<!s64i>
+    %5 = cir.get_member %2[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg2, %5 : !s64i, !cir.ptr<!s64i>
+    %7 = cir.get_member %2[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg3, %7 : !s64i, !cir.ptr<!s64i>
+    %9 = cir.load %2 : !cir.ptr<!rec_Big> -> !rec_Big
+    %20 = cir.get_member %2[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %21 = cir.load %20 : !cir.ptr<!s64i> -> !s64i
+    %22 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %21, %22 : !s64i, !cir.ptr<!s64i>
+    %24 = cir.get_member %2[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %25 = cir.load %24 : !cir.ptr<!s64i> -> !s64i
+    %26 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %25, %26 : !s64i, !cir.ptr<!s64i>
+    %28 = cir.get_member %2[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %29 = cir.load %28 : !cir.ptr<!s64i> -> !s64i
+    %30 = cir.get_member %arg0[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %29, %30 : !s64i, !cir.ptr<!s64i>
+    cir.return
+  } else {
+    %11 = cir.alloca "r2" align(8) : !cir.ptr<!rec_Big>
+    %12 = cir.get_member %11[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg2, %12 : !s64i, !cir.ptr<!s64i>
+    %14 = cir.get_member %11[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg1, %14 : !s64i, !cir.ptr<!s64i>
+    %16 = cir.get_member %11[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg3, %16 : !s64i, !cir.ptr<!s64i>
+    %18 = cir.load %11 : !cir.ptr<!rec_Big> -> !rec_Big
+    %32 = cir.get_member %11[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %33 = cir.load %32 : !cir.ptr<!s64i> -> !s64i
+    %34 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %33, %34 : !s64i, !cir.ptr<!s64i>
+    %36 = cir.get_member %11[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %37 = cir.load %36 : !cir.ptr<!s64i> -> !s64i
+    %38 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %37, %38 : !s64i, !cir.ptr<!s64i>
+    %40 = cir.get_member %11[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %41 = cir.load %40 : !cir.ptr<!s64i> -> !s64i
+    %42 = cir.get_member %arg0[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %41, %42 : !s64i, !cir.ptr<!s64i>
+    cir.return
+  }
+}
+cir.func @total(%arg0: !cir.ptr<!rec_Big>) -> !s64i {
+  %0 = cir.alloca "t" align(8) : !cir.ptr<!rec_Big>
+  %5 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %6 = cir.load %5 : !cir.ptr<!s64i> -> !s64i
+  %3 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %4 = cir.load %3 : !cir.ptr<!s64i> -> !s64i
+  %7 = cir.cmp lt %6, %4 : !s64i
+  cir.if %7 {
+    %8 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %9 = cir.load %8 : !cir.ptr<!s64i> -> !s64i
+    %10 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %11 = cir.load %10 : !cir.ptr<!s64i> -> !s64i
+    %12 = cir.get_member %arg0[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %13 = cir.load %12 : !cir.ptr<!s64i> -> !s64i
+    %14 = cir.add %9, %11 : !s64i
+    %15 = cir.add %14, %13 : !s64i
+    cir.return %15
+  } else {
+    %17 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %18 = cir.load %17 : !cir.ptr<!s64i> -> !s64i
+    %19 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %20 = cir.load %19 : !cir.ptr<!s64i> -> !s64i
+    %21 = cir.get_member %arg0[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %22 = cir.load %21 : !cir.ptr<!s64i> -> !s64i
+    %23 = cir.mul %18, %20 : !s64i
+    %24 = cir.add %23, %22 : !s64i
+    cir.return %24
+  }
+}
+cir.func @unused(%arg0: !cir.ptr<!rec_Big>) -> !s64i {
+  %0 = cir.const #cir.int<3> : !s64i
+  cir.return %0
+}
+cir.func @bump(%arg0: !s64i) -> !s64i {
+  %0 = cir.const #cir.int<1> : !s64i
+  %1 = cir.add %arg0, %0 : !s64i
+  cir.return %1
+}
+cir.func @twice(%arg0: !s64i) -> !s64i {
+  %0 = cir.call @bump(%arg0) : (!s64i) -> !s64i
+  %1 = cir.call @bump(%arg0) : (!s64i) -> !s64i
+  %2 = cir.add %0, %1 : !s64i
+  cir.return %2
+}
+cir.func @main() -> !void {
+  %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
+  %1 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %2 = cir.const #cir.int<3> : !s64i
+  cir.store %2, %1 : !s64i, !cir.ptr<!s64i>
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.const #cir.int<4> : !s64i
+  cir.store %5, %4 : !s64i, !cir.ptr<!s64i>
+  %7 = cir.load %0 : !cir.ptr<!rec_Pair> -> !rec_Pair
+  %116 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %117 = cir.load %116 : !cir.ptr<!s64i> -> !s64i
+  %118 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %119 = cir.load %118 : !cir.ptr<!s64i> -> !s64i
+  %8 = cir.call @sum_pair(%117, %119) : (!s64i, !s64i) -> !s64i
+  cir.call @print_int(%8) : (!s64i) -> !void
+  %10 = cir.load %0 : !cir.ptr<!rec_Pair> -> !rec_Pair
+  %11 = cir.const #cir.int<10> : !s64i
+  %120 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %121 = cir.load %120 : !cir.ptr<!s64i> -> !s64i
+  %122 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %123 = cir.load %122 : !cir.ptr<!s64i> -> !s64i
+  %12 = cir.call @add_n(%11, %121, %123) : (!s64i, !s64i, !s64i) -> !s64i
+  cir.call @print_int(%12) : (!s64i) -> !void
+  %14 = cir.const #cir.int<7> : !s64i
+  %15 = cir.cmp eq %8, %14 : !s64i
+  %17 = cir.const #cir.int<42> : !s64i
+  %18 = cir.const #cir.int<43> : !s64i
+  %16 = cir.ternary %15, %17, %18 : !s64i
+  cir.call @print_int(%16) : (!s64i) -> !void
+  %21 = cir.const #cir.int<7> : !s64i
+  %22 = cir.cmp eq %8, %21 : !s64i
+  %23 = cir.const #cir.int<1> : !s64i
+  %24 = cir.const #cir.int<0> : !s64i
+  %20 = cir.ternary %22, %23, %24 : !s64i
+  cir.switch %20 [
+    0: {
+      %26 = cir.const #cir.int<10> : !s64i
+      cir.call @print_int(%26) : (!s64i) -> !void
+      cir.yield
+    }
+    1: {
+      %29 = cir.const #cir.int<11> : !s64i
+      cir.call @print_int(%29) : (!s64i) -> !void
+      cir.yield
+    }
+    default: {
+      %32 = cir.const #cir.int<12> : !s64i
+      cir.call @print_int(%32) : (!s64i) -> !void
+      cir.yield
+    }
+  ]
+  %35 = cir.alloca "q" align(8) : !cir.ptr<!rec_TwoD>
+  %36 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %37 = cir.const #cir.fp<0x4000000000000000> : !cir.double
+  cir.store %37, %36 : !cir.double, !cir.ptr<!cir.double>
+  %39 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %40 = cir.const #cir.fp<0x0000000000000000> : !cir.double
+  cir.store %40, %39 : !cir.double, !cir.ptr<!cir.double>
+  %42 = cir.load %35 : !cir.ptr<!rec_TwoD> -> !rec_TwoD
+  %124 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %125 = cir.load %124 : !cir.ptr<!cir.double> -> !cir.double
+  %126 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %127 = cir.load %126 : !cir.ptr<!cir.double> -> !cir.double
+  %43 = cir.call @first_x(%125, %127) : (!cir.double, !cir.double) -> !cir.double
+  %44 = cir.cast f64_to_int %43 : !cir.double -> !s64i
+  cir.call @print_int(%44) : (!s64i) -> !void
+  %46 = cir.alloca "big" align(8) : !cir.ptr<!rec_Big>
+  %48 = cir.const #cir.int<7> : !s64i
+  %49 = cir.cmp eq %8, %48 : !s64i
+  cir.if %49 {
+    %50 = cir.const #cir.int<1> : !s64i
+    %51 = cir.const #cir.int<2> : !s64i
+    %52 = cir.const #cir.int<3> : !s64i
+    cir.call @make_big(%46, %50, %51, %52) : (!cir.ptr<!rec_Big>, !s64i, !s64i, !s64i) -> !void
+    cir.yield
+  } else {
+    %56 = cir.const #cir.int<3> : !s64i
+    %57 = cir.const #cir.int<2> : !s64i
+    %58 = cir.const #cir.int<1> : !s64i
+    cir.call @make_big(%46, %56, %57, %58) : (!cir.ptr<!rec_Big>, !s64i, !s64i, !s64i) -> !void
+    cir.yield
+  }
+  %62 = cir.load %46 : !cir.ptr<!rec_Big> -> !rec_Big
+  %63 = cir.call @total(%46) : (!cir.ptr<!rec_Big>) -> !s64i
+  cir.call @print_int(%63) : (!s64i) -> !void
+  %65 = cir.alloca "ub" align(8) : !cir.ptr<!rec_Big>
+  %66 = cir.get_member %65[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %67 = cir.const #cir.int<5> : !s64i
+  cir.store %67, %66 : !s64i, !cir.ptr<!s64i>
+  %69 = cir.get_member %65[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %70 = cir.const #cir.int<6> : !s64i
+  cir.store %70, %69 : !s64i, !cir.ptr<!s64i>
+  %72 = cir.get_member %65[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %73 = cir.const #cir.int<7> : !s64i
+  cir.store %73, %72 : !s64i, !cir.ptr<!s64i>
+  %75 = cir.load %65 : !cir.ptr<!rec_Big> -> !rec_Big
+  %76 = cir.call @unused(%65) : (!cir.ptr<!rec_Big>) -> !s64i
+  cir.call @print_int(%76) : (!s64i) -> !void
+  %78 = cir.const #cir.int<5> : !s64i
+  %79 = cir.call @twice(%78) : (!s64i) -> !s64i
+  cir.call @print_int(%79) : (!s64i) -> !void
+  %83 = cir.const #cir.int<2> : !s64i
+  %82 = cir.const #cir.int<2> : !s64i
+  %84 = cir.const #cir.int<1> : !cir.bool
+  %85 = cir.const #cir.int<7> : !s64i
+  cir.call @print_int(%85) : (!s64i) -> !void
+  cir.yield
+  %93 = cir.const #cir.int<2> : !s64i
+  %92 = cir.const #cir.int<1> : !s64i
+  %94 = cir.const #cir.int<0> : !cir.bool
+  %98 = cir.const #cir.int<9> : !s64i
+  cir.call @print_int(%98) : (!s64i) -> !void
+  cir.yield
+  %103 = cir.const #cir.int<2> : !s64i
+  %102 = cir.const #cir.int<3> : !s64i
+  %104 = cir.const #cir.int<1> : !cir.bool
+  %105 = cir.const #cir.int<5> : !s64i
+  %106 = cir.const #cir.int<6> : !s64i
+  %101 = cir.copy %105 : !s64i
+  cir.call @print_int(%101) : (!s64i) -> !void
+  %110 = cir.const #cir.int<3> : !s64i
+  %109 = cir.const #cir.int<2> : !s64i
+  %111 = cir.const #cir.int<0> : !cir.bool
+  %112 = cir.const #cir.int<5> : !s64i
+  %113 = cir.const #cir.int<6> : !s64i
+  %108 = cir.copy %113 : !s64i
+  cir.call @print_int(%108) : (!s64i) -> !void
+  cir.return
+}
+== stage_hoist_allocas: every alloca now runs in the entry region ==
+cir.func @sum_pair(%arg0: !s64i, %arg1: !s64i) -> !s64i {
+  %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
+  %8 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %arg0, %8 : !s64i, !cir.ptr<!s64i>
+  %10 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %arg1, %10 : !s64i, !cir.ptr<!s64i>
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %3 = cir.load %2 : !cir.ptr<!s64i> -> !s64i
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.load %4 : !cir.ptr<!s64i> -> !s64i
+  %6 = cir.add %3, %5 : !s64i
+  cir.return %6
+}
+cir.func @add_n(%arg0: !s64i, %arg1: !s64i, %arg2: !s64i) -> !s64i {
+  %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
+  %9 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %arg1, %9 : !s64i, !cir.ptr<!s64i>
+  %11 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %arg2, %11 : !s64i, !cir.ptr<!s64i>
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %3 = cir.load %2 : !cir.ptr<!s64i> -> !s64i
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.load %4 : !cir.ptr<!s64i> -> !s64i
+  %6 = cir.add %arg0, %3 : !s64i
+  %7 = cir.add %6, %5 : !s64i
+  cir.return %7
+}
+cir.func @first_x(%arg0: !cir.double, %arg1: !cir.double) -> !cir.double {
+  %0 = cir.alloca "q" align(8) : !cir.ptr<!rec_TwoD>
+  %5 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  cir.store %arg0, %5 : !cir.double, !cir.ptr<!cir.double>
+  %7 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  cir.store %arg1, %7 : !cir.double, !cir.ptr<!cir.double>
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %3 = cir.load %2 : !cir.ptr<!cir.double> -> !cir.double
+  cir.return %3
+}
+cir.func @make_big(%arg0: !cir.ptr<!rec_Big>, %arg1: !s64i, %arg2: !s64i, %arg3: !s64i) -> !rec_Big {
+  %2 = cir.alloca "r" align(8) : !cir.ptr<!rec_Big>
+  %11 = cir.alloca "r2" align(8) : !cir.ptr<!rec_Big>
+  %1 = cir.cmp lt %arg1, %arg2 : !s64i
+  cir.if %1 {
+    %3 = cir.get_member %2[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg1, %3 : !s64i, !cir.ptr<!s64i>
+    %5 = cir.get_member %2[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg2, %5 : !s64i, !cir.ptr<!s64i>
+    %7 = cir.get_member %2[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg3, %7 : !s64i, !cir.ptr<!s64i>
+    %9 = cir.load %2 : !cir.ptr<!rec_Big> -> !rec_Big
+    %20 = cir.get_member %2[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %21 = cir.load %20 : !cir.ptr<!s64i> -> !s64i
+    %22 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %21, %22 : !s64i, !cir.ptr<!s64i>
+    %24 = cir.get_member %2[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %25 = cir.load %24 : !cir.ptr<!s64i> -> !s64i
+    %26 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %25, %26 : !s64i, !cir.ptr<!s64i>
+    %28 = cir.get_member %2[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %29 = cir.load %28 : !cir.ptr<!s64i> -> !s64i
+    %30 = cir.get_member %arg0[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %29, %30 : !s64i, !cir.ptr<!s64i>
+    cir.return
+  } else {
+    %12 = cir.get_member %11[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg2, %12 : !s64i, !cir.ptr<!s64i>
+    %14 = cir.get_member %11[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg1, %14 : !s64i, !cir.ptr<!s64i>
+    %16 = cir.get_member %11[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %arg3, %16 : !s64i, !cir.ptr<!s64i>
+    %18 = cir.load %11 : !cir.ptr<!rec_Big> -> !rec_Big
+    %32 = cir.get_member %11[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %33 = cir.load %32 : !cir.ptr<!s64i> -> !s64i
+    %34 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %33, %34 : !s64i, !cir.ptr<!s64i>
+    %36 = cir.get_member %11[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %37 = cir.load %36 : !cir.ptr<!s64i> -> !s64i
+    %38 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %37, %38 : !s64i, !cir.ptr<!s64i>
+    %40 = cir.get_member %11[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %41 = cir.load %40 : !cir.ptr<!s64i> -> !s64i
+    %42 = cir.get_member %arg0[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    cir.store %41, %42 : !s64i, !cir.ptr<!s64i>
+    cir.return
+  }
+}
+cir.func @total(%arg0: !cir.ptr<!rec_Big>) -> !s64i {
+  %0 = cir.alloca "t" align(8) : !cir.ptr<!rec_Big>
+  %5 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %6 = cir.load %5 : !cir.ptr<!s64i> -> !s64i
+  %3 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %4 = cir.load %3 : !cir.ptr<!s64i> -> !s64i
+  %7 = cir.cmp lt %6, %4 : !s64i
+  cir.if %7 {
+    %8 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %9 = cir.load %8 : !cir.ptr<!s64i> -> !s64i
+    %10 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %11 = cir.load %10 : !cir.ptr<!s64i> -> !s64i
+    %12 = cir.get_member %arg0[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %13 = cir.load %12 : !cir.ptr<!s64i> -> !s64i
+    %14 = cir.add %9, %11 : !s64i
+    %15 = cir.add %14, %13 : !s64i
+    cir.return %15
+  } else {
+    %17 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %18 = cir.load %17 : !cir.ptr<!s64i> -> !s64i
+    %19 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %20 = cir.load %19 : !cir.ptr<!s64i> -> !s64i
+    %21 = cir.get_member %arg0[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+    %22 = cir.load %21 : !cir.ptr<!s64i> -> !s64i
+    %23 = cir.mul %18, %20 : !s64i
+    %24 = cir.add %23, %22 : !s64i
+    cir.return %24
+  }
+}
+cir.func @unused(%arg0: !cir.ptr<!rec_Big>) -> !s64i {
+  %0 = cir.const #cir.int<3> : !s64i
+  cir.return %0
+}
+cir.func @bump(%arg0: !s64i) -> !s64i {
+  %0 = cir.const #cir.int<1> : !s64i
+  %1 = cir.add %arg0, %0 : !s64i
+  cir.return %1
+}
+cir.func @twice(%arg0: !s64i) -> !s64i {
+  %0 = cir.call @bump(%arg0) : (!s64i) -> !s64i
+  %1 = cir.call @bump(%arg0) : (!s64i) -> !s64i
+  %2 = cir.add %0, %1 : !s64i
+  cir.return %2
+}
+cir.func @main() -> !void {
+  %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
+  %35 = cir.alloca "q" align(8) : !cir.ptr<!rec_TwoD>
+  %46 = cir.alloca "big" align(8) : !cir.ptr<!rec_Big>
+  %65 = cir.alloca "ub" align(8) : !cir.ptr<!rec_Big>
+  %1 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %2 = cir.const #cir.int<3> : !s64i
+  cir.store %2, %1 : !s64i, !cir.ptr<!s64i>
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.const #cir.int<4> : !s64i
+  cir.store %5, %4 : !s64i, !cir.ptr<!s64i>
+  %7 = cir.load %0 : !cir.ptr<!rec_Pair> -> !rec_Pair
+  %116 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %117 = cir.load %116 : !cir.ptr<!s64i> -> !s64i
+  %118 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %119 = cir.load %118 : !cir.ptr<!s64i> -> !s64i
+  %8 = cir.call @sum_pair(%117, %119) : (!s64i, !s64i) -> !s64i
+  cir.call @print_int(%8) : (!s64i) -> !void
+  %10 = cir.load %0 : !cir.ptr<!rec_Pair> -> !rec_Pair
+  %11 = cir.const #cir.int<10> : !s64i
+  %120 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %121 = cir.load %120 : !cir.ptr<!s64i> -> !s64i
+  %122 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %123 = cir.load %122 : !cir.ptr<!s64i> -> !s64i
+  %12 = cir.call @add_n(%11, %121, %123) : (!s64i, !s64i, !s64i) -> !s64i
+  cir.call @print_int(%12) : (!s64i) -> !void
+  %14 = cir.const #cir.int<7> : !s64i
+  %15 = cir.cmp eq %8, %14 : !s64i
+  %17 = cir.const #cir.int<42> : !s64i
+  %18 = cir.const #cir.int<43> : !s64i
+  %16 = cir.ternary %15, %17, %18 : !s64i
+  cir.call @print_int(%16) : (!s64i) -> !void
+  %21 = cir.const #cir.int<7> : !s64i
+  %22 = cir.cmp eq %8, %21 : !s64i
+  %23 = cir.const #cir.int<1> : !s64i
+  %24 = cir.const #cir.int<0> : !s64i
+  %20 = cir.ternary %22, %23, %24 : !s64i
+  cir.switch %20 [
+    0: {
+      %26 = cir.const #cir.int<10> : !s64i
+      cir.call @print_int(%26) : (!s64i) -> !void
+      cir.yield
+    }
+    1: {
+      %29 = cir.const #cir.int<11> : !s64i
+      cir.call @print_int(%29) : (!s64i) -> !void
+      cir.yield
+    }
+    default: {
+      %32 = cir.const #cir.int<12> : !s64i
+      cir.call @print_int(%32) : (!s64i) -> !void
+      cir.yield
+    }
+  ]
+  %36 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %37 = cir.const #cir.fp<0x4000000000000000> : !cir.double
+  cir.store %37, %36 : !cir.double, !cir.ptr<!cir.double>
+  %39 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %40 = cir.const #cir.fp<0x0000000000000000> : !cir.double
+  cir.store %40, %39 : !cir.double, !cir.ptr<!cir.double>
+  %42 = cir.load %35 : !cir.ptr<!rec_TwoD> -> !rec_TwoD
+  %124 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %125 = cir.load %124 : !cir.ptr<!cir.double> -> !cir.double
+  %126 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  %127 = cir.load %126 : !cir.ptr<!cir.double> -> !cir.double
+  %43 = cir.call @first_x(%125, %127) : (!cir.double, !cir.double) -> !cir.double
+  %44 = cir.cast f64_to_int %43 : !cir.double -> !s64i
+  cir.call @print_int(%44) : (!s64i) -> !void
+  %48 = cir.const #cir.int<7> : !s64i
+  %49 = cir.cmp eq %8, %48 : !s64i
+  cir.if %49 {
+    %50 = cir.const #cir.int<1> : !s64i
+    %51 = cir.const #cir.int<2> : !s64i
+    %52 = cir.const #cir.int<3> : !s64i
+    cir.call @make_big(%46, %50, %51, %52) : (!cir.ptr<!rec_Big>, !s64i, !s64i, !s64i) -> !void
+    cir.yield
+  } else {
+    %56 = cir.const #cir.int<3> : !s64i
+    %57 = cir.const #cir.int<2> : !s64i
+    %58 = cir.const #cir.int<1> : !s64i
+    cir.call @make_big(%46, %56, %57, %58) : (!cir.ptr<!rec_Big>, !s64i, !s64i, !s64i) -> !void
+    cir.yield
+  }
+  %62 = cir.load %46 : !cir.ptr<!rec_Big> -> !rec_Big
+  %63 = cir.call @total(%46) : (!cir.ptr<!rec_Big>) -> !s64i
+  cir.call @print_int(%63) : (!s64i) -> !void
+  %66 = cir.get_member %65[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %67 = cir.const #cir.int<5> : !s64i
+  cir.store %67, %66 : !s64i, !cir.ptr<!s64i>
+  %69 = cir.get_member %65[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %70 = cir.const #cir.int<6> : !s64i
+  cir.store %70, %69 : !s64i, !cir.ptr<!s64i>
+  %72 = cir.get_member %65[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %73 = cir.const #cir.int<7> : !s64i
+  cir.store %73, %72 : !s64i, !cir.ptr<!s64i>
+  %75 = cir.load %65 : !cir.ptr<!rec_Big> -> !rec_Big
+  %76 = cir.call @unused(%65) : (!cir.ptr<!rec_Big>) -> !s64i
+  cir.call @print_int(%76) : (!s64i) -> !void
+  %78 = cir.const #cir.int<5> : !s64i
+  %79 = cir.call @twice(%78) : (!s64i) -> !s64i
+  cir.call @print_int(%79) : (!s64i) -> !void
+  %83 = cir.const #cir.int<2> : !s64i
+  %82 = cir.const #cir.int<2> : !s64i
+  %84 = cir.const #cir.int<1> : !cir.bool
+  %85 = cir.const #cir.int<7> : !s64i
+  cir.call @print_int(%85) : (!s64i) -> !void
+  cir.yield
+  %93 = cir.const #cir.int<2> : !s64i
+  %92 = cir.const #cir.int<1> : !s64i
+  %94 = cir.const #cir.int<0> : !cir.bool
+  %98 = cir.const #cir.int<9> : !s64i
+  cir.call @print_int(%98) : (!s64i) -> !void
+  cir.yield
+  %103 = cir.const #cir.int<2> : !s64i
+  %102 = cir.const #cir.int<3> : !s64i
+  %104 = cir.const #cir.int<1> : !cir.bool
+  %105 = cir.const #cir.int<5> : !s64i
+  %106 = cir.const #cir.int<6> : !s64i
+  %101 = cir.copy %105 : !s64i
+  cir.call @print_int(%101) : (!s64i) -> !void
+  %110 = cir.const #cir.int<3> : !s64i
+  %109 = cir.const #cir.int<2> : !s64i
+  %111 = cir.const #cir.int<0> : !cir.bool
+  %112 = cir.const #cir.int<5> : !s64i
+  %113 = cir.const #cir.int<6> : !s64i
+  %108 = cir.copy %113 : !s64i
+  cir.call @print_int(%108) : (!s64i) -> !void
+  cir.return
+}
+== stage_flatten: nested regions lowered to a flat CFG ==
+@sum_pair(%0: !s64i, %1: !s64i) -> !s64i
+^bb0 (entry):
+  %2 = cir.alloca 8
+  %3 = cir.alloca 16
+  %4 = cir.get_member %3[0]
+  cir.store %0, %4
+  %5 = cir.get_member %3[8]
+  cir.store %1, %5
+  %6 = cir.get_member %3[0]
+  %7 = cir.load %6
+  %8 = cir.get_member %3[8]
+  %9 = cir.load %8
+  %10 = cir.add %7, %9
+  cir.store %10, %2
+  cir.br ^bb1
+^bb1 (return):
+  %11 = cir.load %2
+  cir.ret %11
+@add_n(%0: !s64i, %1: !s64i, %2: !s64i) -> !s64i
+^bb0 (entry):
+  %3 = cir.alloca 8
+  %4 = cir.alloca 16
+  %5 = cir.get_member %4[0]
+  cir.store %1, %5
+  %6 = cir.get_member %4[8]
+  cir.store %2, %6
+  %7 = cir.get_member %4[0]
+  %8 = cir.load %7
+  %9 = cir.get_member %4[8]
+  %10 = cir.load %9
+  %11 = cir.add %0, %8
+  %12 = cir.add %11, %10
+  cir.store %12, %3
+  cir.br ^bb1
+^bb1 (return):
+  %13 = cir.load %3
+  cir.ret %13
+@first_x(%0: !cir.double, %1: !cir.double) -> !cir.double
+^bb0 (entry):
+  %2 = cir.alloca 8
+  %3 = cir.alloca 16
+  %4 = cir.get_member %3[0]
+  cir.store %0, %4
+  %5 = cir.get_member %3[8]
+  cir.store %1, %5
+  %6 = cir.get_member %3[0]
+  %7 = cir.load %6
+  cir.store %7, %2
+  cir.br ^bb1
+^bb1 (return):
+  %8 = cir.load %2
+  cir.ret %8
+@make_big(%0: !cir.ptr<!rec_Big>, %1: !s64i, %2: !s64i, %3: !s64i) -> !rec_Big
+^bb0 (entry):
+  %4 = cir.alloca 24
+  %5 = cir.alloca 24
+  %6 = cir.alloca 24
+  %7 = cir.cmp lt %1, %2
+  cir.cond_br %7, ^bb1, ^bb2
+^bb1 (if.then):
+  %8 = cir.get_member %5[0]
+  cir.store %1, %8
+  %9 = cir.get_member %5[8]
+  cir.store %2, %9
+  %10 = cir.get_member %5[16]
+  cir.store %3, %10
+  %11 = cir.load %5
+  %12 = cir.get_member %5[0]
+  %13 = cir.load %12
+  %14 = cir.get_member %0[0]
+  cir.store %13, %14
+  %15 = cir.get_member %5[8]
+  %16 = cir.load %15
+  %17 = cir.get_member %0[8]
+  cir.store %16, %17
+  %18 = cir.get_member %5[16]
+  %19 = cir.load %18
+  %20 = cir.get_member %0[16]
+  cir.store %19, %20
+  cir.br ^bb4
+^bb2 (if.else):
+  %21 = cir.get_member %6[0]
+  cir.store %2, %21
+  %22 = cir.get_member %6[8]
+  cir.store %1, %22
+  %23 = cir.get_member %6[16]
+  cir.store %3, %23
+  %24 = cir.load %6
+  %25 = cir.get_member %6[0]
+  %26 = cir.load %25
+  %27 = cir.get_member %0[0]
+  cir.store %26, %27
+  %28 = cir.get_member %6[8]
+  %29 = cir.load %28
+  %30 = cir.get_member %0[8]
+  cir.store %29, %30
+  %31 = cir.get_member %6[16]
+  %32 = cir.load %31
+  %33 = cir.get_member %0[16]
+  cir.store %32, %33
+  cir.br ^bb4
+^bb3 (if.end):
+^bb4 (return):
+  %34 = cir.load %4
+  cir.ret %34
+@total(%0: !cir.ptr<!rec_Big>) -> !s64i
+^bb0 (entry):
+  %1 = cir.alloca 8
+  %2 = cir.alloca 24
+  %3 = cir.get_member %0[0]
+  %4 = cir.load %3
+  %5 = cir.get_member %0[8]
+  %6 = cir.load %5
+  %7 = cir.cmp lt %4, %6
+  cir.cond_br %7, ^bb1, ^bb2
+^bb1 (if.then):
+  %8 = cir.get_member %0[0]
+  %9 = cir.load %8
+  %10 = cir.get_member %0[8]
+  %11 = cir.load %10
+  %12 = cir.get_member %0[16]
+  %13 = cir.load %12
+  %14 = cir.add %9, %11
+  %15 = cir.add %14, %13
+  cir.store %15, %1
+  cir.br ^bb4
+^bb2 (if.else):
+  %16 = cir.get_member %0[0]
+  %17 = cir.load %16
+  %18 = cir.get_member %0[8]
+  %19 = cir.load %18
+  %20 = cir.get_member %0[16]
+  %21 = cir.load %20
+  %22 = cir.mul %17, %19
+  %23 = cir.add %22, %21
+  cir.store %23, %1
+  cir.br ^bb4
+^bb3 (if.end):
+^bb4 (return):
+  %24 = cir.load %1
+  cir.ret %24
+@unused(%0: !cir.ptr<!rec_Big>) -> !s64i
+^bb0 (entry):
+  %1 = cir.alloca 8
+  %2 = cir.const 3
+  cir.store %2, %1
+  cir.br ^bb1
+^bb1 (return):
+  %3 = cir.load %1
+  cir.ret %3
+@bump(%0: !s64i) -> !s64i
+^bb0 (entry):
+  %1 = cir.alloca 8
+  %2 = cir.const 1
+  %3 = cir.add %0, %2
+  cir.store %3, %1
+  cir.br ^bb1
+^bb1 (return):
+  %4 = cir.load %1
+  cir.ret %4
+@twice(%0: !s64i) -> !s64i
+^bb0 (entry):
+  %1 = cir.alloca 8
+  %2 = cir.call @bump(%0)
+  %3 = cir.call @bump(%0)
+  %4 = cir.add %2, %3
+  cir.store %4, %1
+  cir.br ^bb1
+^bb1 (return):
+  %5 = cir.load %1
+  cir.ret %5
+@main() -> !void
+^bb0 (entry):
+  %0 = cir.alloca 16
+  %1 = cir.alloca 16
+  %2 = cir.alloca 24
+  %3 = cir.alloca 24
+  %4 = cir.get_member %0[0]
+  %5 = cir.const 3
+  cir.store %5, %4
+  %6 = cir.get_member %0[8]
+  %7 = cir.const 4
+  cir.store %7, %6
+  %8 = cir.load %0
+  %9 = cir.get_member %0[0]
+  %10 = cir.load %9
+  %11 = cir.get_member %0[8]
+  %12 = cir.load %11
+  %13 = cir.call @sum_pair(%10, %12)
+  cir.call @print_int(%13)
+  %14 = cir.load %0
+  %15 = cir.const 10
+  %16 = cir.get_member %0[0]
+  %17 = cir.load %16
+  %18 = cir.get_member %0[8]
+  %19 = cir.load %18
+  %20 = cir.call @add_n(%15, %17, %19)
+  cir.call @print_int(%20)
+  %21 = cir.const 7
+  %22 = cir.cmp eq %13, %21
+  %23 = cir.const 42
+  %24 = cir.const 43
+  %25 = cir.alloca 8
+  cir.cond_br %22, ^bb1, ^bb2
+^bb1 (ternary.then):
+  cir.store %23, %25
+  cir.br ^bb3
+^bb2 (ternary.else):
+  cir.store %24, %25
+  cir.br ^bb3
+^bb3 (ternary.end):
+  %26 = cir.load %25
+  cir.call @print_int(%26)
+  %27 = cir.const 7
+  %28 = cir.cmp eq %13, %27
+  %29 = cir.const 1
+  %30 = cir.const 0
+  %31 = cir.alloca 8
+  cir.cond_br %28, ^bb4, ^bb5
+^bb4 (ternary.then):
+  cir.store %29, %31
+  cir.br ^bb6
+^bb5 (ternary.else):
+  cir.store %30, %31
+  cir.br ^bb6
+^bb6 (ternary.end):
+  %32 = cir.load %31
+  cir.switch %32 [ 0: ^bb9, 1: ^bb10 ] default ^bb8
+^bb7 (switch.end):
+  %36 = cir.get_member %1[0]
+  %37 = cir.const.f64 0x4000000000000000
+  cir.store %37, %36
+  %38 = cir.get_member %1[8]
+  %39 = cir.const.f64 0x0000000000000000
+  cir.store %39, %38
+  %40 = cir.load %1
+  %41 = cir.get_member %1[0]
+  %42 = cir.load %41
+  %43 = cir.get_member %1[8]
+  %44 = cir.load %43
+  %45 = cir.call @first_x(%42, %44)
+  %46 = cir.cast f64_to_int %45
+  cir.call @print_int(%46)
+  %47 = cir.const 7
+  %48 = cir.cmp eq %13, %47
+  cir.cond_br %48, ^bb11, ^bb12
+^bb8 (switch.default):
+  %35 = cir.const 12
+  cir.call @print_int(%35)
+  cir.br ^bb7
+^bb9 (switch.case):
+  %33 = cir.const 10
+  cir.call @print_int(%33)
+  cir.br ^bb7
+^bb10 (switch.case):
+  %34 = cir.const 11
+  cir.call @print_int(%34)
+  cir.br ^bb7
+^bb11 (if.then):
+  %49 = cir.const 1
+  %50 = cir.const 2
+  %51 = cir.const 3
+  cir.call @make_big(%2, %49, %50, %51)
+  cir.br ^bb13
+^bb12 (if.else):
+  %52 = cir.const 3
+  %53 = cir.const 2
+  %54 = cir.const 1
+  cir.call @make_big(%2, %52, %53, %54)
+  cir.br ^bb13
+^bb13 (if.end):
+  %55 = cir.load %2
+  %56 = cir.call @total(%2)
+  cir.call @print_int(%56)
+  %57 = cir.get_member %3[0]
+  %58 = cir.const 5
+  cir.store %58, %57
+  %59 = cir.get_member %3[8]
+  %60 = cir.const 6
+  cir.store %60, %59
+  %61 = cir.get_member %3[16]
+  %62 = cir.const 7
+  cir.store %62, %61
+  %63 = cir.load %3
+  %64 = cir.call @unused(%3)
+  cir.call @print_int(%64)
+  %65 = cir.const 5
+  %66 = cir.call @twice(%65)
+  cir.call @print_int(%66)
+  %67 = cir.const 2
+  %68 = cir.const 2
+  %69 = cir.const 1
+  %70 = cir.const 7
+  cir.call @print_int(%70)
+  %71 = cir.const 2
+  %72 = cir.const 1
+  %73 = cir.const 0
+  %74 = cir.const 9
+  cir.call @print_int(%74)
+  %75 = cir.const 2
+  %76 = cir.const 3
+  %77 = cir.const 1
+  %78 = cir.const 5
+  %79 = cir.const 6
+  cir.call @print_int(%78)
+  %80 = cir.const 3
+  %81 = cir.const 2
+  %82 = cir.const 0
+  %83 = cir.const 5
+  %84 = cir.const 6
+  cir.call @print_int(%84)
+  cir.br ^bb14
+^bb14 (return):
+  cir.ret
+== stage_emit: stack-slot selection, encoding and run ==
+@sum_pair, frame 80 bytes
+  ^bb0 (entry) +0x0019
+    +0x0019  alloca
+    +0x0019  alloca
+    +0x0019  member
+    +0x0019  store
+    +0x0027  member
+    +0x0027  store
+    +0x0035  member
+    +0x0035  load
+    +0x0043  member
+    +0x0043  load
+    +0x0051  add
+    +0x0069  store
+    +0x0077  br
+  ^bb1 (return) +0x007c
+    +0x007c  load
+    +0x008a  ret
+@add_n, frame 96 bytes
+  ^bb0 (entry) +0x00b6
+    +0x00b6  alloca
+    +0x00b6  alloca
+    +0x00b6  member
+    +0x00b6  store
+    +0x00c4  member
+    +0x00c4  store
+    +0x00d2  member
+    +0x00d2  load
+    +0x00e0  member
+    +0x00e0  load
+    +0x00ee  add
+    +0x0106  add
+    +0x011e  store
+    +0x012c  br
+  ^bb1 (return) +0x0131
+    +0x0131  load
+    +0x013f  ret
+@first_x, frame 64 bytes
+  ^bb0 (entry) +0x0166
+    +0x0166  alloca
+    +0x0166  alloca
+    +0x0166  member
+    +0x0166  store
+    +0x0174  member
+    +0x0174  store
+    +0x0182  member
+    +0x0182  load
+    +0x0190  store
+    +0x019e  br
+  ^bb1 (return) +0x01a3
+    +0x01a3  load
+    +0x01b1  ret
+@make_big, frame 240 bytes
+  ^bb0 (entry) +0x01e5
+    +0x01e5  alloca
+    +0x01e5  alloca
+    +0x01e5  alloca
+    +0x01e5  lt
+    +0x0204  cond_br
+  ^bb1 (if.then) +0x0219
+    +0x0219  member
+    +0x0219  store
+    +0x0227  member
+    +0x0227  store
+    +0x0235  member
+    +0x0235  store
+    +0x0243  load
+    +0x0251  member
+    +0x0251  load
+    +0x025f  member
+    +0x0271  store
+    +0x0286  member
+    +0x0286  load
+    +0x0294  member
+    +0x02a6  store
+    +0x02bb  member
+    +0x02bb  load
+    +0x02c9  member
+    +0x02db  store
+    +0x02f0  br
+  ^bb2 (if.else) +0x02f5
+    +0x02f5  member
+    +0x02f5  store
+    +0x0303  member
+    +0x0303  store
+    +0x0311  member
+    +0x0311  store
+    +0x031f  load
+    +0x032d  member
+    +0x032d  load
+    +0x033b  member
+    +0x034d  store
+    +0x0362  member
+    +0x0362  load
+    +0x0370  member
+    +0x0382  store
+    +0x0397  member
+    +0x0397  load
+    +0x03a5  member
+    +0x03b7  store
+    +0x03cc  br
+  ^bb3 (if.end) +0x03d1
+  ^bb4 (return) +0x03d1
+    +0x03d1  load
+    +0x03df  ret
+@total, frame 224 bytes
+  ^bb0 (entry) +0x03fd
+    +0x03fd  alloca
+    +0x03fd  alloca
+    +0x03fd  member
+    +0x040f  load
+    +0x0424  member
+    +0x0436  load
+    +0x044b  lt
+    +0x046a  cond_br
+  ^bb1 (if.then) +0x047f
+    +0x047f  member
+    +0x0491  load
+    +0x04a6  member
+    +0x04b8  load
+    +0x04cd  member
+    +0x04df  load
+    +0x04f4  add
+    +0x050c  add
+    +0x0524  store
+    +0x0532  br
+  ^bb2 (if.else) +0x0537
+    +0x0537  member
+    +0x0549  load
+    +0x055e  member
+    +0x0570  load
+    +0x0585  member
+    +0x0597  load
+    +0x05ac  mul
+    +0x05c5  add
+    +0x05dd  store
+    +0x05eb  br
+  ^bb3 (if.end) +0x05f0
+  ^bb4 (return) +0x05f0
+    +0x05f0  load
+    +0x05fe  ret
+@unused, frame 32 bytes
+  ^bb0 (entry) +0x061c
+    +0x061c  alloca
+    +0x061c  const
+    +0x062a  store
+    +0x0638  br
+  ^bb1 (return) +0x063d
+    +0x063d  load
+    +0x064b  ret
+@bump, frame 48 bytes
+  ^bb0 (entry) +0x0669
+    +0x0669  alloca
+    +0x0669  const
+    +0x0677  add
+    +0x068f  store
+    +0x069d  br
+  ^bb1 (return) +0x06a2
+    +0x06a2  load
+    +0x06b0  ret
+@twice, frame 48 bytes
+  ^bb0 (entry) +0x06ce
+    +0x06ce  alloca
+    +0x06ce  call
+    +0x06e1  call
+    +0x06f4  add
+    +0x070c  store
+    +0x071a  br
+  ^bb1 (return) +0x071f
+    +0x071f  load
+    +0x072d  ret
+@main, frame 624 bytes
+  ^bb0 (entry) +0x0744
+    +0x0744  alloca
+    +0x0744  alloca
+    +0x0744  alloca
+    +0x0744  alloca
+    +0x0744  member
+    +0x0744  const
+    +0x0752  store
+    +0x0760  member
+    +0x0760  const
+    +0x076e  store
+    +0x077c  load
+    +0x078a  member
+    +0x078a  load
+    +0x0798  member
+    +0x0798  load
+    +0x07a6  call
+    +0x07c0  call
+    +0x07cc  load
+    +0x07da  const
+    +0x07e8  member
+    +0x07e8  load
+    +0x07f6  member
+    +0x07f6  load
+    +0x0804  call
+    +0x0825  call
+    +0x0831  const
+    +0x083f  eq
+    +0x085e  const
+    +0x086c  const
+    +0x087a  alloca
+    +0x087a  cond_br
+  ^bb1 (ternary.then) +0x088f
+    +0x088f  store
+    +0x089d  br
+  ^bb2 (ternary.else) +0x08a2
+    +0x08a2  store
+    +0x08b0  br
+  ^bb3 (ternary.end) +0x08b5
+    +0x08b5  load
+    +0x08c3  call
+    +0x08cf  const
+    +0x08dd  eq
+    +0x08fc  const
+    +0x090a  const
+    +0x0918  alloca
+    +0x0918  cond_br
+  ^bb4 (ternary.then) +0x092d
+    +0x092d  store
+    +0x093b  br
+  ^bb5 (ternary.else) +0x0940
+    +0x0940  store
+    +0x094e  br
+  ^bb6 (ternary.end) +0x0953
+    +0x0953  load
+    +0x0961  switch
+  ^bb7 (switch.end) +0x0987
+    +0x0987  member
+    +0x0987  const.f64
+    +0x0998  store
+    +0x09a6  member
+    +0x09a6  const.f64
+    +0x09b7  store
+    +0x09c5  load
+    +0x09d3  member
+    +0x09d3  load
+    +0x09e1  member
+    +0x09e1  load
+    +0x09ef  call
+    +0x0a0c  f64_to_int
+    +0x0a1c  call
+    +0x0a28  const
+    +0x0a36  eq
+    +0x0a55  cond_br
+  ^bb8 (switch.default) +0x0a6a
+    +0x0a6a  const
+    +0x0a78  call
+    +0x0a84  br
+  ^bb9 (switch.case) +0x0a89
+    +0x0a89  const
+    +0x0a97  call
+    +0x0aa3  br
+  ^bb10 (switch.case) +0x0aa8
+    +0x0aa8  const
+    +0x0ab6  call
+    +0x0ac2  br
+  ^bb11 (if.then) +0x0ac7
+    +0x0ac7  const
+    +0x0ad5  const
+    +0x0ae3  const
+    +0x0af1  call
+    +0x0b12  br
+  ^bb12 (if.else) +0x0b17
+    +0x0b17  const
+    +0x0b25  const
+    +0x0b33  const
+    +0x0b41  call
+    +0x0b62  br
+  ^bb13 (if.end) +0x0b67
+    +0x0b67  load
+    +0x0b75  call
+    +0x0b88  call
+    +0x0b94  member
+    +0x0b94  const
+    +0x0ba2  store
+    +0x0bb0  member
+    +0x0bb0  const
+    +0x0bbe  store
+    +0x0bcc  member
+    +0x0bcc  const
+    +0x0bda  store
+    +0x0be8  load
+    +0x0bf6  call
+    +0x0c09  call
+    +0x0c15  const
+    +0x0c23  call
+    +0x0c36  call
+    +0x0c42  const
+    +0x0c50  const
+    +0x0c5e  const
+    +0x0c6c  const
+    +0x0c7a  call
+    +0x0c86  const
+    +0x0c94  const
+    +0x0ca2  const
+    +0x0cb0  const
+    +0x0cbe  call
+    +0x0cca  const
+    +0x0cd8  const
+    +0x0ce6  const
+    +0x0cf4  const
+    +0x0d02  const
+    +0x0d10  call
+    +0x0d1c  const
+    +0x0d2a  const
+    +0x0d38  const
+    +0x0d46  const
+    +0x0d54  const
+    +0x0d62  call
+    +0x0d6e  br
+  ^bb14 (return) +0x0d73
+    +0x0d73  ret
+== stage_emit: final code, 3551 bytes ==
++0x0000: 55 48 89 e5 48 81 ec 50 00 00 00 48 89 bd f8 ff
++0x0010: ff ff 48 89 b5 f0 ff ff ff 48 8b 85 f8 ff ff ff
++0x0020: 48 89 85 d8 ff ff ff 48 8b 85 f0 ff ff ff 48 89
++0x0030: 85 e0 ff ff ff 48 8b 85 d8 ff ff ff 48 89 85 d0
++0x0040: ff ff ff 48 8b 85 e0 ff ff ff 48 89 85 c8 ff ff
++0x0050: ff 48 8b 85 d0 ff ff ff 48 8b 8d c8 ff ff ff 48
++0x0060: 01 c8 48 89 85 c0 ff ff ff 48 8b 85 c0 ff ff ff
++0x0070: 48 89 85 e8 ff ff ff e9 00 00 00 00 48 8b 85 e8
++0x0080: ff ff ff 48 89 85 b8 ff ff ff 48 8b 85 b8 ff ff
++0x0090: ff 48 89 ec 5d c3 55 48 89 e5 48 81 ec 60 00 00
++0x00a0: 00 48 89 bd f8 ff ff ff 48 89 b5 f0 ff ff ff 48
++0x00b0: 89 95 e8 ff ff ff 48 8b 85 f0 ff ff ff 48 89 85
++0x00c0: d0 ff ff ff 48 8b 85 e8 ff ff ff 48 89 85 d8 ff
++0x00d0: ff ff 48 8b 85 d0 ff ff ff 48 89 85 c8 ff ff ff
++0x00e0: 48 8b 85 d8 ff ff ff 48 89 85 c0 ff ff ff 48 8b
++0x00f0: 85 f8 ff ff ff 48 8b 8d c8 ff ff ff 48 01 c8 48
++0x0100: 89 85 b8 ff ff ff 48 8b 85 b8 ff ff ff 48 8b 8d
++0x0110: c0 ff ff ff 48 01 c8 48 89 85 b0 ff ff ff 48 8b
++0x0120: 85 b0 ff ff ff 48 89 85 e0 ff ff ff e9 00 00 00
++0x0130: 00 48 8b 85 e0 ff ff ff 48 89 85 a8 ff ff ff 48
++0x0140: 8b 85 a8 ff ff ff 48 89 ec 5d c3 55 48 89 e5 48
++0x0150: 81 ec 40 00 00 00 f2 0f 11 85 f8 ff ff ff f2 0f
++0x0160: 11 8d f0 ff ff ff 48 8b 85 f8 ff ff ff 48 89 85
++0x0170: d8 ff ff ff 48 8b 85 f0 ff ff ff 48 89 85 e0 ff
++0x0180: ff ff 48 8b 85 d8 ff ff ff 48 89 85 d0 ff ff ff
++0x0190: 48 8b 85 d0 ff ff ff 48 89 85 e8 ff ff ff e9 00
++0x01a0: 00 00 00 48 8b 85 e8 ff ff ff 48 89 85 c8 ff ff
++0x01b0: ff f2 0f 10 85 c8 ff ff ff 48 89 ec 5d c3 55 48
++0x01c0: 89 e5 48 81 ec f0 00 00 00 48 89 bd f8 ff ff ff
++0x01d0: 48 89 b5 f0 ff ff ff 48 89 95 e8 ff ff ff 48 89
++0x01e0: 8d e0 ff ff ff 48 8b 85 f0 ff ff ff 48 8b 8d e8
++0x01f0: ff ff ff 48 39 c8 0f 9c c0 48 0f b6 c0 48 89 85
++0x0200: 90 ff ff ff 48 8b 85 90 ff ff ff 48 85 c0 0f 85
++0x0210: 05 00 00 00 e9 dc 00 00 00 48 8b 85 f0 ff ff ff
++0x0220: 48 89 85 b0 ff ff ff 48 8b 85 e8 ff ff ff 48 89
++0x0230: 85 b8 ff ff ff 48 8b 85 e0 ff ff ff 48 89 85 c0
++0x0240: ff ff ff 48 8b 85 b0 ff ff ff 48 89 85 88 ff ff
++0x0250: ff 48 8b 85 b0 ff ff ff 48 89 85 80 ff ff ff 48
++0x0260: 8b 85 f8 ff ff ff 48 83 c0 00 48 89 85 78 ff ff
++0x0270: ff 48 8b 85 80 ff ff ff 48 8b 8d 78 ff ff ff 48
++0x0280: 89 81 00 00 00 00 48 8b 85 b8 ff ff ff 48 89 85
++0x0290: 70 ff ff ff 48 8b 85 f8 ff ff ff 48 83 c0 08 48
++0x02a0: 89 85 68 ff ff ff 48 8b 85 70 ff ff ff 48 8b 8d
++0x02b0: 68 ff ff ff 48 89 81 00 00 00 00 48 8b 85 c0 ff
++0x02c0: ff ff 48 89 85 60 ff ff ff 48 8b 85 f8 ff ff ff
++0x02d0: 48 83 c0 10 48 89 85 58 ff ff ff 48 8b 85 60 ff
++0x02e0: ff ff 48 8b 8d 58 ff ff ff 48 89 81 00 00 00 00
++0x02f0: e9 dc 00 00 00 48 8b 85 e8 ff ff ff 48 89 85 98
++0x0300: ff ff ff 48 8b 85 f0 ff ff ff 48 89 85 a0 ff ff
++0x0310: ff 48 8b 85 e0 ff ff ff 48 89 85 a8 ff ff ff 48
++0x0320: 8b 85 98 ff ff ff 48 89 85 50 ff ff ff 48 8b 85
++0x0330: 98 ff ff ff 48 89 85 48 ff ff ff 48 8b 85 f8 ff
++0x0340: ff ff 48 83 c0 00 48 89 85 40 ff ff ff 48 8b 85
++0x0350: 48 ff ff ff 48 8b 8d 40 ff ff ff 48 89 81 00 00
++0x0360: 00 00 48 8b 85 a0 ff ff ff 48 89 85 38 ff ff ff
++0x0370: 48 8b 85 f8 ff ff ff 48 83 c0 08 48 89 85 30 ff
++0x0380: ff ff 48 8b 85 38 ff ff ff 48 8b 8d 30 ff ff ff
++0x0390: 48 89 81 00 00 00 00 48 8b 85 a8 ff ff ff 48 89
++0x03a0: 85 28 ff ff ff 48 8b 85 f8 ff ff ff 48 83 c0 10
++0x03b0: 48 89 85 20 ff ff ff 48 8b 85 28 ff ff ff 48 8b
++0x03c0: 8d 20 ff ff ff 48 89 81 00 00 00 00 e9 00 00 00
++0x03d0: 00 48 8b 85 c8 ff ff ff 48 89 85 18 ff ff ff 48
++0x03e0: 8b 85 18 ff ff ff 48 89 ec 5d c3 55 48 89 e5 48
++0x03f0: 81 ec e0 00 00 00 48 89 bd f8 ff ff ff 48 8b 85
++0x0400: f8 ff ff ff 48 83 c0 00 48 89 85 d0 ff ff ff 48
++0x0410: 8b 8d d0 ff ff ff 48 8b 81 00 00 00 00 48 89 85
++0x0420: c8 ff ff ff 48 8b 85 f8 ff ff ff 48 83 c0 08 48
++0x0430: 89 85 c0 ff ff ff 48 8b 8d c0 ff ff ff 48 8b 81
++0x0440: 00 00 00 00 48 89 85 b8 ff ff ff 48 8b 85 c8 ff
++0x0450: ff ff 48 8b 8d b8 ff ff ff 48 39 c8 0f 9c c0 48
++0x0460: 0f b6 c0 48 89 85 b0 ff ff ff 48 8b 85 b0 ff ff
++0x0470: ff 48 85 c0 0f 85 05 00 00 00 e9 b8 00 00 00 48
++0x0480: 8b 85 f8 ff ff ff 48 83 c0 00 48 89 85 a8 ff ff
++0x0490: ff 48 8b 8d a8 ff ff ff 48 8b 81 00 00 00 00 48
++0x04a0: 89 85 a0 ff ff ff 48 8b 85 f8 ff ff ff 48 83 c0
++0x04b0: 08 48 89 85 98 ff ff ff 48 8b 8d 98 ff ff ff 48
++0x04c0: 8b 81 00 00 00 00 48 89 85 90 ff ff ff 48 8b 85
++0x04d0: f8 ff ff ff 48 83 c0 10 48 89 85 88 ff ff ff 48
++0x04e0: 8b 8d 88 ff ff ff 48 8b 81 00 00 00 00 48 89 85
++0x04f0: 80 ff ff ff 48 8b 85 a0 ff ff ff 48 8b 8d 90 ff
++0x0500: ff ff 48 01 c8 48 89 85 78 ff ff ff 48 8b 85 78
++0x0510: ff ff ff 48 8b 8d 80 ff ff ff 48 01 c8 48 89 85
++0x0520: 70 ff ff ff 48 8b 85 70 ff ff ff 48 89 85 f0 ff
++0x0530: ff ff e9 b9 00 00 00 48 8b 85 f8 ff ff ff 48 83
++0x0540: c0 00 48 89 85 68 ff ff ff 48 8b 8d 68 ff ff ff
++0x0550: 48 8b 81 00 00 00 00 48 89 85 60 ff ff ff 48 8b
++0x0560: 85 f8 ff ff ff 48 83 c0 08 48 89 85 58 ff ff ff
++0x0570: 48 8b 8d 58 ff ff ff 48 8b 81 00 00 00 00 48 89
++0x0580: 85 50 ff ff ff 48 8b 85 f8 ff ff ff 48 83 c0 10
++0x0590: 48 89 85 48 ff ff ff 48 8b 8d 48 ff ff ff 48 8b
++0x05a0: 81 00 00 00 00 48 89 85 40 ff ff ff 48 8b 85 60
++0x05b0: ff ff ff 48 8b 8d 50 ff ff ff 48 0f af c1 48 89
++0x05c0: 85 38 ff ff ff 48 8b 85 38 ff ff ff 48 8b 8d 40
++0x05d0: ff ff ff 48 01 c8 48 89 85 30 ff ff ff 48 8b 85
++0x05e0: 30 ff ff ff 48 89 85 f0 ff ff ff e9 00 00 00 00
++0x05f0: 48 8b 85 f0 ff ff ff 48 89 85 28 ff ff ff 48 8b
++0x0600: 85 28 ff ff ff 48 89 ec 5d c3 55 48 89 e5 48 81
++0x0610: ec 20 00 00 00 48 89 bd f8 ff ff ff 48 c7 c0 03
++0x0620: 00 00 00 48 89 85 e8 ff ff ff 48 8b 85 e8 ff ff
++0x0630: ff 48 89 85 f0 ff ff ff e9 00 00 00 00 48 8b 85
++0x0640: f0 ff ff ff 48 89 85 e0 ff ff ff 48 8b 85 e0 ff
++0x0650: ff ff 48 89 ec 5d c3 55 48 89 e5 48 81 ec 30 00
++0x0660: 00 00 48 89 bd f8 ff ff ff 48 c7 c0 01 00 00 00
++0x0670: 48 89 85 e8 ff ff ff 48 8b 85 f8 ff ff ff 48 8b
++0x0680: 8d e8 ff ff ff 48 01 c8 48 89 85 e0 ff ff ff 48
++0x0690: 8b 85 e0 ff ff ff 48 89 85 f0 ff ff ff e9 00 00
++0x06a0: 00 00 48 8b 85 f0 ff ff ff 48 89 85 d8 ff ff ff
++0x06b0: 48 8b 85 d8 ff ff ff 48 89 ec 5d c3 55 48 89 e5
++0x06c0: 48 81 ec 30 00 00 00 48 89 bd f8 ff ff ff 48 8b
++0x06d0: bd f8 ff ff ff e8 7d ff ff ff 48 89 85 e8 ff ff
++0x06e0: ff 48 8b bd f8 ff ff ff e8 6a ff ff ff 48 89 85
++0x06f0: e0 ff ff ff 48 8b 85 e8 ff ff ff 48 8b 8d e0 ff
++0x0700: ff ff 48 01 c8 48 89 85 d8 ff ff ff 48 8b 85 d8
++0x0710: ff ff ff 48 89 85 f0 ff ff ff e9 00 00 00 00 48
++0x0720: 8b 85 f0 ff ff ff 48 89 85 d0 ff ff ff 48 8b 85
++0x0730: d0 ff ff ff 48 89 ec 5d c3 55 48 89 e5 48 81 ec
++0x0740: 70 02 00 00 48 c7 c0 03 00 00 00 48 89 85 a8 ff
++0x0750: ff ff 48 8b 85 a8 ff ff ff 48 89 85 f0 ff ff ff
++0x0760: 48 c7 c0 04 00 00 00 48 89 85 a0 ff ff ff 48 8b
++0x0770: 85 a0 ff ff ff 48 89 85 f8 ff ff ff 48 8b 85 f0
++0x0780: ff ff ff 48 89 85 98 ff ff ff 48 8b 85 f0 ff ff
++0x0790: ff 48 89 85 90 ff ff ff 48 8b 85 f8 ff ff ff 48
++0x07a0: 89 85 88 ff ff ff 48 8b bd 90 ff ff ff 48 8b b5
++0x07b0: 88 ff ff ff e8 47 f8 ff ff 48 89 85 80 ff ff ff
++0x07c0: 48 8b bd 80 ff ff ff e8 ac 05 00 00 48 8b 85 f0
++0x07d0: ff ff ff 48 89 85 78 ff ff ff 48 c7 c0 0a 00 00
++0x07e0: 00 48 89 85 70 ff ff ff 48 8b 85 f0 ff ff ff 48
++0x07f0: 89 85 68 ff ff ff 48 8b 85 f8 ff ff ff 48 89 85
++0x0800: 60 ff ff ff 48 8b bd 70 ff ff ff 48 8b b5 68 ff
++0x0810: ff ff 48 8b 95 60 ff ff ff e8 78 f8 ff ff 48 89
++0x0820: 85 58 ff ff ff 48 8b bd 58 ff ff ff e8 47 05 00
++0x0830: 00 48 c7 c0 07 00 00 00 48 89 85 50 ff ff ff 48
++0x0840: 8b 85 80 ff ff ff 48 8b 8d 50 ff ff ff 48 39 c8
++0x0850: 0f 94 c0 48 0f b6 c0 48 89 85 48 ff ff ff 48 c7
++0x0860: c0 2a 00 00 00 48 89 85 40 ff ff ff 48 c7 c0 2b
++0x0870: 00 00 00 48 89 85 38 ff ff ff 48 8b 85 48 ff ff
++0x0880: ff 48 85 c0 0f 85 05 00 00 00 e9 13 00 00 00 48
++0x0890: 8b 85 40 ff ff ff 48 89 85 30 ff ff ff e9 13 00
++0x08a0: 00 00 48 8b 85 38 ff ff ff 48 89 85 30 ff ff ff
++0x08b0: e9 00 00 00 00 48 8b 85 30 ff ff ff 48 89 85 28
++0x08c0: ff ff ff 48 8b bd 28 ff ff ff e8 a9 04 00 00 48
++0x08d0: c7 c0 07 00 00 00 48 89 85 20 ff ff ff 48 8b 85
++0x08e0: 80 ff ff ff 48 8b 8d 20 ff ff ff 48 39 c8 0f 94
++0x08f0: c0 48 0f b6 c0 48 89 85 18 ff ff ff 48 c7 c0 01
++0x0900: 00 00 00 48 89 85 10 ff ff ff 48 c7 c0 00 00 00
++0x0910: 00 48 89 85 08 ff ff ff 48 8b 85 18 ff ff ff 48
++0x0920: 85 c0 0f 85 05 00 00 00 e9 13 00 00 00 48 8b 85
++0x0930: 10 ff ff ff 48 89 85 00 ff ff ff e9 13 00 00 00
++0x0940: 48 8b 85 08 ff ff ff 48 89 85 00 ff ff ff e9 00
++0x0950: 00 00 00 48 8b 85 00 ff ff ff 48 89 85 f8 fe ff
++0x0960: ff 48 8b 85 f8 fe ff ff 48 81 f8 00 00 00 00 0f
++0x0970: 84 14 01 00 00 48 81 f8 01 00 00 00 0f 84 26 01
++0x0980: 00 00 e9 e3 00 00 00 48 b8 00 00 00 00 00 00 00
++0x0990: 40 48 89 85 f0 fe ff ff 48 8b 85 f0 fe ff ff 48
++0x09a0: 89 85 e0 ff ff ff 48 b8 00 00 00 00 00 00 00 00
++0x09b0: 48 89 85 e8 fe ff ff 48 8b 85 e8 fe ff ff 48 89
++0x09c0: 85 e8 ff ff ff 48 8b 85 e0 ff ff ff 48 89 85 e0
++0x09d0: fe ff ff 48 8b 85 e0 ff ff ff 48 89 85 d8 fe ff
++0x09e0: ff 48 8b 85 e8 ff ff ff 48 89 85 d0 fe ff ff f2
++0x09f0: 0f 10 85 d8 fe ff ff f2 0f 10 8d d0 fe ff ff e8
++0x0a00: 47 f7 ff ff f2 0f 11 85 c8 fe ff ff f2 48 0f 2c
++0x0a10: 85 c8 fe ff ff 48 89 85 c0 fe ff ff 48 8b bd c0
++0x0a20: fe ff ff e8 50 03 00 00 48 c7 c0 07 00 00 00 48
++0x0a30: 89 85 b8 fe ff ff 48 8b 85 80 ff ff ff 48 8b 8d
++0x0a40: b8 fe ff ff 48 39 c8 0f 94 c0 48 0f b6 c0 48 89
++0x0a50: 85 b0 fe ff ff 48 8b 85 b0 fe ff ff 48 85 c0 0f
++0x0a60: 85 62 00 00 00 e9 ad 00 00 00 48 c7 c0 0c 00 00
++0x0a70: 00 48 89 85 a8 fe ff ff 48 8b bd a8 fe ff ff e8
++0x0a80: f4 02 00 00 e9 fe fe ff ff 48 c7 c0 0a 00 00 00
++0x0a90: 48 89 85 a0 fe ff ff 48 8b bd a0 fe ff ff e8 d5
++0x0aa0: 02 00 00 e9 df fe ff ff 48 c7 c0 0b 00 00 00 48
++0x0ab0: 89 85 98 fe ff ff 48 8b bd 98 fe ff ff e8 b6 02
++0x0ac0: 00 00 e9 c0 fe ff ff 48 c7 c0 01 00 00 00 48 89
++0x0ad0: 85 90 fe ff ff 48 c7 c0 02 00 00 00 48 89 85 88
++0x0ae0: fe ff ff 48 c7 c0 03 00 00 00 48 89 85 80 fe ff
++0x0af0: ff 48 8d bd c8 ff ff ff 48 8b b5 90 fe ff ff 48
++0x0b00: 8b 95 88 fe ff ff 48 8b 8d 80 fe ff ff e8 ac f6
++0x0b10: ff ff e9 50 00 00 00 48 c7 c0 03 00 00 00 48 89
++0x0b20: 85 78 fe ff ff 48 c7 c0 02 00 00 00 48 89 85 70
++0x0b30: fe ff ff 48 c7 c0 01 00 00 00 48 89 85 68 fe ff
++0x0b40: ff 48 8d bd c8 ff ff ff 48 8b b5 78 fe ff ff 48
++0x0b50: 8b 95 70 fe ff ff 48 8b 8d 68 fe ff ff e8 5c f6
++0x0b60: ff ff e9 00 00 00 00 48 8b 85 c8 ff ff ff 48 89
++0x0b70: 85 60 fe ff ff 48 8d bd c8 ff ff ff e8 6a f8 ff
++0x0b80: ff 48 89 85 58 fe ff ff 48 8b bd 58 fe ff ff e8
++0x0b90: e4 01 00 00 48 c7 c0 05 00 00 00 48 89 85 50 fe
++0x0ba0: ff ff 48 8b 85 50 fe ff ff 48 89 85 b0 ff ff ff
++0x0bb0: 48 c7 c0 06 00 00 00 48 89 85 48 fe ff ff 48 8b
++0x0bc0: 85 48 fe ff ff 48 89 85 b8 ff ff ff 48 c7 c0 07
++0x0bd0: 00 00 00 48 89 85 40 fe ff ff 48 8b 85 40 fe ff
++0x0be0: ff 48 89 85 c0 ff ff ff 48 8b 85 b0 ff ff ff 48
++0x0bf0: 89 85 38 fe ff ff 48 8d bd b0 ff ff ff e8 08 fa
++0x0c00: ff ff 48 89 85 30 fe ff ff 48 8b bd 30 fe ff ff
++0x0c10: e8 63 01 00 00 48 c7 c0 05 00 00 00 48 89 85 28
++0x0c20: fe ff ff 48 8b bd 28 fe ff ff e8 8d fa ff ff 48
++0x0c30: 89 85 20 fe ff ff 48 8b bd 20 fe ff ff e8 36 01
++0x0c40: 00 00 48 c7 c0 02 00 00 00 48 89 85 18 fe ff ff
++0x0c50: 48 c7 c0 02 00 00 00 48 89 85 10 fe ff ff 48 c7
++0x0c60: c0 01 00 00 00 48 89 85 08 fe ff ff 48 c7 c0 07
++0x0c70: 00 00 00 48 89 85 00 fe ff ff 48 8b bd 00 fe ff
++0x0c80: ff e8 f2 00 00 00 48 c7 c0 02 00 00 00 48 89 85
++0x0c90: f8 fd ff ff 48 c7 c0 01 00 00 00 48 89 85 f0 fd
++0x0ca0: ff ff 48 c7 c0 00 00 00 00 48 89 85 e8 fd ff ff
++0x0cb0: 48 c7 c0 09 00 00 00 48 89 85 e0 fd ff ff 48 8b
++0x0cc0: bd e0 fd ff ff e8 ae 00 00 00 48 c7 c0 02 00 00
++0x0cd0: 00 48 89 85 d8 fd ff ff 48 c7 c0 03 00 00 00 48
++0x0ce0: 89 85 d0 fd ff ff 48 c7 c0 01 00 00 00 48 89 85
++0x0cf0: c8 fd ff ff 48 c7 c0 05 00 00 00 48 89 85 c0 fd
++0x0d00: ff ff 48 c7 c0 06 00 00 00 48 89 85 b8 fd ff ff
++0x0d10: 48 8b bd c0 fd ff ff e8 5c 00 00 00 48 c7 c0 03
++0x0d20: 00 00 00 48 89 85 b0 fd ff ff 48 c7 c0 02 00 00
++0x0d30: 00 48 89 85 a8 fd ff ff 48 c7 c0 00 00 00 00 48
++0x0d40: 89 85 a0 fd ff ff 48 c7 c0 05 00 00 00 48 89 85
++0x0d50: 98 fd ff ff 48 c7 c0 06 00 00 00 48 89 85 90 fd
++0x0d60: ff ff 48 8b bd 90 fd ff ff e8 0a 00 00 00 e9 00
++0x0d70: 00 00 00 48 89 ec 5d c3 48 89 f8 48 83 ec 20 48
++0x0d80: 8d 74 24 20 48 c7 c1 0a 00 00 00 48 ff ce c6 06
++0x0d90: 0a 31 d2 48 f7 f1 80 c2 30 48 ff ce 88 16 48 85
++0x0da0: c0 75 ee 48 8d 54 24 20 48 29 f2 b8 01 00 00 00
++0x0db0: bf 01 00 00 00 0f 05 48 83 c4 20 c3 0f b6 17 48
++0x0dc0: 8d 77 01 b8 01 00 00 00 bf 01 00 00 00 0f 05 c3
++0x0dd0: 0e 48 65 6c 6c 6f 2c 20 77 6f 72 6c 64 21 0a
