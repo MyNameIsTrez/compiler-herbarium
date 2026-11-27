@@ -1,0 +1,31 @@
+== stage_pipeline: the Funcs and their schedules, and the requested output ==
+input in: int32[10][10] at x -1..8, y -1..8
+   0  7  4  1  8  5  2  9  6  3
+   3  0  7  4  1  8  5  2  9  6
+   6  3  0  7  4  1  8  5  2  9
+   9  6  3  0  7  4  1  8  5  2
+   2  9  6  3  0  7  4  1  8  5
+   5  2  9  6  3  0  7  4  1  8
+   8  5  2  9  6  3  0  7  4  1
+   1  8  5  2  9  6  3  0  7  4
+   4  1  8  5  2  9  6  3  0  7
+   7  4  1  8  5  2  9  6  3  0
+stage out: out(x, y) = (((((((((in(x, y) + in(x - 1, y - 1)) + in(x, y - 1)) + in(x + 1, y - 1)) + in(x - 1, y)) + in(x + 1, y)) + in(x - 1, y + 1)) + in(x, y + 1)) + in(x + 1, y + 1)) / 9)
+  schedule: default y, x
+requested output: x 0..7, y 0..7 (8x8)
+== stage_bounds: the region every stage computes, inferred backwards from the output ==
+out: requested x 0..7, y 0..7 (8x8)
+out: computed  x 0..7, y 0..7 (8x8)
+in: required  x -1..8, y -1..8 (10x10)
+  from out, offsets x -1..1, y -1..1 over x 0..7, y 0..7 (8x8)
+in: buffer    x -1..8, y -1..8 (10x10)
+== stage_loopnest: a loop nest per stage from its schedule, and its buffers ==
+scheduled:
+  produce out:
+    for y in 0..7:
+      for x in 0..7:
+        out(x, y) = (((((((((in(x, y) + in(x - 1, y - 1)) + in(x, y - 1)) + in(x + 1, y - 1)) + in(x - 1, y)) + in(x + 1, y)) + in(x - 1, y + 1)) + in(x, y + 1)) + in(x + 1, y + 1)) / 9)
+== stage_run: the loop nests interpreted over the input image ==
+in: 10x10 buffer, checksum 450
+out: 64 values, checksum 259
+output: 8 rows of 8 pixels

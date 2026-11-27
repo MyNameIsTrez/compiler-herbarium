@@ -1,0 +1,18 @@
+== stage_pipeline: the Funcs and their schedules, and the requested output ==
+input in: int32[1][1] at x 0..0, y 0..0
+   0
+stage out: extern print_str("Hello, world!")
+  schedule: none, an extern stage has no loop nest
+requested output: x 0..0, y 0..0 (1x1)
+== stage_bounds: the region every stage computes, inferred backwards from the output ==
+out: requested x 0..0, y 0..0 (1x1)
+out: computed  x 0..0, y 0..0 (1x1)
+in: required  none, no stage reads it
+in: buffer    x 0..0, y 0..0 (1x1)
+== stage_loopnest: a loop nest per stage from its schedule, and its buffers ==
+scheduled:
+  out: extern stage, no loop nest and no allocation
+== stage_run: the loop nests interpreted over the input image ==
+in: 1x1 buffer, checksum 0
+out: extern stage, nothing stored
+output: text

@@ -1,0 +1,33 @@
+== stage_pipeline: the Funcs and their schedules, and the requested output ==
+input in: int32[1][1] at x 0..0, y 0..0
+   3
+stage a: a(x, y) = (in(x, y) + 2)
+  schedule: default y, x
+stage out: out(x, y) = (((a(x, y) * a(x, y)) * a(x, y)) - a(x, y))
+  schedule: default y, x
+requested output: x 0..0, y 0..0 (1x1)
+== stage_bounds: the region every stage computes, inferred backwards from the output ==
+out: requested x 0..0, y 0..0 (1x1)
+out: computed  x 0..0, y 0..0 (1x1)
+a: required  x 0..0, y 0..0 (1x1)
+  from out, offsets x 0..0, y 0..0 over x 0..0, y 0..0 (1x1)
+a: computed  x 0..0, y 0..0 (1x1)
+in: required  x 0..0, y 0..0 (1x1)
+  from a, offsets x 0..0, y 0..0 over x 0..0, y 0..0 (1x1)
+in: buffer    x 0..0, y 0..0 (1x1)
+== stage_loopnest: a loop nest per stage from its schedule, and its buffers ==
+scheduled:
+  realize a([0, 1], [0, 1]) at x 0..0, y 0..0:
+    allocate a[int32 * 1 * 1]
+    for y in 0..0:
+      for x in 0..0:
+        a(x, y) = (in(x, y) + 2)
+  produce out:
+    for y in 0..0:
+      for x in 0..0:
+        out(x, y) = (((a(x, y) * a(x, y)) * a(x, y)) - a(x, y))
+== stage_run: the loop nests interpreted over the input image ==
+in: 1x1 buffer, checksum 3
+a: 1 values, checksum 5
+out: 1 values, checksum 120
+output: one pixel
