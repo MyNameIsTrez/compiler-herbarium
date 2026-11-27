@@ -1,0 +1,83 @@
+== stage_zir: untyped ZIR, values carry no type ====
+
+fn print(value: anytype) void  (builtin, no body)
+
+fn fact(n: type #1) type instruction #1
+  params:
+    %1 = int_type signed 64
+    %2 = param value
+  body:
+    %3 = int 2
+    %4 = cmp_lt %2, %3
+    %13 = condbr %4
+      then:
+        %5 = int 1
+        %6 = ret %5
+      else:
+        %7 = int 1
+        %8 = sub %2, %7
+        %9 = func @fact
+        %10 = call %9 [%8]
+        %11 = mul %2, %10
+        %12 = ret %11
+
+fn main() void
+  params:
+  body:
+    %14 = int 5
+    %15 = func @fact
+    %16 = call %15 [%14]
+    %17 = func @print
+    %18 = call %17 [%16]
+    %19 = ret
+
+== stage_sema: type-check the ZIR, evaluate comptime, lower to AIR ====
+intern_pool: type void -> type #0
+intern_pool: type bool -> type #1
+intern_pool: type comptime_int -> type #2
+intern_pool: type i64 -> type #3
+intern_pool: type str -> type #4
+intern_pool: type type -> type #5
+intern_pool: type fn -> type #6
+sema: instantiate @main -> fn instance #1
+sema: analyze @main into AIR, 0 parameters, returns void
+check: call @fact with 1 argument(s)
+sema: instantiate @fact -> fn instance #2
+check: argument 0 of @fact is comptime_int, parameter 0 is i64
+check: comptime comptime_int coerces to i64
+sema: analyze @fact into AIR, 1 parameters, returns i64
+check: i64 < comptime_int
+check: comptime comptime_int coerces to i64
+check: comptime comptime_int coerces to i64
+check: i64 - comptime_int
+check: comptime comptime_int coerces to i64
+check: call @fact with 1 argument(s)
+check: argument 0 of @fact is i64, parameter 0 is i64
+check: i64 * i64
+sema: runtime condbr lowered to AIR cond_br %a7
+check: call @print with 1 argument(s)
+check: @print takes any printable value, here i64
+sema: 2 function instance(s), 2 AIR function(s), 11 AIR instruction(s)
+
+== stage_air: typed AIR, every value carries an InternPool type ====
+
+fn @main#1() -> void
+  %a8 = call @fact(i64(5)) : i64
+  %a9 = call @print(%a8) : void
+  %a10 = ret void
+
+fn @fact#2(i64) -> i64
+  %a0 = arg 0 : i64
+  %a1 = cmp_lt %a0, i64(2) : bool
+  %a7 = cond_br %a1
+    then {
+      %a2 = ret i64(1)
+    } else {
+      %a3 = sub %a0, i64(1) : i64
+      %a4 = call @fact(%a3) : i64
+      %a5 = mul %a0, %a4 : i64
+      %a6 = ret %a5
+    }
+
+== stage_run: interpret the AIR ====
+run: @main returned void

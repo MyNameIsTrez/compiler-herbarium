@@ -1,0 +1,142 @@
+== stage_zir: untyped ZIR, values carry no type ====
+
+fn print(value: anytype) void  (builtin, no body)
+
+fn scale(comptime T: anytype, x: type #1, k: type #1) T
+  params:
+    %1 = param value
+    %2 = param (null)
+    %3 = param T
+  body:
+    %4 = mul %2, %3
+    %5 = ret %4
+
+fn main() void
+  params:
+  body:
+    %6 = int_type signed 64
+    %7 = int_type unsigned 8
+    %8 = alloc %6
+    %9 = int 3
+    %10 = store %8, %9
+    %11 = alloc %7
+    %12 = int 20
+    %13 = store %11, %12
+    %14 = load %8
+    %15 = int 4
+    %16 = func @scale
+    %17 = call %16 [%6, %14, %15]
+    %18 = func @print
+    %19 = call %18 [%17]
+    %20 = load %8
+    %21 = int 4
+    %22 = func @scale
+    %23 = call %22 [%6, %20, %21]
+    %24 = func @print
+    %25 = call %24 [%23]
+    %26 = load %11
+    %27 = int 20
+    %28 = cmp_eq %26, %27
+    %40 = condbr %28
+      then:
+        %29 = load %11
+        %30 = int 2
+        %31 = func @scale
+        %32 = call %31 [%7, %29, %30]
+        %33 = func @print
+        %34 = call %33 [%32]
+        %35 = ret
+      else:
+        %36 = int 0
+        %37 = func @print
+        %38 = call %37 [%36]
+        %39 = ret
+
+== stage_sema: type-check the ZIR, evaluate comptime, lower to AIR ====
+intern_pool: type void -> type #0
+intern_pool: type bool -> type #1
+intern_pool: type comptime_int -> type #2
+intern_pool: type i64 -> type #3
+intern_pool: type str -> type #4
+intern_pool: type type -> type #5
+intern_pool: type fn -> type #6
+sema: instantiate @main -> fn instance #1
+sema: analyze @main into AIR, 0 parameters, returns void
+intern_pool: type u8 -> type #7
+intern_pool: type *i64 -> type #8
+check: comptime comptime_int coerces to i64
+intern_pool: type *u8 -> type #9
+check: comptime comptime_int coerces to u8
+check: call @scale with 3 argument(s)
+sema: instantiate @scale [i64] -> fn instance #2
+check: argument 1 of @scale is i64, parameter 0 is i64
+check: argument 2 of @scale is comptime_int, parameter 1 is i64
+check: comptime comptime_int coerces to i64
+sema: analyze @scale into AIR, 2 parameters, returns i64
+check: i64 * i64
+check: call @print with 1 argument(s)
+check: @print takes any printable value, here i64
+check: call @scale with 3 argument(s)
+sema: reuse @scale [i64] -> fn instance #2
+check: argument 1 of @scale is i64, parameter 0 is i64
+check: argument 2 of @scale is comptime_int, parameter 1 is i64
+check: comptime comptime_int coerces to i64
+check: call @print with 1 argument(s)
+check: @print takes any printable value, here i64
+check: u8 == comptime_int
+check: comptime comptime_int coerces to u8
+check: call @scale with 3 argument(s)
+sema: instantiate @scale [u8] -> fn instance #3
+check: argument 1 of @scale is u8, parameter 0 is u8
+check: argument 2 of @scale is comptime_int, parameter 1 is u8
+check: comptime comptime_int coerces to u8
+sema: analyze @scale into AIR, 2 parameters, returns u8
+check: u8 * u8
+check: call @print with 1 argument(s)
+check: @print takes any printable value, here u8
+check: call @print with 1 argument(s)
+check: comptime comptime_int coerces to i64
+check: @print takes any printable value, here i64
+sema: runtime condbr lowered to AIR cond_br %a26
+sema: 3 function instance(s), 3 AIR function(s), 27 AIR instruction(s)
+
+== stage_air: typed AIR, every value carries an InternPool type ====
+
+fn @main#1() -> void
+  %a0 = alloc i64, slot 0 : *i64
+  %a1 = store %a0, i64(3)
+  %a2 = alloc u8, slot 1 : *u8
+  %a3 = store %a2, u8(20)
+  %a4 = load %a0 : i64
+  %a9 = call @scale(%a4, i64(4)) : i64
+  %a10 = call @print(%a9) : void
+  %a11 = load %a0 : i64
+  %a12 = call @scale(%a11, i64(4)) : i64
+  %a13 = call @print(%a12) : void
+  %a14 = load %a2 : u8
+  %a15 = cmp_eq %a14, u8(20) : bool
+  %a26 = cond_br %a15
+    then {
+      %a16 = load %a2 : u8
+      %a21 = call @scale(%a16, u8(2)) : u8
+      %a22 = call @print(%a21) : void
+      %a23 = ret void
+    } else {
+      %a24 = call @print(i64(0)) : void
+      %a25 = ret void
+    }
+
+fn @scale#2(i64, i64) -> i64
+  %a5 = arg 0 : i64
+  %a6 = arg 1 : i64
+  %a7 = mul %a5, %a6 : i64
+  %a8 = ret %a7
+
+fn @scale#3(u8, u8) -> u8
+  %a17 = arg 0 : u8
+  %a18 = arg 1 : u8
+  %a19 = mul %a17, %a18 : u8
+  %a20 = ret %a19
+
+== stage_run: interpret the AIR ====
+run: @main returned void
