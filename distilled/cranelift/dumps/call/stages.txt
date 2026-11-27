@@ -1,0 +1,129 @@
+== stage_clif: hand-written typed CLIF, before any pass ==
+function %fact() -> i64 {
+block0(v0: i64):
+  v1 = iconst.i64 1
+  v2 = iconst.i64 2
+  v3 = icmp.lt v0, v2
+  brif v3, block1(), block2()
+block1:
+  return v1
+block2:
+  v4 = iconst.i64 1
+  v5 = isub.i64 v0, v4
+  v6 = call @fact(v5)
+  v7 = imul.i64 v0, v6
+  return v7
+}
+function %main() -> i64 {
+block0:
+  v0 = iconst.i64 5
+  v1 = call @fact(v0)
+  call @print_int(v1)
+  v2 = iconst.i64 0
+  return v2
+}
+== stage_egraph: function fact ==
+blocks in dominator order, with their immediate dominator: block0 block2<-block0 block1<-block0
+loop depths: block0=0 block1=0 block2=0
+block0 (scope depth 0):
+  v1 = iconst.i64 1: new enode, available at block0
+  v2 = iconst.i64 2: new enode, available at block0
+  v3 = icmp.lt v0, v2: new enode, available at block0
+block2 (scope depth 1):
+  v4 = iconst.i64 1: GVN hit, v4 -> v1
+  v5 = isub.i64 v0, v1: new enode, available at block0
+  v7 = imul.i64 v0, v6: new enode, available at block2
+block1 (scope depth 1):
+layout after removing the pure nodes:
+block0:
+  brif v3, block1(), block2()
+block1:
+  return v1
+block2:
+  v6 = call @fact(v5)
+  return v7
+e-classes, as union trees over the values that were not deduplicated:
+e-class v0: 1 representation
+  v0 = block0 param at block0
+e-class v1: 1 representation
+  v1 = iconst.i64 1 at block0
+e-class v2: 1 representation
+  v2 = iconst.i64 2 at block0
+e-class v3: 1 representation
+  v3 = icmp.lt v0, v2 at block0
+e-class v5: 1 representation
+  v5 = isub.i64 v0, v1 at block0
+e-class v7: 1 representation
+  v7 = imul.i64 v0, v6 at block2
+rules fired: 0, union nodes: 0
+== stage_extract: function fact, cheapest representation per e-class ==
+e-class v0: [ v0 = block0 param cost 0 ]
+  best: v0, cost 0
+e-class v1: [ v1 = iconst.i64 1 cost 1 ]
+  best: v1, cost 1
+e-class v2: [ v2 = iconst.i64 2 cost 1 ]
+  best: v2, cost 1
+e-class v3: [ v3 = icmp.lt v0, v2 cost 5 ]
+  best: v3, cost 5
+e-class v5: [ v5 = isub.i64 v0, v1 cost 4 ]
+  best: v5, cost 4
+e-class v7: [ v7 = imul.i64 v0, v6 cost 10 ]
+  best: v7, cost 10
+== stage_elaborate: function fact, chosen nodes back in the layout ==
+  place v2 in block0, the latest block of its arguments
+  place v3 in block0, the latest block of its arguments
+  place v1 in block0, the latest block of its arguments
+  place v5 in block0, the latest block of its arguments
+  place v7 in block2, the latest block of its arguments
+dropped 0 unused pure values
+elaborated function:
+function %fact() -> i64 {
+block0(v0: i64):
+  v2 = iconst.i64 2
+  v3 = icmp.lt v0, v2
+  v1 = iconst.i64 1
+  v5 = isub.i64 v0, v1
+  brif v3, block1(), block2()
+block1:
+  return v1
+block2:
+  v6 = call @fact(v5)
+  v7 = imul.i64 v0, v6
+  return v7
+}
+== stage_egraph: function main ==
+blocks in dominator order, with their immediate dominator: block0
+loop depths: block0=0
+block0 (scope depth 0):
+  v0 = iconst.i64 5: new enode, available at block0
+  v2 = iconst.i64 0: new enode, available at block0
+layout after removing the pure nodes:
+block0:
+  v1 = call @fact(v0)
+  call @print_int(v1)
+  return v2
+e-classes, as union trees over the values that were not deduplicated:
+e-class v0: 1 representation
+  v0 = iconst.i64 5 at block0
+e-class v2: 1 representation
+  v2 = iconst.i64 0 at block0
+rules fired: 0, union nodes: 0
+== stage_extract: function main, cheapest representation per e-class ==
+e-class v0: [ v0 = iconst.i64 5 cost 1 ]
+  best: v0, cost 1
+e-class v2: [ v2 = iconst.i64 0 cost 1 ]
+  best: v2, cost 1
+== stage_elaborate: function main, chosen nodes back in the layout ==
+  place v0 in block0, the latest block of its arguments
+  place v2 in block0, the latest block of its arguments
+dropped 0 unused pure values
+elaborated function:
+function %main() -> i64 {
+block0:
+  v0 = iconst.i64 5
+  v1 = call @fact(v0)
+  call @print_int(v1)
+  v2 = iconst.i64 0
+  return v2
+}
+== stage_run: interpreting the elaborated function ==
