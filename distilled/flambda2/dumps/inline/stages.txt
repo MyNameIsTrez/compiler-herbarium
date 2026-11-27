@@ -1,0 +1,530 @@
+== stage_term: the program in CPS
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun inc (x : int, y : int) {k_inc : cont}:
+  let t : int = x + 1 in
+  apply_cont k_inc (t)
+
+fun pick (x : int) {k_pick_fn : cont}:
+  let c : bool = x == 1 in
+  switch c {
+    true ->
+      apply_cont k_pick_fn (20)
+    default ->
+      apply_cont k_pick_fn (2)
+  }
+
+fun a (u : int) {k_a : cont}:
+  apply @inc (u, 0) k_a
+
+fun b (v : int) {k_b_fn : cont}:
+  apply @a (v) k_b_fn
+
+fun c (w : int) {k_c_fn : cont}:
+  apply @b (w) k_c_fn
+
+fun main () {k_exit : cont}:
+  let dead : int = 6 * 7 in
+  let_cont k_inc1 (va : int) =
+    let_cont k_pick (v2 : int) =
+      let_cont k_b (vb : int) =
+        let_cont k_c (vc : int) =
+          let s1 : int = va + vb in
+          let s2 : int = s1 + vc in
+          apply @print_int (s2) k_exit
+        in
+        apply @c (1) k_c
+      in
+      apply @inc (v2, 1) k_b
+    in
+    apply @pick (4) k_pick
+  in
+  apply @inc (41, 0) k_inc1
+
+== stage_simplify: Simplify, to a fixpoint
+
+-- round 1, pass 1: propagate, fold, switch, dead lets and continuations
+  note: fold dead = 6 * 7 = 42
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun inc (x : int, y : int) {k_inc : cont}:
+  let t : int = x + 1 in
+  apply_cont k_inc (t)
+
+fun pick (x : int) {k_pick_fn : cont}:
+  let c : bool = x == 1 in
+  switch c {
+    true ->
+      apply_cont k_pick_fn (20)
+    default ->
+      apply_cont k_pick_fn (2)
+  }
+
+fun a (u : int) {k_a : cont}:
+  apply @inc (u, 0) k_a
+
+fun b (v : int) {k_b_fn : cont}:
+  apply @a (v) k_b_fn
+
+fun c (w : int) {k_c_fn : cont}:
+  apply @b (w) k_c_fn
+
+fun main () {k_exit : cont}:
+  let_cont k_inc1 (va : int) =
+    let_cont k_pick (v2 : int) =
+      let_cont k_b (vb : int) =
+        let_cont k_c (vc : int) =
+          let s1 : int = va + vb in
+          let s2 : int = s1 + vc in
+          apply @print_int (s2) k_exit
+        in
+        apply @c (1) k_c
+      in
+      apply @inc (v2, 1) k_b
+    in
+    apply @pick (4) k_pick
+  in
+  apply @inc (41, 0) k_inc1
+
+-- round 1, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+  note: specialise c, its arguments are constant, then inline it (size 1)
+  note: specialise b, its arguments are constant, then inline it (size 1)
+  note: apply a: inlining depth 2 reached the limit of 2, keep the call
+  note: inline inc (size 2)
+  note: specialise pick, its arguments are constant, then inline it (size 4)
+  note: specialise inc, its arguments are constant, then inline it (size 2)
+  note: inline inc (size 2)
+  note: inline a (size 5)
+  note: apply b: size 7 > 6, keep the call
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun inc (x : int, y : int) {k_inc : cont}:
+  let t : int = x + 1 in
+  apply_cont k_inc (t)
+
+fun pick (x : int) {k_pick_fn : cont}:
+  let c : bool = x == 1 in
+  switch c {
+    true ->
+      apply_cont k_pick_fn (20)
+    default ->
+      apply_cont k_pick_fn (2)
+  }
+
+fun a (u : int) {k_a : cont}:
+  let x : int = u in
+  let y : int = 0 in
+  let k_inc : cont = k_a in
+  let t : int = x + 1 in
+  apply_cont k_a (t)
+
+fun b (v : int) {k_b_fn : cont}:
+  let u : int = v in
+  let k_a : cont = k_b_fn in
+  let x : int = u in
+  let y : int = 0 in
+  let k_inc : cont = k_a in
+  let t : int = x + 1 in
+  apply_cont k_b_fn (t)
+
+fun c (w : int) {k_c_fn : cont}:
+  apply @b (w) k_c_fn
+
+fun main () {k_exit : cont}:
+  let_cont k_inc1 (va : int) =
+    let_cont k_pick (v2 : int) =
+      let_cont k_b (vb : int) =
+        let_cont k_c (vc : int) =
+          let s1 : int = va + vb in
+          let s2 : int = s1 + vc in
+          apply @print_int (s2) k_exit
+        in
+        let w : int = 1 in
+        let k_c_fn : cont = k_c in
+        let v : int = 1 in
+        let k_b_fn : cont = k_c in
+        apply @a (1) k_c
+      in
+      let x : int = v2 in
+      let y : int = 1 in
+      let k_inc : cont = k_b in
+      let t : int = x + 1 in
+      apply_cont k_b (t)
+    in
+    let x : int = 4 in
+    let k_pick_fn : cont = k_pick in
+    let c : bool = x == 1 in
+    switch c {
+      true ->
+        apply_cont k_pick (20)
+      default ->
+        apply_cont k_pick (2)
+    }
+  in
+  let x : int = 41 in
+  let y : int = 0 in
+  let k_inc : cont = k_inc1 in
+  let t : int = x + 1 in
+  apply_cont k_inc1 (t)
+
+
+-- round 2, pass 1: propagate, fold, switch, dead lets and continuations
+  note: alias x := u
+  note: alias y := 0
+  note: alias k_inc := k_a
+  note: alias u := v
+  note: alias k_a := k_b_fn
+  note: alias x := v
+  note: alias y := 0
+  note: alias k_inc := k_b_fn
+  note: alias w := 1
+  note: alias k_c_fn := k_c
+  note: alias v := 1
+  note: alias k_b_fn := k_c
+  note: alias x := v2
+  note: alias y := 1
+  note: alias k_inc := k_b
+  note: alias x := 4
+  note: alias k_pick_fn := k_pick
+  note: fold c = 4 == 1 = false
+  note: switch on c = false: keep the default
+  note: alias x := 41
+  note: alias y := 0
+  note: alias k_inc := k_inc1
+  note: fold t = 41 + 1 = 42
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun inc (x : int, y : int) {k_inc : cont}:
+  let t : int = x + 1 in
+  apply_cont k_inc (t)
+
+fun pick (x : int) {k_pick_fn : cont}:
+  let c : bool = x == 1 in
+  switch c {
+    true ->
+      apply_cont k_pick_fn (20)
+    default ->
+      apply_cont k_pick_fn (2)
+  }
+
+fun a (u : int) {k_a : cont}:
+  let t : int = u + 1 in
+  apply_cont k_a (t)
+
+fun b (v : int) {k_b_fn : cont}:
+  let t : int = v + 1 in
+  apply_cont k_b_fn (t)
+
+fun c (w : int) {k_c_fn : cont}:
+  apply @b (w) k_c_fn
+
+fun main () {k_exit : cont}:
+  let_cont k_inc1 (va : int) =
+    let_cont k_pick (v2 : int) =
+      let_cont k_b (vb : int) =
+        let_cont k_c (vc : int) =
+          let s1 : int = va + vb in
+          let s2 : int = s1 + vc in
+          apply @print_int (s2) k_exit
+        in
+        apply @a (1) k_c
+      in
+      let t : int = v2 + 1 in
+      apply_cont k_b (t)
+    in
+    apply_cont k_pick (2)
+  in
+  apply_cont k_inc1 (42)
+
+-- round 2, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+  note: specialise a, its arguments are constant, then inline it (size 2)
+  note: inline continuation k_b at its one use
+  note: drop let_cont k_b, its one use was inlined
+  note: inline continuation k_pick at its one use
+  note: drop let_cont k_pick, its one use was inlined
+  note: inline continuation k_inc1 at its one use
+  note: drop let_cont k_inc1, its one use was inlined
+  note: inline b (size 2)
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun inc (x : int, y : int) {k_inc : cont}:
+  let t : int = x + 1 in
+  apply_cont k_inc (t)
+
+fun pick (x : int) {k_pick_fn : cont}:
+  let c : bool = x == 1 in
+  switch c {
+    true ->
+      apply_cont k_pick_fn (20)
+    default ->
+      apply_cont k_pick_fn (2)
+  }
+
+fun a (u : int) {k_a : cont}:
+  let t : int = u + 1 in
+  apply_cont k_a (t)
+
+fun b (v : int) {k_b_fn : cont}:
+  let t : int = v + 1 in
+  apply_cont k_b_fn (t)
+
+fun c (w : int) {k_c_fn : cont}:
+  let v : int = w in
+  let k_b_fn : cont = k_c_fn in
+  let t : int = v + 1 in
+  apply_cont k_c_fn (t)
+
+fun main () {k_exit : cont}:
+  let va : int = 42 in
+  let v2 : int = 2 in
+  let t : int = v2 + 1 in
+  let vb : int = t in
+  let_cont k_c (vc : int) =
+    let s1 : int = va + vb in
+    let s2 : int = s1 + vc in
+    apply @print_int (s2) k_exit
+  in
+  let u : int = 1 in
+  let k_a : cont = k_c in
+  let t : int = u + 1 in
+  apply_cont k_c (t)
+
+
+-- round 3, pass 1: propagate, fold, switch, dead lets and continuations
+  note: alias v := w
+  note: alias k_b_fn := k_c_fn
+  note: alias va := 42
+  note: alias v2 := 2
+  note: fold t = 2 + 1 = 3
+  note: alias vb := 3
+  note: fold s1 = 42 + 3 = 45
+  note: alias u := 1
+  note: alias k_a := k_c
+  note: fold t = 1 + 1 = 2
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun inc (x : int, y : int) {k_inc : cont}:
+  let t : int = x + 1 in
+  apply_cont k_inc (t)
+
+fun pick (x : int) {k_pick_fn : cont}:
+  let c : bool = x == 1 in
+  switch c {
+    true ->
+      apply_cont k_pick_fn (20)
+    default ->
+      apply_cont k_pick_fn (2)
+  }
+
+fun a (u : int) {k_a : cont}:
+  let t : int = u + 1 in
+  apply_cont k_a (t)
+
+fun b (v : int) {k_b_fn : cont}:
+  let t : int = v + 1 in
+  apply_cont k_b_fn (t)
+
+fun c (w : int) {k_c_fn : cont}:
+  let t : int = w + 1 in
+  apply_cont k_c_fn (t)
+
+fun main () {k_exit : cont}:
+  let_cont k_c (vc : int) =
+    let s2 : int = 45 + vc in
+    apply @print_int (s2) k_exit
+  in
+  apply_cont k_c (2)
+
+-- round 3, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+  note: inline continuation k_c at its one use
+  note: drop let_cont k_c, its one use was inlined
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun inc (x : int, y : int) {k_inc : cont}:
+  let t : int = x + 1 in
+  apply_cont k_inc (t)
+
+fun pick (x : int) {k_pick_fn : cont}:
+  let c : bool = x == 1 in
+  switch c {
+    true ->
+      apply_cont k_pick_fn (20)
+    default ->
+      apply_cont k_pick_fn (2)
+  }
+
+fun a (u : int) {k_a : cont}:
+  let t : int = u + 1 in
+  apply_cont k_a (t)
+
+fun b (v : int) {k_b_fn : cont}:
+  let t : int = v + 1 in
+  apply_cont k_b_fn (t)
+
+fun c (w : int) {k_c_fn : cont}:
+  let t : int = w + 1 in
+  apply_cont k_c_fn (t)
+
+fun main () {k_exit : cont}:
+  let vc : int = 2 in
+  let s2 : int = 45 + vc in
+  apply @print_int (s2) k_exit
+
+
+-- round 4, pass 1: propagate, fold, switch, dead lets and continuations
+  note: alias vc := 2
+  note: fold s2 = 45 + 2 = 47
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun inc (x : int, y : int) {k_inc : cont}:
+  let t : int = x + 1 in
+  apply_cont k_inc (t)
+
+fun pick (x : int) {k_pick_fn : cont}:
+  let c : bool = x == 1 in
+  switch c {
+    true ->
+      apply_cont k_pick_fn (20)
+    default ->
+      apply_cont k_pick_fn (2)
+  }
+
+fun a (u : int) {k_a : cont}:
+  let t : int = u + 1 in
+  apply_cont k_a (t)
+
+fun b (v : int) {k_b_fn : cont}:
+  let t : int = v + 1 in
+  apply_cont k_b_fn (t)
+
+fun c (w : int) {k_c_fn : cont}:
+  let t : int = w + 1 in
+  apply_cont k_c_fn (t)
+
+fun main () {k_exit : cont}:
+  apply @print_int (47) k_exit
+
+-- round 4, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun inc (x : int, y : int) {k_inc : cont}:
+  let t : int = x + 1 in
+  apply_cont k_inc (t)
+
+fun pick (x : int) {k_pick_fn : cont}:
+  let c : bool = x == 1 in
+  switch c {
+    true ->
+      apply_cont k_pick_fn (20)
+    default ->
+      apply_cont k_pick_fn (2)
+  }
+
+fun a (u : int) {k_a : cont}:
+  let t : int = u + 1 in
+  apply_cont k_a (t)
+
+fun b (v : int) {k_b_fn : cont}:
+  let t : int = v + 1 in
+  apply_cont k_b_fn (t)
+
+fun c (w : int) {k_c_fn : cont}:
+  let t : int = w + 1 in
+  apply_cont k_c_fn (t)
+
+fun main () {k_exit : cont}:
+  apply @print_int (47) k_exit
+
+
+-- round 5, pass 1: propagate, fold, switch, dead lets and continuations
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun inc (x : int, y : int) {k_inc : cont}:
+  let t : int = x + 1 in
+  apply_cont k_inc (t)
+
+fun pick (x : int) {k_pick_fn : cont}:
+  let c : bool = x == 1 in
+  switch c {
+    true ->
+      apply_cont k_pick_fn (20)
+    default ->
+      apply_cont k_pick_fn (2)
+  }
+
+fun a (u : int) {k_a : cont}:
+  let t : int = u + 1 in
+  apply_cont k_a (t)
+
+fun b (v : int) {k_b_fn : cont}:
+  let t : int = v + 1 in
+  apply_cont k_b_fn (t)
+
+fun c (w : int) {k_c_fn : cont}:
+  let t : int = w + 1 in
+  apply_cont k_c_fn (t)
+
+fun main () {k_exit : cont}:
+  apply @print_int (47) k_exit
+
+-- round 5, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun inc (x : int, y : int) {k_inc : cont}:
+  let t : int = x + 1 in
+  apply_cont k_inc (t)
+
+fun pick (x : int) {k_pick_fn : cont}:
+  let c : bool = x == 1 in
+  switch c {
+    true ->
+      apply_cont k_pick_fn (20)
+    default ->
+      apply_cont k_pick_fn (2)
+  }
+
+fun a (u : int) {k_a : cont}:
+  let t : int = u + 1 in
+  apply_cont k_a (t)
+
+fun b (v : int) {k_b_fn : cont}:
+  let t : int = v + 1 in
+  apply_cont k_b_fn (t)
+
+fun c (w : int) {k_c_fn : cont}:
+  let t : int = w + 1 in
+  apply_cont k_c_fn (t)
+
+fun main () {k_exit : cont}:
+  apply @print_int (47) k_exit
+
+-- fixpoint after 5 round(s)
+== stage_run: interpret the simplified program
+  call print_int (47)

@@ -1,0 +1,30 @@
+== stage_term: the program in CPS
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  apply @print_str ("Hello, world!") k_exit
+
+== stage_simplify: Simplify, to a fixpoint
+
+-- round 1, pass 1: propagate, fold, switch, dead lets and continuations
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  apply @print_str ("Hello, world!") k_exit
+
+-- round 1, pass 2: inline, specialise, continuation cleanup
+  note: apply print_str: no Flambda code, keep the call
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  apply @print_str ("Hello, world!") k_exit
+
+-- fixpoint after 1 round(s)
+== stage_run: interpret the simplified program
+  call print_str ("Hello, world!")

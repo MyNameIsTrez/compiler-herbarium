@@ -1,0 +1,296 @@
+== stage_term: the program in CPS
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun double (dn : int, dacc : int) {k_dret : cont}:
+  let dc : bool = dn == 0 in
+  switch dc {
+    true ->
+      apply_cont k_dret (dacc)
+    default ->
+      let dm : int = dn - 1 in
+      let dacc2 : int = dacc + 2 in
+      apply @double (dm, dacc2) k_dret
+  }
+
+fun find (n : int) {k_ret : cont}:
+  let unused : int = n * 3 in
+  let scale : int = 2 in
+  let_cont k_join (tag : int, v : int) =
+    apply_cont k_ret (v)
+  in
+  let_cont k_hit () =
+    apply_cont k_join (1, 100)
+  in
+  let_cont k_miss () =
+    let_cont k_double (m : int) =
+      let hit : bool = n == scale in
+      switch hit {
+        false ->
+          apply_cont k_join (0, m)
+        default ->
+          let b : int = m + scale in
+          apply_cont k_join (0, b)
+      }
+    in
+    apply @double (n, 0) k_double
+  in
+  switch n {
+    3 ->
+      let ignored : int = n * 10 in
+      apply_cont k_hit ()
+    default ->
+      apply_cont k_miss ()
+  }
+
+fun main () {k_exit : cont}:
+  let_cont k_f1 (r1 : int) =
+    let_cont k_f2 (r2 : int) =
+      let sum : int = r1 + r2 in
+      apply @print_int (sum) k_exit
+    in
+    apply @find (4) k_f2
+  in
+  apply @find (3) k_f1
+
+== stage_simplify: Simplify, to a fixpoint
+
+-- round 1, pass 1: propagate, fold, switch, dead lets and continuations
+  note: propagate scale = 2 into its uses
+  note: drop let ignored, nothing reads it
+  note: drop let unused, nothing reads it
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun double (dn : int, dacc : int) {k_dret : cont}:
+  let dc : bool = dn == 0 in
+  switch dc {
+    true ->
+      apply_cont k_dret (dacc)
+    default ->
+      let dm : int = dn - 1 in
+      let dacc2 : int = dacc + 2 in
+      apply @double (dm, dacc2) k_dret
+  }
+
+fun find (n : int) {k_ret : cont}:
+  let_cont k_join (tag : int, v : int) =
+    apply_cont k_ret (v)
+  in
+  let_cont k_hit () =
+    apply_cont k_join (1, 100)
+  in
+  let_cont k_miss () =
+    let_cont k_double (m : int) =
+      let hit : bool = n == 2 in
+      switch hit {
+        false ->
+          apply_cont k_join (0, m)
+        default ->
+          let b : int = m + 2 in
+          apply_cont k_join (0, b)
+      }
+    in
+    apply @double (n, 0) k_double
+  in
+  switch n {
+    3 ->
+      apply_cont k_hit ()
+    default ->
+      apply_cont k_miss ()
+  }
+
+fun main () {k_exit : cont}:
+  let_cont k_f1 (r1 : int) =
+    let_cont k_f2 (r2 : int) =
+      let sum : int = r1 + r2 in
+      apply @print_int (sum) k_exit
+    in
+    apply @find (4) k_f2
+  in
+  apply @find (3) k_f1
+
+-- round 1, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+  note: apply find: size 15 > 6, keep the call
+  note: apply find: size 15 > 6, keep the call
+  note: apply double: recursive, keep the call
+  note: apply double: recursive, keep the call
+  note: inline continuation k_hit at its one use
+  note: inline continuation k_miss at its one use
+  note: drop let_cont k_miss, its one use was inlined
+  note: drop let_cont k_hit, its one use was inlined
+  note: keep continuation k_join, 3 uses
+  note: drop parameter tag of k_join, the handler never reads it
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun double (dn : int, dacc : int) {k_dret : cont}:
+  let dc : bool = dn == 0 in
+  switch dc {
+    true ->
+      apply_cont k_dret (dacc)
+    default ->
+      let dm : int = dn - 1 in
+      let dacc2 : int = dacc + 2 in
+      apply @double (dm, dacc2) k_dret
+  }
+
+fun find (n : int) {k_ret : cont}:
+  let_cont k_join (v : int) =
+    apply_cont k_ret (v)
+  in
+  switch n {
+    3 ->
+      apply_cont k_join (100)
+    default ->
+      let_cont k_double (m : int) =
+        let hit : bool = n == 2 in
+        switch hit {
+          false ->
+            apply_cont k_join (m)
+          default ->
+            let b : int = m + 2 in
+            apply_cont k_join (b)
+        }
+      in
+      apply @double (n, 0) k_double
+  }
+
+fun main () {k_exit : cont}:
+  let_cont k_f1 (r1 : int) =
+    let_cont k_f2 (r2 : int) =
+      let sum : int = r1 + r2 in
+      apply @print_int (sum) k_exit
+    in
+    apply @find (4) k_f2
+  in
+  apply @find (3) k_f1
+
+
+-- round 2, pass 1: propagate, fold, switch, dead lets and continuations
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun double (dn : int, dacc : int) {k_dret : cont}:
+  let dc : bool = dn == 0 in
+  switch dc {
+    true ->
+      apply_cont k_dret (dacc)
+    default ->
+      let dm : int = dn - 1 in
+      let dacc2 : int = dacc + 2 in
+      apply @double (dm, dacc2) k_dret
+  }
+
+fun find (n : int) {k_ret : cont}:
+  let_cont k_join (v : int) =
+    apply_cont k_ret (v)
+  in
+  switch n {
+    3 ->
+      apply_cont k_join (100)
+    default ->
+      let_cont k_double (m : int) =
+        let hit : bool = n == 2 in
+        switch hit {
+          false ->
+            apply_cont k_join (m)
+          default ->
+            let b : int = m + 2 in
+            apply_cont k_join (b)
+        }
+      in
+      apply @double (n, 0) k_double
+  }
+
+fun main () {k_exit : cont}:
+  let_cont k_f1 (r1 : int) =
+    let_cont k_f2 (r2 : int) =
+      let sum : int = r1 + r2 in
+      apply @print_int (sum) k_exit
+    in
+    apply @find (4) k_f2
+  in
+  apply @find (3) k_f1
+
+-- round 2, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+  note: apply find: size 11 > 6, keep the call
+  note: apply find: size 11 > 6, keep the call
+  note: apply double: recursive, keep the call
+  note: apply double: recursive, keep the call
+  note: keep continuation k_join, 3 uses
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun double (dn : int, dacc : int) {k_dret : cont}:
+  let dc : bool = dn == 0 in
+  switch dc {
+    true ->
+      apply_cont k_dret (dacc)
+    default ->
+      let dm : int = dn - 1 in
+      let dacc2 : int = dacc + 2 in
+      apply @double (dm, dacc2) k_dret
+  }
+
+fun find (n : int) {k_ret : cont}:
+  let_cont k_join (v : int) =
+    apply_cont k_ret (v)
+  in
+  switch n {
+    3 ->
+      apply_cont k_join (100)
+    default ->
+      let_cont k_double (m : int) =
+        let hit : bool = n == 2 in
+        switch hit {
+          false ->
+            apply_cont k_join (m)
+          default ->
+            let b : int = m + 2 in
+            apply_cont k_join (b)
+        }
+      in
+      apply @double (n, 0) k_double
+  }
+
+fun main () {k_exit : cont}:
+  let_cont k_f1 (r1 : int) =
+    let_cont k_f2 (r2 : int) =
+      let sum : int = r1 + r2 in
+      apply @print_int (sum) k_exit
+    in
+    apply @find (4) k_f2
+  in
+  apply @find (3) k_f1
+
+-- fixpoint after 2 round(s)
+== stage_run: interpret the simplified program
+  call find (3)
+  switch n = 3, take arm
+  jump k_join (100)
+  jump k_ret (100)
+  call find (4)
+  switch n = 4, take default
+  call double (4, 0)
+  switch dc = false, take default
+  call double (3, 2)
+  switch dc = false, take default
+  call double (2, 4)
+  switch dc = false, take default
+  call double (1, 6)
+  switch dc = false, take default
+  call double (0, 8)
+  switch dc = true, take arm
+  jump k_dret (8)
+  switch hit = false, take arm
+  jump k_join (8)
+  jump k_ret (8)
+  call print_int (108)
