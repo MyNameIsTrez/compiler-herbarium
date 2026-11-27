@@ -1,0 +1,72 @@
+== stage_term: the program in CPS
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  let a : int = 3 in
+  let b : int = 5 in
+  let c : bool = a < b in
+  let_cont k_then () =
+    apply @print_int (b) k_exit
+  in
+  let_cont k_else () =
+    apply @print_int (a) k_exit
+  in
+  switch c {
+    true ->
+      apply_cont k_then ()
+    default ->
+      apply_cont k_else ()
+  }
+
+== stage_simplify: Simplify, to a fixpoint
+
+-- round 1, pass 1: propagate, fold, switch, dead lets and continuations
+  note: propagate a = 3 into its uses
+  note: propagate b = 5 into its uses
+  note: fold c = 3 < 5 = true
+  note: switch on c = true: keep that arm
+  note: drop continuation k_else, the body never jumps to it
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  let_cont k_then () =
+    apply @print_int (5) k_exit
+  in
+  apply_cont k_then ()
+
+-- round 1, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+  note: inline continuation k_then at its one use
+  note: drop let_cont k_then, its one use was inlined
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  apply @print_int (5) k_exit
+
+
+-- round 2, pass 1: propagate, fold, switch, dead lets and continuations
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  apply @print_int (5) k_exit
+
+-- round 2, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  apply @print_int (5) k_exit
+
+-- fixpoint after 2 round(s)
+== stage_run: interpret the simplified program
+  call print_int (5)

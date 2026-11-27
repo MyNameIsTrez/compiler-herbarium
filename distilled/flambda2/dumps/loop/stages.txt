@@ -1,0 +1,143 @@
+== stage_term: the program in CPS
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  let_cont k_loop (i : int, sum : int) =
+    let_cont k_done () =
+      apply @print_int (sum) k_exit
+    in
+    let_cont k_body () =
+      let i2 : int = i + 1 in
+      let s2 : int = sum + i in
+      apply_cont k_loop (i2, s2)
+    in
+    let c : bool = i < 11 in
+    switch c {
+      true ->
+        apply_cont k_body ()
+      default ->
+        apply_cont k_done ()
+    }
+  in
+  apply_cont k_loop (1, 0)
+
+== stage_simplify: Simplify, to a fixpoint
+
+-- round 1, pass 1: propagate, fold, switch, dead lets and continuations
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  let_cont k_loop (i : int, sum : int) =
+    let_cont k_done () =
+      apply @print_int (sum) k_exit
+    in
+    let_cont k_body () =
+      let i2 : int = i + 1 in
+      let s2 : int = sum + i in
+      apply_cont k_loop (i2, s2)
+    in
+    let c : bool = i < 11 in
+    switch c {
+      true ->
+        apply_cont k_body ()
+      default ->
+        apply_cont k_done ()
+    }
+  in
+  apply_cont k_loop (1, 0)
+
+-- round 1, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+  note: inline continuation k_body at its one use
+  note: inline continuation k_done at its one use
+  note: drop let_cont k_body, its one use was inlined
+  note: drop let_cont k_done, its one use was inlined
+  note: keep recursive continuation k_loop, its jumps to itself forbid inlining
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  let_cont k_loop (i : int, sum : int) =
+    let c : bool = i < 11 in
+    switch c {
+      true ->
+        let i2 : int = i + 1 in
+        let s2 : int = sum + i in
+        apply_cont k_loop (i2, s2)
+      default ->
+        apply @print_int (sum) k_exit
+    }
+  in
+  apply_cont k_loop (1, 0)
+
+
+-- round 2, pass 1: propagate, fold, switch, dead lets and continuations
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  let_cont k_loop (i : int, sum : int) =
+    let c : bool = i < 11 in
+    switch c {
+      true ->
+        let i2 : int = i + 1 in
+        let s2 : int = sum + i in
+        apply_cont k_loop (i2, s2)
+      default ->
+        apply @print_int (sum) k_exit
+    }
+  in
+  apply_cont k_loop (1, 0)
+
+-- round 2, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+  note: keep recursive continuation k_loop, its jumps to itself forbid inlining
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun main () {k_exit : cont}:
+  let_cont k_loop (i : int, sum : int) =
+    let c : bool = i < 11 in
+    switch c {
+      true ->
+        let i2 : int = i + 1 in
+        let s2 : int = sum + i in
+        apply_cont k_loop (i2, s2)
+      default ->
+        apply @print_int (sum) k_exit
+    }
+  in
+  apply_cont k_loop (1, 0)
+
+-- fixpoint after 2 round(s)
+== stage_run: interpret the simplified program
+  jump k_loop (1, 0)
+  switch c = true, take arm
+  jump k_loop (2, 1)
+  switch c = true, take arm
+  jump k_loop (3, 3)
+  switch c = true, take arm
+  jump k_loop (4, 6)
+  switch c = true, take arm
+  jump k_loop (5, 10)
+  switch c = true, take arm
+  jump k_loop (6, 15)
+  switch c = true, take arm
+  jump k_loop (7, 21)
+  switch c = true, take arm
+  jump k_loop (8, 28)
+  switch c = true, take arm
+  jump k_loop (9, 36)
+  switch c = true, take arm
+  jump k_loop (10, 45)
+  switch c = true, take arm
+  jump k_loop (11, 55)
+  switch c = false, take default
+  call print_int (55)

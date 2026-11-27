@@ -1,0 +1,168 @@
+== stage_term: the program in CPS
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun fact (n : int) {k_ret : cont}:
+  let c : bool = n < 2 in
+  let_cont k_base () =
+    apply_cont k_ret (1)
+  in
+  let_cont k_rec () =
+    let m : int = n - 1 in
+    let_cont k_mul (r : int) =
+      let p : int = n * r in
+      apply_cont k_ret (p)
+    in
+    apply @fact (m) k_mul
+  in
+  switch c {
+    true ->
+      apply_cont k_base ()
+    default ->
+      apply_cont k_rec ()
+  }
+
+fun main () {k_exit : cont}:
+  let_cont k_print (r : int) =
+    apply @print_int (r) k_exit
+  in
+  apply @fact (5) k_print
+
+== stage_simplify: Simplify, to a fixpoint
+
+-- round 1, pass 1: propagate, fold, switch, dead lets and continuations
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun fact (n : int) {k_ret : cont}:
+  let c : bool = n < 2 in
+  let_cont k_base () =
+    apply_cont k_ret (1)
+  in
+  let_cont k_rec () =
+    let m : int = n - 1 in
+    let_cont k_mul (r : int) =
+      let p : int = n * r in
+      apply_cont k_ret (p)
+    in
+    apply @fact (m) k_mul
+  in
+  switch c {
+    true ->
+      apply_cont k_base ()
+    default ->
+      apply_cont k_rec ()
+  }
+
+fun main () {k_exit : cont}:
+  let_cont k_print (r : int) =
+    apply @print_int (r) k_exit
+  in
+  apply @fact (5) k_print
+
+-- round 1, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+  note: apply fact: recursive, keep the call
+  note: apply fact: recursive, keep the call
+  note: inline continuation k_base at its one use
+  note: inline continuation k_rec at its one use
+  note: drop let_cont k_rec, its one use was inlined
+  note: drop let_cont k_base, its one use was inlined
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun fact (n : int) {k_ret : cont}:
+  let c : bool = n < 2 in
+  switch c {
+    true ->
+      apply_cont k_ret (1)
+    default ->
+      let m : int = n - 1 in
+      let_cont k_mul (r : int) =
+        let p : int = n * r in
+        apply_cont k_ret (p)
+      in
+      apply @fact (m) k_mul
+  }
+
+fun main () {k_exit : cont}:
+  let_cont k_print (r : int) =
+    apply @print_int (r) k_exit
+  in
+  apply @fact (5) k_print
+
+
+-- round 2, pass 1: propagate, fold, switch, dead lets and continuations
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun fact (n : int) {k_ret : cont}:
+  let c : bool = n < 2 in
+  switch c {
+    true ->
+      apply_cont k_ret (1)
+    default ->
+      let m : int = n - 1 in
+      let_cont k_mul (r : int) =
+        let p : int = n * r in
+        apply_cont k_ret (p)
+      in
+      apply @fact (m) k_mul
+  }
+
+fun main () {k_exit : cont}:
+  let_cont k_print (r : int) =
+    apply @print_int (r) k_exit
+  in
+  apply @fact (5) k_print
+
+-- round 2, pass 2: inline, specialise, continuation cleanup
+  note: apply print_int: no Flambda code, keep the call
+  note: apply fact: recursive, keep the call
+  note: apply fact: recursive, keep the call
+external fun print_int (x : int) {k_ret : cont}
+
+external fun print_str (s : str) {k_ret : cont}
+
+fun fact (n : int) {k_ret : cont}:
+  let c : bool = n < 2 in
+  switch c {
+    true ->
+      apply_cont k_ret (1)
+    default ->
+      let m : int = n - 1 in
+      let_cont k_mul (r : int) =
+        let p : int = n * r in
+        apply_cont k_ret (p)
+      in
+      apply @fact (m) k_mul
+  }
+
+fun main () {k_exit : cont}:
+  let_cont k_print (r : int) =
+    apply @print_int (r) k_exit
+  in
+  apply @fact (5) k_print
+
+-- fixpoint after 2 round(s)
+== stage_run: interpret the simplified program
+  call fact (5)
+  switch c = false, take default
+  call fact (4)
+  switch c = false, take default
+  call fact (3)
+  switch c = false, take default
+  call fact (2)
+  switch c = false, take default
+  call fact (1)
+  switch c = true, take arm
+  jump k_ret (1)
+  jump k_ret (2)
+  jump k_ret (6)
+  jump k_ret (24)
+  jump k_ret (120)
+  call print_int (120)
