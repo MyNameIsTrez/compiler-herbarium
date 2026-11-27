@@ -1,0 +1,144 @@
+stage 1: program (branch)
+  (datatype Expr
+    (Num i64 :cost 1)
+    (Str String :cost 1)
+    (Var String :cost 1)
+    (Add Expr Expr :cost 2)
+    (Sub Expr Expr :cost 2)
+    (Mul Expr Expr :cost 3)
+  )
+  (function val (Expr) i64 :merge (min old new))
+  (rule num-val
+    ((= e (Num k)))
+    ((set (val e) k)))
+  (rule fold-add
+    ((= e (Add a b)) (= p (val a)) (= q (val b)))
+    ((union e (Num (+ p q)))))
+  (rule fold-sub
+    ((= e (Sub a b)) (= p (val a)) (= q (val b)))
+    ((union e (Num (- p q)))))
+  (rule fold-mul
+    ((= e (Mul a b)) (= p (val a)) (= q (val b)))
+    ((union e (Num (* p q)))))
+  (run-schedule (saturate (run)))
+  (extract (Sub (Add (Num 2) (Num 8)) (Mul (Num 1) (Num 5))))
+stage 2: compile
+  building the initial e-graph
+      insert Num(2) -> e0
+      insert Num(8) -> e1
+      insert Add(e0, e1) -> e2
+      insert Num(1) -> e3
+      insert Num(5) -> e4
+      insert Mul(e3, e4) -> e5
+      insert Sub(e2, e5) -> e6
+  rule num-val
+    atoms: Num(k) -> e
+    plan: scan Num(k) -> e
+    delta variants: 1
+  rule fold-add
+    atoms: Add(a, b) -> e (val a) -> p (val b) -> q
+    plan: scan Add(a, b) -> e probe (val a) -> p probe (val b) -> q
+    delta variants: 3
+  rule fold-sub
+    atoms: Sub(a, b) -> e (val a) -> p (val b) -> q
+    plan: scan Sub(a, b) -> e probe (val a) -> p probe (val b) -> q
+    delta variants: 3
+  rule fold-mul
+    atoms: Mul(a, b) -> e (val a) -> p (val b) -> q
+    plan: scan Mul(a, b) -> e probe (val a) -> p probe (val b) -> q
+    delta variants: 3
+  initial e-nodes
+    Num(2) -> e0
+    Num(8) -> e1
+    Num(1) -> e3
+    Num(5) -> e4
+    Add(e0, e1) -> e2
+    Sub(e2, e5) -> e6
+    Mul(e3, e4) -> e5
+stage 3: saturate
+  round 1
+    num-val [delta Num(k)]: 4 match(es)
+      {e=e0, k=2}
+      set val(e0): bot join 2 = 2
+      {e=e1, k=8}
+      set val(e1): bot join 8 = 8
+      {e=e3, k=1}
+      set val(e3): bot join 1 = 1
+      {e=e4, k=5}
+      set val(e4): bot join 5 = 5
+    fold-add [delta Add(a, b)]: 1 match(es)
+      {e=e2, a=e0, b=e1, p=2, q=8}
+      insert Num(10) -> e7
+      merge val(e2): bot join bot = bot
+      union e7 = e2
+    fold-mul [delta Mul(a, b)]: 1 match(es)
+      {e=e5, a=e3, b=e4, p=1, q=5}
+      merge val(e4): 5 join bot = 5
+      union e5 = e4
+    rebuild
+    canonicalized 3 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(10) -> e2
+      Sub(e2, e4) -> e6
+      Mul(e3, e4) -> e4
+  round 2
+    num-val [delta Num(k)]: 1 match(es)
+      {e=e2, k=10}
+      set val(e2): bot join 10 = 10
+    fold-add [delta (val a)]: 1 match(es)
+      {e=e2, a=e0, b=e1, p=2, q=8}
+      union e2 = e2 (already equal)
+    fold-add [delta (val b)]: 1 match(es)
+      {e=e2, a=e0, b=e1, p=2, q=8}
+      union e2 = e2 (already equal)
+    fold-sub [delta Sub(a, b)]: 1 match(es)
+      {e=e6, a=e2, b=e4, p=10, q=5}
+      merge val(e4): 5 join bot = 5
+      union e6 = e4
+    fold-sub [delta (val b)]: 1 match(es)
+      {e=e6, a=e2, b=e4, p=10, q=5}
+      union e4 = e4 (already equal)
+    fold-mul [delta Mul(a, b)]: 1 match(es)
+      {e=e4, a=e3, b=e4, p=1, q=5}
+      union e4 = e4 (already equal)
+    fold-mul [delta (val a)]: 1 match(es)
+      {e=e4, a=e3, b=e4, p=1, q=5}
+      union e4 = e4 (already equal)
+    fold-mul [delta (val b)]: 1 match(es)
+      {e=e4, a=e3, b=e4, p=1, q=5}
+      union e4 = e4 (already equal)
+    rebuild
+    canonicalized 1 row(s), removed 0 duplicate(s)
+    new facts:
+      Sub(e2, e4) -> e4
+  round 3
+    fold-sub [delta Sub(a, b)]: 1 match(es)
+      {e=e4, a=e2, b=e4, p=10, q=5}
+      union e4 = e4 (already equal)
+    fold-sub [delta (val a)]: 1 match(es)
+      {e=e4, a=e2, b=e4, p=10, q=5}
+      union e4 = e4 (already equal)
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+    fixpoint
+  schedule: 3 iteration(s)
+  values:
+    e0: 2
+    e1: 8
+    e2: 10
+    e3: 1
+    e4: 5
+stage 4: extract
+  cost model: Num 1 Str 1 Var 1 Add 2 Sub 2 Mul 3
+  e0: cost 1
+  e1: cost 1
+  e2: cost 1
+  e3: cost 1
+    skip Sub(e2, e4) in e4: child e4 is on the extraction stack
+    skip Mul(e3, e4) in e4: child e4 is on the extraction stack
+  e4: cost 1
+  root e4: (Num 5) cost 1
+stage 5: run
+  term: (Num 5)
