@@ -97,6 +97,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="594" y="337">virgil</text>
 <circle class="pl" cx="582" cy="347" r="6"/>
 <text class="n p" x="594" y="351">MLIR</text>
+<circle class="pl" cx="582" cy="361" r="6"/>
+<text class="n p" x="594" y="365">cir</text>
 <circle class="dn" cx="582" cy="375" r="6"/>
 <text class="n" x="594" y="379">go-ssa</text>
 <circle class="dn" cx="722" cy="291" r="6"/>

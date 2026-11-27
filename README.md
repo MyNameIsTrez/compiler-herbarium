@@ -13,7 +13,7 @@ The map shows where each design sits, and where nothing sits yet. Finished entri
 - *Compilers derived from an interpreter.* `luajit-remake`, PyPy and Truffle get their compiler from an interpreter (stencils, meta-tracing, partial evaluation), and sit next to designs that were written by hand.
 - *Memory management.* The reference counting of Lean 4 is part of its IR, but no axis shows it.
 - *Specialization and compile-time execution.* Julia's type specialization and Zig's comptime are not a point on the when-is-machine-code-made axis.
-- *Several IRs at once.* `gcc` and MLIR pass through more than one IR, and sit where their middle IR does.
+- *Several IRs at once.* `gcc` and MLIR pass through more than one IR, and sit where their middle IR does. So does CIR, which is a nested-region IR before it is a CFG.
 - *Leads without a dot.* Match compilation, Salsa and the Racket expander are about one stage or one property (decision trees, incremental recomputation, macro hygiene) rather than a whole pipeline, so they are in [RESEARCH.md](RESEARCH.md) but have no dot until an entry decides where it sits.
 - *Tools about compilers.* Verifiers and superoptimizers of rewrite rules analyze the compiler, not a program, so they have no cell (see the declined table in [RESEARCH.md](RESEARCH.md)). A superoptimizer that is given a function and emits code for it is a compiler, but its input is not a program, so it has its own column, "search over candidate programs", and its examples are functions (kernels) instead of programs. What sits between the source and the code is a proposer of candidate programs and an oracle that judges them.
 
