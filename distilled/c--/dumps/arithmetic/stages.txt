@@ -1,0 +1,34 @@
+== stage_program: C-- program of arithmetic ==
+target memsize 8 byteorder little pointersize 32 wordsize 32;
+export main;
+import print_int;
+main() {
+  bits32 x;
+  x = (((2 + 3) * 4) - 6);
+  print_int(x);
+  return;
+}
+== stage_cfg: control-flow graph and RTL of arithmetic ==
+proc main (entry block 0, 2 blocks):
+  block 0 (entry, preds none)
+    x = (((2 + 3) * 4) - 6)
+    call print_int(x); return 1
+  block 1 (join, preds 0)
+    return
+== stage_frame: frames, calling convention and stack maps of arithmetic ==
+convention: the callee deallocates, so caller vfp = callee vfp + inalloc - outalloc
+proc main: inalloc 4 (return address + 0 parameter(s)), outalloc 8, 1 register(s) and 0 slot(s) for locals
+  x      bits32 r0
+  stackdata (a pointer local is scanned only where its block says live):
+  blocks and their frame data:
+    block 0 (entry)
+      live-in:
+      call site: outalloc 8, stack map: x=r0
+    block 1 (block)
+      live-in:
+  continuations: none
+== stage_run: activations, calls, collections and cut to of arithmetic ==
+  activation 0 main starts at block 0
+  call print_int(0xe) from activation 0
+  return from main:
+  program finished

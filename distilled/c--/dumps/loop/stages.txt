@@ -1,0 +1,81 @@
+== stage_program: C-- program of loop ==
+target memsize 8 byteorder little pointersize 32 wordsize 32;
+export main;
+import print_int;
+sum_from(bits32 i, bits32 acc) {
+  if (i == 11) {
+    return(acc);
+  }
+  jump sum_from((i + 1), (acc + i));
+}
+main() {
+  bits32 total;
+  total = sum_from(1, 0);
+  print_int(total);
+  return;
+}
+== stage_cfg: control-flow graph and RTL of loop ==
+proc sum_from (entry block 0, 4 blocks):
+  block 0 (entry, preds none)
+    if (i == 11) then 1 else 2
+  block 1 (join, preds 0)
+    return(acc)
+  block 2 (join, preds 0)
+    fallthrough 3
+  block 3 (join, preds 2)
+    jump sum_from((i + 1), (acc + i)); tail
+proc main (entry block 0, 3 blocks):
+  block 0 (entry, preds none)
+    total = call sum_from(1, 0); return 1
+  block 1 (join, preds 0)
+    call print_int(total); return 2
+  block 2 (join, preds 1)
+    return
+== stage_frame: frames, calling convention and stack maps of loop ==
+convention: the callee deallocates, so caller vfp = callee vfp + inalloc - outalloc
+proc sum_from: inalloc 12 (return address + 2 parameter(s)), outalloc 12, 0 register(s) and 2 slot(s) for locals
+  i      bits32 vfp-4
+  acc    bits32 vfp-8
+  stackdata (a pointer local is scanned only where its block says live):
+  blocks and their frame data:
+    block 0 (entry)
+      live-in: i=vfp-4 acc=vfp-8
+    block 1 (block)
+      live-in: acc=vfp-8
+    block 2 (block)
+      live-in: i=vfp-4 acc=vfp-8
+    block 3 (block)
+      live-in: i=vfp-4 acc=vfp-8
+      tail site: outalloc 12, stack map: i=vfp-4 acc=vfp-8
+  continuations: none
+proc main: inalloc 4 (return address + 0 parameter(s)), outalloc 12, 0 register(s) and 1 slot(s) for locals
+  total  bits32 vfp-4
+  stackdata (a pointer local is scanned only where its block says live):
+  blocks and their frame data:
+    block 0 (entry)
+      live-in:
+      call site: outalloc 12, stack map:
+    block 1 (block)
+      live-in: total=vfp-4
+      call site: outalloc 8, stack map: total=vfp-4
+    block 2 (block)
+      live-in:
+  continuations: none
+== stage_run: activations, calls, collections and cut to of loop ==
+  activation 0 main starts at block 0
+  call sum_from(0x1, 0x0) from activation 0
+  activation 1 sum_from starts at block 0
+  jump sum_from(0x2, 0x1): activation 1 is replaced (tail call)
+  jump sum_from(0x3, 0x3): activation 1 is replaced (tail call)
+  jump sum_from(0x4, 0x6): activation 1 is replaced (tail call)
+  jump sum_from(0x5, 0xa): activation 1 is replaced (tail call)
+  jump sum_from(0x6, 0xf): activation 1 is replaced (tail call)
+  jump sum_from(0x7, 0x15): activation 1 is replaced (tail call)
+  jump sum_from(0x8, 0x1c): activation 1 is replaced (tail call)
+  jump sum_from(0x9, 0x24): activation 1 is replaced (tail call)
+  jump sum_from(0xa, 0x2d): activation 1 is replaced (tail call)
+  jump sum_from(0xb, 0x37): activation 1 is replaced (tail call)
+  return from sum_from: 0x37
+  call print_int(0x37) from activation 0
+  return from main:
+  program finished

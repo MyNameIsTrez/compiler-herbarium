@@ -1,0 +1,33 @@
+== stage_program: C-- program of hello ==
+target memsize 8 byteorder little pointersize 32 wordsize 32;
+export main;
+import print_string;
+section "data" {
+  hello: bits8[] "Hello, world!\n\0";
+}
+main() {
+  print_string(hello);
+  return;
+}
+== stage_cfg: control-flow graph and RTL of hello ==
+proc main (entry block 0, 2 blocks):
+  block 0 (entry, preds none)
+    call print_string(hello); return 1
+  block 1 (join, preds 0)
+    return
+== stage_frame: frames, calling convention and stack maps of hello ==
+convention: the callee deallocates, so caller vfp = callee vfp + inalloc - outalloc
+proc main: inalloc 4 (return address + 0 parameter(s)), outalloc 8, 0 register(s) and 0 slot(s) for locals
+  stackdata (a pointer local is scanned only where its block says live):
+  blocks and their frame data:
+    block 0 (entry)
+      live-in:
+      call site: outalloc 8, stack map:
+    block 1 (block)
+      live-in:
+  continuations: none
+== stage_run: activations, calls, collections and cut to of hello ==
+  activation 0 main starts at block 0
+  call print_string(0x20000) from activation 0
+  return from main:
+  program finished

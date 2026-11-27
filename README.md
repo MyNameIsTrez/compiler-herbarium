@@ -91,6 +91,7 @@ The JIT column says whether the real design compiles code to machine code while 
 
 | Entry | Lines of C | Mimics | Kind | JIT | What it shows |
 |-------|-----------:|--------|------|:---:|---------------------|
+| [`distilled/c--`](distilled/c--/) | 1721 | C--, the portable assembly language | Compiler | ❌ | Stack maps as the run-time interface: typed locals placed in registers or frame slots, frame data at every stopping point, a runtime that walks the activations at a collection, and `cut to` destroying the younger ones |
 | [`distilled/chibicc`](distilled/chibicc/) | 987 | chibicc, a small C compiler | Compiler | ❌ | An AST walked by a code generator that emits assembly per node with a stack machine, the opposite end of the design space from the IR-based entries |
 | [`distilled/clang`](distilled/clang/) | 1745 | Clang and LLVM | Compiler | ❌ | AST-free lowering to SSA, mem2reg style cleanup, instruction selection, register allocation |
 | [`distilled/clox`](distilled/clox/) | 888 | The bytecode interpreter of Crafting Interpreters | Interpreter | ❌ | A single-pass Pratt compiler that emits stack bytecode with no AST, locals as stack slots, and closures whose upvalues point into the stack until they are closed |

@@ -1,0 +1,219 @@
+== stage_program: C-- program of gc ==
+target memsize 8 byteorder little pointersize 32 wordsize 32;
+export main;
+import print_int, alloc;
+build(bits32 n) {
+  bitsp head, g, p;
+  bits32 len, i;
+  head = 0;
+  len = 0;
+  i = 0;
+  L0:
+  if (i == n) {
+    goto L2;
+  } else {
+    goto L1;
+  }
+  L1:
+  g = alloc();
+  bits32[g] = i;
+  bits32[(g + 4)] = 0;
+  p = alloc();
+  bits32[p] = i;
+  bits32[(p + 4)] = head;
+  head = p;
+  len = (len + 1);
+  i = (i + 1);
+  goto L0;
+  L2:
+  return(head, len);
+}
+sum(bitsp p) {
+  bits32 s;
+  s = 0;
+  L0:
+  if (p == 0) {
+    goto L2;
+  } else {
+    goto L1;
+  }
+  L1:
+  s = (s + bits32[p]);
+  p = bits32[(p + 4)];
+  goto L0;
+  L2:
+  return(s);
+}
+main() {
+  bitsp l;
+  bits32 total, count;
+  l, count = build(6);
+  total = sum(l);
+  print_int(total);
+  print_int(count);
+  return;
+}
+== stage_cfg: control-flow graph and RTL of gc ==
+proc build (entry block 0, 8 blocks):
+  block 0 (entry, preds none)
+    head = 0
+    len = 0
+    i = 0
+    fallthrough 1
+  block 1 (label L0, preds 0 6)
+    if (i == n) then 2 else 3
+  block 2 (join, preds 1)
+    goto 7 (L2)
+  block 3 (join, preds 1)
+    goto 4 (L1)
+  block 4 (label L1, preds 3)
+    g = call alloc(); return 5
+  block 5 (join, preds 4)
+    bits32[g] = i
+    bits32[(g + 4)] = 0
+    p = call alloc(); return 6
+  block 6 (join, preds 5)
+    bits32[p] = i
+    bits32[(p + 4)] = head
+    head = p
+    len = (len + 1)
+    i = (i + 1)
+    goto 1 (L0)
+  block 7 (label L2, preds 2)
+    return(head, len)
+proc sum (entry block 0, 6 blocks):
+  block 0 (entry, preds none)
+    s = 0
+    fallthrough 1
+  block 1 (label L0, preds 0 4)
+    if (p == 0) then 2 else 3
+  block 2 (join, preds 1)
+    goto 5 (L2)
+  block 3 (join, preds 1)
+    goto 4 (L1)
+  block 4 (label L1, preds 3)
+    s = (s + bits32[p])
+    p = bits32[(p + 4)]
+    goto 1 (L0)
+  block 5 (label L2, preds 2)
+    return(s)
+proc main (entry block 0, 5 blocks):
+  block 0 (entry, preds none)
+    l, count = call build(6); return 1
+  block 1 (join, preds 0)
+    total = call sum(l); return 2
+  block 2 (join, preds 1)
+    call print_int(total); return 3
+  block 3 (join, preds 2)
+    call print_int(count); return 4
+  block 4 (join, preds 3)
+    return
+== stage_frame: frames, calling convention and stack maps of gc ==
+convention: the callee deallocates, so caller vfp = callee vfp + inalloc - outalloc
+proc build: inalloc 8 (return address + 1 parameter(s)), outalloc 4, 1 register(s) and 5 slot(s) for locals
+  n      bits32 r0
+  head   bitsp  vfp-4
+  g      bitsp  vfp-8
+  p      bitsp  vfp-12
+  len    bits32 vfp-16
+  i      bits32 vfp-20
+  stackdata (a pointer local is scanned only where its block says live): head vfp-4, g vfp-8, p vfp-12,
+  blocks and their frame data:
+    block 0 (entry)
+      live-in: n=r0
+    block 1 (label L0)
+      live-in: n=r0 head=vfp-4 len=vfp-16 i=vfp-20
+    block 2 (block)
+      live-in: head=vfp-4 len=vfp-16
+    block 3 (block)
+      live-in: n=r0 head=vfp-4 len=vfp-16 i=vfp-20
+    block 4 (label L1)
+      live-in: n=r0 head=vfp-4 len=vfp-16 i=vfp-20
+      call site: outalloc 4, stack map: n=r0 head=vfp-4 len=vfp-16 i=vfp-20
+    block 5 (block)
+      live-in: n=r0 head=vfp-4 g=vfp-8 len=vfp-16 i=vfp-20
+      call site: outalloc 4, stack map: n=r0 head=vfp-4 len=vfp-16 i=vfp-20
+    block 6 (block)
+      live-in: n=r0 head=vfp-4 p=vfp-12 len=vfp-16 i=vfp-20
+    block 7 (label L2)
+      live-in: head=vfp-4 len=vfp-16
+  continuations: none
+proc sum: inalloc 8 (return address + 1 parameter(s)), outalloc 0, 0 register(s) and 2 slot(s) for locals
+  p      bitsp  vfp-4
+  s      bits32 vfp-8
+  stackdata (a pointer local is scanned only where its block says live): p vfp-4,
+  blocks and their frame data:
+    block 0 (entry)
+      live-in: p=vfp-4
+    block 1 (label L0)
+      live-in: p=vfp-4 s=vfp-8
+    block 2 (block)
+      live-in: s=vfp-8
+    block 3 (block)
+      live-in: p=vfp-4 s=vfp-8
+    block 4 (label L1)
+      live-in: p=vfp-4 s=vfp-8
+    block 5 (label L2)
+      live-in: s=vfp-8
+  continuations: none
+proc main: inalloc 4 (return address + 0 parameter(s)), outalloc 8, 0 register(s) and 3 slot(s) for locals
+  l      bitsp  vfp-4
+  total  bits32 vfp-8
+  count  bits32 vfp-12
+  stackdata (a pointer local is scanned only where its block says live): l vfp-4,
+  blocks and their frame data:
+    block 0 (entry)
+      live-in:
+      call site: outalloc 8, stack map:
+    block 1 (block)
+      live-in: l=vfp-4 count=vfp-12
+      call site: outalloc 8, stack map: l=vfp-4 count=vfp-12
+    block 2 (block)
+      live-in: total=vfp-8 count=vfp-12
+      call site: outalloc 8, stack map: total=vfp-8 count=vfp-12
+    block 3 (block)
+      live-in: count=vfp-12
+      call site: outalloc 8, stack map: count=vfp-12
+    block 4 (block)
+      live-in:
+  continuations: none
+== stage_run: activations, calls, collections and cut to of gc ==
+  activation 0 main starts at block 0
+  call build(0x6) from activation 0
+  activation 1 build starts at block 0
+  call alloc() from activation 1
+  alloc: cell 0 at 0x10000
+  call alloc() from activation 1
+  alloc: cell 1 at 0x10008
+  call alloc() from activation 1
+  alloc: cell 2 at 0x10010
+  call alloc() from activation 1
+  alloc: cell 3 at 0x10018
+  call alloc() from activation 1
+  alloc: cell 4 at 0x10020
+  call alloc() from activation 1
+  alloc: cell 5 at 0x10028
+  call alloc() from activation 1
+  alloc: cell 6 at 0x10030
+  call alloc() from activation 1
+  alloc: cell 7 at 0x10038
+  call alloc() from activation 1
+  collect: 2 activation(s) on the stack
+    activation 1 build at block 4, stack map: head=vfp-4(0x10038)
+    activation 0 main at block 0, stack map:
+    4 cell(s) marked, 4 reclaimed
+  alloc: cell 0 at 0x10000
+  call alloc() from activation 1
+  alloc: cell 2 at 0x10010
+  call alloc() from activation 1
+  alloc: cell 4 at 0x10020
+  call alloc() from activation 1
+  alloc: cell 6 at 0x10030
+  return from build: 0x10030 0x6
+  call sum(0x10030) from activation 0
+  activation 1 sum starts at block 0
+  return from sum: 0xf
+  call print_int(0xf) from activation 0
+  call print_int(0x6) from activation 0
+  return from main:
+  program finished
