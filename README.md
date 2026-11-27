@@ -92,6 +92,7 @@ The JIT column says whether the real design compiles code to machine code while 
 | Entry | Lines of C | Mimics | Kind | JIT | What it shows |
 |-------|-----------:|--------|------|:---:|---------------------|
 | [`distilled/chibicc`](distilled/chibicc/) | 987 | chibicc, a small C compiler | Compiler | ❌ | An AST walked by a code generator that emits assembly per node with a stack machine, the opposite end of the design space from the IR-based entries |
+| [`distilled/cir`](distilled/cir/) | 2442 | ClangIR (CIR) | Compiler | ❌ | A typed structured IR with nested if, loop, switch and cleanup regions, flattened to a CFG with one shared cleanup destination, after a late x86-64 SysV eightbyte ABI pass |
 | [`distilled/clang`](distilled/clang/) | 1745 | Clang and LLVM | Compiler | ❌ | AST-free lowering to SSA, mem2reg style cleanup, instruction selection, register allocation |
 | [`distilled/clox`](distilled/clox/) | 888 | The bytecode interpreter of Crafting Interpreters | Interpreter | ❌ | A single-pass Pratt compiler that emits stack bytecode with no AST, locals as stack slots, and closures whose upvalues point into the stack until they are closed |
 | [`distilled/cpython`](distilled/cpython/) | 1158 | CPython | Interpreter | 🟡 | The compile pipeline from AST to a CFG of basic blocks to bytecode, and the eval loop. The entry has no JIT: real CPython has an optional, experimental one (hence 🟡), and none of its code was read or copied |

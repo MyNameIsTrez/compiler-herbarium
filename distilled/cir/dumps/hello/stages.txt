@@ -1,0 +1,50 @@
+== stage_cir: structured CIR, with regions, records and cleanup scopes ==
+cir.func @main() -> !void {
+  cir.call @print_str() : () -> !void
+  cir.yield
+  cir.return
+}
+== stage_simplify: constants folded, constant branches removed, scopes kept for flattening ==
+cir.func @main() -> !void {
+  cir.call @print_str() : () -> !void
+  cir.yield
+  cir.return
+}
+== stage_abi: x86-64 SysV eightbyte classification ==
+@main: return !void = [INTEGER], nothing
+== stage_abi: signatures and call sites lowered, regions still nested ==
+cir.func @main() -> !void {
+  cir.call @print_str() : () -> !void
+  cir.yield
+  cir.return
+}
+== stage_hoist_allocas: every alloca now runs in the entry region ==
+cir.func @main() -> !void {
+  cir.call @print_str() : () -> !void
+  cir.yield
+  cir.return
+}
+== stage_flatten: nested regions lowered to a flat CFG ==
+@main() -> !void
+^bb0 (entry):
+  cir.call @print_str()
+  cir.br ^bb1
+^bb1 (return):
+  cir.ret
+== stage_emit: stack-slot selection, encoding and run ==
+@main, frame 0 bytes
+  ^bb0 (entry) +0x000b
+    +0x000b  call
+    +0x0017  br
+  ^bb1 (return) +0x001c
+    +0x001c  ret
+== stage_emit: final code, 136 bytes ==
++0x0000: 55 48 89 e5 48 81 ec 00 00 00 00 48 8d 3d 67 00
++0x0010: 00 00 e8 4e 00 00 00 e9 00 00 00 00 48 89 ec 5d
++0x0020: c3 48 89 f8 48 83 ec 20 48 8d 74 24 20 48 c7 c1
++0x0030: 0a 00 00 00 48 ff ce c6 06 0a 31 d2 48 f7 f1 80
++0x0040: c2 30 48 ff ce 88 16 48 85 c0 75 ee 48 8d 54 24
++0x0050: 20 48 29 f2 b8 01 00 00 00 bf 01 00 00 00 0f 05
++0x0060: 48 83 c4 20 c3 0f b6 17 48 8d 77 01 b8 01 00 00
++0x0070: 00 bf 01 00 00 00 0f 05 c3 0e 48 65 6c 6c 6f 2c
++0x0080: 20 77 6f 72 6c 64 21 0a

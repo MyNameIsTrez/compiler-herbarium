@@ -1,0 +1,621 @@
+== stage_cir: structured CIR, with regions, records and cleanup scopes ==
+cir.func @run(%arg0: !s64i) -> !s64i {
+  %0 = cir.const #cir.int<1> : !s64i
+  cir.call @print_int(%0) : (!s64i) -> !void
+  cir.cleanup.scope {
+    %4 = cir.const #cir.int<2> : !s64i
+    %5 = cir.cmp eq %arg0, %4 : !s64i
+    cir.if %5 {
+      %6 = cir.const #cir.int<0> : !s64i
+      cir.return %6
+    }
+    cir.scope {
+      %9 = cir.const #cir.int<2> : !s64i
+      cir.call @print_int(%9) : (!s64i) -> !void
+      cir.yield
+    }
+    cir.yield
+  } cleanup normal {
+    %13 = cir.const #cir.int<9> : !s64i
+    cir.call @print_int(%13) : (!s64i) -> !void
+    cir.yield
+  }
+  cir.cleanup.scope {
+    %17 = cir.const #cir.int<3> : !s64i
+    cir.call @print_int(%17) : (!s64i) -> !void
+    cir.yield
+  } cleanup normal {
+    %20 = cir.const #cir.int<8> : !s64i
+    cir.call @print_int(%20) : (!s64i) -> !void
+    cir.yield
+  }
+  %23 = cir.const #cir.int<1> : !s64i
+  cir.return %23
+}
+cir.func @note(%arg0: !s64i) -> !void {
+  cir.call @print_int(%arg0) : (!s64i) -> !void
+}
+cir.func @main() -> !void {
+  %0 = cir.alloca "i" align(8) : !cir.ptr<!s64i>
+  %1 = cir.const #cir.int<0> : !s64i
+  cir.store %1, %0 : !s64i, !cir.ptr<!s64i>
+  cir.loop kind(while) {
+    cond {
+      %4 = cir.const #cir.int<1> : !s64i
+      cir.yield %4
+    }
+    body {
+      %6 = cir.const #cir.int<1> : !s64i
+      %7 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      %8 = cir.add %7, %6 : !s64i
+      cir.store %8, %0 : !s64i, !cir.ptr<!s64i>
+      %12 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      %11 = cir.const #cir.int<2> : !s64i
+      %13 = cir.cmp eq %12, %11 : !s64i
+      cir.if %13 {
+        cir.continue
+        cir.yield
+      }
+      %18 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      %17 = cir.const #cir.int<4> : !s64i
+      %19 = cir.cmp eq %18, %17 : !s64i
+      cir.if %19 {
+        cir.break
+        cir.yield
+      }
+      %22 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      cir.call @print_int(%22) : (!s64i) -> !void
+      cir.yield
+    }
+    step {
+      cir.yield
+    }
+  }
+  %26 = cir.const #cir.int<3> : !s64i
+  %27 = cir.call @run(%26) : (!s64i) -> !s64i
+  cir.call @print_int(%27) : (!s64i) -> !void
+  %29 = cir.const #cir.int<2> : !s64i
+  %30 = cir.call @run(%29) : (!s64i) -> !s64i
+  cir.call @print_int(%30) : (!s64i) -> !void
+  %32 = cir.const #cir.int<4> : !s64i
+  cir.call @note(%32) : (!s64i) -> !void
+  cir.return
+}
+== stage_simplify: constants folded, constant branches removed, scopes kept for flattening ==
+cir.func @run(%arg0: !s64i) -> !s64i {
+  %0 = cir.const #cir.int<1> : !s64i
+  cir.call @print_int(%0) : (!s64i) -> !void
+  cir.cleanup.scope {
+    %4 = cir.const #cir.int<2> : !s64i
+    %5 = cir.cmp eq %arg0, %4 : !s64i
+    cir.if %5 {
+      %6 = cir.const #cir.int<0> : !s64i
+      cir.return %6
+    }
+    cir.scope {
+      %9 = cir.const #cir.int<2> : !s64i
+      cir.call @print_int(%9) : (!s64i) -> !void
+      cir.yield
+    }
+    cir.yield
+  } cleanup normal {
+    %13 = cir.const #cir.int<9> : !s64i
+    cir.call @print_int(%13) : (!s64i) -> !void
+    cir.yield
+  }
+  cir.cleanup.scope {
+    %17 = cir.const #cir.int<3> : !s64i
+    cir.call @print_int(%17) : (!s64i) -> !void
+    cir.yield
+  } cleanup normal {
+    %20 = cir.const #cir.int<8> : !s64i
+    cir.call @print_int(%20) : (!s64i) -> !void
+    cir.yield
+  }
+  %23 = cir.const #cir.int<1> : !s64i
+  cir.return %23
+}
+cir.func @note(%arg0: !s64i) -> !void {
+  cir.call @print_int(%arg0) : (!s64i) -> !void
+}
+cir.func @main() -> !void {
+  %0 = cir.alloca "i" align(8) : !cir.ptr<!s64i>
+  %1 = cir.const #cir.int<0> : !s64i
+  cir.store %1, %0 : !s64i, !cir.ptr<!s64i>
+  cir.loop kind(while) {
+    cond {
+      %4 = cir.const #cir.int<1> : !s64i
+      cir.yield %4
+    }
+    body {
+      %6 = cir.const #cir.int<1> : !s64i
+      %7 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      %8 = cir.add %7, %6 : !s64i
+      cir.store %8, %0 : !s64i, !cir.ptr<!s64i>
+      %12 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      %11 = cir.const #cir.int<2> : !s64i
+      %13 = cir.cmp eq %12, %11 : !s64i
+      cir.if %13 {
+        cir.continue
+        cir.yield
+      }
+      %18 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      %17 = cir.const #cir.int<4> : !s64i
+      %19 = cir.cmp eq %18, %17 : !s64i
+      cir.if %19 {
+        cir.break
+        cir.yield
+      }
+      %22 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      cir.call @print_int(%22) : (!s64i) -> !void
+      cir.yield
+    }
+    step {
+      cir.yield
+    }
+  }
+  %26 = cir.const #cir.int<3> : !s64i
+  %27 = cir.call @run(%26) : (!s64i) -> !s64i
+  cir.call @print_int(%27) : (!s64i) -> !void
+  %29 = cir.const #cir.int<2> : !s64i
+  %30 = cir.call @run(%29) : (!s64i) -> !s64i
+  cir.call @print_int(%30) : (!s64i) -> !void
+  %32 = cir.const #cir.int<4> : !s64i
+  cir.call @note(%32) : (!s64i) -> !void
+  cir.return
+}
+== stage_abi: x86-64 SysV eightbyte classification ==
+@run: arg 0 'x' : !s64i = [INTEGER], passed unchanged
+@run: return !s64i = [INTEGER], in rax
+@note: arg 0 'v' : !s64i = [INTEGER], passed unchanged
+@note: return !void = [INTEGER], nothing
+@main: return !void = [INTEGER], nothing
+== stage_abi: signatures and call sites lowered, regions still nested ==
+cir.func @run(%arg0: !s64i) -> !s64i {
+  %0 = cir.const #cir.int<1> : !s64i
+  cir.call @print_int(%0) : (!s64i) -> !void
+  cir.cleanup.scope {
+    %4 = cir.const #cir.int<2> : !s64i
+    %5 = cir.cmp eq %arg0, %4 : !s64i
+    cir.if %5 {
+      %6 = cir.const #cir.int<0> : !s64i
+      cir.return %6
+    }
+    cir.scope {
+      %9 = cir.const #cir.int<2> : !s64i
+      cir.call @print_int(%9) : (!s64i) -> !void
+      cir.yield
+    }
+    cir.yield
+  } cleanup normal {
+    %13 = cir.const #cir.int<9> : !s64i
+    cir.call @print_int(%13) : (!s64i) -> !void
+    cir.yield
+  }
+  cir.cleanup.scope {
+    %17 = cir.const #cir.int<3> : !s64i
+    cir.call @print_int(%17) : (!s64i) -> !void
+    cir.yield
+  } cleanup normal {
+    %20 = cir.const #cir.int<8> : !s64i
+    cir.call @print_int(%20) : (!s64i) -> !void
+    cir.yield
+  }
+  %23 = cir.const #cir.int<1> : !s64i
+  cir.return %23
+}
+cir.func @note(%arg0: !s64i) -> !void {
+  cir.call @print_int(%arg0) : (!s64i) -> !void
+}
+cir.func @main() -> !void {
+  %0 = cir.alloca "i" align(8) : !cir.ptr<!s64i>
+  %1 = cir.const #cir.int<0> : !s64i
+  cir.store %1, %0 : !s64i, !cir.ptr<!s64i>
+  cir.loop kind(while) {
+    cond {
+      %4 = cir.const #cir.int<1> : !s64i
+      cir.yield %4
+    }
+    body {
+      %6 = cir.const #cir.int<1> : !s64i
+      %7 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      %8 = cir.add %7, %6 : !s64i
+      cir.store %8, %0 : !s64i, !cir.ptr<!s64i>
+      %12 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      %11 = cir.const #cir.int<2> : !s64i
+      %13 = cir.cmp eq %12, %11 : !s64i
+      cir.if %13 {
+        cir.continue
+        cir.yield
+      }
+      %18 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      %17 = cir.const #cir.int<4> : !s64i
+      %19 = cir.cmp eq %18, %17 : !s64i
+      cir.if %19 {
+        cir.break
+        cir.yield
+      }
+      %22 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      cir.call @print_int(%22) : (!s64i) -> !void
+      cir.yield
+    }
+    step {
+      cir.yield
+    }
+  }
+  %26 = cir.const #cir.int<3> : !s64i
+  %27 = cir.call @run(%26) : (!s64i) -> !s64i
+  cir.call @print_int(%27) : (!s64i) -> !void
+  %29 = cir.const #cir.int<2> : !s64i
+  %30 = cir.call @run(%29) : (!s64i) -> !s64i
+  cir.call @print_int(%30) : (!s64i) -> !void
+  %32 = cir.const #cir.int<4> : !s64i
+  cir.call @note(%32) : (!s64i) -> !void
+  cir.return
+}
+== stage_hoist_allocas: every alloca now runs in the entry region ==
+cir.func @run(%arg0: !s64i) -> !s64i {
+  %0 = cir.const #cir.int<1> : !s64i
+  cir.call @print_int(%0) : (!s64i) -> !void
+  cir.cleanup.scope {
+    %4 = cir.const #cir.int<2> : !s64i
+    %5 = cir.cmp eq %arg0, %4 : !s64i
+    cir.if %5 {
+      %6 = cir.const #cir.int<0> : !s64i
+      cir.return %6
+    }
+    cir.scope {
+      %9 = cir.const #cir.int<2> : !s64i
+      cir.call @print_int(%9) : (!s64i) -> !void
+      cir.yield
+    }
+    cir.yield
+  } cleanup normal {
+    %13 = cir.const #cir.int<9> : !s64i
+    cir.call @print_int(%13) : (!s64i) -> !void
+    cir.yield
+  }
+  cir.cleanup.scope {
+    %17 = cir.const #cir.int<3> : !s64i
+    cir.call @print_int(%17) : (!s64i) -> !void
+    cir.yield
+  } cleanup normal {
+    %20 = cir.const #cir.int<8> : !s64i
+    cir.call @print_int(%20) : (!s64i) -> !void
+    cir.yield
+  }
+  %23 = cir.const #cir.int<1> : !s64i
+  cir.return %23
+}
+cir.func @note(%arg0: !s64i) -> !void {
+  cir.call @print_int(%arg0) : (!s64i) -> !void
+}
+cir.func @main() -> !void {
+  %0 = cir.alloca "i" align(8) : !cir.ptr<!s64i>
+  %1 = cir.const #cir.int<0> : !s64i
+  cir.store %1, %0 : !s64i, !cir.ptr<!s64i>
+  cir.loop kind(while) {
+    cond {
+      %4 = cir.const #cir.int<1> : !s64i
+      cir.yield %4
+    }
+    body {
+      %6 = cir.const #cir.int<1> : !s64i
+      %7 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      %8 = cir.add %7, %6 : !s64i
+      cir.store %8, %0 : !s64i, !cir.ptr<!s64i>
+      %12 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      %11 = cir.const #cir.int<2> : !s64i
+      %13 = cir.cmp eq %12, %11 : !s64i
+      cir.if %13 {
+        cir.continue
+        cir.yield
+      }
+      %18 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      %17 = cir.const #cir.int<4> : !s64i
+      %19 = cir.cmp eq %18, %17 : !s64i
+      cir.if %19 {
+        cir.break
+        cir.yield
+      }
+      %22 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
+      cir.call @print_int(%22) : (!s64i) -> !void
+      cir.yield
+    }
+    step {
+      cir.yield
+    }
+  }
+  %26 = cir.const #cir.int<3> : !s64i
+  %27 = cir.call @run(%26) : (!s64i) -> !s64i
+  cir.call @print_int(%27) : (!s64i) -> !void
+  %29 = cir.const #cir.int<2> : !s64i
+  %30 = cir.call @run(%29) : (!s64i) -> !s64i
+  cir.call @print_int(%30) : (!s64i) -> !void
+  %32 = cir.const #cir.int<4> : !s64i
+  cir.call @note(%32) : (!s64i) -> !void
+  cir.return
+}
+== stage_flatten: nested regions lowered to a flat CFG ==
+@run(%0: !s64i) -> !s64i
+^bb0 (entry):
+  %1 = cir.alloca 8
+  %2 = cir.const 1
+  cir.call @print_int(%2)
+  %3 = cir.alloca 8
+  cir.br ^bb1
+^bb1 (cleanup.body):
+  %4 = cir.const 2
+  %5 = cir.cmp eq %0, %4
+  cir.cond_br %5, ^bb6, ^bb7
+^bb2 (cleanup.run):
+  %10 = cir.const 9
+  cir.call @print_int(%10)
+  cir.br ^bb3
+^bb3 (cleanup.dispatch):
+  %11 = cir.load %3
+  cir.switch %11 [ 0: ^bb5, 1: ^bb4 ] default ^bb5
+^bb4 (cleanup.continue):
+  cir.br ^bb9
+^bb5 (return):
+  %17 = cir.load %1
+  cir.ret %17
+^bb6 (if.then):
+  %6 = cir.const 0
+  cir.store %6, %1
+  %7 = cir.const 0
+  cir.store %7, %3
+  cir.br ^bb2
+^bb7 (if.else):
+^bb8 (if.end):
+  %8 = cir.const 2
+  cir.call @print_int(%8)
+  %9 = cir.const 1
+  cir.store %9, %3
+  cir.br ^bb2
+^bb9 (cleanup.body):
+  %12 = cir.const 3
+  cir.call @print_int(%12)
+  %13 = cir.const 1
+  cir.store %13, %3
+  cir.br ^bb10
+^bb10 (cleanup.run):
+  %14 = cir.const 8
+  cir.call @print_int(%14)
+  cir.br ^bb11
+^bb11 (cleanup.dispatch):
+  %15 = cir.load %3
+  cir.switch %15 [ 0: ^bb5, 1: ^bb12 ] default ^bb5
+^bb12 (cleanup.continue):
+  %16 = cir.const 1
+  cir.store %16, %1
+  cir.br ^bb5
+@note(%0: !s64i) -> !void
+^bb0 (entry):
+  cir.call @print_int(%0)
+  cir.ret
+@main() -> !void
+^bb0 (entry):
+  %0 = cir.alloca 8
+  %1 = cir.const 0
+  cir.store %1, %0
+  cir.br ^bb1
+^bb1 (loop.cond):
+  %2 = cir.const 1
+  cir.cond_br %2, ^bb2, ^bb4
+^bb2 (loop.body):
+  %3 = cir.const 1
+  %4 = cir.load %0
+  %5 = cir.add %4, %3
+  cir.store %5, %0
+  %6 = cir.load %0
+  %7 = cir.const 2
+  %8 = cir.cmp eq %6, %7
+  cir.cond_br %8, ^bb5, ^bb6
+^bb3 (loop.step):
+  cir.br ^bb1
+^bb4 (loop.exit):
+  %13 = cir.const 3
+  %14 = cir.call @run(%13)
+  cir.call @print_int(%14)
+  %15 = cir.const 2
+  %16 = cir.call @run(%15)
+  cir.call @print_int(%16)
+  %17 = cir.const 4
+  cir.call @note(%17)
+  cir.br ^bb11
+^bb5 (if.then):
+  cir.br ^bb3
+^bb6 (if.else):
+^bb7 (if.end):
+  %9 = cir.load %0
+  %10 = cir.const 4
+  %11 = cir.cmp eq %9, %10
+  cir.cond_br %11, ^bb8, ^bb9
+^bb8 (if.then):
+  cir.br ^bb4
+^bb9 (if.else):
+^bb10 (if.end):
+  %12 = cir.load %0
+  cir.call @print_int(%12)
+  cir.br ^bb3
+^bb11 (return):
+  cir.ret
+== stage_emit: stack-slot selection, encoding and run ==
+@run, frame 144 bytes
+  ^bb0 (entry) +0x0012
+    +0x0012  alloca
+    +0x0012  const
+    +0x0020  call
+    +0x002c  alloca
+    +0x002c  br
+  ^bb1 (cleanup.body) +0x0031
+    +0x0031  const
+    +0x003f  eq
+    +0x005e  cond_br
+  ^bb2 (cleanup.run) +0x0073
+    +0x0073  const
+    +0x0081  call
+    +0x008d  br
+  ^bb3 (cleanup.dispatch) +0x0092
+    +0x0092  load
+    +0x00a0  switch
+  ^bb4 (cleanup.continue) +0x00c6
+    +0x00c6  br
+  ^bb5 (return) +0x00cb
+    +0x00cb  load
+    +0x00d9  ret
+  ^bb6 (if.then) +0x00e5
+    +0x00e5  const
+    +0x00f3  store
+    +0x0101  const
+    +0x010f  store
+    +0x011d  br
+  ^bb7 (if.else) +0x0122
+  ^bb8 (if.end) +0x0122
+    +0x0122  const
+    +0x0130  call
+    +0x013c  const
+    +0x014a  store
+    +0x0158  br
+  ^bb9 (cleanup.body) +0x015d
+    +0x015d  const
+    +0x016b  call
+    +0x0177  const
+    +0x0185  store
+    +0x0193  br
+  ^bb10 (cleanup.run) +0x0198
+    +0x0198  const
+    +0x01a6  call
+    +0x01b2  br
+  ^bb11 (cleanup.dispatch) +0x01b7
+    +0x01b7  load
+    +0x01c5  switch
+  ^bb12 (cleanup.continue) +0x01eb
+    +0x01eb  const
+    +0x01f9  store
+    +0x0207  br
+@note, frame 16 bytes
+  ^bb0 (entry) +0x021e
+    +0x021e  call
+    +0x022a  ret
+@main, frame 144 bytes
+  ^bb0 (entry) +0x023a
+    +0x023a  alloca
+    +0x023a  const
+    +0x0248  store
+    +0x0256  br
+  ^bb1 (loop.cond) +0x025b
+    +0x025b  const
+    +0x0269  cond_br
+  ^bb2 (loop.body) +0x027e
+    +0x027e  const
+    +0x028c  load
+    +0x029a  add
+    +0x02b2  store
+    +0x02c0  load
+    +0x02ce  const
+    +0x02dc  eq
+    +0x02fb  cond_br
+  ^bb3 (loop.step) +0x0310
+    +0x0310  br
+  ^bb4 (loop.exit) +0x0315
+    +0x0315  const
+    +0x0323  call
+    +0x0336  call
+    +0x0342  const
+    +0x0350  call
+    +0x0363  call
+    +0x036f  const
+    +0x037d  call
+    +0x0389  br
+  ^bb5 (if.then) +0x038e
+    +0x038e  br
+  ^bb6 (if.else) +0x0393
+  ^bb7 (if.end) +0x0393
+    +0x0393  load
+    +0x03a1  const
+    +0x03af  eq
+    +0x03ce  cond_br
+  ^bb8 (if.then) +0x03e3
+    +0x03e3  br
+  ^bb9 (if.else) +0x03e8
+  ^bb10 (if.end) +0x03e8
+    +0x03e8  load
+    +0x03f6  call
+    +0x0402  br
+  ^bb11 (return) +0x0407
+    +0x0407  ret
+== stage_emit: final code, 1139 bytes ==
++0x0000: 55 48 89 e5 48 81 ec 90 00 00 00 48 89 bd f8 ff
++0x0010: ff ff 48 c7 c0 01 00 00 00 48 89 85 e8 ff ff ff
++0x0020: 48 8b bd e8 ff ff ff e8 e0 03 00 00 e9 00 00 00
++0x0030: 00 48 c7 c0 02 00 00 00 48 89 85 d8 ff ff ff 48
++0x0040: 8b 85 f8 ff ff ff 48 8b 8d d8 ff ff ff 48 39 c8
++0x0050: 0f 94 c0 48 0f b6 c0 48 89 85 d0 ff ff ff 48 8b
++0x0060: 85 d0 ff ff ff 48 85 c0 0f 85 77 00 00 00 e9 af
++0x0070: 00 00 00 48 c7 c0 09 00 00 00 48 89 85 c8 ff ff
++0x0080: ff 48 8b bd c8 ff ff ff e8 7f 03 00 00 e9 00 00
++0x0090: 00 00 48 8b 85 e0 ff ff ff 48 89 85 c0 ff ff ff
++0x00a0: 48 8b 85 c0 ff ff ff 48 81 f8 00 00 00 00 0f 84
++0x00b0: 17 00 00 00 48 81 f8 01 00 00 00 0f 84 05 00 00
++0x00c0: 00 e9 05 00 00 00 e9 92 00 00 00 48 8b 85 f0 ff
++0x00d0: ff ff 48 89 85 b8 ff ff ff 48 8b 85 b8 ff ff ff
++0x00e0: 48 89 ec 5d c3 48 c7 c0 00 00 00 00 48 89 85 b0
++0x00f0: ff ff ff 48 8b 85 b0 ff ff ff 48 89 85 f0 ff ff
++0x0100: ff 48 c7 c0 00 00 00 00 48 89 85 a8 ff ff ff 48
++0x0110: 8b 85 a8 ff ff ff 48 89 85 e0 ff ff ff e9 51 ff
++0x0120: ff ff 48 c7 c0 02 00 00 00 48 89 85 a0 ff ff ff
++0x0130: 48 8b bd a0 ff ff ff e8 d0 02 00 00 48 c7 c0 01
++0x0140: 00 00 00 48 89 85 98 ff ff ff 48 8b 85 98 ff ff
++0x0150: ff 48 89 85 e0 ff ff ff e9 16 ff ff ff 48 c7 c0
++0x0160: 03 00 00 00 48 89 85 90 ff ff ff 48 8b bd 90 ff
++0x0170: ff ff e8 95 02 00 00 48 c7 c0 01 00 00 00 48 89
++0x0180: 85 88 ff ff ff 48 8b 85 88 ff ff ff 48 89 85 e0
++0x0190: ff ff ff e9 00 00 00 00 48 c7 c0 08 00 00 00 48
++0x01a0: 89 85 80 ff ff ff 48 8b bd 80 ff ff ff e8 5a 02
++0x01b0: 00 00 e9 00 00 00 00 48 8b 85 e0 ff ff ff 48 89
++0x01c0: 85 78 ff ff ff 48 8b 85 78 ff ff ff 48 81 f8 00
++0x01d0: 00 00 00 0f 84 f2 fe ff ff 48 81 f8 01 00 00 00
++0x01e0: 0f 84 05 00 00 00 e9 e0 fe ff ff 48 c7 c0 01 00
++0x01f0: 00 00 48 89 85 70 ff ff ff 48 8b 85 70 ff ff ff
++0x0200: 48 89 85 f0 ff ff ff e9 bf fe ff ff 55 48 89 e5
++0x0210: 48 81 ec 10 00 00 00 48 89 bd f8 ff ff ff 48 8b
++0x0220: bd f8 ff ff ff e8 e2 01 00 00 48 89 ec 5d c3 55
++0x0230: 48 89 e5 48 81 ec 90 00 00 00 48 c7 c0 00 00 00
++0x0240: 00 48 89 85 f0 ff ff ff 48 8b 85 f0 ff ff ff 48
++0x0250: 89 85 f8 ff ff ff e9 00 00 00 00 48 c7 c0 01 00
++0x0260: 00 00 48 89 85 e8 ff ff ff 48 8b 85 e8 ff ff ff
++0x0270: 48 85 c0 0f 85 05 00 00 00 e9 97 00 00 00 48 c7
++0x0280: c0 01 00 00 00 48 89 85 e0 ff ff ff 48 8b 85 f8
++0x0290: ff ff ff 48 89 85 d8 ff ff ff 48 8b 85 d8 ff ff
++0x02a0: ff 48 8b 8d e0 ff ff ff 48 01 c8 48 89 85 d0 ff
++0x02b0: ff ff 48 8b 85 d0 ff ff ff 48 89 85 f8 ff ff ff
++0x02c0: 48 8b 85 f8 ff ff ff 48 89 85 c8 ff ff ff 48 c7
++0x02d0: c0 02 00 00 00 48 89 85 c0 ff ff ff 48 8b 85 c8
++0x02e0: ff ff ff 48 8b 8d c0 ff ff ff 48 39 c8 0f 94 c0
++0x02f0: 48 0f b6 c0 48 89 85 b8 ff ff ff 48 8b 85 b8 ff
++0x0300: ff ff 48 85 c0 0f 85 83 00 00 00 e9 83 00 00 00
++0x0310: e9 46 ff ff ff 48 c7 c0 03 00 00 00 48 89 85 b0
++0x0320: ff ff ff 48 8b bd b0 ff ff ff e8 d1 fc ff ff 48
++0x0330: 89 85 a8 ff ff ff 48 8b bd a8 ff ff ff e8 ca 00
++0x0340: 00 00 48 c7 c0 02 00 00 00 48 89 85 a0 ff ff ff
++0x0350: 48 8b bd a0 ff ff ff e8 a4 fc ff ff 48 89 85 98
++0x0360: ff ff ff 48 8b bd 98 ff ff ff e8 9d 00 00 00 48
++0x0370: c7 c0 04 00 00 00 48 89 85 90 ff ff ff 48 8b bd
++0x0380: 90 ff ff ff e8 83 fe ff ff e9 79 00 00 00 e9 7d
++0x0390: ff ff ff 48 8b 85 f8 ff ff ff 48 89 85 88 ff ff
++0x03a0: ff 48 c7 c0 04 00 00 00 48 89 85 80 ff ff ff 48
++0x03b0: 8b 85 88 ff ff ff 48 8b 8d 80 ff ff ff 48 39 c8
++0x03c0: 0f 94 c0 48 0f b6 c0 48 89 85 78 ff ff ff 48 8b
++0x03d0: 85 78 ff ff ff 48 85 c0 0f 85 05 00 00 00 e9 05
++0x03e0: 00 00 00 e9 2d ff ff ff 48 8b 85 f8 ff ff ff 48
++0x03f0: 89 85 70 ff ff ff 48 8b bd 70 ff ff ff e8 0a 00
++0x0400: 00 00 e9 09 ff ff ff 48 89 ec 5d c3 48 89 f8 48
++0x0410: 83 ec 20 48 8d 74 24 20 48 c7 c1 0a 00 00 00 48
++0x0420: ff ce c6 06 0a 31 d2 48 f7 f1 80 c2 30 48 ff ce
++0x0430: 88 16 48 85 c0 75 ee 48 8d 54 24 20 48 29 f2 b8
++0x0440: 01 00 00 00 bf 01 00 00 00 0f 05 48 83 c4 20 c3
++0x0450: 0f b6 17 48 8d 77 01 b8 01 00 00 00 bf 01 00 00
++0x0460: 00 0f 05 c3 0e 48 65 6c 6c 6f 2c 20 77 6f 72 6c
++0x0470: 64 21 0a

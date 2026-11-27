@@ -1,0 +1,94 @@
+== stage_cir: structured CIR, with regions, records and cleanup scopes ==
+cir.func @main() -> !void {
+  %0 = cir.const #cir.int<3> : !s64i
+  %1 = cir.const #cir.int<2> : !s64i
+  %2 = cir.add %1, %0 : !s64i
+  %3 = cir.const #cir.int<4> : !s64i
+  %4 = cir.mul %2, %3 : !s64i
+  %5 = cir.const #cir.int<6> : !s64i
+  %6 = cir.sub %4, %5 : !s64i
+  cir.call @print_int(%6) : (!s64i) -> !void
+  cir.return
+}
+== stage_simplify: constants folded, constant branches removed, scopes kept for flattening ==
+cir.func @main() -> !void {
+  %0 = cir.const #cir.int<3> : !s64i
+  %1 = cir.const #cir.int<2> : !s64i
+  %2 = cir.const #cir.int<5> : !s64i
+  %3 = cir.const #cir.int<4> : !s64i
+  %4 = cir.const #cir.int<20> : !s64i
+  %5 = cir.const #cir.int<6> : !s64i
+  %6 = cir.const #cir.int<14> : !s64i
+  cir.call @print_int(%6) : (!s64i) -> !void
+  cir.return
+}
+== stage_abi: x86-64 SysV eightbyte classification ==
+@main: return !void = [INTEGER], nothing
+== stage_abi: signatures and call sites lowered, regions still nested ==
+cir.func @main() -> !void {
+  %0 = cir.const #cir.int<3> : !s64i
+  %1 = cir.const #cir.int<2> : !s64i
+  %2 = cir.const #cir.int<5> : !s64i
+  %3 = cir.const #cir.int<4> : !s64i
+  %4 = cir.const #cir.int<20> : !s64i
+  %5 = cir.const #cir.int<6> : !s64i
+  %6 = cir.const #cir.int<14> : !s64i
+  cir.call @print_int(%6) : (!s64i) -> !void
+  cir.return
+}
+== stage_hoist_allocas: every alloca now runs in the entry region ==
+cir.func @main() -> !void {
+  %0 = cir.const #cir.int<3> : !s64i
+  %1 = cir.const #cir.int<2> : !s64i
+  %2 = cir.const #cir.int<5> : !s64i
+  %3 = cir.const #cir.int<4> : !s64i
+  %4 = cir.const #cir.int<20> : !s64i
+  %5 = cir.const #cir.int<6> : !s64i
+  %6 = cir.const #cir.int<14> : !s64i
+  cir.call @print_int(%6) : (!s64i) -> !void
+  cir.return
+}
+== stage_flatten: nested regions lowered to a flat CFG ==
+@main() -> !void
+^bb0 (entry):
+  %0 = cir.const 3
+  %1 = cir.const 2
+  %2 = cir.const 5
+  %3 = cir.const 4
+  %4 = cir.const 20
+  %5 = cir.const 6
+  %6 = cir.const 14
+  cir.call @print_int(%6)
+  cir.br ^bb1
+^bb1 (return):
+  cir.ret
+== stage_emit: stack-slot selection, encoding and run ==
+@main, frame 64 bytes
+  ^bb0 (entry) +0x000b
+    +0x000b  const
+    +0x0019  const
+    +0x0027  const
+    +0x0035  const
+    +0x0043  const
+    +0x0051  const
+    +0x005f  const
+    +0x006d  call
+    +0x0079  br
+  ^bb1 (return) +0x007e
+    +0x007e  ret
+== stage_emit: final code, 234 bytes ==
++0x0000: 55 48 89 e5 48 81 ec 40 00 00 00 48 c7 c0 03 00
++0x0010: 00 00 48 89 85 f8 ff ff ff 48 c7 c0 02 00 00 00
++0x0020: 48 89 85 f0 ff ff ff 48 c7 c0 05 00 00 00 48 89
++0x0030: 85 e8 ff ff ff 48 c7 c0 04 00 00 00 48 89 85 e0
++0x0040: ff ff ff 48 c7 c0 14 00 00 00 48 89 85 d8 ff ff
++0x0050: ff 48 c7 c0 06 00 00 00 48 89 85 d0 ff ff ff 48
++0x0060: c7 c0 0e 00 00 00 48 89 85 c8 ff ff ff 48 8b bd
++0x0070: c8 ff ff ff e8 0a 00 00 00 e9 00 00 00 00 48 89
++0x0080: ec 5d c3 48 89 f8 48 83 ec 20 48 8d 74 24 20 48
++0x0090: c7 c1 0a 00 00 00 48 ff ce c6 06 0a 31 d2 48 f7
++0x00a0: f1 80 c2 30 48 ff ce 88 16 48 85 c0 75 ee 48 8d
++0x00b0: 54 24 20 48 29 f2 b8 01 00 00 00 bf 01 00 00 00
++0x00c0: 0f 05 48 83 c4 20 c3 0f b6 17 48 8d 77 01 b8 01
++0x00d0: 00 00 00 bf 01 00 00 00 0f 05 c3 0e 48 65 6c 6c
++0x00e0: 6f 2c 20 77 6f 72 6c 64 21 0a
