@@ -1,0 +1,129 @@
+== stage_clif: hand-written typed CLIF, before any pass ==
+function %main() -> i64 {
+block0:
+  v0 = iconst.i64 0
+  v1 = iconst.i64 1
+  v2 = iconst.i64 11
+  v3 = stack_addr.i64 ss0
+  store v0, v3
+  jump block1(v1)
+block1(v4: i64):
+  v5 = icmp.lt v4, v2
+  brif v5, block2(v4), block3(v4)
+block2(v6: i64):
+  v7 = load.i64 v3
+  v8 = iadd.i64 v7, v6
+  store v8, v3
+  v9 = iconst.i64 1
+  v10 = iadd.i64 v6, v9
+  jump block1(v10)
+block3(v11: i64):
+  v12 = load.i64 v3
+  call @print_int(v12)
+  return v11
+}
+== stage_egraph: function main ==
+blocks in dominator order, with their immediate dominator: block0 block1<-block0 block3<-block1 block2<-block1
+loop depths: block0=0 block1=1 block2=1 block3=1
+block0 (scope depth 0):
+  v0 = iconst.i64 0: new enode, available at block0
+  v1 = iconst.i64 1: new enode, available at block0
+  v2 = iconst.i64 11: new enode, available at block0
+  v3 = stack_addr.i64 ss0: new enode, available at block0
+block1 (scope depth 1):
+  v5 = icmp.lt v4, v2: new enode, available at block1
+block3 (scope depth 2):
+block2 (scope depth 2):
+  v8 = iadd.i64 v7, v6: new enode, available at block2
+  v9 = iconst.i64 1: GVN hit, v9 -> v1
+  v10 = iadd.i64 v6, v1: new enode, available at block2
+layout after removing the pure nodes:
+block0:
+  store v0, v3
+  jump block1(v1)
+block1:
+  brif v5, block2(v4), block3(v4)
+block2:
+  v7 = load.i64 v3
+  store v8, v3
+  jump block1(v10)
+block3:
+  v12 = load.i64 v3
+  call @print_int(v12)
+  return v11
+e-classes, as union trees over the values that were not deduplicated:
+e-class v0: 1 representation
+  v0 = iconst.i64 0 at block0
+e-class v1: 1 representation
+  v1 = iconst.i64 1 at block0
+e-class v2: 1 representation
+  v2 = iconst.i64 11 at block0
+e-class v3: 1 representation
+  v3 = stack_addr.i64 ss0 at block0
+e-class v4: 1 representation
+  v4 = block1 param at block1
+e-class v5: 1 representation
+  v5 = icmp.lt v4, v2 at block1
+e-class v6: 1 representation
+  v6 = block2 param at block2
+e-class v8: 1 representation
+  v8 = iadd.i64 v7, v6 at block2
+e-class v10: 1 representation
+  v10 = iadd.i64 v6, v1 at block2
+e-class v11: 1 representation
+  v11 = block3 param at block3
+rules fired: 0, union nodes: 0
+== stage_extract: function main, cheapest representation per e-class ==
+e-class v0: [ v0 = iconst.i64 0 cost 1 ]
+  best: v0, cost 1
+e-class v1: [ v1 = iconst.i64 1 cost 1 ]
+  best: v1, cost 1
+e-class v2: [ v2 = iconst.i64 11 cost 1 ]
+  best: v2, cost 1
+e-class v3: [ v3 = stack_addr.i64 ss0 cost 4 ]
+  best: v3, cost 4
+e-class v4: [ v4 = block1 param cost 0 ]
+  best: v4, cost 0
+e-class v5: [ v5 = icmp.lt v4, v2 cost 4097 ]
+  best: v5, cost 4097
+e-class v6: [ v6 = block2 param cost 0 ]
+  best: v6, cost 0
+e-class v8: [ v8 = iadd.i64 v7, v6 cost 3072 ]
+  best: v8, cost 3072
+e-class v10: [ v10 = iadd.i64 v6, v1 cost 3073 ]
+  best: v10, cost 3073
+e-class v11: [ v11 = block3 param cost 0 ]
+  best: v11, cost 0
+== stage_elaborate: function main, chosen nodes back in the layout ==
+  place v3 in block0, the latest block of its arguments
+  place v0 in block0, the latest block of its arguments
+  place v1 in block0, the latest block of its arguments
+  place v2 in block0, the latest block of its arguments
+  place v5 in block1, the latest block of its arguments
+  place v8 in block2, the latest block of its arguments
+  place v10 in block2, the latest block of its arguments
+dropped 0 unused pure values
+elaborated function:
+function %main() -> i64 {
+block0:
+  v3 = stack_addr.i64 ss0
+  v0 = iconst.i64 0
+  store v0, v3
+  v1 = iconst.i64 1
+  v2 = iconst.i64 11
+  jump block1(v1)
+block1(v4: i64):
+  v5 = icmp.lt v4, v2
+  brif v5, block2(v4), block3(v4)
+block2(v6: i64):
+  v7 = load.i64 v3
+  v8 = iadd.i64 v7, v6
+  store v8, v3
+  v10 = iadd.i64 v6, v1
+  jump block1(v10)
+block3(v11: i64):
+  v12 = load.i64 v3
+  call @print_int(v12)
+  return v11
+}
+== stage_run: interpreting the elaborated function ==

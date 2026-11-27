@@ -1,0 +1,34 @@
+== stage_clif: hand-written typed CLIF, before any pass ==
+function %main() -> i64 {
+block0:
+  call @print_str(str0)
+  v0 = iconst.i64 0
+  return v0
+}
+== stage_egraph: function main ==
+blocks in dominator order, with their immediate dominator: block0
+loop depths: block0=0
+block0 (scope depth 0):
+  v0 = iconst.i64 0: new enode, available at block0
+layout after removing the pure nodes:
+block0:
+  call @print_str(str0)
+  return v0
+e-classes, as union trees over the values that were not deduplicated:
+e-class v0: 1 representation
+  v0 = iconst.i64 0 at block0
+rules fired: 0, union nodes: 0
+== stage_extract: function main, cheapest representation per e-class ==
+e-class v0: [ v0 = iconst.i64 0 cost 1 ]
+  best: v0, cost 1
+== stage_elaborate: function main, chosen nodes back in the layout ==
+  place v0 in block0, the latest block of its arguments
+dropped 0 unused pure values
+elaborated function:
+function %main() -> i64 {
+block0:
+  call @print_str(str0)
+  v0 = iconst.i64 0
+  return v0
+}
+== stage_run: interpreting the elaborated function ==
