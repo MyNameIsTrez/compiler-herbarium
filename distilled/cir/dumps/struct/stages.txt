@@ -54,11 +54,11 @@ cir.func @make_big(%arg0: !s64i, %arg1: !s64i, %arg2: !s64i) -> !rec_Big {
 cir.func @total(%arg0: !rec_Big) -> !s64i {
   %0 = cir.alloca "t" align(8) : !cir.ptr<!rec_Big>
   cir.store %arg0, %0 : !rec_Big, !cir.ptr<!rec_Big>
-  %5 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %6 = cir.load %5 : !cir.ptr<!s64i> -> !s64i
-  %3 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %4 = cir.load %3 : !cir.ptr<!s64i> -> !s64i
-  %7 = cir.cmp lt %6, %4 : !s64i
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %3 = cir.load %2 : !cir.ptr<!s64i> -> !s64i
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.load %4 : !cir.ptr<!s64i> -> !s64i
+  %7 = cir.cmp lt %3, %5 : !s64i
   cir.if %7 {
     %8 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
     %9 = cir.load %8 : !cir.ptr<!s64i> -> !s64i
@@ -98,12 +98,12 @@ cir.func @twice(%arg0: !s64i) -> !s64i {
 }
 cir.func @main() -> !void {
   %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
-  %1 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %2 = cir.const #cir.int<3> : !s64i
-  cir.store %2, %1 : !s64i, !cir.ptr<!s64i>
-  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %5 = cir.const #cir.int<4> : !s64i
-  cir.store %5, %4 : !s64i, !cir.ptr<!s64i>
+  %1 = cir.const #cir.int<3> : !s64i
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %1, %2 : !s64i, !cir.ptr<!s64i>
+  %4 = cir.const #cir.int<4> : !s64i
+  %5 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %4, %5 : !s64i, !cir.ptr<!s64i>
   %7 = cir.load %0 : !cir.ptr<!rec_Pair> -> !rec_Pair
   %8 = cir.call @sum_pair(%7) : (!rec_Pair) -> !s64i
   cir.call @print_int(%8) : (!s64i) -> !void
@@ -117,12 +117,12 @@ cir.func @main() -> !void {
   %18 = cir.const #cir.int<43> : !s64i
   %16 = cir.ternary %15, %17, %18 : !s64i
   cir.call @print_int(%16) : (!s64i) -> !void
-  %21 = cir.const #cir.int<7> : !s64i
-  %22 = cir.cmp eq %8, %21 : !s64i
+  %20 = cir.const #cir.int<7> : !s64i
+  %21 = cir.cmp eq %8, %20 : !s64i
   %23 = cir.const #cir.int<1> : !s64i
   %24 = cir.const #cir.int<0> : !s64i
-  %20 = cir.ternary %22, %23, %24 : !s64i
-  cir.switch %20 [
+  %22 = cir.ternary %21, %23, %24 : !s64i
+  cir.switch %22 [
     0: {
       %26 = cir.const #cir.int<10> : !s64i
       cir.call @print_int(%26) : (!s64i) -> !void
@@ -140,20 +140,20 @@ cir.func @main() -> !void {
     }
   ]
   %35 = cir.alloca "q" align(8) : !cir.ptr<!rec_TwoD>
-  %36 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
-  %37 = cir.const #cir.fp<0x4000000000000000> : !cir.double
-  cir.store %37, %36 : !cir.double, !cir.ptr<!cir.double>
-  %39 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
-  %40 = cir.const #cir.fp<0x0000000000000000> : !cir.double
-  cir.store %40, %39 : !cir.double, !cir.ptr<!cir.double>
+  %36 = cir.const #cir.fp<0x4000000000000000> : !cir.double
+  %37 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  cir.store %36, %37 : !cir.double, !cir.ptr<!cir.double>
+  %39 = cir.const #cir.fp<0x0000000000000000> : !cir.double
+  %40 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  cir.store %39, %40 : !cir.double, !cir.ptr<!cir.double>
   %42 = cir.load %35 : !cir.ptr<!rec_TwoD> -> !rec_TwoD
   %43 = cir.call @first_x(%42) : (!rec_TwoD) -> !cir.double
   %44 = cir.cast f64_to_int %43 : !cir.double -> !s64i
   cir.call @print_int(%44) : (!s64i) -> !void
   %46 = cir.alloca "big" align(8) : !cir.ptr<!rec_Big>
-  %48 = cir.const #cir.int<7> : !s64i
-  %49 = cir.cmp eq %8, %48 : !s64i
-  cir.if %49 {
+  %47 = cir.const #cir.int<7> : !s64i
+  %48 = cir.cmp eq %8, %47 : !s64i
+  cir.if %48 {
     %50 = cir.const #cir.int<1> : !s64i
     %51 = cir.const #cir.int<2> : !s64i
     %52 = cir.const #cir.int<3> : !s64i
@@ -172,25 +172,25 @@ cir.func @main() -> !void {
   %63 = cir.call @total(%62) : (!rec_Big) -> !s64i
   cir.call @print_int(%63) : (!s64i) -> !void
   %65 = cir.alloca "ub" align(8) : !cir.ptr<!rec_Big>
-  %66 = cir.get_member %65[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %67 = cir.const #cir.int<5> : !s64i
-  cir.store %67, %66 : !s64i, !cir.ptr<!s64i>
-  %69 = cir.get_member %65[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %70 = cir.const #cir.int<6> : !s64i
-  cir.store %70, %69 : !s64i, !cir.ptr<!s64i>
-  %72 = cir.get_member %65[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %73 = cir.const #cir.int<7> : !s64i
-  cir.store %73, %72 : !s64i, !cir.ptr<!s64i>
+  %66 = cir.const #cir.int<5> : !s64i
+  %67 = cir.get_member %65[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %66, %67 : !s64i, !cir.ptr<!s64i>
+  %69 = cir.const #cir.int<6> : !s64i
+  %70 = cir.get_member %65[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %69, %70 : !s64i, !cir.ptr<!s64i>
+  %72 = cir.const #cir.int<7> : !s64i
+  %73 = cir.get_member %65[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %72, %73 : !s64i, !cir.ptr<!s64i>
   %75 = cir.load %65 : !cir.ptr<!rec_Big> -> !rec_Big
   %76 = cir.call @unused(%75) : (!rec_Big) -> !s64i
   cir.call @print_int(%76) : (!s64i) -> !void
   %78 = cir.const #cir.int<5> : !s64i
   %79 = cir.call @twice(%78) : (!s64i) -> !s64i
   cir.call @print_int(%79) : (!s64i) -> !void
-  %83 = cir.const #cir.int<2> : !s64i
+  %81 = cir.const #cir.int<2> : !s64i
   %82 = cir.const #cir.int<2> : !s64i
-  %84 = cir.cmp eq %83, %82 : !s64i
-  cir.if %84 {
+  %83 = cir.cmp eq %81, %82 : !s64i
+  cir.if %83 {
     %85 = cir.const #cir.int<7> : !s64i
     cir.call @print_int(%85) : (!s64i) -> !void
     cir.yield
@@ -199,10 +199,10 @@ cir.func @main() -> !void {
     cir.call @print_int(%88) : (!s64i) -> !void
     cir.yield
   }
-  %93 = cir.const #cir.int<2> : !s64i
+  %91 = cir.const #cir.int<2> : !s64i
   %92 = cir.const #cir.int<1> : !s64i
-  %94 = cir.cmp lt %93, %92 : !s64i
-  cir.if %94 {
+  %93 = cir.cmp lt %91, %92 : !s64i
+  cir.if %93 {
     %95 = cir.const #cir.int<8> : !s64i
     cir.call @print_int(%95) : (!s64i) -> !void
     cir.yield
@@ -211,20 +211,20 @@ cir.func @main() -> !void {
     cir.call @print_int(%98) : (!s64i) -> !void
     cir.yield
   }
-  %103 = cir.const #cir.int<2> : !s64i
+  %101 = cir.const #cir.int<2> : !s64i
   %102 = cir.const #cir.int<3> : !s64i
-  %104 = cir.cmp lt %103, %102 : !s64i
+  %103 = cir.cmp lt %101, %102 : !s64i
   %105 = cir.const #cir.int<5> : !s64i
   %106 = cir.const #cir.int<6> : !s64i
-  %101 = cir.ternary %104, %105, %106 : !s64i
-  cir.call @print_int(%101) : (!s64i) -> !void
-  %110 = cir.const #cir.int<3> : !s64i
+  %104 = cir.ternary %103, %105, %106 : !s64i
+  cir.call @print_int(%104) : (!s64i) -> !void
+  %108 = cir.const #cir.int<3> : !s64i
   %109 = cir.const #cir.int<2> : !s64i
-  %111 = cir.cmp lt %110, %109 : !s64i
+  %110 = cir.cmp lt %108, %109 : !s64i
   %112 = cir.const #cir.int<5> : !s64i
   %113 = cir.const #cir.int<6> : !s64i
-  %108 = cir.ternary %111, %112, %113 : !s64i
-  cir.call @print_int(%108) : (!s64i) -> !void
+  %111 = cir.ternary %110, %112, %113 : !s64i
+  cir.call @print_int(%111) : (!s64i) -> !void
   cir.return
 }
 == stage_simplify: constants folded, constant branches removed, scopes kept for flattening ==
@@ -283,11 +283,11 @@ cir.func @make_big(%arg0: !s64i, %arg1: !s64i, %arg2: !s64i) -> !rec_Big {
 cir.func @total(%arg0: !rec_Big) -> !s64i {
   %0 = cir.alloca "t" align(8) : !cir.ptr<!rec_Big>
   cir.store %arg0, %0 : !rec_Big, !cir.ptr<!rec_Big>
-  %5 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %6 = cir.load %5 : !cir.ptr<!s64i> -> !s64i
-  %3 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %4 = cir.load %3 : !cir.ptr<!s64i> -> !s64i
-  %7 = cir.cmp lt %6, %4 : !s64i
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %3 = cir.load %2 : !cir.ptr<!s64i> -> !s64i
+  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.load %4 : !cir.ptr<!s64i> -> !s64i
+  %7 = cir.cmp lt %3, %5 : !s64i
   cir.if %7 {
     %8 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
     %9 = cir.load %8 : !cir.ptr<!s64i> -> !s64i
@@ -327,12 +327,12 @@ cir.func @twice(%arg0: !s64i) -> !s64i {
 }
 cir.func @main() -> !void {
   %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
-  %1 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %2 = cir.const #cir.int<3> : !s64i
-  cir.store %2, %1 : !s64i, !cir.ptr<!s64i>
-  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %5 = cir.const #cir.int<4> : !s64i
-  cir.store %5, %4 : !s64i, !cir.ptr<!s64i>
+  %1 = cir.const #cir.int<3> : !s64i
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %1, %2 : !s64i, !cir.ptr<!s64i>
+  %4 = cir.const #cir.int<4> : !s64i
+  %5 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %4, %5 : !s64i, !cir.ptr<!s64i>
   %7 = cir.load %0 : !cir.ptr<!rec_Pair> -> !rec_Pair
   %8 = cir.call @sum_pair(%7) : (!rec_Pair) -> !s64i
   cir.call @print_int(%8) : (!s64i) -> !void
@@ -346,12 +346,12 @@ cir.func @main() -> !void {
   %18 = cir.const #cir.int<43> : !s64i
   %16 = cir.ternary %15, %17, %18 : !s64i
   cir.call @print_int(%16) : (!s64i) -> !void
-  %21 = cir.const #cir.int<7> : !s64i
-  %22 = cir.cmp eq %8, %21 : !s64i
+  %20 = cir.const #cir.int<7> : !s64i
+  %21 = cir.cmp eq %8, %20 : !s64i
   %23 = cir.const #cir.int<1> : !s64i
   %24 = cir.const #cir.int<0> : !s64i
-  %20 = cir.ternary %22, %23, %24 : !s64i
-  cir.switch %20 [
+  %22 = cir.ternary %21, %23, %24 : !s64i
+  cir.switch %22 [
     0: {
       %26 = cir.const #cir.int<10> : !s64i
       cir.call @print_int(%26) : (!s64i) -> !void
@@ -369,20 +369,20 @@ cir.func @main() -> !void {
     }
   ]
   %35 = cir.alloca "q" align(8) : !cir.ptr<!rec_TwoD>
-  %36 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
-  %37 = cir.const #cir.fp<0x4000000000000000> : !cir.double
-  cir.store %37, %36 : !cir.double, !cir.ptr<!cir.double>
-  %39 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
-  %40 = cir.const #cir.fp<0x0000000000000000> : !cir.double
-  cir.store %40, %39 : !cir.double, !cir.ptr<!cir.double>
+  %36 = cir.const #cir.fp<0x4000000000000000> : !cir.double
+  %37 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  cir.store %36, %37 : !cir.double, !cir.ptr<!cir.double>
+  %39 = cir.const #cir.fp<0x0000000000000000> : !cir.double
+  %40 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  cir.store %39, %40 : !cir.double, !cir.ptr<!cir.double>
   %42 = cir.load %35 : !cir.ptr<!rec_TwoD> -> !rec_TwoD
   %43 = cir.call @first_x(%42) : (!rec_TwoD) -> !cir.double
   %44 = cir.cast f64_to_int %43 : !cir.double -> !s64i
   cir.call @print_int(%44) : (!s64i) -> !void
   %46 = cir.alloca "big" align(8) : !cir.ptr<!rec_Big>
-  %48 = cir.const #cir.int<7> : !s64i
-  %49 = cir.cmp eq %8, %48 : !s64i
-  cir.if %49 {
+  %47 = cir.const #cir.int<7> : !s64i
+  %48 = cir.cmp eq %8, %47 : !s64i
+  cir.if %48 {
     %50 = cir.const #cir.int<1> : !s64i
     %51 = cir.const #cir.int<2> : !s64i
     %52 = cir.const #cir.int<3> : !s64i
@@ -401,47 +401,47 @@ cir.func @main() -> !void {
   %63 = cir.call @total(%62) : (!rec_Big) -> !s64i
   cir.call @print_int(%63) : (!s64i) -> !void
   %65 = cir.alloca "ub" align(8) : !cir.ptr<!rec_Big>
-  %66 = cir.get_member %65[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %67 = cir.const #cir.int<5> : !s64i
-  cir.store %67, %66 : !s64i, !cir.ptr<!s64i>
-  %69 = cir.get_member %65[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %70 = cir.const #cir.int<6> : !s64i
-  cir.store %70, %69 : !s64i, !cir.ptr<!s64i>
-  %72 = cir.get_member %65[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %73 = cir.const #cir.int<7> : !s64i
-  cir.store %73, %72 : !s64i, !cir.ptr<!s64i>
+  %66 = cir.const #cir.int<5> : !s64i
+  %67 = cir.get_member %65[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %66, %67 : !s64i, !cir.ptr<!s64i>
+  %69 = cir.const #cir.int<6> : !s64i
+  %70 = cir.get_member %65[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %69, %70 : !s64i, !cir.ptr<!s64i>
+  %72 = cir.const #cir.int<7> : !s64i
+  %73 = cir.get_member %65[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %72, %73 : !s64i, !cir.ptr<!s64i>
   %75 = cir.load %65 : !cir.ptr<!rec_Big> -> !rec_Big
   %76 = cir.call @unused(%75) : (!rec_Big) -> !s64i
   cir.call @print_int(%76) : (!s64i) -> !void
   %78 = cir.const #cir.int<5> : !s64i
   %79 = cir.call @twice(%78) : (!s64i) -> !s64i
   cir.call @print_int(%79) : (!s64i) -> !void
-  %83 = cir.const #cir.int<2> : !s64i
+  %81 = cir.const #cir.int<2> : !s64i
   %82 = cir.const #cir.int<2> : !s64i
-  %84 = cir.const #cir.int<1> : !cir.bool
+  %83 = cir.const #cir.int<1> : !cir.bool
   %85 = cir.const #cir.int<7> : !s64i
   cir.call @print_int(%85) : (!s64i) -> !void
   cir.yield
-  %93 = cir.const #cir.int<2> : !s64i
+  %91 = cir.const #cir.int<2> : !s64i
   %92 = cir.const #cir.int<1> : !s64i
-  %94 = cir.const #cir.int<0> : !cir.bool
+  %93 = cir.const #cir.int<0> : !cir.bool
   %98 = cir.const #cir.int<9> : !s64i
   cir.call @print_int(%98) : (!s64i) -> !void
   cir.yield
-  %103 = cir.const #cir.int<2> : !s64i
+  %101 = cir.const #cir.int<2> : !s64i
   %102 = cir.const #cir.int<3> : !s64i
-  %104 = cir.const #cir.int<1> : !cir.bool
+  %103 = cir.const #cir.int<1> : !cir.bool
   %105 = cir.const #cir.int<5> : !s64i
   %106 = cir.const #cir.int<6> : !s64i
-  %101 = cir.copy %105 : !s64i
-  cir.call @print_int(%101) : (!s64i) -> !void
-  %110 = cir.const #cir.int<3> : !s64i
+  %104 = cir.copy %105 : !s64i
+  cir.call @print_int(%104) : (!s64i) -> !void
+  %108 = cir.const #cir.int<3> : !s64i
   %109 = cir.const #cir.int<2> : !s64i
-  %111 = cir.const #cir.int<0> : !cir.bool
+  %110 = cir.const #cir.int<0> : !cir.bool
   %112 = cir.const #cir.int<5> : !s64i
   %113 = cir.const #cir.int<6> : !s64i
-  %108 = cir.copy %113 : !s64i
-  cir.call @print_int(%108) : (!s64i) -> !void
+  %111 = cir.copy %113 : !s64i
+  cir.call @print_int(%111) : (!s64i) -> !void
   cir.return
 }
 == stage_abi: x86-64 SysV eightbyte classification ==
@@ -553,11 +553,11 @@ cir.func @make_big(%arg0: !cir.ptr<!rec_Big>, %arg1: !s64i, %arg2: !s64i, %arg3:
 }
 cir.func @total(%arg0: !cir.ptr<!rec_Big>) -> !s64i {
   %0 = cir.alloca "t" align(8) : !cir.ptr<!rec_Big>
-  %5 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %6 = cir.load %5 : !cir.ptr<!s64i> -> !s64i
-  %3 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %4 = cir.load %3 : !cir.ptr<!s64i> -> !s64i
-  %7 = cir.cmp lt %6, %4 : !s64i
+  %2 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %3 = cir.load %2 : !cir.ptr<!s64i> -> !s64i
+  %4 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.load %4 : !cir.ptr<!s64i> -> !s64i
+  %7 = cir.cmp lt %3, %5 : !s64i
   cir.if %7 {
     %8 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
     %9 = cir.load %8 : !cir.ptr<!s64i> -> !s64i
@@ -597,12 +597,12 @@ cir.func @twice(%arg0: !s64i) -> !s64i {
 }
 cir.func @main() -> !void {
   %0 = cir.alloca "p" align(8) : !cir.ptr<!rec_Pair>
-  %1 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %2 = cir.const #cir.int<3> : !s64i
-  cir.store %2, %1 : !s64i, !cir.ptr<!s64i>
-  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %5 = cir.const #cir.int<4> : !s64i
-  cir.store %5, %4 : !s64i, !cir.ptr<!s64i>
+  %1 = cir.const #cir.int<3> : !s64i
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %1, %2 : !s64i, !cir.ptr<!s64i>
+  %4 = cir.const #cir.int<4> : !s64i
+  %5 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %4, %5 : !s64i, !cir.ptr<!s64i>
   %7 = cir.load %0 : !cir.ptr<!rec_Pair> -> !rec_Pair
   %116 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
   %117 = cir.load %116 : !cir.ptr<!s64i> -> !s64i
@@ -624,12 +624,12 @@ cir.func @main() -> !void {
   %18 = cir.const #cir.int<43> : !s64i
   %16 = cir.ternary %15, %17, %18 : !s64i
   cir.call @print_int(%16) : (!s64i) -> !void
-  %21 = cir.const #cir.int<7> : !s64i
-  %22 = cir.cmp eq %8, %21 : !s64i
+  %20 = cir.const #cir.int<7> : !s64i
+  %21 = cir.cmp eq %8, %20 : !s64i
   %23 = cir.const #cir.int<1> : !s64i
   %24 = cir.const #cir.int<0> : !s64i
-  %20 = cir.ternary %22, %23, %24 : !s64i
-  cir.switch %20 [
+  %22 = cir.ternary %21, %23, %24 : !s64i
+  cir.switch %22 [
     0: {
       %26 = cir.const #cir.int<10> : !s64i
       cir.call @print_int(%26) : (!s64i) -> !void
@@ -647,12 +647,12 @@ cir.func @main() -> !void {
     }
   ]
   %35 = cir.alloca "q" align(8) : !cir.ptr<!rec_TwoD>
-  %36 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
-  %37 = cir.const #cir.fp<0x4000000000000000> : !cir.double
-  cir.store %37, %36 : !cir.double, !cir.ptr<!cir.double>
-  %39 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
-  %40 = cir.const #cir.fp<0x0000000000000000> : !cir.double
-  cir.store %40, %39 : !cir.double, !cir.ptr<!cir.double>
+  %36 = cir.const #cir.fp<0x4000000000000000> : !cir.double
+  %37 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  cir.store %36, %37 : !cir.double, !cir.ptr<!cir.double>
+  %39 = cir.const #cir.fp<0x0000000000000000> : !cir.double
+  %40 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  cir.store %39, %40 : !cir.double, !cir.ptr<!cir.double>
   %42 = cir.load %35 : !cir.ptr<!rec_TwoD> -> !rec_TwoD
   %124 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
   %125 = cir.load %124 : !cir.ptr<!cir.double> -> !cir.double
@@ -662,9 +662,9 @@ cir.func @main() -> !void {
   %44 = cir.cast f64_to_int %43 : !cir.double -> !s64i
   cir.call @print_int(%44) : (!s64i) -> !void
   %46 = cir.alloca "big" align(8) : !cir.ptr<!rec_Big>
-  %48 = cir.const #cir.int<7> : !s64i
-  %49 = cir.cmp eq %8, %48 : !s64i
-  cir.if %49 {
+  %47 = cir.const #cir.int<7> : !s64i
+  %48 = cir.cmp eq %8, %47 : !s64i
+  cir.if %48 {
     %50 = cir.const #cir.int<1> : !s64i
     %51 = cir.const #cir.int<2> : !s64i
     %52 = cir.const #cir.int<3> : !s64i
@@ -681,47 +681,47 @@ cir.func @main() -> !void {
   %63 = cir.call @total(%46) : (!cir.ptr<!rec_Big>) -> !s64i
   cir.call @print_int(%63) : (!s64i) -> !void
   %65 = cir.alloca "ub" align(8) : !cir.ptr<!rec_Big>
-  %66 = cir.get_member %65[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %67 = cir.const #cir.int<5> : !s64i
-  cir.store %67, %66 : !s64i, !cir.ptr<!s64i>
-  %69 = cir.get_member %65[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %70 = cir.const #cir.int<6> : !s64i
-  cir.store %70, %69 : !s64i, !cir.ptr<!s64i>
-  %72 = cir.get_member %65[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %73 = cir.const #cir.int<7> : !s64i
-  cir.store %73, %72 : !s64i, !cir.ptr<!s64i>
+  %66 = cir.const #cir.int<5> : !s64i
+  %67 = cir.get_member %65[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %66, %67 : !s64i, !cir.ptr<!s64i>
+  %69 = cir.const #cir.int<6> : !s64i
+  %70 = cir.get_member %65[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %69, %70 : !s64i, !cir.ptr<!s64i>
+  %72 = cir.const #cir.int<7> : !s64i
+  %73 = cir.get_member %65[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %72, %73 : !s64i, !cir.ptr<!s64i>
   %75 = cir.load %65 : !cir.ptr<!rec_Big> -> !rec_Big
   %76 = cir.call @unused(%65) : (!cir.ptr<!rec_Big>) -> !s64i
   cir.call @print_int(%76) : (!s64i) -> !void
   %78 = cir.const #cir.int<5> : !s64i
   %79 = cir.call @twice(%78) : (!s64i) -> !s64i
   cir.call @print_int(%79) : (!s64i) -> !void
-  %83 = cir.const #cir.int<2> : !s64i
+  %81 = cir.const #cir.int<2> : !s64i
   %82 = cir.const #cir.int<2> : !s64i
-  %84 = cir.const #cir.int<1> : !cir.bool
+  %83 = cir.const #cir.int<1> : !cir.bool
   %85 = cir.const #cir.int<7> : !s64i
   cir.call @print_int(%85) : (!s64i) -> !void
   cir.yield
-  %93 = cir.const #cir.int<2> : !s64i
+  %91 = cir.const #cir.int<2> : !s64i
   %92 = cir.const #cir.int<1> : !s64i
-  %94 = cir.const #cir.int<0> : !cir.bool
+  %93 = cir.const #cir.int<0> : !cir.bool
   %98 = cir.const #cir.int<9> : !s64i
   cir.call @print_int(%98) : (!s64i) -> !void
   cir.yield
-  %103 = cir.const #cir.int<2> : !s64i
+  %101 = cir.const #cir.int<2> : !s64i
   %102 = cir.const #cir.int<3> : !s64i
-  %104 = cir.const #cir.int<1> : !cir.bool
+  %103 = cir.const #cir.int<1> : !cir.bool
   %105 = cir.const #cir.int<5> : !s64i
   %106 = cir.const #cir.int<6> : !s64i
-  %101 = cir.copy %105 : !s64i
-  cir.call @print_int(%101) : (!s64i) -> !void
-  %110 = cir.const #cir.int<3> : !s64i
+  %104 = cir.copy %105 : !s64i
+  cir.call @print_int(%104) : (!s64i) -> !void
+  %108 = cir.const #cir.int<3> : !s64i
   %109 = cir.const #cir.int<2> : !s64i
-  %111 = cir.const #cir.int<0> : !cir.bool
+  %110 = cir.const #cir.int<0> : !cir.bool
   %112 = cir.const #cir.int<5> : !s64i
   %113 = cir.const #cir.int<6> : !s64i
-  %108 = cir.copy %113 : !s64i
-  cir.call @print_int(%108) : (!s64i) -> !void
+  %111 = cir.copy %113 : !s64i
+  cir.call @print_int(%111) : (!s64i) -> !void
   cir.return
 }
 == stage_hoist_allocas: every alloca now runs in the entry region ==
@@ -812,11 +812,11 @@ cir.func @make_big(%arg0: !cir.ptr<!rec_Big>, %arg1: !s64i, %arg2: !s64i, %arg3:
 }
 cir.func @total(%arg0: !cir.ptr<!rec_Big>) -> !s64i {
   %0 = cir.alloca "t" align(8) : !cir.ptr<!rec_Big>
-  %5 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %6 = cir.load %5 : !cir.ptr<!s64i> -> !s64i
-  %3 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %4 = cir.load %3 : !cir.ptr<!s64i> -> !s64i
-  %7 = cir.cmp lt %6, %4 : !s64i
+  %2 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %3 = cir.load %2 : !cir.ptr<!s64i> -> !s64i
+  %4 = cir.get_member %arg0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  %5 = cir.load %4 : !cir.ptr<!s64i> -> !s64i
+  %7 = cir.cmp lt %3, %5 : !s64i
   cir.if %7 {
     %8 = cir.get_member %arg0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
     %9 = cir.load %8 : !cir.ptr<!s64i> -> !s64i
@@ -859,12 +859,12 @@ cir.func @main() -> !void {
   %35 = cir.alloca "q" align(8) : !cir.ptr<!rec_TwoD>
   %46 = cir.alloca "big" align(8) : !cir.ptr<!rec_Big>
   %65 = cir.alloca "ub" align(8) : !cir.ptr<!rec_Big>
-  %1 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %2 = cir.const #cir.int<3> : !s64i
-  cir.store %2, %1 : !s64i, !cir.ptr<!s64i>
-  %4 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %5 = cir.const #cir.int<4> : !s64i
-  cir.store %5, %4 : !s64i, !cir.ptr<!s64i>
+  %1 = cir.const #cir.int<3> : !s64i
+  %2 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %1, %2 : !s64i, !cir.ptr<!s64i>
+  %4 = cir.const #cir.int<4> : !s64i
+  %5 = cir.get_member %0[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %4, %5 : !s64i, !cir.ptr<!s64i>
   %7 = cir.load %0 : !cir.ptr<!rec_Pair> -> !rec_Pair
   %116 = cir.get_member %0[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
   %117 = cir.load %116 : !cir.ptr<!s64i> -> !s64i
@@ -886,12 +886,12 @@ cir.func @main() -> !void {
   %18 = cir.const #cir.int<43> : !s64i
   %16 = cir.ternary %15, %17, %18 : !s64i
   cir.call @print_int(%16) : (!s64i) -> !void
-  %21 = cir.const #cir.int<7> : !s64i
-  %22 = cir.cmp eq %8, %21 : !s64i
+  %20 = cir.const #cir.int<7> : !s64i
+  %21 = cir.cmp eq %8, %20 : !s64i
   %23 = cir.const #cir.int<1> : !s64i
   %24 = cir.const #cir.int<0> : !s64i
-  %20 = cir.ternary %22, %23, %24 : !s64i
-  cir.switch %20 [
+  %22 = cir.ternary %21, %23, %24 : !s64i
+  cir.switch %22 [
     0: {
       %26 = cir.const #cir.int<10> : !s64i
       cir.call @print_int(%26) : (!s64i) -> !void
@@ -908,12 +908,12 @@ cir.func @main() -> !void {
       cir.yield
     }
   ]
-  %36 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
-  %37 = cir.const #cir.fp<0x4000000000000000> : !cir.double
-  cir.store %37, %36 : !cir.double, !cir.ptr<!cir.double>
-  %39 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
-  %40 = cir.const #cir.fp<0x0000000000000000> : !cir.double
-  cir.store %40, %39 : !cir.double, !cir.ptr<!cir.double>
+  %36 = cir.const #cir.fp<0x4000000000000000> : !cir.double
+  %37 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  cir.store %36, %37 : !cir.double, !cir.ptr<!cir.double>
+  %39 = cir.const #cir.fp<0x0000000000000000> : !cir.double
+  %40 = cir.get_member %35[1] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
+  cir.store %39, %40 : !cir.double, !cir.ptr<!cir.double>
   %42 = cir.load %35 : !cir.ptr<!rec_TwoD> -> !rec_TwoD
   %124 = cir.get_member %35[0] : !cir.ptr<!s64i> -> !cir.ptr<!cir.double>
   %125 = cir.load %124 : !cir.ptr<!cir.double> -> !cir.double
@@ -922,9 +922,9 @@ cir.func @main() -> !void {
   %43 = cir.call @first_x(%125, %127) : (!cir.double, !cir.double) -> !cir.double
   %44 = cir.cast f64_to_int %43 : !cir.double -> !s64i
   cir.call @print_int(%44) : (!s64i) -> !void
-  %48 = cir.const #cir.int<7> : !s64i
-  %49 = cir.cmp eq %8, %48 : !s64i
-  cir.if %49 {
+  %47 = cir.const #cir.int<7> : !s64i
+  %48 = cir.cmp eq %8, %47 : !s64i
+  cir.if %48 {
     %50 = cir.const #cir.int<1> : !s64i
     %51 = cir.const #cir.int<2> : !s64i
     %52 = cir.const #cir.int<3> : !s64i
@@ -940,47 +940,47 @@ cir.func @main() -> !void {
   %62 = cir.load %46 : !cir.ptr<!rec_Big> -> !rec_Big
   %63 = cir.call @total(%46) : (!cir.ptr<!rec_Big>) -> !s64i
   cir.call @print_int(%63) : (!s64i) -> !void
-  %66 = cir.get_member %65[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %67 = cir.const #cir.int<5> : !s64i
-  cir.store %67, %66 : !s64i, !cir.ptr<!s64i>
-  %69 = cir.get_member %65[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %70 = cir.const #cir.int<6> : !s64i
-  cir.store %70, %69 : !s64i, !cir.ptr<!s64i>
-  %72 = cir.get_member %65[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
-  %73 = cir.const #cir.int<7> : !s64i
-  cir.store %73, %72 : !s64i, !cir.ptr<!s64i>
+  %66 = cir.const #cir.int<5> : !s64i
+  %67 = cir.get_member %65[0] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %66, %67 : !s64i, !cir.ptr<!s64i>
+  %69 = cir.const #cir.int<6> : !s64i
+  %70 = cir.get_member %65[1] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %69, %70 : !s64i, !cir.ptr<!s64i>
+  %72 = cir.const #cir.int<7> : !s64i
+  %73 = cir.get_member %65[2] : !cir.ptr<!s64i> -> !cir.ptr<!s64i>
+  cir.store %72, %73 : !s64i, !cir.ptr<!s64i>
   %75 = cir.load %65 : !cir.ptr<!rec_Big> -> !rec_Big
   %76 = cir.call @unused(%65) : (!cir.ptr<!rec_Big>) -> !s64i
   cir.call @print_int(%76) : (!s64i) -> !void
   %78 = cir.const #cir.int<5> : !s64i
   %79 = cir.call @twice(%78) : (!s64i) -> !s64i
   cir.call @print_int(%79) : (!s64i) -> !void
-  %83 = cir.const #cir.int<2> : !s64i
+  %81 = cir.const #cir.int<2> : !s64i
   %82 = cir.const #cir.int<2> : !s64i
-  %84 = cir.const #cir.int<1> : !cir.bool
+  %83 = cir.const #cir.int<1> : !cir.bool
   %85 = cir.const #cir.int<7> : !s64i
   cir.call @print_int(%85) : (!s64i) -> !void
   cir.yield
-  %93 = cir.const #cir.int<2> : !s64i
+  %91 = cir.const #cir.int<2> : !s64i
   %92 = cir.const #cir.int<1> : !s64i
-  %94 = cir.const #cir.int<0> : !cir.bool
+  %93 = cir.const #cir.int<0> : !cir.bool
   %98 = cir.const #cir.int<9> : !s64i
   cir.call @print_int(%98) : (!s64i) -> !void
   cir.yield
-  %103 = cir.const #cir.int<2> : !s64i
+  %101 = cir.const #cir.int<2> : !s64i
   %102 = cir.const #cir.int<3> : !s64i
-  %104 = cir.const #cir.int<1> : !cir.bool
+  %103 = cir.const #cir.int<1> : !cir.bool
   %105 = cir.const #cir.int<5> : !s64i
   %106 = cir.const #cir.int<6> : !s64i
-  %101 = cir.copy %105 : !s64i
-  cir.call @print_int(%101) : (!s64i) -> !void
-  %110 = cir.const #cir.int<3> : !s64i
+  %104 = cir.copy %105 : !s64i
+  cir.call @print_int(%104) : (!s64i) -> !void
+  %108 = cir.const #cir.int<3> : !s64i
   %109 = cir.const #cir.int<2> : !s64i
-  %111 = cir.const #cir.int<0> : !cir.bool
+  %110 = cir.const #cir.int<0> : !cir.bool
   %112 = cir.const #cir.int<5> : !s64i
   %113 = cir.const #cir.int<6> : !s64i
-  %108 = cir.copy %113 : !s64i
-  cir.call @print_int(%108) : (!s64i) -> !void
+  %111 = cir.copy %113 : !s64i
+  cir.call @print_int(%111) : (!s64i) -> !void
   cir.return
 }
 == stage_flatten: nested regions lowered to a flat CFG ==
@@ -1161,12 +1161,12 @@ cir.func @main() -> !void {
   %1 = cir.alloca 16
   %2 = cir.alloca 24
   %3 = cir.alloca 24
-  %4 = cir.get_member %0[0]
-  %5 = cir.const 3
-  cir.store %5, %4
-  %6 = cir.get_member %0[8]
-  %7 = cir.const 4
-  cir.store %7, %6
+  %4 = cir.const 3
+  %5 = cir.get_member %0[0]
+  cir.store %4, %5
+  %6 = cir.const 4
+  %7 = cir.get_member %0[8]
+  cir.store %6, %7
   %8 = cir.load %0
   %9 = cir.get_member %0[0]
   %10 = cir.load %9
@@ -1213,12 +1213,12 @@ cir.func @main() -> !void {
   %32 = cir.load %31
   cir.switch %32 [ 0: ^bb9, 1: ^bb10 ] default ^bb8
 ^bb7 (switch.end):
-  %36 = cir.get_member %1[0]
-  %37 = cir.const.f64 0x4000000000000000
-  cir.store %37, %36
-  %38 = cir.get_member %1[8]
-  %39 = cir.const.f64 0x0000000000000000
-  cir.store %39, %38
+  %36 = cir.const.f64 0x4000000000000000
+  %37 = cir.get_member %1[0]
+  cir.store %36, %37
+  %38 = cir.const.f64 0x0000000000000000
+  %39 = cir.get_member %1[8]
+  cir.store %38, %39
   %40 = cir.load %1
   %41 = cir.get_member %1[0]
   %42 = cir.load %41
@@ -1258,15 +1258,15 @@ cir.func @main() -> !void {
   %55 = cir.load %2
   %56 = cir.call @total(%2)
   cir.call @print_int(%56)
-  %57 = cir.get_member %3[0]
-  %58 = cir.const 5
-  cir.store %58, %57
-  %59 = cir.get_member %3[8]
-  %60 = cir.const 6
-  cir.store %60, %59
-  %61 = cir.get_member %3[16]
-  %62 = cir.const 7
-  cir.store %62, %61
+  %57 = cir.const 5
+  %58 = cir.get_member %3[0]
+  cir.store %57, %58
+  %59 = cir.const 6
+  %60 = cir.get_member %3[8]
+  cir.store %59, %60
+  %61 = cir.const 7
+  %62 = cir.get_member %3[16]
+  cir.store %61, %62
   %63 = cir.load %3
   %64 = cir.call @unused(%3)
   cir.call @print_int(%64)
@@ -1476,11 +1476,11 @@ cir.func @main() -> !void {
     +0x0744  alloca
     +0x0744  alloca
     +0x0744  alloca
-    +0x0744  member
     +0x0744  const
+    +0x0752  member
     +0x0752  store
-    +0x0760  member
     +0x0760  const
+    +0x076e  member
     +0x076e  store
     +0x077c  load
     +0x078a  member
@@ -1528,11 +1528,11 @@ cir.func @main() -> !void {
     +0x0953  load
     +0x0961  switch
   ^bb7 (switch.end) +0x0987
-    +0x0987  member
     +0x0987  const.f64
+    +0x0998  member
     +0x0998  store
-    +0x09a6  member
     +0x09a6  const.f64
+    +0x09b7  member
     +0x09b7  store
     +0x09c5  load
     +0x09d3  member
@@ -1573,14 +1573,14 @@ cir.func @main() -> !void {
     +0x0b67  load
     +0x0b75  call
     +0x0b88  call
-    +0x0b94  member
     +0x0b94  const
+    +0x0ba2  member
     +0x0ba2  store
-    +0x0bb0  member
     +0x0bb0  const
+    +0x0bbe  member
     +0x0bbe  store
-    +0x0bcc  member
     +0x0bcc  const
+    +0x0bda  member
     +0x0bda  store
     +0x0be8  load
     +0x0bf6  call

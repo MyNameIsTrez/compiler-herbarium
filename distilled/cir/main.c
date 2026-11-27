@@ -340,23 +340,35 @@ static void build_hello(void)
     retv(NONE);
 }
 
+/* Every builder call is its own statement. Two calls in one argument list would be evaluated
+ * in an order the C standard leaves open, and the dumps have to be the same for gcc and clang. */
 static void build_arithmetic(void)
 {
     fn_begin("main", ty_void);
-    const struct val s = bin(C_ADD, konst(2), konst(3));
-    const struct val p = bin(C_MUL, s, konst(4));
-    print_int_v(bin(C_SUB, p, konst(6)));
+    const struct val two = konst(2);
+    const struct val three = konst(3);
+    const struct val s = bin(C_ADD, two, three);
+    const struct val four = konst(4);
+    const struct val p = bin(C_MUL, s, four);
+    const struct val six = konst(6);
+    print_int_v(bin(C_SUB, p, six));
     retv(NONE);
 }
 
 static void build_branch(void)
 {
     fn_begin("main", ty_void);
-    const struct val a = alloca_("a", ty_i64), b = alloca_("b", ty_i64);
-    storev(konst(3), a);
-    storev(konst(5), b);
+    const struct val a = alloca_("a", ty_i64);
+    const struct val b = alloca_("b", ty_i64);
+    const struct val three = konst(3);
+    storev(three, a);
+    const struct val five = konst(5);
+    storev(five, b);
+    const struct val av = loadv(a, ty_i64);
+    const struct val bv = loadv(b, ty_i64);
+    const struct val cond = bin(C_LT, av, bv);
     const int ifid = emit(C_IF, ty_void);
-    curfun->ops[ifid].a = bin(C_LT, loadv(a, ty_i64), loadv(b, ty_i64));
+    curfun->ops[ifid].a = cond;
     curfun->ops[ifid].nreg = 2;
     enter(&curfun->ops[ifid].r[0]);
     print_int_v(loadv(b, ty_i64));
@@ -372,19 +384,31 @@ static void build_branch(void)
 static void build_loop(void)
 {
     fn_begin("main", ty_void);
-    const struct val sum = alloca_("sum", ty_i64), i = alloca_("i", ty_i64);
-    storev(konst(0), sum);
-    storev(konst(1), i);
+    const struct val sum = alloca_("sum", ty_i64);
+    const struct val i = alloca_("i", ty_i64);
+    const struct val zero = konst(0);
+    storev(zero, sum);
+    const struct val one = konst(1);
+    storev(one, i);
     const int lp = emit(C_LOOP, ty_void);
     curfun->ops[lp].nreg = 3;
     enter(&curfun->ops[lp].r[0]);
-    yieldv(bin(C_LT, loadv(i, ty_i64), konst(11)));
+    const struct val iv0 = loadv(i, ty_i64);
+    const struct val eleven = konst(11);
+    yieldv(bin(C_LT, iv0, eleven));
     leave();
     enter(&curfun->ops[lp].r[1]);
     const struct val tmp = alloca_("tmp", ty_i64);
-    storev(loadv(sum, ty_i64), tmp);
-    storev(bin(C_ADD, loadv(tmp, ty_i64), loadv(i, ty_i64)), sum);
-    storev(bin(C_ADD, loadv(i, ty_i64), konst(1)), i);
+    const struct val sv = loadv(sum, ty_i64);
+    storev(sv, tmp);
+    const struct val tv = loadv(tmp, ty_i64);
+    const struct val iv1 = loadv(i, ty_i64);
+    const struct val sumv = bin(C_ADD, tv, iv1);
+    storev(sumv, sum);
+    const struct val iv2 = loadv(i, ty_i64);
+    const struct val one2 = konst(1);
+    const struct val inc = bin(C_ADD, iv2, one2);
+    storev(inc, i);
     yieldv(NONE);
     leave();
     enter(&curfun->ops[lp].r[2]);
@@ -399,7 +423,8 @@ static void build_call(void)
     fn_begin("fact", ty_i64);
     const struct val n = param(ty_i64, "n");
     const int ifid = emit(C_IF, ty_void);
-    curfun->ops[ifid].a = bin(C_LT, n, konst(2));
+    const struct val two = konst(2);
+    curfun->ops[ifid].a = bin(C_LT, n, two);
     curfun->ops[ifid].nreg = 2;
     enter(&curfun->ops[ifid].r[0]);
     retv(konst(1));
@@ -407,7 +432,8 @@ static void build_call(void)
     enter(&curfun->ops[ifid].r[1]);
     yieldv(NONE);
     leave();
-    const struct val sub = bin(C_SUB, n, konst(1));
+    const struct val one = konst(1);
+    const struct val sub = bin(C_SUB, n, one);
     const struct val rec = callv(0, &sub, 1, ty_i64);
     retv(bin(C_MUL, n, rec));
 
@@ -459,22 +485,30 @@ static void build_struct_first_x(void)
 static void build_struct_make_big(void)
 {
     fn_begin("make_big", rec_big);
-    const struct val a = param(ty_i64, "a"), b = param(ty_i64, "b"), c = param(ty_i64, "c");
+    const struct val a = param(ty_i64, "a");
+    const struct val b = param(ty_i64, "b");
+    const struct val c = param(ty_i64, "c");
     const int ifid = emit(C_IF, ty_void);
     curfun->ops[ifid].a = bin(C_LT, a, b);
     curfun->ops[ifid].nreg = 2;
     enter(&curfun->ops[ifid].r[0]);
     const struct val slot = alloca_("r", rec_big);
-    storev(a, get_member(slot, 0, ty_i64));
-    storev(b, get_member(slot, 1, ty_i64));
-    storev(c, get_member(slot, 2, ty_i64));
+    const struct val m0 = get_member(slot, 0, ty_i64);
+    storev(a, m0);
+    const struct val m1 = get_member(slot, 1, ty_i64);
+    storev(b, m1);
+    const struct val m2 = get_member(slot, 2, ty_i64);
+    storev(c, m2);
     retv(loadv(slot, rec_big));
     leave();
     enter(&curfun->ops[ifid].r[1]);
     const struct val slot2 = alloca_("r2", rec_big);
-    storev(b, get_member(slot2, 0, ty_i64));
-    storev(a, get_member(slot2, 1, ty_i64));
-    storev(c, get_member(slot2, 2, ty_i64));
+    const struct val n0 = get_member(slot2, 0, ty_i64);
+    storev(b, n0);
+    const struct val n1 = get_member(slot2, 1, ty_i64);
+    storev(a, n1);
+    const struct val n2 = get_member(slot2, 2, ty_i64);
+    storev(c, n2);
     retv(loadv(slot2, rec_big));
     leave();
 }
@@ -486,9 +520,12 @@ static void build_struct_total(void)
     const struct val t = param(rec_big, "t");
     const struct val slot = alloca_("t", rec_big);
     storev(t, slot);
+    const struct val t0 = get_member(slot, 0, ty_i64);
+    const struct val l0 = loadv(t0, ty_i64);
+    const struct val t1 = get_member(slot, 1, ty_i64);
+    const struct val l1 = loadv(t1, ty_i64);
     const int ifid = emit(C_IF, ty_void);
-    curfun->ops[ifid].a = bin(C_LT, loadv(get_member(slot, 0, ty_i64), ty_i64),
-                              loadv(get_member(slot, 1, ty_i64), ty_i64));
+    curfun->ops[ifid].a = bin(C_LT, l0, l1);
     curfun->ops[ifid].nreg = 2;
     enter(&curfun->ops[ifid].r[0]);
     const struct val a = loadv(get_member(slot, 0, ty_i64), ty_i64);
@@ -534,8 +571,12 @@ static void build_struct_main(void)
 {
     fn_begin("main", ty_void);
     const struct val p = alloca_("p", rec_pair);
-    storev(konst(3), get_member(p, 0, ty_i64));
-    storev(konst(4), get_member(p, 1, ty_i64));
+    const struct val three = konst(3);
+    const struct val p0 = get_member(p, 0, ty_i64);
+    storev(three, p0);
+    const struct val four = konst(4);
+    const struct val p1 = get_member(p, 1, ty_i64);
+    storev(four, p1);
     const struct val pv = loadv(p, rec_pair);
     const struct val s = callv(fun_index("sum_pair"), &pv, 1, ty_i64);
     print_int_v(s);
@@ -546,7 +587,8 @@ static void build_struct_main(void)
     print_int_v(callv(fun_index("add_n"), add_args, 2, ty_i64));
 
     /* A ternary on a runtime condition, which the flattening pass turns into two arms. */
-    const struct val is7 = bin(C_EQ, s, konst(7));
+    const struct val seven = konst(7);
+    const struct val is7 = bin(C_EQ, s, seven);
     const int tern = emit(C_TERNARY, ty_i64);
     curfun->ops[tern].a = is7;
     curfun->ops[tern].b = konst(42);
@@ -554,8 +596,10 @@ static void build_struct_main(void)
     print_int_v(vv(tern));
 
     /* The same condition selects a switch value; the switch itself is structured CIR. */
+    const struct val seven2 = konst(7);
+    const struct val is7b = bin(C_EQ, s, seven2);
     const int code = emit(C_TERNARY, ty_i64);
-    curfun->ops[code].a = bin(C_EQ, s, konst(7));
+    curfun->ops[code].a = is7b;
     curfun->ops[code].b = konst(1);
     curfun->ops[code].c = konst(0);
     const int sw = emit(C_SWITCH, ty_void);
@@ -579,8 +623,12 @@ static void build_struct_main(void)
 
     /* A record with two SSE eightbytes, coerced to two doubles. */
     const struct val q = alloca_("q", rec_twod);
-    storev(fkonst(0x4000000000000000ULL), get_member(q, 0, ty_f64));
-    storev(fkonst(0), get_member(q, 1, ty_f64));
+    const struct val two_p = fkonst(0x4000000000000000ULL);
+    const struct val q0 = get_member(q, 0, ty_f64);
+    storev(two_p, q0);
+    const struct val zero_f = fkonst(0);
+    const struct val q1 = get_member(q, 1, ty_f64);
+    storev(zero_f, q1);
     const struct val qv = loadv(q, rec_twod);
     const struct val x = callv(fun_index("first_x"), &qv, 1, ty_f64);
     print_int_v(cast_f2i(x));
@@ -588,17 +636,25 @@ static void build_struct_main(void)
     /* A 24-byte record: byval on the way in, sret on the way out. The call sits inside an
      * if, so both the store removal and the return rewrite see a nested region. */
     const struct val big = alloca_("big", rec_big);
+    const struct val seven3 = konst(7);
+    const struct val big_cond = bin(C_EQ, s, seven3);
     const int sif = emit(C_IF, ty_void);
-    curfun->ops[sif].a = bin(C_EQ, s, konst(7));
+    curfun->ops[sif].a = big_cond;
     curfun->ops[sif].nreg = 2;
     enter(&curfun->ops[sif].r[0]);
-    struct val big_args[3] = {konst(1), konst(2), konst(3)};
+    struct val big_args[3];
+    big_args[0] = konst(1);
+    big_args[1] = konst(2);
+    big_args[2] = konst(3);
     const struct val made = callv(fun_index("make_big"), big_args, 3, rec_big);
     storev(made, big);
     yieldv(NONE);
     leave();
     enter(&curfun->ops[sif].r[1]);
-    struct val big_args2[3] = {konst(3), konst(2), konst(1)};
+    struct val big_args2[3];
+    big_args2[0] = konst(3);
+    big_args2[1] = konst(2);
+    big_args2[2] = konst(1);
     const struct val made2 = callv(fun_index("make_big"), big_args2, 3, rec_big);
     storev(made2, big);
     yieldv(NONE);
@@ -607,9 +663,15 @@ static void build_struct_main(void)
     print_int_v(callv(fun_index("total"), &bv, 1, ty_i64));
 
     const struct val ub = alloca_("ub", rec_big);
-    storev(konst(5), get_member(ub, 0, ty_i64));
-    storev(konst(6), get_member(ub, 1, ty_i64));
-    storev(konst(7), get_member(ub, 2, ty_i64));
+    const struct val five_ub = konst(5);
+    const struct val ub0 = get_member(ub, 0, ty_i64);
+    storev(five_ub, ub0);
+    const struct val six_ub = konst(6);
+    const struct val ub1 = get_member(ub, 1, ty_i64);
+    storev(six_ub, ub1);
+    const struct val seven_ub = konst(7);
+    const struct val ub2 = get_member(ub, 2, ty_i64);
+    storev(seven_ub, ub2);
     const struct val uv = loadv(ub, rec_big);
     print_int_v(callv(fun_index("unused"), &uv, 1, ty_i64));
 
@@ -617,8 +679,11 @@ static void build_struct_main(void)
     print_int_v(callv(fun_index("twice"), &five, 1, ty_i64));
 
     /* Constant conditions: the simplify pass removes both ifs. */
+    const struct val two_a = konst(2);
+    const struct val two_b = konst(2);
+    const struct val eq = bin(C_EQ, two_a, two_b);
     const int t1 = emit(C_IF, ty_void);
-    curfun->ops[t1].a = bin(C_EQ, konst(2), konst(2));
+    curfun->ops[t1].a = eq;
     curfun->ops[t1].nreg = 2;
     enter(&curfun->ops[t1].r[0]);
     print_int_v(konst(7));
@@ -628,8 +693,11 @@ static void build_struct_main(void)
     print_int_v(konst(8));
     yieldv(NONE);
     leave();
+    const struct val two_c = konst(2);
+    const struct val one_d = konst(1);
+    const struct val lt = bin(C_LT, two_c, one_d);
     const int t2 = emit(C_IF, ty_void);
-    curfun->ops[t2].a = bin(C_LT, konst(2), konst(1));
+    curfun->ops[t2].a = lt;
     curfun->ops[t2].nreg = 2;
     enter(&curfun->ops[t2].r[0]);
     print_int_v(konst(8));
@@ -641,13 +709,19 @@ static void build_struct_main(void)
     leave();
 
     /* A constant ternary, folded to a copy. */
+    const struct val two_e = konst(2);
+    const struct val three_f = konst(3);
+    const struct val lt2 = bin(C_LT, two_e, three_f);
     const int t3 = emit(C_TERNARY, ty_i64);
-    curfun->ops[t3].a = bin(C_LT, konst(2), konst(3));
+    curfun->ops[t3].a = lt2;
     curfun->ops[t3].b = konst(5);
     curfun->ops[t3].c = konst(6);
     print_int_v(vv(t3));
+    const struct val three_g = konst(3);
+    const struct val two_h = konst(2);
+    const struct val lt3 = bin(C_LT, three_g, two_h);
     const int t4 = emit(C_TERNARY, ty_i64);
-    curfun->ops[t4].a = bin(C_LT, konst(3), konst(2));
+    curfun->ops[t4].a = lt3;
     curfun->ops[t4].b = konst(5);
     curfun->ops[t4].c = konst(6);
     print_int_v(vv(t4));
@@ -724,23 +798,33 @@ static void build_cleanup_main(void)
 {
     fn_begin("main", ty_void);
     const struct val i = alloca_("i", ty_i64);
-    storev(konst(0), i);
+    const struct val zero = konst(0);
+    storev(zero, i);
     const int lp = emit(C_LOOP, ty_void);
     curfun->ops[lp].nreg = 3;
     enter(&curfun->ops[lp].r[0]);
     yieldv(konst(1));
     leave();
     enter(&curfun->ops[lp].r[1]);
-    storev(bin(C_ADD, loadv(i, ty_i64), konst(1)), i);
+    const struct val iv = loadv(i, ty_i64);
+    const struct val one = konst(1);
+    const struct val inc = bin(C_ADD, iv, one);
+    storev(inc, i);
+    const struct val iv2 = loadv(i, ty_i64);
+    const struct val two = konst(2);
+    const struct val is2 = bin(C_EQ, iv2, two);
     const int if1 = emit(C_IF, ty_void);
-    curfun->ops[if1].a = bin(C_EQ, loadv(i, ty_i64), konst(2));
+    curfun->ops[if1].a = is2;
     curfun->ops[if1].nreg = 1;
     enter(&curfun->ops[if1].r[0]);
     continuev();
     yieldv(NONE);
     leave();
+    const struct val iv3 = loadv(i, ty_i64);
+    const struct val four = konst(4);
+    const struct val is4 = bin(C_EQ, iv3, four);
     const int if2 = emit(C_IF, ty_void);
-    curfun->ops[if2].a = bin(C_EQ, loadv(i, ty_i64), konst(4));
+    curfun->ops[if2].a = is4;
     curfun->ops[if2].nreg = 1;
     enter(&curfun->ops[if2].r[0]);
     breakv();
@@ -754,10 +838,10 @@ static void build_cleanup_main(void)
     leave();
     const struct val three = konst(3);
     print_int_v(callv(fun_index("run"), &three, 1, ty_i64));
-    const struct val two = konst(2);
-    print_int_v(callv(fun_index("run"), &two, 1, ty_i64));
-    const struct val four = konst(4);
-    (void)callv(fun_index("note"), &four, 1, ty_void);
+    const struct val run_two = konst(2);
+    print_int_v(callv(fun_index("run"), &run_two, 1, ty_i64));
+    const struct val note_four = konst(4);
+    (void)callv(fun_index("note"), &note_four, 1, ty_void);
     retv(NONE);
 }
 

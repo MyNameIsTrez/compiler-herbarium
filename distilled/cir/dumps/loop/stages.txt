@@ -8,22 +8,22 @@ cir.func @main() -> !void {
   cir.store %4, %1 : !s64i, !cir.ptr<!s64i>
   cir.loop kind(while) {
     cond {
-      %7 = cir.const #cir.int<11> : !s64i
-      %8 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
-      %9 = cir.cmp lt %8, %7 : !s64i
+      %7 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
+      %8 = cir.const #cir.int<11> : !s64i
+      %9 = cir.cmp lt %7, %8 : !s64i
       cir.yield %9
     }
     body {
       %11 = cir.alloca "tmp" align(8) : !cir.ptr<!s64i>
       %12 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
       cir.store %12, %11 : !s64i, !cir.ptr<!s64i>
-      %14 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
-      %15 = cir.load %11 : !cir.ptr<!s64i> -> !s64i
-      %16 = cir.add %15, %14 : !s64i
+      %14 = cir.load %11 : !cir.ptr<!s64i> -> !s64i
+      %15 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
+      %16 = cir.add %14, %15 : !s64i
       cir.store %16, %0 : !s64i, !cir.ptr<!s64i>
-      %18 = cir.const #cir.int<1> : !s64i
-      %19 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
-      %20 = cir.add %19, %18 : !s64i
+      %18 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
+      %19 = cir.const #cir.int<1> : !s64i
+      %20 = cir.add %18, %19 : !s64i
       cir.store %20, %1 : !s64i, !cir.ptr<!s64i>
       cir.yield
     }
@@ -45,22 +45,22 @@ cir.func @main() -> !void {
   cir.store %4, %1 : !s64i, !cir.ptr<!s64i>
   cir.loop kind(while) {
     cond {
-      %7 = cir.const #cir.int<11> : !s64i
-      %8 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
-      %9 = cir.cmp lt %8, %7 : !s64i
+      %7 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
+      %8 = cir.const #cir.int<11> : !s64i
+      %9 = cir.cmp lt %7, %8 : !s64i
       cir.yield %9
     }
     body {
       %11 = cir.alloca "tmp" align(8) : !cir.ptr<!s64i>
       %12 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
       cir.store %12, %11 : !s64i, !cir.ptr<!s64i>
-      %14 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
-      %15 = cir.load %11 : !cir.ptr<!s64i> -> !s64i
-      %16 = cir.add %15, %14 : !s64i
+      %14 = cir.load %11 : !cir.ptr<!s64i> -> !s64i
+      %15 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
+      %16 = cir.add %14, %15 : !s64i
       cir.store %16, %0 : !s64i, !cir.ptr<!s64i>
-      %18 = cir.const #cir.int<1> : !s64i
-      %19 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
-      %20 = cir.add %19, %18 : !s64i
+      %18 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
+      %19 = cir.const #cir.int<1> : !s64i
+      %20 = cir.add %18, %19 : !s64i
       cir.store %20, %1 : !s64i, !cir.ptr<!s64i>
       cir.yield
     }
@@ -84,22 +84,22 @@ cir.func @main() -> !void {
   cir.store %4, %1 : !s64i, !cir.ptr<!s64i>
   cir.loop kind(while) {
     cond {
-      %7 = cir.const #cir.int<11> : !s64i
-      %8 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
-      %9 = cir.cmp lt %8, %7 : !s64i
+      %7 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
+      %8 = cir.const #cir.int<11> : !s64i
+      %9 = cir.cmp lt %7, %8 : !s64i
       cir.yield %9
     }
     body {
       %11 = cir.alloca "tmp" align(8) : !cir.ptr<!s64i>
       %12 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
       cir.store %12, %11 : !s64i, !cir.ptr<!s64i>
-      %14 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
-      %15 = cir.load %11 : !cir.ptr<!s64i> -> !s64i
-      %16 = cir.add %15, %14 : !s64i
+      %14 = cir.load %11 : !cir.ptr<!s64i> -> !s64i
+      %15 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
+      %16 = cir.add %14, %15 : !s64i
       cir.store %16, %0 : !s64i, !cir.ptr<!s64i>
-      %18 = cir.const #cir.int<1> : !s64i
-      %19 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
-      %20 = cir.add %19, %18 : !s64i
+      %18 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
+      %19 = cir.const #cir.int<1> : !s64i
+      %20 = cir.add %18, %19 : !s64i
       cir.store %20, %1 : !s64i, !cir.ptr<!s64i>
       cir.yield
     }
@@ -122,21 +122,21 @@ cir.func @main() -> !void {
   cir.store %4, %1 : !s64i, !cir.ptr<!s64i>
   cir.loop kind(while) {
     cond {
-      %7 = cir.const #cir.int<11> : !s64i
-      %8 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
-      %9 = cir.cmp lt %8, %7 : !s64i
+      %7 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
+      %8 = cir.const #cir.int<11> : !s64i
+      %9 = cir.cmp lt %7, %8 : !s64i
       cir.yield %9
     }
     body {
       %12 = cir.load %0 : !cir.ptr<!s64i> -> !s64i
       cir.store %12, %11 : !s64i, !cir.ptr<!s64i>
-      %14 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
-      %15 = cir.load %11 : !cir.ptr<!s64i> -> !s64i
-      %16 = cir.add %15, %14 : !s64i
+      %14 = cir.load %11 : !cir.ptr<!s64i> -> !s64i
+      %15 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
+      %16 = cir.add %14, %15 : !s64i
       cir.store %16, %0 : !s64i, !cir.ptr<!s64i>
-      %18 = cir.const #cir.int<1> : !s64i
-      %19 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
-      %20 = cir.add %19, %18 : !s64i
+      %18 = cir.load %1 : !cir.ptr<!s64i> -> !s64i
+      %19 = cir.const #cir.int<1> : !s64i
+      %20 = cir.add %18, %19 : !s64i
       cir.store %20, %1 : !s64i, !cir.ptr<!s64i>
       cir.yield
     }
@@ -160,20 +160,20 @@ cir.func @main() -> !void {
   cir.store %4, %1
   cir.br ^bb1
 ^bb1 (loop.cond):
-  %5 = cir.const 11
-  %6 = cir.load %1
-  %7 = cir.cmp lt %6, %5
+  %5 = cir.load %1
+  %6 = cir.const 11
+  %7 = cir.cmp lt %5, %6
   cir.cond_br %7, ^bb2, ^bb4
 ^bb2 (loop.body):
   %8 = cir.load %0
   cir.store %8, %2
-  %9 = cir.load %1
-  %10 = cir.load %2
-  %11 = cir.add %10, %9
+  %9 = cir.load %2
+  %10 = cir.load %1
+  %11 = cir.add %9, %10
   cir.store %11, %0
-  %12 = cir.const 1
-  %13 = cir.load %1
-  %14 = cir.add %13, %12
+  %12 = cir.load %1
+  %13 = cir.const 1
+  %14 = cir.add %12, %13
   cir.store %14, %1
   cir.br ^bb3
 ^bb3 (loop.step):
@@ -196,8 +196,8 @@ cir.func @main() -> !void {
     +0x0035  store
     +0x0043  br
   ^bb1 (loop.cond) +0x0048
-    +0x0048  const
-    +0x0056  load
+    +0x0048  load
+    +0x0056  const
     +0x0064  lt
     +0x0083  cond_br
   ^bb2 (loop.body) +0x0098
@@ -207,8 +207,8 @@ cir.func @main() -> !void {
     +0x00c2  load
     +0x00d0  add
     +0x00e8  store
-    +0x00f6  const
-    +0x0104  load
+    +0x00f6  load
+    +0x0104  const
     +0x0112  add
     +0x012a  store
     +0x0138  br
@@ -225,20 +225,20 @@ cir.func @main() -> !void {
 +0x0010: 00 00 48 89 85 e0 ff ff ff 48 8b 85 e0 ff ff ff
 +0x0020: 48 89 85 f8 ff ff ff 48 c7 c0 01 00 00 00 48 89
 +0x0030: 85 d8 ff ff ff 48 8b 85 d8 ff ff ff 48 89 85 f0
-+0x0040: ff ff ff e9 00 00 00 00 48 c7 c0 0b 00 00 00 48
-+0x0050: 89 85 d0 ff ff ff 48 8b 85 f0 ff ff ff 48 89 85
-+0x0060: c8 ff ff ff 48 8b 85 c8 ff ff ff 48 8b 8d d0 ff
++0x0040: ff ff ff e9 00 00 00 00 48 8b 85 f0 ff ff ff 48
++0x0050: 89 85 d0 ff ff ff 48 c7 c0 0b 00 00 00 48 89 85
++0x0060: c8 ff ff ff 48 8b 85 d0 ff ff ff 48 8b 8d c8 ff
 +0x0070: ff ff 48 39 c8 0f 9c c0 48 0f b6 c0 48 89 85 c0
 +0x0080: ff ff ff 48 8b 85 c0 ff ff ff 48 85 c0 0f 85 05
 +0x0090: 00 00 00 e9 aa 00 00 00 48 8b 85 f8 ff ff ff 48
 +0x00a0: 89 85 b8 ff ff ff 48 8b 85 b8 ff ff ff 48 89 85
-+0x00b0: e8 ff ff ff 48 8b 85 f0 ff ff ff 48 89 85 b0 ff
-+0x00c0: ff ff 48 8b 85 e8 ff ff ff 48 89 85 a8 ff ff ff
-+0x00d0: 48 8b 85 a8 ff ff ff 48 8b 8d b0 ff ff ff 48 01
++0x00b0: e8 ff ff ff 48 8b 85 e8 ff ff ff 48 89 85 b0 ff
++0x00c0: ff ff 48 8b 85 f0 ff ff ff 48 89 85 a8 ff ff ff
++0x00d0: 48 8b 85 b0 ff ff ff 48 8b 8d a8 ff ff ff 48 01
 +0x00e0: c8 48 89 85 a0 ff ff ff 48 8b 85 a0 ff ff ff 48
-+0x00f0: 89 85 f8 ff ff ff 48 c7 c0 01 00 00 00 48 89 85
-+0x0100: 98 ff ff ff 48 8b 85 f0 ff ff ff 48 89 85 90 ff
-+0x0110: ff ff 48 8b 85 90 ff ff ff 48 8b 8d 98 ff ff ff
++0x00f0: 89 85 f8 ff ff ff 48 8b 85 f0 ff ff ff 48 89 85
++0x0100: 98 ff ff ff 48 c7 c0 01 00 00 00 48 89 85 90 ff
++0x0110: ff ff 48 8b 85 98 ff ff ff 48 8b 8d 90 ff ff ff
 +0x0120: 48 01 c8 48 89 85 88 ff ff ff 48 8b 85 88 ff ff
 +0x0130: ff 48 89 85 f0 ff ff ff e9 00 00 00 00 e9 06 ff
 +0x0140: ff ff 48 8b 85 f8 ff ff ff 48 89 85 80 ff ff ff
