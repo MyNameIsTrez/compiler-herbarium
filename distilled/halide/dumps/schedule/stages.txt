@@ -1,0 +1,64 @@
+== stage_pipeline: the Funcs and their schedules, and the requested output ==
+input in: int32[12][12] at x 0..11, y 0..11
+   0  3  6  9  1  4  7 10  2  5  8  0
+   5  8  0  3  6  9  1  4  7 10  2  5
+  10  2  5  8  0  3  6  9  1  4  7 10
+   4  7 10  2  5  8  0  3  6  9  1  4
+   9  1  4  7 10  2  5  8  0  3  6  9
+   3  6  9  1  4  7 10  2  5  8  0  3
+   8  0  3  6  9  1  4  7 10  2  5  8
+   2  5  8  0  3  6  9  1  4  7 10  2
+   7 10  2  5  8  0  3  6  9  1  4  7
+   1  4  7 10  2  5  8  0  3  6  9  1
+   6  9  1  4  7 10  2  5  8  0  3  6
+   0  3  6  9  1  4  7 10  2  5  8  0
+stage mid: mid(x, y) = ((in(x, y) * 2) + 1)
+  schedule: split x by 4 into xo, xi; split y by 4 into yo, yi; reorder yo, xo, xi, yi; fuse xi and yi into f
+stage out: out(x, y) = (((mid(x - 1, y) + mid(x, y)) + mid(x + 1, y)) / 3)
+  schedule: split x by 4 into xo, xi; split y by 4 into yo, yi; reorder yo, xo, xi, yi
+requested output: x 1..6, y 1..6 (6x6)
+== stage_bounds: the region every stage computes, inferred backwards from the output ==
+out: requested x 1..6, y 1..6 (6x6)
+out: computed  x 1..8, y 1..8 (8x8), the split rounds the extent up
+mid: required  x 0..9, y 1..8 (10x8)
+  from out, offsets x -1..1, y 0..0 over x 1..8, y 1..8 (8x8)
+mid: computed  x 0..11, y 1..8 (12x8), the split rounds the extent up
+in: required  x 0..11, y 1..8 (12x8)
+  from mid, offsets x 0..0, y 0..0 over x 0..11, y 1..8 (12x8)
+in: buffer    x 0..11, y 0..11 (12x12)
+== stage_loopnest: a loop nest per stage from its schedule, and its buffers ==
+scheduled:
+  realize mid([0, 12], [1, 8]) at x 0..11, y 1..8:
+    allocate mid[int32 * 12 * 8]
+    for yo in 0..1:
+      for xo in 0..2:
+        for f in 0..15:
+          let xi = f / 4
+          let yi = f % 4
+          let x = xo*4 + xi
+          let y = 1 + yo*4 + yi
+          mid(x, y) = ((in(x, y) * 2) + 1)
+  produce out:
+    for yo in 0..1:
+      for xo in 0..1:
+        for xi in 0..3:
+          for yi in 0..3:
+            let x = 1 + xo*4 + xi
+            let y = 1 + yo*4 + yi
+            out(x, y) = (((mid(x - 1, y) + mid(x, y)) + mid(x + 1, y)) / 3)
+default (no splits, y then x):
+  realize mid([0, 8], [1, 6]) at x 0..7, y 1..6:
+    allocate mid[int32 * 8 * 6]
+    for y in 1..6:
+      for x in 0..7:
+        mid(x, y) = ((in(x, y) * 2) + 1)
+  produce out:
+    for y in 1..6:
+      for x in 1..6:
+        out(x, y) = (((mid(x - 1, y) + mid(x, y)) + mid(x + 1, y)) / 3)
+== stage_run: the loop nests interpreted over the input image ==
+in: 12x12 buffer, checksum 481
+mid: 96 values, checksum 1072
+out: 64 values, checksum 680
+default schedule: 0 of 36 output pixels differ
+output: 6 rows of 6 pixels
