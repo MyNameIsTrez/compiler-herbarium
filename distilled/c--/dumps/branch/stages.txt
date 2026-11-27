@@ -1,0 +1,58 @@
+== stage_program: C-- program of branch ==
+target memsize 8 byteorder little pointersize 32 wordsize 32;
+export main;
+import print_int;
+main() {
+  bits32 a, b;
+  a = 3;
+  b = 5;
+  if (a < b) {
+    print_int(b);
+  } else {
+    print_int(a);
+  }
+  return;
+}
+== stage_cfg: control-flow graph and RTL of branch ==
+proc main (entry block 0, 6 blocks):
+  block 0 (entry, preds none)
+    a = 3
+    b = 5
+    if (a < b) then 1 else 2
+  block 1 (join, preds 0)
+    call print_int(b); return 3
+  block 2 (join, preds 0)
+    call print_int(a); return 4
+  block 3 (join, preds 1)
+    fallthrough 5
+  block 4 (join, preds 2)
+    fallthrough 5
+  block 5 (join, preds 3 4)
+    return
+== stage_frame: frames, calling convention and stack maps of branch ==
+convention: the callee deallocates, so caller vfp = callee vfp + inalloc - outalloc
+proc main: inalloc 4 (return address + 0 parameter(s)), outalloc 8, 0 register(s) and 2 slot(s) for locals
+  a      bits32 vfp-4
+  b      bits32 vfp-8
+  stackdata (a pointer local is scanned only where its block says live):
+  blocks and their frame data:
+    block 0 (entry)
+      live-in:
+    block 1 (block)
+      live-in: b=vfp-8
+      call site: outalloc 8, stack map: b=vfp-8
+    block 2 (block)
+      live-in: a=vfp-4
+      call site: outalloc 8, stack map: a=vfp-4
+    block 3 (block)
+      live-in:
+    block 4 (block)
+      live-in:
+    block 5 (block)
+      live-in:
+  continuations: none
+== stage_run: activations, calls, collections and cut to of branch ==
+  activation 0 main starts at block 0
+  call print_int(0x5) from activation 0
+  return from main:
+  program finished

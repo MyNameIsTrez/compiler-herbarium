@@ -1,0 +1,91 @@
+== stage_program: C-- program of call ==
+target memsize 8 byteorder little pointersize 32 wordsize 32;
+export main;
+import print_int;
+fact(bits32 n) {
+  bits32 r, m;
+  if (n < 2) {
+    return(1);
+  } else {
+    m = (n - 1);
+    r = fact(m);
+    r = (n * r);
+    return(r);
+  }
+}
+main() {
+  bits32 r;
+  r = fact(5);
+  print_int(r);
+  return;
+}
+== stage_cfg: control-flow graph and RTL of call ==
+proc fact (entry block 0, 4 blocks):
+  block 0 (entry, preds none)
+    if (n < 2) then 1 else 2
+  block 1 (join, preds 0)
+    return(1)
+  block 2 (join, preds 0)
+    m = (n - 1)
+    r = call fact(m); return 3
+  block 3 (join, preds 2)
+    r = (n * r)
+    return(r)
+proc main (entry block 0, 3 blocks):
+  block 0 (entry, preds none)
+    r = call fact(5); return 1
+  block 1 (join, preds 0)
+    call print_int(r); return 2
+  block 2 (join, preds 1)
+    return
+== stage_frame: frames, calling convention and stack maps of call ==
+convention: the callee deallocates, so caller vfp = callee vfp + inalloc - outalloc
+proc fact: inalloc 8 (return address + 1 parameter(s)), outalloc 8, 1 register(s) and 2 slot(s) for locals
+  n      bits32 vfp-4
+  r      bits32 vfp-8
+  m      bits32 r0
+  stackdata (a pointer local is scanned only where its block says live):
+  blocks and their frame data:
+    block 0 (entry)
+      live-in: n=vfp-4
+    block 1 (block)
+      live-in:
+    block 2 (block)
+      live-in: n=vfp-4
+      call site: outalloc 8, stack map: n=vfp-4 m=r0
+    block 3 (block)
+      live-in: n=vfp-4 r=vfp-8
+  continuations: none
+proc main: inalloc 4 (return address + 0 parameter(s)), outalloc 8, 0 register(s) and 1 slot(s) for locals
+  r      bits32 vfp-4
+  stackdata (a pointer local is scanned only where its block says live):
+  blocks and their frame data:
+    block 0 (entry)
+      live-in:
+      call site: outalloc 8, stack map:
+    block 1 (block)
+      live-in: r=vfp-4
+      call site: outalloc 8, stack map: r=vfp-4
+    block 2 (block)
+      live-in:
+  continuations: none
+== stage_run: activations, calls, collections and cut to of call ==
+  activation 0 main starts at block 0
+  call fact(0x5) from activation 0
+  activation 1 fact starts at block 0
+  call fact(0x4) from activation 1
+  activation 2 fact starts at block 0
+  call fact(0x3) from activation 2
+  activation 3 fact starts at block 0
+  call fact(0x2) from activation 3
+  activation 4 fact starts at block 0
+  call fact(0x1) from activation 4
+  activation 5 fact starts at block 0
+  return from fact: 0x1
+  return from fact: 0x2
+  return from fact: 0x6
+  return from fact: 0x18
+  return from fact: 0x78
+  call print_int(0x78) from activation 0
+  return from main:
+  program finished

@@ -1,0 +1,172 @@
+== stage_program: C-- program of cut ==
+target memsize 8 byteorder little pointersize 32 wordsize 32;
+export main;
+import print_int, print_string;
+section "data" {
+  bad: bits8[] "unreachable\n\0";
+  unwound: bits8[] "unwound\n\0";
+}
+thrower(bitsp k) {
+  cut to k(7) also aborts;
+}
+middle(bitsp k) {
+  thrower(k);
+  print_string(bad);
+  return;
+}
+outer(bitsp k) {
+  middle(k);
+  print_string(bad);
+  return;
+}
+add1(bits32 x) {
+  return((x + 1));
+}
+main() {
+  bits32 r;
+  bitsp k;
+  bits32 x;
+  r = add1(41);
+  print_int(r);
+  k = handler;
+  outer(k);
+  print_string(bad);
+  return;
+  continuation handler(bits32 x):
+    print_string(unwound);
+    print_int(x);
+    return;
+}
+== stage_cfg: control-flow graph and RTL of cut ==
+proc thrower (entry block 0, 1 blocks):
+  block 0 (entry, preds none)
+    cut to k(7) also aborts
+proc middle (entry block 0, 3 blocks):
+  block 0 (entry, preds none)
+    call thrower(k); return 1
+  block 1 (join, preds 0)
+    call print_string(bad); return 2
+  block 2 (join, preds 1)
+    return
+proc outer (entry block 0, 3 blocks):
+  block 0 (entry, preds none)
+    call middle(k); return 1
+  block 1 (join, preds 0)
+    call print_string(bad); return 2
+  block 2 (join, preds 1)
+    return
+proc add1 (entry block 0, 1 blocks):
+  block 0 (entry, preds none)
+    return((x + 1))
+proc main (entry block 0, 8 blocks):
+  block 0 (entry, preds none)
+    r = call add1(41); return 1
+  block 1 (join, preds 0)
+    call print_int(r); return 2
+  block 2 (join, preds 1)
+    k = handler
+    call outer(k); return 3
+  block 3 (join, preds 2)
+    call print_string(bad); return 4
+  block 4 (join, preds 3)
+    return
+  block 5 (continuation cont 0, preds none)
+    call print_string(unwound); return 6
+  block 6 (join, preds 5)
+    call print_int(x); return 7
+  block 7 (join, preds 6)
+    return
+== stage_frame: frames, calling convention and stack maps of cut ==
+convention: the callee deallocates, so caller vfp = callee vfp + inalloc - outalloc
+proc thrower: inalloc 8 (return address + 1 parameter(s)), outalloc 0, 1 register(s) and 0 slot(s) for locals
+  k      bitsp  r0
+  stackdata (a pointer local is scanned only where its block says live): k r0,
+  blocks and their frame data:
+    block 0 (entry)
+      live-in: k=r0
+      cut site: stack map: k=r0
+  continuations: none
+proc middle: inalloc 8 (return address + 1 parameter(s)), outalloc 8, 1 register(s) and 0 slot(s) for locals
+  k      bitsp  r0
+  stackdata (a pointer local is scanned only where its block says live): k r0,
+  blocks and their frame data:
+    block 0 (entry)
+      live-in: k=r0
+      call site: outalloc 8, stack map: k=r0
+    block 1 (block)
+      live-in:
+      call site: outalloc 8, stack map:
+    block 2 (block)
+      live-in:
+  continuations: none
+proc outer: inalloc 8 (return address + 1 parameter(s)), outalloc 8, 1 register(s) and 0 slot(s) for locals
+  k      bitsp  r0
+  stackdata (a pointer local is scanned only where its block says live): k r0,
+  blocks and their frame data:
+    block 0 (entry)
+      live-in: k=r0
+      call site: outalloc 8, stack map: k=r0
+    block 1 (block)
+      live-in:
+      call site: outalloc 8, stack map:
+    block 2 (block)
+      live-in:
+  continuations: none
+proc add1: inalloc 8 (return address + 1 parameter(s)), outalloc 0, 1 register(s) and 0 slot(s) for locals
+  x      bits32 r0
+  stackdata (a pointer local is scanned only where its block says live):
+  blocks and their frame data:
+    block 0 (entry)
+      live-in: x=r0
+  continuations: none
+proc main: inalloc 4 (return address + 0 parameter(s)), outalloc 8, 2 register(s) and 1 slot(s) for locals
+  r      bits32 vfp-4
+  k      bitsp  r0
+  x      bits32 r1
+  stackdata (a pointer local is scanned only where its block says live): k r0,
+  blocks and their frame data:
+    block 0 (entry)
+      live-in:
+      call site: outalloc 8, stack map:
+    block 1 (block)
+      live-in: r=vfp-4
+      call site: outalloc 8, stack map: r=vfp-4
+    block 2 (block)
+      live-in:
+      call site: outalloc 8, stack map: k=r0
+    block 3 (block)
+      live-in:
+      call site: outalloc 8, stack map:
+    block 4 (block)
+      live-in:
+    block 5 (continuation)
+      live-in: x=r1
+      call site: outalloc 8, stack map: x=r1
+    block 6 (block)
+      live-in: x=r1
+      call site: outalloc 8, stack map: x=r1
+    block 7 (block)
+      live-in:
+  continuations:
+    cont 0: block 5, block size 4, params: x r1,
+== stage_run: activations, calls, collections and cut to of cut ==
+  activation 0 main starts at block 0
+  call add1(0x29) from activation 0
+  activation 1 add1 starts at block 0
+  return from add1: 0x2a
+  call print_int(0x2a) from activation 0
+  call outer(0x30000) from activation 0
+  activation 1 outer starts at block 0
+  call middle(0x30000) from activation 1
+  activation 2 middle starts at block 0
+  call thrower(0x30000) from activation 2
+  activation 3 thrower starts at block 0
+  cut to continuation 0 of activation 0: 0x7
+    destroy activation 3 thrower
+    destroy activation 2 middle
+    destroy activation 1 outer
+    resume main at continuation block 5
+  call print_string(0x20040) from activation 0
+  call print_int(0x7) from activation 0
+  return from main:
+  program finished
