@@ -1,0 +1,73 @@
+== stage_zir: untyped ZIR, values carry no type ====
+
+fn print(value: anytype) void  (builtin, no body)
+
+fn main() void
+  params:
+  body:
+    %1 = int_type signed 64
+    %2 = alloc %1
+    %3 = int 3
+    %4 = store %2, %3
+    %5 = alloc %1
+    %6 = int 5
+    %7 = store %5, %6
+    %8 = load %2
+    %9 = load %5
+    %10 = cmp_lt %8, %9
+    %19 = condbr %10
+      then:
+        %11 = load %5
+        %12 = func @print
+        %13 = call %12 [%11]
+        %14 = ret
+      else:
+        %15 = load %2
+        %16 = func @print
+        %17 = call %16 [%15]
+        %18 = ret
+
+== stage_sema: type-check the ZIR, evaluate comptime, lower to AIR ====
+intern_pool: type void -> type #0
+intern_pool: type bool -> type #1
+intern_pool: type comptime_int -> type #2
+intern_pool: type i64 -> type #3
+intern_pool: type str -> type #4
+intern_pool: type type -> type #5
+intern_pool: type fn -> type #6
+sema: instantiate @main -> fn instance #1
+sema: analyze @main into AIR, 0 parameters, returns void
+intern_pool: type *i64 -> type #7
+check: comptime comptime_int coerces to i64
+check: comptime comptime_int coerces to i64
+check: i64 < i64
+check: call @print with 1 argument(s)
+check: @print takes any printable value, here i64
+check: call @print with 1 argument(s)
+check: @print takes any printable value, here i64
+sema: runtime condbr lowered to AIR cond_br %a13
+sema: 1 function instance(s), 1 AIR function(s), 14 AIR instruction(s)
+
+== stage_air: typed AIR, every value carries an InternPool type ====
+
+fn @main#1() -> void
+  %a0 = alloc i64, slot 0 : *i64
+  %a1 = store %a0, i64(3)
+  %a2 = alloc i64, slot 1 : *i64
+  %a3 = store %a2, i64(5)
+  %a4 = load %a0 : i64
+  %a5 = load %a2 : i64
+  %a6 = cmp_lt %a4, %a5 : bool
+  %a13 = cond_br %a6
+    then {
+      %a7 = load %a2 : i64
+      %a8 = call @print(%a7) : void
+      %a9 = ret void
+    } else {
+      %a10 = load %a0 : i64
+      %a11 = call @print(%a10) : void
+      %a12 = ret void
+    }
+
+== stage_run: interpret the AIR ====
+run: @main returned void

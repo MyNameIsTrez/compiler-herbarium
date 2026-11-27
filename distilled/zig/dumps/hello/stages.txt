@@ -1,0 +1,33 @@
+== stage_zir: untyped ZIR, values carry no type ====
+
+fn print(value: anytype) void  (builtin, no body)
+
+fn main() void
+  params:
+  body:
+    %1 = str "Hello, world!"
+    %2 = func @print
+    %3 = call %2 [%1]
+
+== stage_sema: type-check the ZIR, evaluate comptime, lower to AIR ====
+intern_pool: type void -> type #0
+intern_pool: type bool -> type #1
+intern_pool: type comptime_int -> type #2
+intern_pool: type i64 -> type #3
+intern_pool: type str -> type #4
+intern_pool: type type -> type #5
+intern_pool: type fn -> type #6
+sema: instantiate @main -> fn instance #1
+sema: analyze @main into AIR, 0 parameters, returns void
+check: call @print with 1 argument(s)
+check: @print takes any printable value, here str
+sema: @main falls off its end, returning void
+sema: 1 function instance(s), 1 AIR function(s), 1 AIR instruction(s)
+
+== stage_air: typed AIR, every value carries an InternPool type ====
+
+fn @main#1() -> void
+  %a0 = call @print("Hello, world!") : void
+
+== stage_run: interpret the AIR ====
+run: @main returned void
