@@ -1,0 +1,154 @@
+stage 1: program (fold)
+  (datatype Expr
+    (Num i64 :cost 1)
+    (Str String :cost 1)
+    (Var String :cost 1)
+    (Add Expr Expr :cost 2)
+    (Sub Expr Expr :cost 2)
+    (Mul Expr Expr :cost 3)
+  )
+  (function val (Expr) i64 :merge (min old new))
+  (rule num-val
+    ((= e (Num k)))
+    ((set (val e) k)))
+  (rule fold-add
+    ((= e (Add a b)) (= p (val a)) (= q (val b)))
+    ((union e (Num (+ p q)))))
+  (rule fold-mul
+    ((= e (Mul a b)) (= p (val a)) (= q (val b)))
+    ((union e (Num (* p q)))))
+  (rule add-zero-left
+    ((= e (Add (Num 0) x)))
+    ((union e x)))
+  (rule add-zero-right
+    ((= e (Add x (Num 0))))
+    ((union e x)))
+  (rule distribute
+    ((= e (Mul (Add a b) c)))
+    ((union e (Add (Mul a c) (Mul b c)))))
+  (run-schedule (saturate (run)))
+  (extract (Add (Mul (Add (Num 2) (Num 3)) (Var "x")) (Num 0)))
+  (input "x" 2)
+stage 2: compile
+  building the initial e-graph
+      insert Num(2) -> e0
+      insert Num(3) -> e1
+      insert Add(e0, e1) -> e2
+      insert Var("x") -> e3
+      insert Mul(e2, e3) -> e4
+      insert Num(0) -> e5
+      insert Add(e4, e5) -> e6
+  rule num-val
+    atoms: Num(k) -> e
+    plan: scan Num(k) -> e
+    delta variants: 1
+  rule fold-add
+    atoms: Add(a, b) -> e (val a) -> p (val b) -> q
+    plan: scan Add(a, b) -> e probe (val a) -> p probe (val b) -> q
+    delta variants: 3
+  rule fold-mul
+    atoms: Mul(a, b) -> e (val a) -> p (val b) -> q
+    plan: scan Mul(a, b) -> e probe (val a) -> p probe (val b) -> q
+    delta variants: 3
+  rule add-zero-left
+    atoms: Num(0) -> t0 Add(t0, x) -> e
+    plan: scan Num(0) -> t0 scan Add(t0, x) -> e
+    delta variants: 2
+  rule add-zero-right
+    atoms: Num(0) -> t0 Add(x, t0) -> e
+    plan: scan Num(0) -> t0 scan Add(x, t0) -> e
+    delta variants: 2
+  rule distribute
+    atoms: Add(a, b) -> t0 Mul(t0, c) -> e
+    plan: scan Add(a, b) -> t0 scan Mul(t0, c) -> e
+    delta variants: 2
+  initial e-nodes
+    Num(2) -> e0
+    Num(3) -> e1
+    Num(0) -> e5
+    Var("x") -> e3
+    Add(e0, e1) -> e2
+    Add(e4, e5) -> e6
+    Mul(e2, e3) -> e4
+stage 3: saturate
+  round 1
+    num-val [delta Num(k)]: 3 match(es)
+      {e=e0, k=2}
+      set val(e0): bot join 2 = 2
+      {e=e1, k=3}
+      set val(e1): bot join 3 = 3
+      {e=e5, k=0}
+      set val(e5): bot join 0 = 0
+    fold-add [delta Add(a, b)]: 1 match(es)
+      {e=e2, a=e0, b=e1, p=2, q=3}
+      insert Num(5) -> e7
+      merge val(e2): bot join bot = bot
+      union e7 = e2
+    add-zero-right [delta Num(0)]: 1 match(es)
+      {e=e6, x=e4, t0=e5}
+      merge val(e4): bot join bot = bot
+      union e6 = e4
+    add-zero-right [delta Add(x, t0)]: 1 match(es)
+      {e=e6, x=e4, t0=e5}
+      union e4 = e4 (already equal)
+    distribute [delta Add(a, b)]: 1 match(es)
+      {e=e4, a=e0, b=e1, c=e3, t0=e2}
+      insert Mul(e0, e3) -> e8
+      insert Mul(e1, e3) -> e9
+      insert Add(e8, e9) -> e10
+      merge val(e4): bot join bot = bot
+      union e10 = e4
+    distribute [delta Mul(t0, c)]: 1 match(es)
+      {e=e4, a=e0, b=e1, c=e3, t0=e2}
+      union e4 = e4 (already equal)
+    rebuild
+    canonicalized 3 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(5) -> e2
+      Add(e4, e5) -> e4
+      Add(e8, e9) -> e4
+      Mul(e0, e3) -> e8
+      Mul(e1, e3) -> e9
+  round 2
+    num-val [delta Num(k)]: 1 match(es)
+      {e=e2, k=5}
+      set val(e2): bot join 5 = 5
+    fold-add [delta (val a)]: 1 match(es)
+      {e=e2, a=e0, b=e1, p=2, q=3}
+      union e2 = e2 (already equal)
+    fold-add [delta (val b)]: 1 match(es)
+      {e=e2, a=e0, b=e1, p=2, q=3}
+      union e2 = e2 (already equal)
+    add-zero-right [delta Add(x, t0)]: 1 match(es)
+      {e=e4, x=e4, t0=e5}
+      union e4 = e4 (already equal)
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+  round 3
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+    fixpoint
+  schedule: 3 iteration(s)
+  values:
+    e0: 2
+    e1: 3
+    e2: 5
+    e5: 0
+stage 4: extract
+  cost model: Num 1 Str 1 Var 1 Add 2 Sub 2 Mul 3
+  e0: cost 1
+  e1: cost 1
+  e2: cost 1
+  e3: cost 1
+    skip Add(e4, e5) in e4: child e4 is on the extraction stack
+  e4: cost 5
+  e5: cost 1
+  e8: cost 5
+  e9: cost 5
+  root e4: (Mul (Num 5) (Var "x")) cost 5
+stage 5: run
+  term: (Mul (Num 5) (Var "x"))

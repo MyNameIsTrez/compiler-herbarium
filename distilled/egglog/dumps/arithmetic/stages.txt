@@ -1,0 +1,96 @@
+stage 1: program (arithmetic)
+  (datatype Expr
+    (Num i64 :cost 1)
+    (Str String :cost 1)
+    (Var String :cost 1)
+    (Add Expr Expr :cost 2)
+    (Sub Expr Expr :cost 2)
+    (Mul Expr Expr :cost 3)
+  )
+  (function val (Expr) i64 :merge (min old new))
+  (rule num-val
+    ((= e (Num k)))
+    ((set (val e) k)))
+  (rule fold-add
+    ((= e (Add a b)) (= p (val a)) (= q (val b)))
+    ((union e (Num (+ p q)))))
+  (rule fold-sub
+    ((= e (Sub a b)) (= p (val a)) (= q (val b)))
+    ((union e (Num (- p q)))))
+  (rule fold-mul
+    ((= e (Mul a b)) (= p (val a)) (= q (val b)))
+    ((union e (Num (* p q)))))
+  (run-schedule (run))
+  (extract (Sub (Mul (Add (Num 2) (Num 3)) (Num 4)) (Num 6)))
+stage 2: compile
+  building the initial e-graph
+      insert Num(2) -> e0
+      insert Num(3) -> e1
+      insert Add(e0, e1) -> e2
+      insert Num(4) -> e3
+      insert Mul(e2, e3) -> e4
+      insert Num(6) -> e5
+      insert Sub(e4, e5) -> e6
+  rule num-val
+    atoms: Num(k) -> e
+    plan: scan Num(k) -> e
+    delta variants: 1
+  rule fold-add
+    atoms: Add(a, b) -> e (val a) -> p (val b) -> q
+    plan: scan Add(a, b) -> e probe (val a) -> p probe (val b) -> q
+    delta variants: 3
+  rule fold-sub
+    atoms: Sub(a, b) -> e (val a) -> p (val b) -> q
+    plan: scan Sub(a, b) -> e probe (val a) -> p probe (val b) -> q
+    delta variants: 3
+  rule fold-mul
+    atoms: Mul(a, b) -> e (val a) -> p (val b) -> q
+    plan: scan Mul(a, b) -> e probe (val a) -> p probe (val b) -> q
+    delta variants: 3
+  initial e-nodes
+    Num(2) -> e0
+    Num(3) -> e1
+    Num(4) -> e3
+    Num(6) -> e5
+    Add(e0, e1) -> e2
+    Sub(e4, e5) -> e6
+    Mul(e2, e3) -> e4
+stage 3: saturate
+  round 1
+    num-val [delta Num(k)]: 4 match(es)
+      {e=e0, k=2}
+      set val(e0): bot join 2 = 2
+      {e=e1, k=3}
+      set val(e1): bot join 3 = 3
+      {e=e3, k=4}
+      set val(e3): bot join 4 = 4
+      {e=e5, k=6}
+      set val(e5): bot join 6 = 6
+    fold-add [delta Add(a, b)]: 1 match(es)
+      {e=e2, a=e0, b=e1, p=2, q=3}
+      insert Num(5) -> e7
+      merge val(e2): bot join bot = bot
+      union e7 = e2
+    rebuild
+    canonicalized 1 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(5) -> e2
+    the run schedule stops after one iteration
+  schedule: 1 iteration(s)
+  values:
+    e0: 2
+    e1: 3
+    e3: 4
+    e5: 6
+stage 4: extract
+  cost model: Num 1 Str 1 Var 1 Add 2 Sub 2 Mul 3
+  e0: cost 1
+  e1: cost 1
+  e2: cost 1
+  e3: cost 1
+  e4: cost 5
+  e5: cost 1
+  e6: cost 8
+  root e6: (Sub (Mul (Num 5) (Num 4)) (Num 6)) cost 8
+stage 5: run
+  term: (Sub (Mul (Num 5) (Num 4)) (Num 6))

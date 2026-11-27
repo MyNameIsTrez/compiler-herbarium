@@ -1,0 +1,33 @@
+stage 1: program (hello)
+  (datatype Expr
+    (Num i64 :cost 1)
+    (Str String :cost 1)
+    (Var String :cost 1)
+    (Add Expr Expr :cost 2)
+    (Sub Expr Expr :cost 2)
+    (Mul Expr Expr :cost 3)
+  )
+  (function val (Expr) i64 :merge (min old new))
+  (run-schedule (saturate (run)))
+  (extract (Str "Hello, world!"))
+stage 2: compile
+  building the initial e-graph
+      insert Str("Hello, world!") -> e0
+  initial e-nodes
+    Str("Hello, world!") -> e0
+stage 3: saturate
+  round 1
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+    fixpoint
+  schedule: 1 iteration(s)
+  values:
+    none
+stage 4: extract
+  cost model: Num 1 Str 1 Var 1 Add 2 Sub 2 Mul 3
+  e0: cost 1
+  root e0: (Str "Hello, world!") cost 1
+stage 5: run
+  term: (Str "Hello, world!")

@@ -1,0 +1,260 @@
+stage 1: program (assoc)
+  (datatype Expr
+    (Num i64 :cost 1)
+    (Str String :cost 1)
+    (Var String :cost 1)
+    (Add Expr Expr :cost 2)
+    (Sub Expr Expr :cost 2)
+    (Mul Expr Expr :cost 3)
+  )
+  (function val (Expr) i64 :merge (min old new))
+  (rule add-zero-left
+    ((= e (Add (Num 0) x)))
+    ((union e x)))
+  (rule add-zero-right
+    ((= e (Add x (Num 0))))
+    ((union e x)))
+  (rule assoc-left
+    ((= e (Add (Add a b) c)))
+    ((union e (Add a (Add b c)))))
+  (rule assoc-right
+    ((= e (Add a (Add b c))))
+    ((union e (Add (Add a b) c))))
+  (run-schedule (saturate (run)))
+  (extract (Add (Add (Var "a") (Var "b")) (Add (Var "c") (Num 0))))
+  (input "a" 1)
+  (input "b" 2)
+  (input "c" 3)
+stage 2: compile
+  building the initial e-graph
+      insert Var("a") -> e0
+      insert Var("b") -> e1
+      insert Add(e0, e1) -> e2
+      insert Var("c") -> e3
+      insert Num(0) -> e4
+      insert Add(e3, e4) -> e5
+      insert Add(e2, e5) -> e6
+  rule add-zero-left
+    atoms: Num(0) -> t0 Add(t0, x) -> e
+    plan: scan Num(0) -> t0 scan Add(t0, x) -> e
+    delta variants: 2
+  rule add-zero-right
+    atoms: Num(0) -> t0 Add(x, t0) -> e
+    plan: scan Num(0) -> t0 scan Add(x, t0) -> e
+    delta variants: 2
+  rule assoc-left
+    atoms: Add(a, b) -> t0 Add(t0, c) -> e
+    plan: scan Add(a, b) -> t0 scan Add(t0, c) -> e
+    delta variants: 2
+  rule assoc-right
+    atoms: Add(b, c) -> t0 Add(a, t0) -> e
+    plan: scan Add(b, c) -> t0 scan Add(a, t0) -> e
+    delta variants: 2
+  initial e-nodes
+    Num(0) -> e4
+    Var("a") -> e0
+    Var("b") -> e1
+    Var("c") -> e3
+    Add(e0, e1) -> e2
+    Add(e3, e4) -> e5
+    Add(e2, e5) -> e6
+stage 3: saturate
+  round 1
+    add-zero-right [delta Num(0)]: 1 match(es)
+      {e=e5, x=e3, t0=e4}
+      merge val(e3): bot join bot = bot
+      union e5 = e3
+    add-zero-right [delta Add(x, t0)]: 1 match(es)
+      {e=e5, x=e3, t0=e4}
+      union e3 = e3 (already equal)
+    assoc-left [delta Add(a, b)]: 1 match(es)
+      {e=e6, a=e0, b=e1, c=e5, t0=e2}
+      insert Add(e1, e3) -> e7
+      insert Add(e0, e7) -> e8
+      merge val(e6): bot join bot = bot
+      union e8 = e6
+    assoc-left [delta Add(t0, c)]: 1 match(es)
+      {e=e6, a=e0, b=e1, c=e5, t0=e2}
+      union e6 = e6 (already equal)
+    assoc-right [delta Add(b, c)]: 1 match(es)
+      {e=e6, a=e2, b=e3, c=e4, t0=e5}
+      insert Add(e2, e3) -> e9
+      insert Add(e9, e4) -> e10
+      merge val(e6): bot join bot = bot
+      union e10 = e6
+    assoc-right [delta Add(a, t0)]: 1 match(es)
+      {e=e6, a=e2, b=e3, c=e4, t0=e5}
+      union e6 = e6 (already equal)
+    rebuild
+      merge val(e6): bot join bot = bot
+      union e9 = e6
+    canonicalized 5 row(s), removed 1 duplicate(s)
+    new facts:
+      Add(e3, e4) -> e3
+      Add(e2, e3) -> e6
+      Add(e1, e3) -> e7
+      Add(e0, e7) -> e6
+      Add(e6, e4) -> e6
+  round 2
+    add-zero-right [delta Add(x, t0)]: 2 match(es)
+      {e=e3, x=e3, t0=e4}
+      union e3 = e3 (already equal)
+      {e=e6, x=e6, t0=e4}
+      union e6 = e6 (already equal)
+    assoc-left [delta Add(a, b)]: 4 match(es)
+      {e=e3, a=e3, b=e4, c=e4, t0=e3}
+      insert Add(e4, e4) -> e11
+      insert Add(e3, e11) -> e12
+      merge val(e3): bot join bot = bot
+      union e12 = e3
+      {e=e6, a=e2, b=e3, c=e4, t0=e6}
+      union e6 = e6 (already equal)
+      {e=e6, a=e0, b=e7, c=e4, t0=e6}
+      insert Add(e7, e4) -> e13
+      insert Add(e0, e13) -> e14
+      merge val(e6): bot join bot = bot
+      union e14 = e6
+      {e=e6, a=e6, b=e4, c=e4, t0=e6}
+      insert Add(e6, e11) -> e15
+      merge val(e6): bot join bot = bot
+      union e15 = e6
+    assoc-left [delta Add(t0, c)]: 5 match(es)
+      {e=e6, a=e0, b=e1, c=e3, t0=e2}
+      union e6 = e6 (already equal)
+      {e=e3, a=e3, b=e4, c=e4, t0=e3}
+      union e3 = e3 (already equal)
+      {e=e6, a=e2, b=e3, c=e4, t0=e6}
+      union e6 = e6 (already equal)
+      {e=e6, a=e0, b=e7, c=e4, t0=e6}
+      union e6 = e6 (already equal)
+      {e=e6, a=e6, b=e4, c=e4, t0=e6}
+      union e6 = e6 (already equal)
+    assoc-right [delta Add(b, c)]: 3 match(es)
+      {e=e6, a=e2, b=e3, c=e4, t0=e3}
+      union e6 = e6 (already equal)
+      {e=e7, a=e1, b=e3, c=e4, t0=e3}
+      merge val(e7): bot join bot = bot
+      union e13 = e7
+      {e=e6, a=e0, b=e1, c=e3, t0=e7}
+      union e6 = e6 (already equal)
+    assoc-right [delta Add(a, t0)]: 3 match(es)
+      {e=e6, a=e2, b=e3, c=e4, t0=e3}
+      union e6 = e6 (already equal)
+      {e=e7, a=e1, b=e3, c=e4, t0=e3}
+      union e7 = e7 (already equal)
+      {e=e6, a=e0, b=e1, c=e3, t0=e7}
+      union e6 = e6 (already equal)
+    rebuild
+    canonicalized 4 row(s), removed 1 duplicate(s)
+    new facts:
+      Add(e4, e4) -> e11
+      Add(e3, e11) -> e3
+      Add(e7, e4) -> e7
+      Add(e6, e11) -> e6
+  round 3
+    add-zero-left [delta Add(t0, x)]: 1 match(es)
+      {e=e11, x=e4, t0=e4}
+      merge val(e4): bot join bot = bot
+      union e11 = e4
+    add-zero-right [delta Add(x, t0)]: 2 match(es)
+      {e=e11, x=e4, t0=e4}
+      union e4 = e4 (already equal)
+      {e=e7, x=e7, t0=e4}
+      union e7 = e7 (already equal)
+    assoc-left [delta Add(a, b)]: 5 match(es)
+      {e=e3, a=e3, b=e11, c=e4, t0=e3}
+      union e3 = e3 (already equal)
+      {e=e3, a=e3, b=e11, c=e11, t0=e3}
+      union e3 = e3 (already equal)
+      {e=e7, a=e7, b=e4, c=e4, t0=e7}
+      union e7 = e7 (already equal)
+      {e=e6, a=e6, b=e11, c=e4, t0=e6}
+      union e6 = e6 (already equal)
+      {e=e6, a=e6, b=e11, c=e11, t0=e6}
+      union e6 = e6 (already equal)
+    assoc-left [delta Add(t0, c)]: 8 match(es)
+      {e=e3, a=e3, b=e4, c=e11, t0=e3}
+      union e3 = e3 (already equal)
+      {e=e6, a=e2, b=e3, c=e11, t0=e6}
+      union e6 = e6 (already equal)
+      {e=e7, a=e1, b=e3, c=e4, t0=e7}
+      union e7 = e7 (already equal)
+      {e=e6, a=e0, b=e7, c=e11, t0=e6}
+      union e6 = e6 (already equal)
+      {e=e6, a=e6, b=e4, c=e11, t0=e6}
+      union e6 = e6 (already equal)
+      {e=e3, a=e3, b=e11, c=e11, t0=e3}
+      union e3 = e3 (already equal)
+      {e=e7, a=e7, b=e4, c=e4, t0=e7}
+      union e7 = e7 (already equal)
+      {e=e6, a=e6, b=e11, c=e11, t0=e6}
+      union e6 = e6 (already equal)
+    assoc-right [delta Add(b, c)]: 5 match(es)
+      {e=e3, a=e3, b=e4, c=e4, t0=e11}
+      union e3 = e3 (already equal)
+      {e=e6, a=e6, b=e4, c=e4, t0=e11}
+      union e6 = e6 (already equal)
+      {e=e6, a=e2, b=e3, c=e11, t0=e3}
+      union e6 = e6 (already equal)
+      {e=e7, a=e1, b=e3, c=e11, t0=e3}
+      union e7 = e7 (already equal)
+      {e=e6, a=e0, b=e7, c=e4, t0=e7}
+      union e6 = e6 (already equal)
+    assoc-right [delta Add(a, t0)]: 2 match(es)
+      {e=e3, a=e3, b=e4, c=e4, t0=e11}
+      union e3 = e3 (already equal)
+      {e=e6, a=e6, b=e4, c=e4, t0=e11}
+      union e6 = e6 (already equal)
+    rebuild
+    canonicalized 3 row(s), removed 2 duplicate(s)
+    new facts:
+      Add(e4, e4) -> e4
+  round 4
+    add-zero-left [delta Add(t0, x)]: 1 match(es)
+      {e=e4, x=e4, t0=e4}
+      union e4 = e4 (already equal)
+    add-zero-right [delta Add(x, t0)]: 1 match(es)
+      {e=e4, x=e4, t0=e4}
+      union e4 = e4 (already equal)
+    assoc-left [delta Add(a, b)]: 1 match(es)
+      {e=e4, a=e4, b=e4, c=e4, t0=e4}
+      union e4 = e4 (already equal)
+    assoc-left [delta Add(t0, c)]: 1 match(es)
+      {e=e4, a=e4, b=e4, c=e4, t0=e4}
+      union e4 = e4 (already equal)
+    assoc-right [delta Add(b, c)]: 4 match(es)
+      {e=e3, a=e3, b=e4, c=e4, t0=e4}
+      union e3 = e3 (already equal)
+      {e=e6, a=e6, b=e4, c=e4, t0=e4}
+      union e6 = e6 (already equal)
+      {e=e4, a=e4, b=e4, c=e4, t0=e4}
+      union e4 = e4 (already equal)
+      {e=e7, a=e7, b=e4, c=e4, t0=e4}
+      union e7 = e7 (already equal)
+    assoc-right [delta Add(a, t0)]: 1 match(es)
+      {e=e4, a=e4, b=e4, c=e4, t0=e4}
+      union e4 = e4 (already equal)
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+    fixpoint
+  schedule: 4 iteration(s)
+  values:
+    none
+stage 4: extract
+  cost model: Num 1 Str 1 Var 1 Add 2 Sub 2 Mul 3
+  e0: cost 1
+  e1: cost 1
+  e2: cost 4
+    skip Add(e3, e4) in e3: child e3 is on the extraction stack
+  e3: cost 1
+    skip Add(e4, e4) in e4: child e4 is on the extraction stack
+  e4: cost 1
+    skip Add(e7, e4) in e7: child e7 is on the extraction stack
+    skip Add(e6, e4) in e6: child e6 is on the extraction stack
+  e6: cost 7
+  e7: cost 4
+  root e6: (Add (Add (Var "a") (Var "b")) (Var "c")) cost 7
+stage 5: run
+  term: (Add (Add (Var "a") (Var "b")) (Var "c"))

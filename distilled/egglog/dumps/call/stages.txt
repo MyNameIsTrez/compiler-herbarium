@@ -1,0 +1,172 @@
+stage 1: program (call)
+  (datatype Expr
+    (Num i64 :cost 1)
+    (Str String :cost 1)
+    (Var String :cost 1)
+    (Add Expr Expr :cost 2)
+    (Sub Expr Expr :cost 2)
+    (Mul Expr Expr :cost 3)
+  )
+  (function val (Expr) i64 :merge (min old new))
+  (rule num-val
+    ((= e (Num k)))
+    ((set (val e) k)))
+  (rule fold-add
+    ((= e (Add a b)) (= p (val a)) (= q (val b)))
+    ((union e (Num (+ p q)))))
+  (rule fold-mul
+    ((= e (Mul a b)) (= p (val a)) (= q (val b)))
+    ((union e (Num (* p q)))))
+  (run-schedule (saturate (run)))
+  (extract (Mul (Mul (Mul (Mul (Num 1) (Num 2)) (Num 3)) (Num 4)) (Num 5)))
+stage 2: compile
+  building the initial e-graph
+      insert Num(1) -> e0
+      insert Num(2) -> e1
+      insert Mul(e0, e1) -> e2
+      insert Num(3) -> e3
+      insert Mul(e2, e3) -> e4
+      insert Num(4) -> e5
+      insert Mul(e4, e5) -> e6
+      insert Num(5) -> e7
+      insert Mul(e6, e7) -> e8
+  rule num-val
+    atoms: Num(k) -> e
+    plan: scan Num(k) -> e
+    delta variants: 1
+  rule fold-add
+    atoms: Add(a, b) -> e (val a) -> p (val b) -> q
+    plan: scan Add(a, b) -> e probe (val a) -> p probe (val b) -> q
+    delta variants: 3
+  rule fold-mul
+    atoms: Mul(a, b) -> e (val a) -> p (val b) -> q
+    plan: scan Mul(a, b) -> e probe (val a) -> p probe (val b) -> q
+    delta variants: 3
+  initial e-nodes
+    Num(1) -> e0
+    Num(2) -> e1
+    Num(3) -> e3
+    Num(4) -> e5
+    Num(5) -> e7
+    Mul(e0, e1) -> e2
+    Mul(e2, e3) -> e4
+    Mul(e4, e5) -> e6
+    Mul(e6, e7) -> e8
+stage 3: saturate
+  round 1
+    num-val [delta Num(k)]: 5 match(es)
+      {e=e0, k=1}
+      set val(e0): bot join 1 = 1
+      {e=e1, k=2}
+      set val(e1): bot join 2 = 2
+      {e=e3, k=3}
+      set val(e3): bot join 3 = 3
+      {e=e5, k=4}
+      set val(e5): bot join 4 = 4
+      {e=e7, k=5}
+      set val(e7): bot join 5 = 5
+    fold-mul [delta Mul(a, b)]: 1 match(es)
+      {e=e2, a=e0, b=e1, p=1, q=2}
+      merge val(e1): 2 join bot = 2
+      union e2 = e1
+    rebuild
+    canonicalized 2 row(s), removed 0 duplicate(s)
+    new facts:
+      Mul(e0, e1) -> e1
+      Mul(e1, e3) -> e4
+  round 2
+    fold-mul [delta Mul(a, b)]: 2 match(es)
+      {e=e1, a=e0, b=e1, p=1, q=2}
+      union e1 = e1 (already equal)
+      {e=e4, a=e1, b=e3, p=2, q=3}
+      insert Num(6) -> e9
+      merge val(e4): bot join bot = bot
+      union e9 = e4
+    fold-mul [delta (val a)]: 2 match(es)
+      {e=e1, a=e0, b=e1, p=1, q=2}
+      union e1 = e1 (already equal)
+      {e=e4, a=e1, b=e3, p=2, q=3}
+      union e4 = e4 (already equal)
+    fold-mul [delta (val b)]: 2 match(es)
+      {e=e1, a=e0, b=e1, p=1, q=2}
+      union e1 = e1 (already equal)
+      {e=e4, a=e1, b=e3, p=2, q=3}
+      union e4 = e4 (already equal)
+    rebuild
+    canonicalized 1 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(6) -> e4
+  round 3
+    num-val [delta Num(k)]: 1 match(es)
+      {e=e4, k=6}
+      set val(e4): bot join 6 = 6
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+  round 4
+    fold-mul [delta (val a)]: 1 match(es)
+      {e=e6, a=e4, b=e5, p=6, q=4}
+      insert Num(24) -> e10
+      merge val(e6): bot join bot = bot
+      union e10 = e6
+    rebuild
+    canonicalized 1 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(24) -> e6
+  round 5
+    num-val [delta Num(k)]: 1 match(es)
+      {e=e6, k=24}
+      set val(e6): bot join 24 = 24
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+  round 6
+    fold-mul [delta (val a)]: 1 match(es)
+      {e=e8, a=e6, b=e7, p=24, q=5}
+      insert Num(120) -> e11
+      merge val(e8): bot join bot = bot
+      union e11 = e8
+    rebuild
+    canonicalized 1 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(120) -> e8
+  round 7
+    num-val [delta Num(k)]: 1 match(es)
+      {e=e8, k=120}
+      set val(e8): bot join 120 = 120
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+  round 8
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+    fixpoint
+  schedule: 8 iteration(s)
+  values:
+    e0: 1
+    e1: 2
+    e3: 3
+    e4: 6
+    e5: 4
+    e6: 24
+    e7: 5
+    e8: 120
+stage 4: extract
+  cost model: Num 1 Str 1 Var 1 Add 2 Sub 2 Mul 3
+  e0: cost 1
+    skip Mul(e0, e1) in e1: child e1 is on the extraction stack
+  e1: cost 1
+  e3: cost 1
+  e4: cost 1
+  e5: cost 1
+  e6: cost 1
+  e7: cost 1
+  e8: cost 1
+  root e8: (Num 120) cost 1
+stage 5: run
+  term: (Num 120)

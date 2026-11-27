@@ -1,0 +1,279 @@
+stage 1: program (loop)
+  (datatype Expr
+    (Num i64 :cost 1)
+    (Str String :cost 1)
+    (Var String :cost 1)
+    (Add Expr Expr :cost 2)
+    (Sub Expr Expr :cost 2)
+    (Mul Expr Expr :cost 3)
+  )
+  (function val (Expr) i64 :merge (min old new))
+  (rule num-val
+    ((= e (Num k)))
+    ((set (val e) k)))
+  (rule fold-add
+    ((= e (Add a b)) (= p (val a)) (= q (val b)))
+    ((union e (Num (+ p q)))))
+  (run-schedule (saturate (run)))
+  (extract (Add (Add (Add (Add (Add (Add (Add (Add (Add (Num 1) (Num 2)) (Num 3)) (Num 4)) (Num 5)) (Num 6)) (Num 7)) (Num 8)) (Num 9)) (Num 10)))
+stage 2: compile
+  building the initial e-graph
+      insert Num(1) -> e0
+      insert Num(2) -> e1
+      insert Add(e0, e1) -> e2
+      insert Num(3) -> e3
+      insert Add(e2, e3) -> e4
+      insert Num(4) -> e5
+      insert Add(e4, e5) -> e6
+      insert Num(5) -> e7
+      insert Add(e6, e7) -> e8
+      insert Num(6) -> e9
+      insert Add(e8, e9) -> e10
+      insert Num(7) -> e11
+      insert Add(e10, e11) -> e12
+      insert Num(8) -> e13
+      insert Add(e12, e13) -> e14
+      insert Num(9) -> e15
+      insert Add(e14, e15) -> e16
+      insert Num(10) -> e17
+      insert Add(e16, e17) -> e18
+  rule num-val
+    atoms: Num(k) -> e
+    plan: scan Num(k) -> e
+    delta variants: 1
+  rule fold-add
+    atoms: Add(a, b) -> e (val a) -> p (val b) -> q
+    plan: scan Add(a, b) -> e probe (val a) -> p probe (val b) -> q
+    delta variants: 3
+  initial e-nodes
+    Num(1) -> e0
+    Num(2) -> e1
+    Num(3) -> e3
+    Num(4) -> e5
+    Num(5) -> e7
+    Num(6) -> e9
+    Num(7) -> e11
+    Num(8) -> e13
+    Num(9) -> e15
+    Num(10) -> e17
+    Add(e0, e1) -> e2
+    Add(e2, e3) -> e4
+    Add(e4, e5) -> e6
+    Add(e6, e7) -> e8
+    Add(e8, e9) -> e10
+    Add(e10, e11) -> e12
+    Add(e12, e13) -> e14
+    Add(e14, e15) -> e16
+    Add(e16, e17) -> e18
+stage 3: saturate
+  round 1
+    num-val [delta Num(k)]: 10 match(es)
+      {e=e0, k=1}
+      set val(e0): bot join 1 = 1
+      {e=e1, k=2}
+      set val(e1): bot join 2 = 2
+      {e=e3, k=3}
+      set val(e3): bot join 3 = 3
+      {e=e5, k=4}
+      set val(e5): bot join 4 = 4
+      {e=e7, k=5}
+      set val(e7): bot join 5 = 5
+      {e=e9, k=6}
+      set val(e9): bot join 6 = 6
+      {e=e11, k=7}
+      set val(e11): bot join 7 = 7
+      {e=e13, k=8}
+      set val(e13): bot join 8 = 8
+      {e=e15, k=9}
+      set val(e15): bot join 9 = 9
+      {e=e17, k=10}
+      set val(e17): bot join 10 = 10
+    fold-add [delta Add(a, b)]: 1 match(es)
+      {e=e2, a=e0, b=e1, p=1, q=2}
+      merge val(e2): bot join 3 = 3
+      union e3 = e2
+    rebuild
+    canonicalized 2 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(3) -> e2
+      Add(e2, e2) -> e4
+  round 2
+    num-val [delta Num(k)]: 1 match(es)
+      {e=e2, k=3}
+      val(e2) is already 3
+    fold-add [delta Add(a, b)]: 1 match(es)
+      {e=e4, a=e2, b=e2, p=3, q=3}
+      merge val(e4): bot join 6 = 6
+      union e9 = e4
+    fold-add [delta (val a)]: 3 match(es)
+      {e=e2, a=e0, b=e1, p=1, q=2}
+      union e2 = e2 (already equal)
+      {e=e4, a=e2, b=e2, p=3, q=3}
+      union e4 = e4 (already equal)
+      {e=e6, a=e4, b=e5, p=6, q=4}
+      merge val(e6): bot join 10 = 10
+      union e17 = e6
+    fold-add [delta (val b)]: 4 match(es)
+      {e=e2, a=e0, b=e1, p=1, q=2}
+      union e2 = e2 (already equal)
+      {e=e4, a=e2, b=e2, p=3, q=3}
+      union e4 = e4 (already equal)
+      {e=e6, a=e4, b=e5, p=6, q=4}
+      union e6 = e6 (already equal)
+      {e=e8, a=e6, b=e7, p=10, q=5}
+      insert Num(15) -> e19
+      merge val(e8): bot join bot = bot
+      union e19 = e8
+    rebuild
+    canonicalized 5 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(6) -> e4
+      Num(10) -> e6
+      Num(15) -> e8
+      Add(e8, e4) -> e10
+      Add(e16, e6) -> e18
+  round 3
+    num-val [delta Num(k)]: 3 match(es)
+      {e=e4, k=6}
+      val(e4) is already 6
+      {e=e6, k=10}
+      val(e6) is already 10
+      {e=e8, k=15}
+      set val(e8): bot join 15 = 15
+    fold-add [delta Add(a, b)]: 1 match(es)
+      {e=e10, a=e8, b=e4, p=15, q=6}
+      insert Num(21) -> e20
+      merge val(e10): bot join bot = bot
+      union e20 = e10
+    rebuild
+    canonicalized 1 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(21) -> e10
+  round 4
+    num-val [delta Num(k)]: 1 match(es)
+      {e=e10, k=21}
+      set val(e10): bot join 21 = 21
+    fold-add [delta (val a)]: 1 match(es)
+      {e=e10, a=e8, b=e4, p=15, q=6}
+      union e10 = e10 (already equal)
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+  round 5
+    fold-add [delta (val a)]: 1 match(es)
+      {e=e12, a=e10, b=e11, p=21, q=7}
+      insert Num(28) -> e21
+      merge val(e12): bot join bot = bot
+      union e21 = e12
+    rebuild
+    canonicalized 1 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(28) -> e12
+  round 6
+    num-val [delta Num(k)]: 1 match(es)
+      {e=e12, k=28}
+      set val(e12): bot join 28 = 28
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+  round 7
+    fold-add [delta (val a)]: 1 match(es)
+      {e=e14, a=e12, b=e13, p=28, q=8}
+      insert Num(36) -> e22
+      merge val(e14): bot join bot = bot
+      union e22 = e14
+    rebuild
+    canonicalized 1 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(36) -> e14
+  round 8
+    num-val [delta Num(k)]: 1 match(es)
+      {e=e14, k=36}
+      set val(e14): bot join 36 = 36
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+  round 9
+    fold-add [delta (val a)]: 1 match(es)
+      {e=e16, a=e14, b=e15, p=36, q=9}
+      insert Num(45) -> e23
+      merge val(e16): bot join bot = bot
+      union e23 = e16
+    rebuild
+    canonicalized 1 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(45) -> e16
+  round 10
+    num-val [delta Num(k)]: 1 match(es)
+      {e=e16, k=45}
+      set val(e16): bot join 45 = 45
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+  round 11
+    fold-add [delta (val a)]: 1 match(es)
+      {e=e18, a=e16, b=e6, p=45, q=10}
+      insert Num(55) -> e24
+      merge val(e18): bot join bot = bot
+      union e24 = e18
+    rebuild
+    canonicalized 1 row(s), removed 0 duplicate(s)
+    new facts:
+      Num(55) -> e18
+  round 12
+    num-val [delta Num(k)]: 1 match(es)
+      {e=e18, k=55}
+      set val(e18): bot join 55 = 55
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+  round 13
+    rebuild
+    canonicalized 0 row(s), removed 0 duplicate(s)
+    new facts:
+      none
+    fixpoint
+  schedule: 13 iteration(s)
+  values:
+    e0: 1
+    e1: 2
+    e2: 3
+    e4: 6
+    e5: 4
+    e6: 10
+    e7: 5
+    e8: 15
+    e10: 21
+    e11: 7
+    e12: 28
+    e13: 8
+    e14: 36
+    e15: 9
+    e16: 45
+    e18: 55
+stage 4: extract
+  cost model: Num 1 Str 1 Var 1 Add 2 Sub 2 Mul 3
+  e0: cost 1
+  e1: cost 1
+  e2: cost 1
+  e4: cost 1
+  e5: cost 1
+  e6: cost 1
+  e7: cost 1
+  e8: cost 1
+  e10: cost 1
+  e11: cost 1
+  e12: cost 1
+  e13: cost 1
+  e14: cost 1
+  e15: cost 1
+  e16: cost 1
+  e18: cost 1
+  root e18: (Num 55) cost 1
+stage 5: run
+  term: (Num 55)
