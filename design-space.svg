@@ -87,6 +87,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="314" y="309">chibicc</text>
 <circle class="dn" cx="302" cy="319" r="6"/>
 <text class="n" x="314" y="323">match</text>
+<circle class="dn" cx="302" cy="183" r="6"/>
+<text class="n" x="314" y="187">racket</text>
 <circle class="dn" cx="582" cy="239" r="6"/>
 <text class="n" x="594" y="243">pallene</text>
 <circle class="dn" cx="582" cy="251" r="6"/>

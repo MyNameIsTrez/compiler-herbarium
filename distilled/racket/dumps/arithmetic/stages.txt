@@ -1,0 +1,58 @@
+== stage_syntax ==
+module scope 0 on every identifier
+program: ((print{0} (-{0} (*{0} (+{0} 2 3) 4) 6)))
+== stage_expand ==
+initial binding table:
+  #1 core form lambda {0}
+  #2 core form if {0}
+  #3 core form let {0}
+  #4 core form letrec {0}
+  #5 core form begin {0}
+  #6 core form define-syntax {0}
+  #7 primitive print {0}
+  #8 primitive + {0}
+  #9 primitive - {0}
+  #10 primitive * {0}
+  #11 primitive < {0}
+expansion:
+  resolve print{0} -> #7 primitive print {0}
+  resolve -{0} -> #9 primitive - {0}
+  resolve *{0} -> #10 primitive * {0}
+  resolve +{0} -> #8 primitive + {0}
+core tree, references unresolved:
+(begin
+  (apply
+    print{0}
+    (apply
+      -{0}
+      (apply
+        *{0}
+        (apply
+          +{0}
+          2
+          3)
+        4)
+      6)))
+== stage_resolve ==
+resolution:
+  resolve print{0} -> #7 primitive print {0}
+  resolve -{0} -> #9 primitive - {0}
+  resolve *{0} -> #10 primitive * {0}
+  resolve +{0} -> #8 primitive + {0}
+core tree, references resolved:
+(begin
+  (apply
+    print#7
+    (apply
+      -#9
+      (apply
+        *#10
+        (apply
+          +#8
+          2
+          3)
+        4)
+      6)))
+== stage_run ==
+output:
+14

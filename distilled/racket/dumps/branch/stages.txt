@@ -1,0 +1,69 @@
+== stage_syntax ==
+module scope 0 on every identifier
+program: ((let{0} ((a{0} 3)) (let{0} ((b{0} 5)) (if{0} (<{0} a{0} b{0}) (print{0} b{0}) (print{0} a{0})))))
+== stage_expand ==
+initial binding table:
+  #1 core form lambda {0}
+  #2 core form if {0}
+  #3 core form let {0}
+  #4 core form letrec {0}
+  #5 core form begin {0}
+  #6 core form define-syntax {0}
+  #7 primitive print {0}
+  #8 primitive + {0}
+  #9 primitive - {0}
+  #10 primitive * {0}
+  #11 primitive < {0}
+expansion:
+  resolve let{0} -> #3 core form let {0}
+  let scope 1 added to the binder and the body
+    bind a{0,1} as #12 variable a {0,1}
+  resolve let{0,1} -> #3 core form let {0}
+    let scope 2 added to the binder and the body
+      bind b{0,1,2} as #13 variable b {0,1,2}
+  resolve if{0,1,2} -> #2 core form if {0}
+  resolve <{0,1,2} -> #11 primitive < {0}
+  resolve print{0,1,2} -> #7 primitive print {0}
+  resolve print{0,1,2} -> #7 primitive print {0}
+core tree, references unresolved:
+(begin
+  (let ((a{0,1} 3))
+    (let ((b{0,1,2} 5))
+      (if
+        (apply
+          <{0,1,2}
+          a{0,1,2}
+          b{0,1,2})
+        (apply
+          print{0,1,2}
+          b{0,1,2})
+        (apply
+          print{0,1,2}
+          a{0,1,2})))))
+== stage_resolve ==
+resolution:
+  resolve <{0,1,2} -> #11 primitive < {0}
+  resolve a{0,1,2} -> #12 variable a {0,1}
+  resolve b{0,1,2} -> #13 variable b {0,1,2}
+  resolve print{0,1,2} -> #7 primitive print {0}
+  resolve b{0,1,2} -> #13 variable b {0,1,2}
+  resolve print{0,1,2} -> #7 primitive print {0}
+  resolve a{0,1,2} -> #12 variable a {0,1}
+core tree, references resolved:
+(begin
+  (let ((a{0,1} 3))
+    (let ((b{0,1,2} 5))
+      (if
+        (apply
+          <#11
+          a#12
+          b#13)
+        (apply
+          print#7
+          b#13)
+        (apply
+          print#7
+          a#12)))))
+== stage_run ==
+output:
+5

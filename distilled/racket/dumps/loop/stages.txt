@@ -1,0 +1,97 @@
+== stage_syntax ==
+module scope 0 on every identifier
+program: ((letrec{0} ((sum{0} (lambda{0} (i{0} acc{0}) (if{0} (<{0} i{0} 11) (sum{0} (+{0} i{0} 1) (+{0} acc{0} i{0})) acc{0})))) (print{0} (sum{0} 1 0))))
+== stage_expand ==
+initial binding table:
+  #1 core form lambda {0}
+  #2 core form if {0}
+  #3 core form let {0}
+  #4 core form letrec {0}
+  #5 core form begin {0}
+  #6 core form define-syntax {0}
+  #7 primitive print {0}
+  #8 primitive + {0}
+  #9 primitive - {0}
+  #10 primitive * {0}
+  #11 primitive < {0}
+expansion:
+  resolve letrec{0} -> #4 core form letrec {0}
+  letrec scope 1 added to the binder, the right-hand side and the body
+    bind sum{0,1} as #12 variable sum {0,1}
+  resolve lambda{0,1} -> #1 core form lambda {0}
+    lambda scope 2 added to parameters and body
+      bind i{0,1,2} as #13 variable i {0,1,2}
+      bind acc{0,1,2} as #14 variable acc {0,1,2}
+  resolve if{0,1,2} -> #2 core form if {0}
+  resolve <{0,1,2} -> #11 primitive < {0}
+  resolve sum{0,1,2} -> #12 variable sum {0,1}
+  resolve +{0,1,2} -> #8 primitive + {0}
+  resolve +{0,1,2} -> #8 primitive + {0}
+  resolve print{0,1} -> #7 primitive print {0}
+  resolve sum{0,1} -> #12 variable sum {0,1}
+core tree, references unresolved:
+(begin
+  (letrec ((sum{0,1} (lambda (i{0,1,2} acc{0,1,2})
+      (if
+        (apply
+          <{0,1,2}
+          i{0,1,2}
+          11)
+        (apply
+          sum{0,1,2}
+          (apply
+            +{0,1,2}
+            i{0,1,2}
+            1)
+          (apply
+            +{0,1,2}
+            acc{0,1,2}
+            i{0,1,2}))
+        acc{0,1,2}))))
+    (apply
+      print{0,1}
+      (apply
+        sum{0,1}
+        1
+        0))))
+== stage_resolve ==
+resolution:
+  resolve <{0,1,2} -> #11 primitive < {0}
+  resolve i{0,1,2} -> #13 variable i {0,1,2}
+  resolve sum{0,1,2} -> #12 variable sum {0,1}
+  resolve +{0,1,2} -> #8 primitive + {0}
+  resolve i{0,1,2} -> #13 variable i {0,1,2}
+  resolve +{0,1,2} -> #8 primitive + {0}
+  resolve acc{0,1,2} -> #14 variable acc {0,1,2}
+  resolve i{0,1,2} -> #13 variable i {0,1,2}
+  resolve acc{0,1,2} -> #14 variable acc {0,1,2}
+  resolve print{0,1} -> #7 primitive print {0}
+  resolve sum{0,1} -> #12 variable sum {0,1}
+core tree, references resolved:
+(begin
+  (letrec ((sum{0,1} (lambda (i{0,1,2} acc{0,1,2})
+      (if
+        (apply
+          <#11
+          i#13
+          11)
+        (apply
+          sum#12
+          (apply
+            +#8
+            i#13
+            1)
+          (apply
+            +#8
+            acc#14
+            i#13))
+        acc#14))))
+    (apply
+      print#7
+      (apply
+        sum#12
+        1
+        0))))
+== stage_run ==
+output:
+55

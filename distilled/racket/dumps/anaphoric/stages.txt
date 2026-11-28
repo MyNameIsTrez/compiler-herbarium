@@ -1,0 +1,100 @@
+== stage_syntax ==
+module scope 0 on every identifier
+program: ((define-syntax{0} my-if{0} (syntax-rule{0} (hygienic{0} _c{0} _t{0}) (if{0} _c{0} _t{0} 0))) (define-syntax{0} ana-if{0} (syntax-rule{0} (use-site{0} _c{0} _t{0}) (let{0} ((it{0} _c{0})) (if{0} it{0} _t{0} 0)))) (let{0} ((it{0} 100)) (begin{0} (print{0} (my-if{0} 5 it{0})) (print{0} (ana-if{0} 5 it{0})) (print{0} it{0}))))
+== stage_expand ==
+initial binding table:
+  #1 core form lambda {0}
+  #2 core form if {0}
+  #3 core form let {0}
+  #4 core form letrec {0}
+  #5 core form begin {0}
+  #6 core form define-syntax {0}
+  #7 primitive print {0}
+  #8 primitive + {0}
+  #9 primitive - {0}
+  #10 primitive * {0}
+  #11 primitive < {0}
+expansion:
+  resolve define-syntax{0} -> #6 core form define-syntax {0}
+    define-syntax my-if{0}: binds #12 macro my-if {0}
+  resolve define-syntax{0} -> #6 core form define-syntax {0}
+    define-syntax ana-if{0}: binds #13 macro ana-if {0}
+  resolve let{0} -> #3 core form let {0}
+  let scope 1 added to the binder and the body
+    bind it{0,1} as #14 variable it {0,1}
+  resolve begin{0,1} -> #5 core form begin {0}
+  resolve print{0,1} -> #7 primitive print {0}
+  resolve my-if{0,1} -> #12 macro my-if {0}
+        apply macro my-if{0,1}: hygienic
+          introduction scope 2 flipped on the use
+          use: (my-if{0,1,2} 5 it{0,1,2})
+          instantiated: (if{0} 5 it{0,1,2} 0)
+          introduction scope 2 flipped on the result: (if{0,2} 5 it{0,1} 0)
+          re-expand
+  resolve if{0,2} -> #2 core form if {0}
+  resolve print{0,1} -> #7 primitive print {0}
+  resolve ana-if{0,1} -> #13 macro ana-if {0}
+        apply macro ana-if{0,1}: introduced identifiers take the use-site context
+          use: (ana-if{0,1} 5 it{0,1})
+          instantiated: (let{0} ((it{0} 5)) (if{0} it{0} it{0,1} 0))
+          use-site context {0,1} copied to the introduced identifiers: (let{0,1} ((it{0,1} 5)) (if{0,1} it{0,1} it{0,1} 0))
+          re-expand
+  resolve let{0,1} -> #3 core form let {0}
+            let scope 3 added to the binder and the body
+              bind it{0,1,3} as #15 variable it {0,1,3}
+  resolve if{0,1,3} -> #2 core form if {0}
+  resolve print{0,1} -> #7 primitive print {0}
+core tree, references unresolved:
+(begin
+  (let ((it{0,1} 100))
+    (begin
+      (apply
+        print{0,1}
+        (if
+          5
+          it{0,1}
+          0))
+      (apply
+        print{0,1}
+        (let ((it{0,1,3} 5))
+          (if
+            it{0,1,3}
+            it{0,1,3}
+            0)))
+      (apply
+        print{0,1}
+        it{0,1}))))
+== stage_resolve ==
+resolution:
+  resolve print{0,1} -> #7 primitive print {0}
+  resolve it{0,1} -> #14 variable it {0,1}
+  resolve print{0,1} -> #7 primitive print {0}
+  resolve it{0,1,3} -> #15 variable it {0,1,3}
+  resolve it{0,1,3} -> #15 variable it {0,1,3}
+  resolve print{0,1} -> #7 primitive print {0}
+  resolve it{0,1} -> #14 variable it {0,1}
+core tree, references resolved:
+(begin
+  (let ((it{0,1} 100))
+    (begin
+      (apply
+        print#7
+        (if
+          5
+          it#14
+          0))
+      (apply
+        print#7
+        (let ((it{0,1,3} 5))
+          (if
+            it#15
+            it#15
+            0)))
+      (apply
+        print#7
+        it#14))))
+== stage_run ==
+output:
+100
+5
+100

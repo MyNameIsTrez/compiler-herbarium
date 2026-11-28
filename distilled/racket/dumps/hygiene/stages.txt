@@ -1,0 +1,76 @@
+== stage_syntax ==
+module scope 0 on every identifier
+program: ((define-syntax{0} my-or{0} (syntax-rule{0} (hygienic{0} _a{0} _b{0}) (let{0} ((tmp{0} _a{0})) (if{0} tmp{0} tmp{0} _b{0})))) (let{0} ((tmp{0} 7)) (begin{0} (print{0} (my-or{0} 0 tmp{0})) (print{0} tmp{0}))))
+== stage_expand ==
+initial binding table:
+  #1 core form lambda {0}
+  #2 core form if {0}
+  #3 core form let {0}
+  #4 core form letrec {0}
+  #5 core form begin {0}
+  #6 core form define-syntax {0}
+  #7 primitive print {0}
+  #8 primitive + {0}
+  #9 primitive - {0}
+  #10 primitive * {0}
+  #11 primitive < {0}
+expansion:
+  resolve define-syntax{0} -> #6 core form define-syntax {0}
+    define-syntax my-or{0}: binds #12 macro my-or {0}
+  resolve let{0} -> #3 core form let {0}
+  let scope 1 added to the binder and the body
+    bind tmp{0,1} as #13 variable tmp {0,1}
+  resolve begin{0,1} -> #5 core form begin {0}
+  resolve print{0,1} -> #7 primitive print {0}
+  resolve my-or{0,1} -> #12 macro my-or {0}
+        apply macro my-or{0,1}: hygienic
+          introduction scope 2 flipped on the use
+          use: (my-or{0,1,2} 0 tmp{0,1,2})
+          instantiated: (let{0} ((tmp{0} 0)) (if{0} tmp{0} tmp{0} tmp{0,1,2}))
+          introduction scope 2 flipped on the result: (let{0,2} ((tmp{0,2} 0)) (if{0,2} tmp{0,2} tmp{0,2} tmp{0,1}))
+          re-expand
+  resolve let{0,2} -> #3 core form let {0}
+            let scope 3 added to the binder and the body
+              bind tmp{0,2,3} as #14 variable tmp {0,2,3}
+  resolve if{0,2,3} -> #2 core form if {0}
+  resolve print{0,1} -> #7 primitive print {0}
+core tree, references unresolved:
+(begin
+  (let ((tmp{0,1} 7))
+    (begin
+      (apply
+        print{0,1}
+        (let ((tmp{0,2,3} 0))
+          (if
+            tmp{0,2,3}
+            tmp{0,2,3}
+            tmp{0,1,3})))
+      (apply
+        print{0,1}
+        tmp{0,1}))))
+== stage_resolve ==
+resolution:
+  resolve print{0,1} -> #7 primitive print {0}
+  resolve tmp{0,2,3} -> #14 variable tmp {0,2,3}
+  resolve tmp{0,2,3} -> #14 variable tmp {0,2,3}
+  resolve tmp{0,1,3} -> #13 variable tmp {0,1}
+  resolve print{0,1} -> #7 primitive print {0}
+  resolve tmp{0,1} -> #13 variable tmp {0,1}
+core tree, references resolved:
+(begin
+  (let ((tmp{0,1} 7))
+    (begin
+      (apply
+        print#7
+        (let ((tmp{0,2,3} 0))
+          (if
+            tmp#14
+            tmp#14
+            tmp#13)))
+      (apply
+        print#7
+        tmp#13))))
+== stage_run ==
+output:
+7
+7
