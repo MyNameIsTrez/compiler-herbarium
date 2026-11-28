@@ -1,0 +1,123 @@
+== stage 1: patterns ==
+types:
+  int: literal integers
+  tag = A | B | C
+  list = Nil | Cons(int, list)
+  option = None | Some(int)
+  pair = Pair(tag, int)
+subject:
+  v.0 : tag = B
+  v.1 : list = Cons(0, Nil)
+clauses:
+  #0 [_, Nil] -> "empty"
+  #1 [A, Cons(0, _)] -> "a-zero"
+  #2 [B, Cons(0, _)] -> "b-zero"
+  #3 [C, Cons(_, _)] -> "c-other"
+  #4 [_, Cons(_, _)] -> "other"
+expand or-patterns and check usefulness:
+  [_, Nil] -> clause 0: useful
+  [A, Cons(0, _)] -> clause 1: useful
+  [B, Cons(0, _)] -> clause 2: useful
+  [C, Cons(_, _)] -> clause 3: useful
+  [_, Cons(_, _)] -> clause 4: useful
+matrix after the redundancy check:
+  matrix 5 rows x 2 cols (v.0:tag, v.1:list)
+    [_, Nil] -> clause 0
+    [A, Cons(0, _)] -> clause 1
+    [B, Cons(0, _)] -> clause 2
+    [C, Cons(_, _)] -> clause 3
+    [_, Cons(_, _)] -> clause 4
+the match is exhaustive: the failure leaf is unreachable
+== stage 2: matrix ==
+matrix 5 rows x 2 cols (v.0:tag, v.1:list)
+  [_, Nil] -> clause 0
+  [A, Cons(0, _)] -> clause 1
+  [B, Cons(0, _)] -> clause 2
+  [C, Cons(_, _)] -> clause 3
+  [_, Cons(_, _)] -> clause 4
+choose column v.1 (list): 2 heads, switch on v.1
+case Nil:
+  matrix 1 row x 1 col (v.0:tag)
+    [_] -> clause 0
+  column v.0 has no constructor or literal: drop it
+  matrix 1 row x 0 cols
+    [] -> clause 0
+  leaf: clause 0
+case Cons:
+  matrix 4 rows x 3 cols (v.0:tag, v.1.0:int, v.1.1:list)
+    [A, 0, _] -> clause 1
+    [B, 0, _] -> clause 2
+    [C, _, _] -> clause 3
+    [_, _, _] -> clause 4
+  column v.1.1 has no constructor or literal: drop it
+  matrix 4 rows x 2 cols (v.0:tag, v.1.0:int)
+    [A, 0] -> clause 1
+    [B, 0] -> clause 2
+    [C, _] -> clause 3
+    [_, _] -> clause 4
+  choose column v.1.0 (int): 1 head, switch on v.1.0
+  case 0:
+    matrix 4 rows x 1 col (v.0:tag)
+      [A] -> clause 1
+      [B] -> clause 2
+      [C] -> clause 3
+      [_] -> clause 4
+    choose column v.0 (tag): 3 heads, switch on v.0
+    case A:
+      matrix 2 rows x 0 cols
+        [] -> clause 1
+        [] -> clause 4
+      leaf: clause 1
+    case B:
+      matrix 2 rows x 0 cols
+        [] -> clause 2
+        [] -> clause 4
+      leaf: clause 2
+    case C:
+      matrix 2 rows x 0 cols
+        [] -> clause 3
+        [] -> clause 4
+      leaf: clause 3
+  default:
+    matrix 2 rows x 1 col (v.0:tag)
+      [C] -> clause 3
+      [_] -> clause 4
+    choose column v.0 (tag): 1 head, switch on v.0
+    case C:
+      matrix 2 rows x 0 cols
+        [] -> clause 3
+        [] -> clause 4
+      leaf: clause 3
+    default:
+      matrix 1 row x 0 cols
+        [] -> clause 4
+      leaf: clause 4
+== stage 3: tree ==
+switch v.1 : list (complete signature)
+  case Nil:
+    arm clause 0: "empty"
+  case Cons:
+    switch v.1.0 : int
+      case 0:
+        switch v.0 : tag (complete signature)
+          case A:
+            arm clause 1: "a-zero"
+          case B:
+            arm clause 2: "b-zero"
+          case C:
+            arm clause 3: "c-other"
+      default:
+        switch v.0 : tag
+          case C:
+            arm clause 3: "c-other"
+          default:
+            arm clause 4: "other"
+heuristic (branching, then wildcards, then leftmost): 4 switches, 10 nodes
+leftmost column: 6 switches, 14 nodes
+== stage 4: run ==
+subject v.0 : tag = B
+subject v.1 : list = Cons(0, Nil)
+switch v.1 = Cons(0, Nil): case Cons
+  switch v.1.0 = 0: case 0
+    switch v.0 = B: case B
+      arm clause 2: "b-zero"

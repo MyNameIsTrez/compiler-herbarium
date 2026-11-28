@@ -1,0 +1,64 @@
+== stage 1: patterns ==
+types:
+  int: literal integers
+  tag = A | B | C
+  list = Nil | Cons(int, list)
+  option = None | Some(int)
+  pair = Pair(tag, int)
+subject:
+  v.0 : option = Some(0)
+clauses:
+  #0 [Some(0)] -> "Hello, world!"
+  #1 [Some(_)] -> "some other value"
+  #2 [None] -> "no value"
+expand or-patterns and check usefulness:
+  [Some(0)] -> clause 0: useful
+  [Some(_)] -> clause 1: useful
+  [None] -> clause 2: useful
+matrix after the redundancy check:
+  matrix 3 rows x 1 col (v.0:option)
+    [Some(0)] -> clause 0
+    [Some(_)] -> clause 1
+    [None] -> clause 2
+the match is exhaustive: the failure leaf is unreachable
+== stage 2: matrix ==
+matrix 3 rows x 1 col (v.0:option)
+  [Some(0)] -> clause 0
+  [Some(_)] -> clause 1
+  [None] -> clause 2
+choose column v.0 (option): 2 heads, switch on v.0
+case None:
+  matrix 1 row x 0 cols
+    [] -> clause 2
+  leaf: clause 2
+case Some:
+  matrix 2 rows x 1 col (v.0.0:int)
+    [0] -> clause 0
+    [_] -> clause 1
+  choose column v.0.0 (int): 1 head, switch on v.0.0
+  case 0:
+    matrix 2 rows x 0 cols
+      [] -> clause 0
+      [] -> clause 1
+    leaf: clause 0
+  default:
+    matrix 1 row x 0 cols
+      [] -> clause 1
+    leaf: clause 1
+== stage 3: tree ==
+switch v.0 : option (complete signature)
+  case None:
+    arm clause 2: "no value"
+  case Some:
+    switch v.0.0 : int
+      case 0:
+        arm clause 0: "Hello, world!"
+      default:
+        arm clause 1: "some other value"
+heuristic (branching, then wildcards, then leftmost): 2 switches, 5 nodes
+leftmost column: 2 switches, 5 nodes
+== stage 4: run ==
+subject v.0 : option = Some(0)
+switch v.0 = Some(0): case Some
+  switch v.0.0 = 0: case 0
+    arm clause 0: "Hello, world!"
