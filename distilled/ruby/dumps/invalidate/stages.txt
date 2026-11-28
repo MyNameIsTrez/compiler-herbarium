@@ -1,0 +1,140 @@
+== stage_bytecode: the guest stack bytecode and its basic blocks ==
+constants:
+  c0 = int 2
+  c1 = int 1
+  c2 = int 5
+  c3 = int 7
+  c4 = int 3
+  c5 = int 4
+globals:
+  g0 = factor
+  g1 = offset
+functions:
+  f0 main (locals 0)
+    0000  const c0 (int 2)
+    0001  store.global g0 (factor)
+    0002  const c1 (int 1)
+    0003  store.global g1 (offset)
+    0004  const c2 (int 5)
+    0005  call f1 (scale) argc 1
+    0006  print
+    0007  const c3 (int 7)
+    0008  call f1 (scale) argc 1
+    0009  print
+    0010  const c4 (int 3)
+    0011  store.global g0 (factor)
+    0012  const c2 (int 5)
+    0013  call f1 (scale) argc 1
+    0014  print
+    0015  const c5 (int 4)
+    0016  store.global g0 (factor)
+    0017  const c2 (int 5)
+    0018  call f1 (scale) argc 1
+    0019  print
+    0020  halt
+  f1 scale (locals 1)
+    0000  load.local 0
+    0001  load.global g1 (offset)
+    0002  load.global g0 (factor)
+    0003  mul
+    0004  add
+    0005  return
+blocks:
+  f0:b0 insns 0..20 succ none
+  f1:b0 insns 0..5 succ none
+== stage_versions: lazily compile a version when a block is first reached ==
+entry f0:b0 -> no version (the block was never reached)
+  compile v1 for f0:b0 (first reach)
+    guards:
+entry f1:b0 -> no version (the block was never reached)
+  compile v2 for f1:b0 (first reach)
+    guards: local0=int
+entry f1:b0 -> v2 (guards hold)
+entry f1:b0 -> no version (the old one was dropped)
+  compile v3 for f1:b0 (recompilation)
+    guards: local0=int
+entry f1:b0 -> no version (the old one was dropped)
+  compile v4 for f1:b0 (recompilation)
+    guards: local0=int
+version map:
+  f0:b0: v1(alive)
+  f1:b0: v2(dropped) v3(dropped) v4(alive)
+guards and side exits:
+  v1 f0:b0 guards: none
+  v2 f1:b0 guards: local0=int
+  v3 f1:b0 guards: local0=int
+  v4 f1:b0 guards: local0=int
+== stage_codegen: every version lowered to guarded instructions ==
+v1 f0:b0 alive (first reach):
+  load.const int 2
+  store.global g0 (factor)
+  load.const int 1
+  store.global g1 (offset)
+  load.const int 5
+  call f1 (scale) argc 1
+  print
+  load.const int 7
+  call f1 (scale) argc 1
+  print
+  load.const int 3
+  store.global g0 (factor)
+  load.const int 5
+  call f1 (scale) argc 1
+  print
+  load.const int 4
+  store.global g0 (factor)
+  load.const int 5
+  call f1 (scale) argc 1
+  print
+  halt
+v2 f1:b0 dropped (first reach):
+  guard local0 int -> exit 1
+  load.local 0
+  load.const int 1
+  load.const int 2
+  mul.int
+  add.int
+  return
+v3 f1:b0 dropped (recompilation):
+  guard local0 int -> exit 1
+  load.local 0
+  load.const int 1
+  load.const int 3
+  mul.int
+  add.int
+  return
+v4 f1:b0 alive (recompilation):
+  guard local0 int -> exit 1
+  load.local 0
+  load.const int 1
+  load.const int 4
+  mul.int
+  add.int
+  return
+== stage_invariants: assumptions, their invalidation and recompilation ==
+assumption table:
+  v1 method call f1 (scale)
+  v1 method call f1 (scale)
+  v1 method call f1 (scale)
+  v1 method call f1 (scale)
+  v2 type local0 int
+  v2 constant g1 (offset) = int 1
+  v2 constant g0 (factor) = int 2
+  v3 type local0 int
+  v3 constant g1 (offset) = int 1
+  v3 constant g0 (factor) = int 3
+  v4 type local0 int
+  v4 constant g1 (offset) = int 1
+  v4 constant g0 (factor) = int 4
+invalidation:
+  store to g0 (factor) = int 3 drops v2 (assumed int 2)
+  store to g0 (factor) = int 4 drops v3 (assumed int 3)
+recompilation:
+  f1:b0 -> v3 (new version after the invalidation)
+  f1:b0 -> v4 (new version after the invalidation)
+== stage_run: interpret the versions and follow their side exits ==
+compiled versions: 4
+alive versions: 2
+dropped versions: 2
+side exits: 0
+invalidations: 2

@@ -1,0 +1,121 @@
+== stage_bytecode: the guest stack bytecode and its basic blocks ==
+constants:
+  c0 = int 0
+  c1 = int 1
+  c2 = int 11
+globals:
+functions:
+  f0 main (locals 2)
+    0000  const c0 (int 0)
+    0001  store.local 0
+    0002  const c1 (int 1)
+    0003  store.local 1
+    0004  load.local 1
+    0005  const c2 (int 11)
+    0006  lt
+    0007  branch.false f0:b3
+    0008  load.local 0
+    0009  load.local 1
+    0010  add
+    0011  store.local 0
+    0012  load.local 1
+    0013  const c1 (int 1)
+    0014  add
+    0015  store.local 1
+    0016  jump f0:b1
+    0017  load.local 0
+    0018  print
+    0019  halt
+blocks:
+  f0:b0 insns 0..3 succ f0:b1
+  f0:b1 insns 4..7 succ f0:b3, f0:b2
+  f0:b2 insns 8..16 succ f0:b1
+  f0:b3 insns 17..19 succ none
+== stage_versions: lazily compile a version when a block is first reached ==
+entry f0:b0 -> no version (the block was never reached)
+  compile v1 for f0:b0 (first reach)
+    guards:
+entry f0:b1 -> no version (the block was never reached)
+  compile v2 for f0:b1 (first reach)
+    guards: local1=int
+entry f0:b2 -> no version (the block was never reached)
+  compile v3 for f0:b2 (first reach)
+    guards: local0=int local1=int
+entry f0:b1 -> v2 (guards hold)
+entry f0:b2 -> v3 (guards hold)
+entry f0:b1 -> v2 (guards hold)
+entry f0:b2 -> v3 (guards hold)
+entry f0:b1 -> v2 (guards hold)
+entry f0:b2 -> v3 (guards hold)
+entry f0:b1 -> v2 (guards hold)
+entry f0:b2 -> v3 (guards hold)
+entry f0:b1 -> v2 (guards hold)
+entry f0:b2 -> v3 (guards hold)
+entry f0:b1 -> v2 (guards hold)
+entry f0:b2 -> v3 (guards hold)
+entry f0:b1 -> v2 (guards hold)
+entry f0:b2 -> v3 (guards hold)
+entry f0:b1 -> v2 (guards hold)
+entry f0:b2 -> v3 (guards hold)
+entry f0:b1 -> v2 (guards hold)
+entry f0:b2 -> v3 (guards hold)
+entry f0:b1 -> v2 (guards hold)
+entry f0:b3 -> no version (the block was never reached)
+  compile v4 for f0:b3 (first reach)
+    guards: local0=int
+version map:
+  f0:b0: v1(alive)
+  f0:b1: v2(alive)
+  f0:b2: v3(alive)
+  f0:b3: v4(alive)
+guards and side exits:
+  v1 f0:b0 guards: none
+  v2 f0:b1 guards: local1=int
+  v3 f0:b2 guards: local0=int local1=int
+  v4 f0:b3 guards: local0=int
+== stage_codegen: every version lowered to guarded instructions ==
+v1 f0:b0 alive (first reach):
+  load.const int 0
+  store.local 0
+  load.const int 1
+  store.local 1
+  jump f0:b1
+v2 f0:b1 alive (first reach):
+  guard local1 int -> exit 1
+  load.local 1
+  load.const int 11
+  lt.int
+  branch.false f0:b3, f0:b2
+v3 f0:b2 alive (first reach):
+  guard local0 int -> exit 1
+  guard local1 int -> exit 2
+  load.local 0
+  load.local 1
+  add.int
+  store.local 0
+  load.local 1
+  load.const int 1
+  add.int
+  store.local 1
+  jump f0:b1
+v4 f0:b3 alive (first reach):
+  guard local0 int -> exit 1
+  load.local 0
+  print
+  halt
+== stage_invariants: assumptions, their invalidation and recompilation ==
+assumption table:
+  v2 type local1 int
+  v3 type local0 int
+  v3 type local1 int
+  v4 type local0 int
+invalidation:
+  none
+recompilation:
+  none
+== stage_run: interpret the versions and follow their side exits ==
+compiled versions: 4
+alive versions: 4
+dropped versions: 0
+side exits: 0
+invalidations: 0
