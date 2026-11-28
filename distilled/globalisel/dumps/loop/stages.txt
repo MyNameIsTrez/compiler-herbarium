@@ -1,0 +1,114 @@
+=== stage_mir: generic machine IR ===
+fn main:
+  bb0:
+    %0:s32 = G_CONSTANT 0
+    %1:s32 = G_CONSTANT 1
+    %2:s32 = G_CONSTANT 11
+    G_BR bb1
+  bb1:
+    %5:s32 = G_PHI [%0, bb0] [%3, bb2]
+    %6:s32 = G_PHI [%1, bb0] [%4, bb2]
+    %7:s32 = G_ICMP slt %6, %2
+    G_BRCOND %7, bb2, bb3
+  bb2:
+    %3:s32 = G_ADD %5, %6
+    %4:s32 = G_ADD %6, %1
+    G_BR bb1
+  bb3:
+    G_CALL print_int(%5)
+    G_RET
+
+=== stage_legalize: the rule table ===
+  G_ADD, G_SUB   s32,s64 legal | s8,s16 WidenScalar s32 | ptr Lower
+  G_MUL          s64 legal | s8,s16,s32 Lower (shifts and adds, or __mul)
+  G_FPTOSI       Libcall __fixdfsi
+  everything else legal
+  order: from the bottom of each block up, restarting at the top after every
+  rewrite, so the rules compose
+
+legalize: widen=0 lower=0 libcall=0
+
+=== stage_banks: RegBankSelect, Fast mode ===
+  map %0: G_CONSTANT (sgpr, cost 0)
+  map %1: G_CONSTANT (sgpr, cost 0)
+  map %2: G_CONSTANT (sgpr, cost 0)
+  map G_BR (gpr)
+  map %5: G_PHI (gpr, cost 1)
+  copy: %8:gpr = G_COPY %0:sgpr (into gpr)
+  map %6: G_PHI (gpr, cost 1)
+  copy: %9:gpr = G_COPY %1:sgpr (into gpr)
+  map %7: G_ICMP (gpr, cost 1)
+  copy: %10:sgpr = G_COPY %6:gpr (into sgpr)
+  map G_BRCOND (gpr)
+  map %3: G_ADD (gpr, cost 0)
+  map %4: G_ADD (gpr, cost 0)
+  copy: %11:gpr = G_COPY %1:sgpr (into gpr)
+  map G_BR (gpr)
+  map G_CALL (gpr)
+  map G_RET (gpr)
+fast: 4 copies
+
+=== stage_banks: RegBankSelect, Greedy mode ===
+  map %0: G_CONSTANT (sgpr, cost 0)
+  map %1: G_CONSTANT (sgpr, cost 0)
+  map %2: G_CONSTANT (sgpr, cost 0)
+  map G_BR (gpr)
+  map %5: G_PHI (sgpr, cost 0)
+  map %6: G_PHI (sgpr, cost 0)
+  map %7: G_ICMP (gpr, cost 1)
+  map G_BRCOND (gpr)
+  map %3: G_ADD (sgpr, cost 1)
+  map %4: G_ADD (sgpr, cost 1)
+  map G_BR (gpr)
+  map G_CALL (gpr)
+  copy: %8:gpr = G_COPY %5:sgpr (into gpr)
+  map G_RET (gpr)
+greedy: 1 copies
+
+=== stage_banks: after register bank selection ===
+fn main:
+  bb0:
+    %0:s32 = G_CONSTANT 0
+    %1:s32 = G_CONSTANT 1
+    %2:s32 = G_CONSTANT 11
+    G_BR bb1
+  bb1:
+    %5:s32 = G_PHI [%0, bb0] [%3, bb2]
+    %6:s32 = G_PHI [%1, bb0] [%4, bb2]
+    %7:s32 = G_ICMP slt %6, %2
+    G_BRCOND %7, bb2, bb3
+  bb2:
+    %3:s32 = G_ADD %5, %6
+    %4:s32 = G_ADD %6, %1
+    G_BR bb1
+  bb3:
+    %8:s32 = G_COPY %5
+    G_CALL print_int(%8)
+    G_RET
+
+=== stage_select: selected target code ===
+fn main:
+  bb0:
+    MOVI  s0, 0
+    MOVI  s1, 1
+    MOVI  s2, 11
+    BR    bb1
+  bb1:
+    PHI   s5, [s0, bb0], [s3, bb2]
+    PHI   s6, [s1, bb0], [s4, bb2]
+    CMPLT g7, s6, s2
+    BRC   g7, bb2, bb3
+  bb2:
+    ADD   s3, s5, s6
+    ADD   s4, s6, s1
+    BR    bb1
+  bb3:
+    MOV   g8, s5
+    CALL  print_int, g8
+    RET   
+
+=== stage_run ===
+  executed 81 target instructions
+  legalize: widen=0 lower=0 libcall=0
+  bank copies: 1
+  instructions selected: 14

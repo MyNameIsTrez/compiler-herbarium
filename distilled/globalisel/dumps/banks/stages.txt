@@ -1,0 +1,98 @@
+=== stage_mir: generic machine IR ===
+fn main:
+  bb0:
+    %0:ptr = G_CONSTANT 4096
+    %1:s64 = G_CONSTANT 2048
+    G_STORE %1, %0
+    %2:s64 = G_LOAD %0
+    %3:s64 = G_CONSTANT 2
+    %4:s64 = G_MUL %2, %3
+    %5:ptr = G_INTTOPTR %4
+    %6:s64 = G_CONSTANT 42
+    G_STORE %6, %0
+    %7:s64 = G_LOAD %5
+    G_CALL print_int(%7)
+    G_RET
+
+=== stage_legalize: the rule table ===
+  G_ADD, G_SUB   s32,s64 legal | s8,s16 WidenScalar s32 | ptr Lower
+  G_MUL          s64 legal | s8,s16,s32 Lower (shifts and adds, or __mul)
+  G_FPTOSI       Libcall __fixdfsi
+  everything else legal
+  order: from the bottom of each block up, restarting at the top after every
+  rewrite, so the rules compose
+
+legalize: widen=0 lower=0 libcall=0
+
+=== stage_banks: RegBankSelect, Fast mode ===
+  map %0: G_CONSTANT (gpr, cost 0)
+  map %1: G_CONSTANT (sgpr, cost 0)
+  map G_STORE (sgpr)
+  map %2: G_LOAD (gpr, cost 0)
+  map %3: G_CONSTANT (sgpr, cost 0)
+  map %4: G_MUL (sgpr, cost 1)
+  copy: %8:sgpr = G_COPY %2:gpr (into sgpr)
+  map %5: G_INTTOPTR (gpr, cost 0)
+  copy: %9:gpr = G_COPY %4:sgpr (into gpr)
+  map %6: G_CONSTANT (sgpr, cost 0)
+  map G_STORE (sgpr)
+  map %7: G_LOAD (gpr, cost 0)
+  map G_CALL (gpr)
+  map G_RET (gpr)
+fast: 2 copies
+
+=== stage_banks: RegBankSelect, Greedy mode ===
+  map %0: G_CONSTANT (gpr, cost 0)
+  map %1: G_CONSTANT (sgpr, cost 0)
+  map G_STORE (sgpr)
+  map %2: G_LOAD (gpr, cost 0)
+  map %3: G_CONSTANT (sgpr, cost 0)
+  map %4: G_MUL (gpr, cost 0)
+  copy: %8:gpr = G_COPY %3:sgpr (into gpr)
+  map %5: G_INTTOPTR (gpr, cost 0)
+  map %6: G_CONSTANT (sgpr, cost 0)
+  map G_STORE (sgpr)
+  map %7: G_LOAD (gpr, cost 0)
+  map G_CALL (gpr)
+  map G_RET (gpr)
+greedy: 1 copies
+
+=== stage_banks: after register bank selection ===
+fn main:
+  bb0:
+    %0:ptr = G_CONSTANT 4096
+    %1:s64 = G_CONSTANT 2048
+    G_STORE %1, %0
+    %2:s64 = G_LOAD %0
+    %3:s64 = G_CONSTANT 2
+    %8:s64 = G_COPY %3
+    %4:s64 = G_MUL %2, %8
+    %5:ptr = G_INTTOPTR %4
+    %6:s64 = G_CONSTANT 42
+    G_STORE %6, %0
+    %7:s64 = G_LOAD %5
+    G_CALL print_int(%7)
+    G_RET
+
+=== stage_select: selected target code ===
+fn main:
+  bb0:
+    MOVI  g0, 4096
+    MOVI  s1, 2048
+    ST    s1, [g0]
+    LD    g2, [g0]
+    MOVI  s3, 2
+    MOV   g8, s3
+    MUL   g4, g2, g8
+    MOV   g5, g4
+    MOVI  s6, 42
+    ST    s6, [g0]
+    LD    g7, [g5]
+    CALL  print_int, g7
+    RET   
+
+=== stage_run ===
+  executed 13 target instructions
+  legalize: widen=0 lower=0 libcall=0
+  bank copies: 1
+  instructions selected: 13

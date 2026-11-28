@@ -1,0 +1,87 @@
+=== stage_mir: generic machine IR ===
+fn main:
+  bb0:
+    %0:s32 = G_CONSTANT 3
+    %1:s32 = G_CONSTANT 5
+    %2:s32 = G_ICMP slt %0, %1
+    G_BRCOND %2, bb1, bb2
+  bb1:
+    G_CALL print_int(%1)
+    G_RET
+  bb2:
+    G_CALL print_int(%0)
+    G_RET
+
+=== stage_legalize: the rule table ===
+  G_ADD, G_SUB   s32,s64 legal | s8,s16 WidenScalar s32 | ptr Lower
+  G_MUL          s64 legal | s8,s16,s32 Lower (shifts and adds, or __mul)
+  G_FPTOSI       Libcall __fixdfsi
+  everything else legal
+  order: from the bottom of each block up, restarting at the top after every
+  rewrite, so the rules compose
+
+legalize: widen=0 lower=0 libcall=0
+
+=== stage_banks: RegBankSelect, Fast mode ===
+  map %0: G_CONSTANT (sgpr, cost 0)
+  map %1: G_CONSTANT (sgpr, cost 0)
+  map %2: G_ICMP (gpr, cost 1)
+  map G_BRCOND (gpr)
+  map G_CALL (gpr)
+  copy: %3:gpr = G_COPY %1:sgpr (into gpr)
+  map G_RET (gpr)
+  map G_CALL (gpr)
+  copy: %4:gpr = G_COPY %0:sgpr (into gpr)
+  map G_RET (gpr)
+fast: 2 copies
+
+=== stage_banks: RegBankSelect, Greedy mode ===
+  map %0: G_CONSTANT (sgpr, cost 0)
+  map %1: G_CONSTANT (sgpr, cost 0)
+  map %2: G_ICMP (gpr, cost 1)
+  map G_BRCOND (gpr)
+  map G_CALL (gpr)
+  copy: %3:gpr = G_COPY %1:sgpr (into gpr)
+  map G_RET (gpr)
+  map G_CALL (gpr)
+  copy: %4:gpr = G_COPY %0:sgpr (into gpr)
+  map G_RET (gpr)
+greedy: 2 copies
+
+=== stage_banks: after register bank selection ===
+fn main:
+  bb0:
+    %0:s32 = G_CONSTANT 3
+    %1:s32 = G_CONSTANT 5
+    %2:s32 = G_ICMP slt %0, %1
+    G_BRCOND %2, bb1, bb2
+  bb1:
+    %3:s32 = G_COPY %1
+    G_CALL print_int(%3)
+    G_RET
+  bb2:
+    %4:s32 = G_COPY %0
+    G_CALL print_int(%4)
+    G_RET
+
+=== stage_select: selected target code ===
+fn main:
+  bb0:
+    MOVI  s0, 3
+    MOVI  s1, 5
+    CMPLT g2, s0, s1
+    BRC   g2, bb1, bb2
+  bb1:
+    MOV   g3, s1
+    CALL  print_int, g3
+    RET   
+  bb2:
+    MOV   g4, s0
+    CALL  print_int, g4
+    RET   
+
+=== stage_run ===
+  executed 7 target instructions
+  legalize: widen=0 lower=0 libcall=0
+  bank copies: 2
+  instructions selected: 10
