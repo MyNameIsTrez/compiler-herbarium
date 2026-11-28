@@ -1,0 +1,60 @@
+=== stage_ast ===
+function main
+  #15 block
+    #2 let a
+      #1 int 3
+    #4 let b
+      #3 int 5
+    #14 if
+      #7 lt spec=uninitialized
+        #5 var a
+        #6 var b
+      #10 block
+        #9 print
+          #8 var b
+      #13 block
+        #12 print
+          #11 var a
+
+=== stage_specialize ===
+warm-up: the first 3 of 3 main statements, printing suppressed
+first pass, every node starts uninitialized:
+  #7 lt: install the int specialization
+second pass, a settled node takes its cached case:
+profiles:
+  main
+    #7 lt: monomorphic cases=[int] results={bool:2 }
+
+=== stage_pe ===
+the tree is constant data: every node's execute is inlined, in call order
+graph after pe:
+  t1   const  3  int
+  t2   const  5  int
+  t3   check  t1 t2 node=#7 cases=[int] frame=f0
+  t4   lt     t3 t2  bool   ; constant true, the else arm is never parsed
+  statements:
+    set a = t1
+    set b = t2
+    print t2
+  guards:
+    t3 on node #7, frame f0: a=t1 b=t2
+
+=== stage_opt ===
+  type tests folded: 1
+  constants folded: 1
+  subexpressions reused: 0
+  dead ops removed: 2
+graph after opt:
+  t1   const  3  int
+  t2   const  5  int
+  statements:
+    set a = t1
+    set b = t2
+    print t2
+  guards:
+    none
+
+=== stage_run ===
+  the graph ran to the end without a failed guard
+  guard exits: 0
+  G_CALL ops executed by the graph: 0

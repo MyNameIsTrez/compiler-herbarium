@@ -1,0 +1,98 @@
+=== stage_ast ===
+function main
+  #20 block
+    #2 let sum
+      #1 int 0
+    #4 let i
+      #3 int 1
+    #17 while
+      #7 lt spec=uninitialized
+        #5 var i
+        #6 int 11
+      #16 block
+        #11 assign sum
+          #10 add spec=uninitialized
+            #8 var sum
+            #9 var i
+        #15 assign i
+          #14 add spec=uninitialized
+            #12 var i
+            #13 int 1
+    #19 print
+      #18 var sum
+
+=== stage_specialize ===
+warm-up: the first 4 of 4 main statements, printing suppressed
+first pass, every node starts uninitialized:
+  #7 lt: install the int specialization
+  #10 add: install the int specialization
+  #14 add: install the int specialization
+second pass, a settled node takes its cached case:
+profiles:
+  main
+    #7 lt: monomorphic cases=[int] results={bool:22 }
+    #10 add: monomorphic cases=[int] results={int:20 }
+    #14 add: monomorphic cases=[int] results={int:20 }
+
+=== stage_pe ===
+the tree is constant data: every node's execute is inlined, in call order
+graph after pe:
+  t1   const  0  int
+  t2   const  1  int
+  t3   get    sum  dynamic   ; loop-carried slot, read at the top of each iteration
+  t4   get    i  dynamic   ; loop-carried slot, read at the top of each iteration
+  t5   const  11  int
+  t6   check  t4 t5 node=#7 cases=[int] frame=f0
+  t7   lt     t6 t5  bool
+  t8   check  t3 t4 node=#10 cases=[int] frame=f1
+  t9   add    t8 t4  int
+  t10  check  t4 t2 node=#14 cases=[int] frame=f2
+  t11  add    t10 t2  int
+  t12  get    sum  dynamic   ; loop exit, read from the slot
+  t13  get    i  dynamic   ; loop exit, read from the slot
+  statements:
+    set sum = t1
+    set i = t2
+    while t7
+      set sum = t9
+      set i = t11
+    print t12
+  guards:
+    t6 on node #7, frame f0: sum=t3 i=t4
+    t8 on node #10, frame f1: sum=t3 i=t4
+    t10 on node #14, frame f2: sum=t9 i=t4
+
+=== stage_opt ===
+  type tests folded: 0
+  constants folded: 0
+  subexpressions reused: 0
+  dead ops removed: 1
+graph after opt:
+  t1   const  0  int
+  t2   const  1  int
+  t3   get    sum  dynamic   ; loop-carried slot, read at the top of each iteration
+  t4   get    i  dynamic   ; loop-carried slot, read at the top of each iteration
+  t5   const  11  int
+  t6   check  t4 t5 node=#7 cases=[int] frame=f0
+  t7   lt     t6 t5  bool
+  t8   check  t3 t4 node=#10 cases=[int] frame=f1
+  t9   add    t8 t4  int
+  t10  check  t4 t2 node=#14 cases=[int] frame=f2
+  t11  add    t10 t2  int
+  t12  get    sum  dynamic   ; loop exit, read from the slot
+  statements:
+    set sum = t1
+    set i = t2
+    while t7
+      set sum = t9
+      set i = t11
+    print t12
+  guards:
+    t6 on node #7, frame f0: sum=t3 i=t4
+    t8 on node #10, frame f1: sum=t3 i=t4
+    t10 on node #14, frame f2: sum=t9 i=t4
+
+=== stage_run ===
+  the graph ran to the end without a failed guard
+  guard exits: 0
+  G_CALL ops executed by the graph: 0

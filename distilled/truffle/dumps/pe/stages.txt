@@ -1,0 +1,136 @@
+=== stage_ast ===
+function classify(x)
+  #17 block
+    #16 if
+      #3 lt spec=uninitialized
+        #1 var x
+        #2 int 10
+      #10 block
+        #9 return
+          #8 mul spec=uninitialized
+            #6 add spec=uninitialized
+              #4 var x
+              #5 int 1
+            #7 int 2
+      #15 block
+        #14 return
+          #13 sub spec=uninitialized
+            #11 var x
+            #12 int 1
+function main
+  #35 block
+    #20 print
+      #19 call classify
+        #18 int 3
+    #23 print
+      #22 call classify
+        #21 double 12.5
+    #26 print
+      #25 call classify
+        #24 int 3
+    #30 print
+      #29 lt spec=uninitialized
+        #27 int 3
+        #28 int 4
+    #34 print
+      #33 lt spec=uninitialized
+        #31 int 4
+        #32 int 3
+
+=== stage_specialize ===
+warm-up: the first 5 of 5 main statements, printing suppressed
+first pass, every node starts uninitialized:
+  #3 lt: install the int specialization
+  #6 add: install the int specialization
+  #8 mul: install the int specialization
+  #3 lt: widen from int to double, polymorphic
+  #13 sub: install the double specialization
+  #29 lt: install the int specialization
+  #33 lt: install the int specialization
+second pass, a settled node takes its cached case:
+profiles:
+  classify(x)
+    #3 lt: polymorphic cases=[int,double] results={bool:6 }
+    #8 mul: monomorphic cases=[int] results={int:4 }
+    #6 add: monomorphic cases=[int] results={int:4 }
+    #13 sub: monomorphic cases=[double] results={double:2 }
+  main
+    #29 lt: monomorphic cases=[int] results={bool:2 }
+    #33 lt: monomorphic cases=[int] results={bool:2 }
+
+=== stage_pe ===
+the tree is constant data: every node's execute is inlined, in call order
+graph after pe:
+  t1   const  3  int
+  t2   const  10  int
+  t3   check  t1 t2 node=#3 cases=[int,double] frame=f0
+  t4   lt     t3 t2  bool   ; constant true, the else arm is never parsed
+  t5   const  1  int
+  t6   check  t1 t5 node=#6 cases=[int] frame=f1
+  t7   add    t6 t5  int   ; both operands constant
+  t8   const  2  int
+  t9   check  t7 t8 node=#8 cases=[int] frame=f2
+  t10  mul    t9 t8  int   ; inlined, the constant argument gives a constant result
+  t11  const  12.5  double
+  t12  check  t11 t2 node=#3 cases=[int,double] frame=f3
+  t13  lt     t12 t2  bool   ; constant false, the then arm is never parsed
+  t14  check  t11 t5 node=#13 cases=[double] frame=f4
+  t15  sub    t14 t5  double   ; inlined, the constant argument gives a constant result
+  t16  check  t1 t2 node=#3 cases=[int,double] frame=f5
+  t17  lt     t16 t2  bool   ; constant true, the else arm is never parsed
+  t18  check  t1 t5 node=#6 cases=[int] frame=f6
+  t19  add    t18 t5  int   ; both operands constant
+  t20  check  t19 t8 node=#8 cases=[int] frame=f7
+  t21  mul    t20 t8  int   ; inlined, the constant argument gives a constant result
+  t22  const  4  int
+  t23  check  t1 t22 node=#29 cases=[int] frame=f8
+  t24  lt     t23 t22  bool   ; both operands constant
+  t25  check  t22 t1 node=#33 cases=[int] frame=f9
+  t26  lt     t25 t1  bool   ; both operands constant
+  statements:
+    print t10
+    print t15
+    print t21
+    print t24
+    print t26
+  guards:
+    t3 on node #3, frame f0: x=t1
+    t6 on node #6, frame f1: x=t1
+    t9 on node #8, frame f2: x=t1
+    t12 on node #3, frame f3: x=t11
+    t14 on node #13, frame f4: x=t11
+    t16 on node #3, frame f5: x=t1
+    t18 on node #6, frame f6: x=t1
+    t20 on node #8, frame f7: x=t1
+    t23 on node #29, frame f8:
+    t25 on node #33, frame f9:
+
+=== stage_opt ===
+  type tests folded: 10
+  constants folded: 10
+  subexpressions reused: 3
+  dead ops removed: 16
+graph after opt:
+  t1   const  3  int
+  t5   const  1  int
+  t7   add    t1 t5  int   ; constant folded at compile time
+  t8   const  2  int
+  t10  mul    t7 t8  int   ; constant folded at compile time
+  t11  const  12.5  double
+  t15  sub    t11 t5  double   ; constant folded at compile time
+  t22  const  4  int
+  t24  lt     t1 t22  bool   ; constant folded at compile time
+  t26  lt     t22 t1  bool   ; constant folded at compile time
+  statements:
+    print t10
+    print t15
+    print t10
+    print t24
+    print t26
+  guards:
+    none
+
+=== stage_run ===
+  the graph ran to the end without a failed guard
+  guard exits: 0
+  G_CALL ops executed by the graph: 0

@@ -1,0 +1,368 @@
+=== stage_ast ===
+function inc(x)
+  #5 block
+    #4 return
+      #3 add spec=uninitialized
+        #1 var x
+        #2 int 1
+function twice(x)
+  #10 block
+    #9 return
+      #8 call inc
+        #7 call inc
+          #6 var x
+function first_above(limit)
+  #31 block
+    #12 let i
+      #11 int 1
+    #28 while
+      #15 lt spec=uninitialized
+        #13 var i
+        #14 int 100
+      #27 block
+        #22 if
+          #18 lt spec=uninitialized
+            #16 var limit
+            #17 var i
+          #21 block
+            #20 return
+              #19 var i
+        #26 assign i
+          #25 add spec=uninitialized
+            #23 var i
+            #24 int 1
+    #30 return
+      #29 int 0
+function main
+  #130 block
+    #34 let a
+      #33 call first_above
+        #32 int 20
+    #36 print
+      #35 var a
+    #40 print
+      #39 add spec=uninitialized
+        #37 var a
+        #38 var a
+    #44 print
+      #43 add spec=uninitialized
+        #41 var a
+        #42 var a
+    #47 print
+      #46 call inc
+        #45 int 1
+    #50 print
+      #49 call inc
+        #48 double 2.5
+    #53 print
+      #52 call twice
+        #51 int 1
+    #55 let s
+      #54 string "4.5"
+    #62 if
+      #58 lt spec=uninitialized
+        #56 var a
+        #57 int 100
+      #61 block
+        #60 assign s
+          #59 string "3.5"
+    #64 let t
+      #63 int 0
+    #71 if
+      #67 lt spec=uninitialized
+        #65 var a
+        #66 int 0
+      #70 block
+        #69 assign t
+          #68 int 1
+    #73 print
+      #72 var t
+    #77 print
+      #76 add spec=uninitialized
+        #74 int 1
+        #75 var a
+    #80 print
+      #79 call inc
+        #78 var s
+    #84 print
+      #83 add spec=uninitialized
+        #81 int 1
+        #82 double 2.5
+    #88 print
+      #87 add spec=uninitialized
+        #85 int 1
+        #86 string "3.5"
+    #90 let i
+      #89 int 1
+    #92 let v
+      #91 int 1
+    #123 while
+      #95 lt spec=uninitialized
+        #93 var i
+        #94 int 3
+      #122 block
+        #105 if
+          #98 lt spec=uninitialized
+            #96 var i
+            #97 int 2
+          #101 block
+            #100 assign v
+              #99 double 2.5
+          #104 block
+            #103 assign v
+              #102 int 1
+        #109 let w
+          #108 add spec=uninitialized
+            #106 var v
+            #107 int 0
+        #113 let u
+          #112 add spec=uninitialized
+            #110 var v
+            #111 int 0
+        #117 assign v
+          #116 add spec=uninitialized
+            #114 var w
+            #115 var u
+        #121 assign i
+          #120 add spec=uninitialized
+            #118 var i
+            #119 int 1
+    #126 print
+      #125 call inc
+        #124 var v
+    #129 print
+      #128 call first_above
+        #127 int 30
+
+=== stage_specialize ===
+warm-up: the first 6 of 21 main statements, printing suppressed
+first pass, every node starts uninitialized:
+  #15 lt: install the int specialization
+  #18 lt: install the int specialization
+  #25 add: install the int specialization
+  #39 add: install the int specialization
+  #43 add: install the int specialization
+  #3 add: install the int specialization
+  #3 add: widen from int to double, polymorphic
+second pass, a settled node takes its cached case:
+profiles:
+  inc(x)
+    #3 add: polymorphic cases=[int,double] results={int:2 double:2 }
+  twice(x)
+  first_above(limit)
+    #15 lt: monomorphic cases=[int] results={bool:42 }
+    #18 lt: monomorphic cases=[int] results={bool:42 }
+    #25 add: monomorphic cases=[int] results={int:40 }
+  main
+    #39 add: monomorphic cases=[int] results={int:2 }
+    #43 add: monomorphic cases=[int] results={int:2 }
+    #58 lt: uninitialized results={}
+    #67 lt: uninitialized results={}
+    #76 add: uninitialized results={}
+    #83 add: uninitialized results={}
+    #87 add: uninitialized results={}
+    #95 lt: uninitialized results={}
+    #98 lt: uninitialized results={}
+    #108 add: uninitialized results={}
+    #112 add: uninitialized results={}
+    #116 add: uninitialized results={}
+    #120 add: uninitialized results={}
+
+=== stage_pe ===
+the tree is constant data: every node's execute is inlined, in call order
+graph after pe:
+  t1   const  20  int
+  t2   call   first_above(t1)   ; the body needs statements, so the call stays a call
+  t3   check  t2 t2 node=#39 cases=[int] frame=f0
+  t4   add    t3 t2  int
+  t5   check  t2 t2 node=#43 cases=[int] frame=f1
+  t6   add    t5 t2  int
+  t7   const  1  int
+  t8   check  t7 t7 node=#3 cases=[int,double] frame=f2
+  t9   add    t8 t7  int   ; inlined, the constant argument gives a constant result
+  t10  const  2.5  double
+  t11  check  t10 t7 node=#3 cases=[int,double] frame=f3
+  t12  add    t11 t7  double   ; inlined, the constant argument gives a constant result
+  t13  check  t7 t7 node=#3 cases=[int,double] frame=f4
+  t14  add    t13 t7  int   ; inlined, the constant argument gives a constant result
+  t15  check  t14 t7 node=#3 cases=[int,double] frame=f5
+  t16  add    t15 t7  int   ; inlined, the constant argument gives a constant result
+  t17  const  "4.5"  dynamic
+  t18  const  100  int
+  t19  lt     t2 t18  bool   ; not constant, both arms are compiled
+  t20  const  "3.5"  dynamic
+  t21  get    s  dynamic   ; branch join, read from the slot
+  t22  const  0  int
+  t23  lt     t2 t22  bool   ; not constant, both arms are compiled
+  t24  get    t  dynamic   ; branch join, read from the slot
+  t25  add    t7 t2  dynamic
+  t26  check  t21 t7 node=#3 cases=[int,double] frame=f6
+  t27  add    t26 t7  double
+  t28  add    t7 t10  double   ; both operands constant
+  t29  add    t7 t20  double   ; both operands constant
+  t30  get    v  dynamic   ; loop-carried slot, read at the top of each iteration
+  t31  get    w  dynamic   ; loop-carried slot, read at the top of each iteration
+  t32  get    u  dynamic   ; loop-carried slot, read at the top of each iteration
+  t33  get    i  dynamic   ; loop-carried slot, read at the top of each iteration
+  t34  const  3  int
+  t35  lt     t33 t34  bool
+  t36  const  2  int
+  t37  lt     t33 t36  bool   ; not constant, both arms are compiled
+  t38  get    v  dynamic   ; branch join, read from the slot
+  t39  add    t38 t22  dynamic
+  t40  add    t38 t22  dynamic
+  t41  add    t39 t40  dynamic
+  t42  add    t33 t7  dynamic
+  t43  get    v  dynamic   ; loop exit, read from the slot
+  t44  get    w  dynamic   ; loop exit, read from the slot
+  t45  get    u  dynamic   ; loop exit, read from the slot
+  t46  get    i  dynamic   ; loop exit, read from the slot
+  t47  check  t43 t7 node=#3 cases=[int,double] frame=f7
+  t48  add    t47 t7  double
+  t49  const  30  int
+  t50  call   first_above(t49)   ; the body needs statements, so the call stays a call
+  statements:
+    set a = t2
+    print t2
+    print t4
+    print t6
+    print t9
+    print t12
+    print t16
+    set s = t17
+    if t19 then
+      set s = t20
+    set t = t22
+    if t23 then
+      set t = t7
+    print t24
+    print t25
+    print t27
+    print t28
+    print t29
+    set i = t7
+    set v = t7
+    while t35
+      if t37 then
+        set v = t10
+        else
+        set v = t7
+      set w = t39
+      set u = t40
+      set v = t41
+      set i = t42
+    print t48
+    print t50
+  guards:
+    t3 on node #39, frame f0: a=t2
+    t5 on node #43, frame f1: a=t2
+    t8 on node #3, frame f2: a=t2 x=t7
+    t11 on node #3, frame f3: a=t2 x=t10
+    t13 on node #3, frame f4: a=t2 x=t7
+    t15 on node #3, frame f5: a=t2 x=t14
+    t26 on node #3, frame f6: a=t2 s=t21 t=t24 x=t21
+    t47 on node #3, frame f7: a=t2 s=t21 t=t24 i=t46 v=t43 w=t44 u=t45 x=t43
+
+=== stage_opt ===
+  type tests folded: 4
+  constants folded: 6
+  subexpressions reused: 2
+  dead ops removed: 12
+graph after opt:
+  t1   const  20  int
+  t2   call   first_above(t1)   ; the body needs statements, so the call stays a call
+  t3   check  t2 t2 node=#39 cases=[int] frame=f0
+  t4   add    t3 t2  int
+  t5   check  t2 t2 node=#43 cases=[int] frame=f1
+  t6   add    t5 t2  int
+  t7   const  1  int
+  t9   add    t7 t7  int   ; constant folded at compile time
+  t10  const  2.5  double
+  t12  add    t10 t7  double   ; constant folded at compile time
+  t16  add    t9 t7  int   ; constant folded at compile time
+  t17  const  "4.5"  dynamic
+  t18  const  100  int
+  t19  lt     t2 t18  bool   ; not constant, both arms are compiled
+  t20  const  "3.5"  dynamic
+  t21  get    s  dynamic   ; branch join, read from the slot
+  t22  const  0  int
+  t23  lt     t2 t22  bool   ; not constant, both arms are compiled
+  t24  get    t  dynamic   ; branch join, read from the slot
+  t25  add    t7 t2  dynamic
+  t26  check  t21 t7 node=#3 cases=[int,double] frame=f6
+  t27  add    t26 t7  double
+  t28  add    t7 t10  double   ; constant folded at compile time
+  t29  add    t7 t20  double   ; constant folded at compile time
+  t33  get    i  dynamic   ; loop-carried slot, read at the top of each iteration
+  t34  const  3  int
+  t35  lt     t33 t34  bool
+  t36  const  2  int
+  t37  lt     t33 t36  bool   ; not constant, both arms are compiled
+  t38  get    v  dynamic   ; branch join, read from the slot
+  t39  add    t38 t22  dynamic
+  t41  add    t39 t39  dynamic
+  t42  add    t33 t7  dynamic
+  t43  get    v  dynamic   ; loop exit, read from the slot
+  t47  check  t43 t7 node=#3 cases=[int,double] frame=f7
+  t48  add    t47 t7  double
+  t49  const  30  int
+  t50  call   first_above(t49)   ; the body needs statements, so the call stays a call
+  statements:
+    set a = t2
+    print t2
+    print t4
+    print t6
+    print t9
+    print t12
+    print t16
+    set s = t17
+    if t19 then
+      set s = t20
+    set t = t22
+    if t23 then
+      set t = t7
+    print t24
+    print t25
+    print t27
+    print t28
+    print t29
+    set i = t7
+    set v = t7
+    while t35
+      if t37 then
+        set v = t10
+        else
+        set v = t7
+      set w = t39
+      set u = t39
+      set v = t41
+      set i = t42
+    print t48
+    print t50
+  guards:
+    t3 on node #39, frame f0: a=t2
+    t5 on node #43, frame f1: a=t2
+    t26 on node #3, frame f6: a=t2 s=t21 t=t24 x=t21
+    t47 on node #3, frame f7: a=t2 s=t21 t=t24 i=t46 v=t43 w=t44 u=t45 x=t43
+
+=== stage_run ===
+    call: the callee has no constant argument to inline, so the interpreter runs it
+  guard t26 on node #3 failed: the signature is object, the node cached 2 case(s)
+  the graph is discarded, the node rewrites itself and the interpreter runs
+  #58 lt: install the int specialization
+  #67 lt: install the int specialization
+  #76 add: install the int specialization
+  #3 add: generic, the object value fits no cached case
+  #83 add: install the double specialization
+  #87 add: install the object specialization
+  #95 lt: install the int specialization
+  #98 lt: install the int specialization
+  #108 add: install the double specialization
+  #112 add: install the double specialization
+  #116 add: install the double specialization
+  #120 add: install the int specialization
+  #108 add: polymorphic with a check per case
+  #112 add: polymorphic with a check per case
+  #116 add: polymorphic with a check per case
+  guard exits: 1
+  G_CALL ops executed by the graph: 1
