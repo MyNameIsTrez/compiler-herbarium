@@ -1,0 +1,79 @@
+== stage_bytecode: the guest stack bytecode and its basic blocks ==
+constants:
+  c0 = int 3
+  c1 = int 5
+globals:
+functions:
+  f0 main (locals 2)
+    0000  const c0 (int 3)
+    0001  store.local 0
+    0002  const c1 (int 5)
+    0003  store.local 1
+    0004  load.local 0
+    0005  load.local 1
+    0006  lt
+    0007  branch.false f0:b2
+    0008  load.local 1
+    0009  print
+    0010  jump f0:b3
+    0011  load.local 0
+    0012  print
+    0013  halt
+blocks:
+  f0:b0 insns 0..7 succ f0:b2, f0:b1
+  f0:b1 insns 8..10 succ f0:b3
+  f0:b2 insns 11..12 succ f0:b3
+  f0:b3 insns 13..13 succ none
+== stage_versions: lazily compile a version when a block is first reached ==
+entry f0:b0 -> no version (the block was never reached)
+  compile v1 for f0:b0 (first reach)
+    guards: local0=int local1=int
+entry f0:b1 -> no version (the block was never reached)
+  compile v2 for f0:b1 (first reach)
+    guards: local1=int
+entry f0:b3 -> no version (the block was never reached)
+  compile v3 for f0:b3 (first reach)
+    guards:
+version map:
+  f0:b0: v1(alive)
+  f0:b1: v2(alive)
+  f0:b2:
+  f0:b3: v3(alive)
+guards and side exits:
+  v1 f0:b0 guards: local0=int local1=int
+  v2 f0:b1 guards: local1=int
+  v3 f0:b3 guards: none
+== stage_codegen: every version lowered to guarded instructions ==
+v1 f0:b0 alive (first reach):
+  guard local0 int -> exit 1
+  guard local1 int -> exit 2
+  load.const int 3
+  store.local 0
+  load.const int 5
+  store.local 1
+  load.local 0
+  load.local 1
+  lt.int
+  branch.false f0:b2, f0:b1
+v2 f0:b1 alive (first reach):
+  guard local1 int -> exit 1
+  load.local 1
+  print
+  jump f0:b3
+v3 f0:b3 alive (first reach):
+  halt
+== stage_invariants: assumptions, their invalidation and recompilation ==
+assumption table:
+  v1 type local0 int
+  v1 type local1 int
+  v2 type local1 int
+invalidation:
+  none
+recompilation:
+  none
+== stage_run: interpret the versions and follow their side exits ==
+compiled versions: 3
+alive versions: 3
+dropped versions: 0
+side exits: 0
+invalidations: 0

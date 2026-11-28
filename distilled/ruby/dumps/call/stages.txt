@@ -1,0 +1,102 @@
+== stage_bytecode: the guest stack bytecode and its basic blocks ==
+constants:
+  c0 = int 5
+  c1 = int 2
+  c2 = int 1
+  c3 = int 1
+globals:
+functions:
+  f0 main (locals 0)
+    0000  const c0 (int 5)
+    0001  call f1 (fact) argc 1
+    0002  print
+    0003  halt
+  f1 fact (locals 1)
+    0000  load.local 0
+    0001  const c1 (int 2)
+    0002  lt
+    0003  branch.false f1:b2
+    0004  const c2 (int 1)
+    0005  return
+    0006  load.local 0
+    0007  load.local 0
+    0008  const c3 (int 1)
+    0009  sub
+    0010  call f1 (fact) argc 1
+    0011  mul
+    0012  return
+blocks:
+  f0:b0 insns 0..3 succ none
+  f1:b0 insns 0..3 succ f1:b2, f1:b1
+  f1:b1 insns 4..5 succ none
+  f1:b2 insns 6..12 succ none
+== stage_versions: lazily compile a version when a block is first reached ==
+entry f0:b0 -> no version (the block was never reached)
+  compile v1 for f0:b0 (first reach)
+    guards:
+entry f1:b0 -> no version (the block was never reached)
+  compile v2 for f1:b0 (first reach)
+    guards: local0=int
+entry f1:b2 -> no version (the block was never reached)
+  compile v3 for f1:b2 (first reach)
+    guards: local0=int
+entry f1:b0 -> v2 (guards hold)
+entry f1:b2 -> v3 (guards hold)
+entry f1:b0 -> v2 (guards hold)
+entry f1:b2 -> v3 (guards hold)
+entry f1:b0 -> v2 (guards hold)
+entry f1:b2 -> v3 (guards hold)
+entry f1:b0 -> v2 (guards hold)
+entry f1:b1 -> no version (the block was never reached)
+  compile v4 for f1:b1 (first reach)
+    guards:
+version map:
+  f0:b0: v1(alive)
+  f1:b0: v2(alive)
+  f1:b1: v4(alive)
+  f1:b2: v3(alive)
+guards and side exits:
+  v1 f0:b0 guards: none
+  v2 f1:b0 guards: local0=int
+  v3 f1:b2 guards: local0=int
+  v4 f1:b1 guards: none
+== stage_codegen: every version lowered to guarded instructions ==
+v1 f0:b0 alive (first reach):
+  load.const int 5
+  call f1 (fact) argc 1
+  print
+  halt
+v2 f1:b0 alive (first reach):
+  guard local0 int -> exit 1
+  load.local 0
+  load.const int 2
+  lt.int
+  branch.false f1:b2, f1:b1
+v3 f1:b2 alive (first reach):
+  guard local0 int -> exit 1
+  load.local 0
+  load.local 0
+  load.const int 1
+  sub.int
+  call f1 (fact) argc 1
+  mul.int
+  return
+v4 f1:b1 alive (first reach):
+  load.const int 1
+  return
+== stage_invariants: assumptions, their invalidation and recompilation ==
+assumption table:
+  v1 method call f1 (fact)
+  v2 type local0 int
+  v3 type local0 int
+  v3 method call f1 (fact)
+invalidation:
+  none
+recompilation:
+  none
+== stage_run: interpret the versions and follow their side exits ==
+compiled versions: 4
+alive versions: 4
+dropped versions: 0
+side exits: 0
+invalidations: 0

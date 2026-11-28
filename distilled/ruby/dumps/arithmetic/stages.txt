@@ -1,0 +1,51 @@
+== stage_bytecode: the guest stack bytecode and its basic blocks ==
+constants:
+  c0 = int 2
+  c1 = int 3
+  c2 = int 4
+  c3 = int 6
+globals:
+functions:
+  f0 main (locals 0)
+    0000  const c0 (int 2)
+    0001  const c1 (int 3)
+    0002  add
+    0003  const c2 (int 4)
+    0004  mul
+    0005  const c3 (int 6)
+    0006  sub
+    0007  print
+    0008  halt
+blocks:
+  f0:b0 insns 0..8 succ none
+== stage_versions: lazily compile a version when a block is first reached ==
+entry f0:b0 -> no version (the block was never reached)
+  compile v1 for f0:b0 (first reach)
+    guards:
+version map:
+  f0:b0: v1(alive)
+guards and side exits:
+  v1 f0:b0 guards: none
+== stage_codegen: every version lowered to guarded instructions ==
+v1 f0:b0 alive (first reach):
+  load.const int 2
+  load.const int 3
+  add.int
+  load.const int 4
+  mul.int
+  load.const int 6
+  sub.int
+  print
+  halt
+== stage_invariants: assumptions, their invalidation and recompilation ==
+assumption table:
+invalidation:
+  none
+recompilation:
+  none
+== stage_run: interpret the versions and follow their side exits ==
+compiled versions: 1
+alive versions: 1
+dropped versions: 0
+side exits: 0
+invalidations: 0

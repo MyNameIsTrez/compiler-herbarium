@@ -1,0 +1,166 @@
+== stage_bytecode: the guest stack bytecode and its basic blocks ==
+constants:
+  c0 = str "ab"
+  c1 = int 2
+  c2 = int 1
+  c3 = int 2
+  c4 = int 3
+  c5 = str "x"
+  c6 = str "y"
+  c7 = str "z"
+  c8 = str "done"
+  c9 = int 0
+globals:
+functions:
+  f0 main (locals 0)
+    0000  const c0 (str "ab")
+    0001  call f1 (twice) argc 1
+    0002  print
+    0003  const c1 (int 2)
+    0004  call f1 (twice) argc 1
+    0005  print
+    0006  const c2 (int 1)
+    0007  const c3 (int 2)
+    0008  call f2 (pair) argc 2
+    0009  const c4 (int 3)
+    0010  const c5 (str "x")
+    0011  call f2 (pair) argc 2
+    0012  const c6 (str "y")
+    0013  const c7 (str "z")
+    0014  call f2 (pair) argc 2
+    0015  const c8 (str "done")
+    0016  print
+    0017  halt
+  f1 twice (locals 1)
+    0000  load.local 0
+    0001  load.local 0
+    0002  concat
+    0003  return
+  f2 pair (locals 2)
+    0000  load.local 0
+    0001  print
+    0002  load.local 1
+    0003  print
+    0004  const c9 (int 0)
+    0005  return
+blocks:
+  f0:b0 insns 0..17 succ none
+  f1:b0 insns 0..3 succ none
+  f2:b0 insns 0..5 succ none
+== stage_versions: lazily compile a version when a block is first reached ==
+entry f0:b0 -> no version (the block was never reached)
+  compile v1 for f0:b0 (first reach)
+    guards:
+entry f1:b0 -> no version (the block was never reached)
+  compile v2 for f1:b0 (first reach)
+    guards: local0=str
+entry f1:b0 -> v2 guard 1 (local0 is int, expected str): side exit 1
+  compile v3 for f1:b0 (side exit)
+    guards: local0=int
+entry f2:b0 -> no version (the block was never reached)
+  compile v4 for f2:b0 (first reach)
+    guards: local0=int local1=int
+entry f2:b0 -> v4 guard 2 (local1 is str, expected int): side exit 1
+  compile v5 for f2:b0 (side exit)
+    guards: local0=int local1=str
+entry f2:b0 -> v4 guard 1 (local0 is str, expected int): side exit 1
+  compile v6 for f2:b0 (side exit)
+    guards: local0=str local1=str
+version map:
+  f0:b0: v1(alive)
+  f1:b0: v2(alive) v3(alive)
+  f2:b0: v4(alive) v5(alive) v6(alive)
+guards and side exits:
+  v1 f0:b0 guards: none
+  v2 f1:b0 guards: local0=str
+    side exit on guard 1: 1 taken
+  v3 f1:b0 guards: local0=int
+  v4 f2:b0 guards: local0=int local1=int
+    side exit on guard 1: 1 taken
+    side exit on guard 2: 1 taken
+  v5 f2:b0 guards: local0=int local1=str
+  v6 f2:b0 guards: local0=str local1=str
+== stage_codegen: every version lowered to guarded instructions ==
+v1 f0:b0 alive (first reach):
+  load.const str "ab"
+  call f1 (twice) argc 1
+  print
+  load.const int 2
+  call f1 (twice) argc 1
+  print
+  load.const int 1
+  load.const int 2
+  call f2 (pair) argc 2
+  load.const int 3
+  load.const str "x"
+  call f2 (pair) argc 2
+  load.const str "y"
+  load.const str "z"
+  call f2 (pair) argc 2
+  load.const str "done"
+  print
+  halt
+v2 f1:b0 alive (first reach):
+  guard local0 str -> exit 1
+  load.local 0
+  load.local 0
+  concat.str
+  return
+v3 f1:b0 alive (side exit):
+  guard local0 int -> exit 1
+  load.local 0
+  load.local 0
+  concat.int
+  return
+v4 f2:b0 alive (first reach):
+  guard local0 int -> exit 1
+  guard local1 int -> exit 2
+  load.local 0
+  print
+  load.local 1
+  print
+  load.const int 0
+  return
+v5 f2:b0 alive (side exit):
+  guard local0 int -> exit 1
+  guard local1 str -> exit 2
+  load.local 0
+  print
+  load.local 1
+  print
+  load.const int 0
+  return
+v6 f2:b0 alive (side exit):
+  guard local0 str -> exit 1
+  guard local1 str -> exit 2
+  load.local 0
+  print
+  load.local 1
+  print
+  load.const int 0
+  return
+== stage_invariants: assumptions, their invalidation and recompilation ==
+assumption table:
+  v1 method call f1 (twice)
+  v1 method call f1 (twice)
+  v1 method call f2 (pair)
+  v1 method call f2 (pair)
+  v1 method call f2 (pair)
+  v2 type local0 str
+  v3 type local0 int
+  v4 type local0 int
+  v4 type local1 int
+  v5 type local0 int
+  v5 type local1 str
+  v6 type local0 str
+  v6 type local1 str
+invalidation:
+  none
+recompilation:
+  none
+== stage_run: interpret the versions and follow their side exits ==
+compiled versions: 6
+alive versions: 6
+dropped versions: 0
+side exits: 3
+invalidations: 0
