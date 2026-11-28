@@ -1,0 +1,67 @@
+=== stage_ast ===
+function main
+  #9 block
+    #8 print
+      #7 sub spec=uninitialized
+        #5 mul spec=uninitialized
+          #3 add spec=uninitialized
+            #1 int 2
+            #2 int 3
+          #4 int 4
+        #6 int 6
+
+=== stage_specialize ===
+warm-up: the first 1 of 1 main statements, printing suppressed
+first pass, every node starts uninitialized:
+  #3 add: install the int specialization
+  #5 mul: install the int specialization
+  #7 sub: install the int specialization
+second pass, a settled node takes its cached case:
+profiles:
+  main
+    #7 sub: monomorphic cases=[int] results={int:2 }
+    #5 mul: monomorphic cases=[int] results={int:2 }
+    #3 add: monomorphic cases=[int] results={int:2 }
+
+=== stage_pe ===
+the tree is constant data: every node's execute is inlined, in call order
+graph after pe:
+  t1   const  2  int
+  t2   const  3  int
+  t3   check  t1 t2 node=#3 cases=[int] frame=f0
+  t4   add    t3 t2  int   ; both operands constant
+  t5   const  4  int
+  t6   check  t4 t5 node=#5 cases=[int] frame=f1
+  t7   mul    t6 t5  int   ; both operands constant
+  t8   const  6  int
+  t9   check  t7 t8 node=#7 cases=[int] frame=f2
+  t10  sub    t9 t8  int   ; both operands constant
+  statements:
+    print t10
+  guards:
+    t3 on node #3, frame f0:
+    t6 on node #5, frame f1:
+    t9 on node #7, frame f2:
+
+=== stage_opt ===
+  type tests folded: 3
+  constants folded: 3
+  subexpressions reused: 0
+  dead ops removed: 3
+graph after opt:
+  t1   const  2  int
+  t2   const  3  int
+  t4   add    t1 t2  int   ; constant folded at compile time
+  t5   const  4  int
+  t7   mul    t4 t5  int   ; constant folded at compile time
+  t8   const  6  int
+  t10  sub    t7 t8  int   ; constant folded at compile time
+  statements:
+    print t10
+  guards:
+    none
+
+=== stage_run ===
+  the graph ran to the end without a failed guard
+  guard exits: 0
+  G_CALL ops executed by the graph: 0

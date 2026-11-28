@@ -1,0 +1,38 @@
+=== stage_ast ===
+function main
+  #3 block
+    #2 print
+      #1 string "Hello, world!"
+
+=== stage_specialize ===
+warm-up: the first 1 of 1 main statements, printing suppressed
+first pass, every node starts uninitialized:
+second pass, a settled node takes its cached case:
+profiles:
+  main
+
+=== stage_pe ===
+the tree is constant data: every node's execute is inlined, in call order
+graph after pe:
+  t1   const  "Hello, world!"  dynamic
+  statements:
+    print t1
+  guards:
+    none
+
+=== stage_opt ===
+  type tests folded: 0
+  constants folded: 0
+  subexpressions reused: 0
+  dead ops removed: 0
+graph after opt:
+  t1   const  "Hello, world!"  dynamic
+  statements:
+    print t1
+  guards:
+    none
+
+=== stage_run ===
+  the graph ran to the end without a failed guard
+  guard exits: 0
+  G_CALL ops executed by the graph: 0

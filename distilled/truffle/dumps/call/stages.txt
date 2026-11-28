@@ -1,0 +1,79 @@
+=== stage_ast ===
+function fact(n)
+  #15 block
+    #7 if
+      #3 lt spec=uninitialized
+        #1 var n
+        #2 int 2
+      #6 block
+        #5 return
+          #4 int 1
+    #14 return
+      #13 mul spec=uninitialized
+        #8 var n
+        #12 call fact
+          #11 sub spec=uninitialized
+            #9 var n
+            #10 int 1
+function main
+  #19 block
+    #18 print
+      #17 call fact
+        #16 int 5
+
+=== stage_specialize ===
+warm-up: the first 1 of 1 main statements, printing suppressed
+first pass, every node starts uninitialized:
+  #3 lt: install the int specialization
+  #11 sub: install the int specialization
+  #13 mul: install the int specialization
+second pass, a settled node takes its cached case:
+profiles:
+  fact(n)
+    #3 lt: monomorphic cases=[int] results={bool:10 }
+    #13 mul: monomorphic cases=[int] results={int:8 }
+    #11 sub: monomorphic cases=[int] results={int:8 }
+  main
+
+=== stage_pe ===
+the tree is constant data: every node's execute is inlined, in call order
+graph after pe:
+  t1   const  5  int
+  t2   const  2  int
+  t3   check  t1 t2 node=#3 cases=[int] frame=f0
+  t4   lt     t3 t2  bool   ; constant false, the then arm is never parsed
+  t5   const  1  int
+  t6   check  t1 t5 node=#11 cases=[int] frame=f1
+  t7   sub    t6 t5  int   ; both operands constant
+  t8   call   fact(t7)   ; recursive, so the call stays a call
+  t9   check  t1 t8 node=#13 cases=[int] frame=f2
+  t10  mul    t9 t8  int
+  statements:
+    print t10
+  guards:
+    t3 on node #3, frame f0: n=t1
+    t6 on node #11, frame f1: n=t1
+    t9 on node #13, frame f2: n=t1
+
+=== stage_opt ===
+  type tests folded: 2
+  constants folded: 2
+  subexpressions reused: 0
+  dead ops removed: 4
+graph after opt:
+  t1   const  5  int
+  t5   const  1  int
+  t7   sub    t1 t5  int   ; constant folded at compile time
+  t8   call   fact(t7)   ; recursive, so the call stays a call
+  t9   check  t1 t8 node=#13 cases=[int] frame=f2
+  t10  mul    t9 t8  int
+  statements:
+    print t10
+  guards:
+    t9 on node #13, frame f2: n=t1
+
+=== stage_run ===
+    call: the callee has no constant argument to inline, so the interpreter runs it
+  the graph ran to the end without a failed guard
+  guard exits: 0
+  G_CALL ops executed by the graph: 1

@@ -117,8 +117,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="1014" y="295">halide</text>
 <circle class="pl" cx="1002" cy="319" r="6"/>
 <text class="n p" x="1014" y="323">Soufflé</text>
-<circle class="pl" cx="302" cy="455" r="6"/>
-<text class="n p" x="314" y="459">Truffle</text>
+<circle class="dn" cx="302" cy="455" r="6"/>
+<text class="n" x="314" y="459">truffle</text>
 <circle class="dn" cx="442" cy="441" r="6"/>
 <text class="n" x="454" y="445">luajit-interpreter</text>
 <circle class="dn" cx="442" cy="469" r="6"/>
