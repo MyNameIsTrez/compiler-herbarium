@@ -1,0 +1,116 @@
+== stage_quote ==
+level-0 generator (the metaprogram that builds the term):
+function gen()
+  emit 0 as int
+  emit 1 as int
+end
+captured naming environment: (empty)
+quoted term (level 1, untyped; escapes are not evaluated yet):
+fn sumto(n) {
+  var sum = <escape 0>
+  var i = <escape 1>
+  while (i < n) {
+    sum = (sum + i)
+    i = (i + 1)
+  }
+  print sum
+}
+== stage_specialize ==
+specialization 0: gen()
+  escape 0: 0 in {} -> int 0
+  escape 1: 1 in {} -> int 1
+  splice:
+  splice node 2: <escape 0> -> luaobject 0
+  splice node 3: <escape 1> -> luaobject 1
+  rename:
+  binder sumto -> $sumto#0
+  binder n -> $n#1
+  binder sum -> $sum#2
+  binder i -> $i#3
+  reference i -> $i#3
+  reference n -> $n#1
+  reference sum -> $sum#2
+  reference sum -> $sum#2
+  reference i -> $i#3
+  reference i -> $i#3
+  reference i -> $i#3
+  reference sum -> $sum#2
+  specialized term:
+fn $sumto#0(n) {
+  var sum = luaobject 0
+  var i = luaobject 1
+  while ($i#3 < $n#1) {
+    sum = ($sum#2 + $i#3)
+    i = ($i#3 + 1)
+  }
+  print $sum#2
+}
+entry main:
+  rename:
+  binder main -> $main#4
+  reference sumto -> free (resolved while typing)
+== stage_typecheck ==
+specialization 0 ($sumto#0): key [0, 1]
+  typecheck: new
+  function $sumto#0 -> void
+  parameter $n#1 : int
+  cast luaobject 0 -> int
+  var $sum#2 : int
+  cast luaobject 1 -> int
+  var $i#3 : int
+  assign $sum#2 : int
+  assign $i#3 : int
+  print : int
+entry main:
+  typecheck: new
+  function $main#4 -> void
+  call sumto -> $sumto#0 : void
+  argument : int
+typed specialization 0 ($sumto#0):
+fn $sumto#0(n) {
+  var sum = cast int 0
+  var i = cast int 1
+  while ($i#3 < $n#1) {
+    sum = ($sum#2 + $i#3)
+    i = ($i#3 + 1)
+  }
+  print $sum#2
+}
+typed entry:
+fn $main#4() {
+  $sumto#0(11)
+}
+== stage_lower ==
+reachable from main: main, sumto
+function main (0 slots)
+  r1 = const 11
+  r0 = call sumto r1
+  ret
+function sumto (3 slots)
+  r0 = const 0
+  r1 = mov r0
+  store slot1, r1
+  r2 = const 1
+  r3 = mov r2
+  store slot2, r3
+L0:
+  r4 = load slot2
+  r5 = load slot0
+  r6 = lt r4, r5
+  jz r6, L1
+  r7 = load slot1
+  r8 = load slot2
+  r9 = add r7, r8
+  store slot1, r9
+  r10 = load slot2
+  r11 = const 1
+  r12 = add r10, r11
+  store slot2, r12
+  jmp L0
+L1:
+  r13 = load slot1
+  print r13
+  ret
+== stage_run ==
+(program output is on stdout)
+counters: escapes evaluated 2, symbols renamed 5, specializations 1, typechecks 1 new, 0 cached

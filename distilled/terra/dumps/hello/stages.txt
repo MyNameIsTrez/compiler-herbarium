@@ -1,0 +1,62 @@
+== stage_quote ==
+level-0 generator (the metaprogram that builds the term):
+function gen()
+end
+captured naming environment: (empty)
+quoted term (level 1, untyped; escapes are not evaluated yet):
+fn hello() {
+  var msg = "Hello, world!"
+  printstr msg
+  return
+}
+== stage_specialize ==
+specialization 0: gen()
+  splice:
+  rename:
+  binder hello -> $hello#0
+  binder msg -> $msg#1
+  reference msg -> $msg#1
+  specialized term:
+fn $hello#0() {
+  var msg = "Hello, world!"
+  printstr $msg#1
+  return
+}
+entry main:
+  rename:
+  binder main -> $main#2
+  reference hello -> free (resolved while typing)
+== stage_typecheck ==
+specialization 0 ($hello#0): key []
+  typecheck: new
+  function $hello#0 -> void
+  var $msg#1 : string
+  printstr : string
+entry main:
+  typecheck: new
+  function $main#2 -> void
+  call hello -> $hello#0 : void
+typed specialization 0 ($hello#0):
+fn $hello#0() {
+  var msg = "Hello, world!"
+  printstr $msg#1
+  return
+}
+typed entry:
+fn $main#2() {
+  $hello#0()
+}
+== stage_lower ==
+reachable from main: main, hello
+function main (0 slots)
+  r0 = call hello
+  ret
+function hello (1 slots)
+  r0 = str "Hello, world!"
+  store slot0, r0
+  r1 = load slot0
+  printstr r1
+  ret
+== stage_run ==
+(program output is on stdout)
+counters: escapes evaluated 0, symbols renamed 3, specializations 1, typechecks 1 new, 0 cached

@@ -1,0 +1,141 @@
+== stage_quote ==
+level-0 generator (the metaprogram that builds the term):
+function gen(K, name)
+  i = 0
+  while (i < K) do
+    i = (i + 1)
+  end
+  emit_name(name)
+  emit (i + 1) as int
+end
+function emit_name(n)
+  emit n as ident
+end
+captured naming environment: K, name, i
+quoted term (level 1, untyped; escapes are not evaluated yet):
+fn <ident escape 0>() {
+  var i = <escape 1>
+  print (i * i)
+}
+== stage_specialize ==
+specialization 0: gen(1, 1)
+  escape 0: n in {n = 1} -> ident #1 twice_a
+  escape 1: i + 1 in {K = 1, name = 1, i = 1} -> int 2
+  splice:
+  splice node 0: <ident escape 0> -> name twice_a
+  splice node 1: <escape 1> -> luaobject 2
+  rename:
+  binder twice_a -> $twice_a#0
+  binder i -> $i#1
+  reference i -> $i#1
+  reference i -> $i#1
+  specialized term:
+fn $twice_a#0() {
+  var i = luaobject 2
+  print ($i#1 * $i#1)
+}
+specialization 1: gen(2, 2)
+  escape 0: n in {n = 2} -> ident #2 twice_b
+  escape 1: i + 1 in {K = 2, name = 2, i = 2} -> int 3
+  splice:
+  splice node 0: <ident escape 0> -> name twice_b
+  splice node 1: <escape 1> -> luaobject 3
+  rename:
+  binder twice_b -> $twice_b#2
+  binder i -> $i#3
+  reference i -> $i#3
+  reference i -> $i#3
+  specialized term:
+fn $twice_b#2() {
+  var i = luaobject 3
+  print ($i#3 * $i#3)
+}
+specialization 2: gen(1, 3)
+  escape 0: n in {n = 3} -> ident #3 twice_dead
+  escape 1: i + 1 in {K = 1, name = 3, i = 1} -> int 2
+  splice:
+  splice node 0: <ident escape 0> -> name twice_dead
+  splice node 1: <escape 1> -> luaobject 2
+  rename:
+  binder twice_dead -> $twice_dead#4
+  binder i -> $i#5
+  reference i -> $i#5
+  reference i -> $i#5
+  specialized term:
+fn $twice_dead#4() {
+  var i = luaobject 2
+  print ($i#5 * $i#5)
+}
+entry main:
+  rename:
+  binder main -> $main#6
+  reference twice_a -> free (resolved while typing)
+  reference twice_b -> free (resolved while typing)
+== stage_typecheck ==
+specialization 0 ($twice_a#0): key [2]
+  typecheck: new
+  function $twice_a#0 -> void
+  cast luaobject 2 -> int
+  var $i#1 : int
+  print : int
+specialization 1 ($twice_b#2): key [3]
+  typecheck: new
+  function $twice_b#2 -> void
+  cast luaobject 3 -> int
+  var $i#3 : int
+  print : int
+specialization 2 ($twice_dead#4): key [2]
+  typecheck: cache hit, reuses specialization 0
+entry main:
+  typecheck: new
+  function $main#6 -> void
+  call twice_a -> $twice_a#0 : void
+  call twice_b -> $twice_b#2 : void
+typed specialization 0 ($twice_a#0):
+fn $twice_a#0() {
+  var i = cast int 2
+  print ($i#1 * $i#1)
+}
+typed specialization 1 ($twice_b#2):
+fn $twice_b#2() {
+  var i = cast int 3
+  print ($i#3 * $i#3)
+}
+typed specialization 2 ($twice_dead#4):
+fn $twice_a#0() {
+  var i = cast int 2
+  print ($i#1 * $i#1)
+}
+typed entry:
+fn $main#6() {
+  $twice_a#0()
+  $twice_b#2()
+}
+== stage_lower ==
+reachable from main: main, twice_a, twice_b
+skipped (not reachable from main): twice_dead
+function main (0 slots)
+  r0 = call twice_a
+  r1 = call twice_b
+  ret
+function twice_a (1 slots)
+  r0 = const 2
+  r1 = mov r0
+  store slot0, r1
+  r2 = load slot0
+  r3 = load slot0
+  r4 = mul r2, r3
+  print r4
+  ret
+function twice_b (1 slots)
+  r0 = const 3
+  r1 = mov r0
+  store slot0, r1
+  r2 = load slot0
+  r3 = load slot0
+  r4 = mul r2, r3
+  print r4
+  ret
+== stage_run ==
+(program output is on stdout)
+counters: escapes evaluated 6, symbols renamed 7, specializations 3, typechecks 2 new, 1 cached
