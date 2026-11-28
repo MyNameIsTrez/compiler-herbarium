@@ -1,0 +1,25 @@
+== stage_ir ==
+function main ()
+  block b0: preds -
+      %0 = const "Hello, world!"
+      %1 = const fn print
+      %2 = call %1 %0
+      ret
+  edges:
+== stage_types ==
+round 1
+  function main
+    block b0 entry:
+      %0 : str("Hello, world!")
+      %1 : fn print
+      %2 : nil
+fixpoint: round 1 inlined no branch
+== stage_resume ==
+function main
+  invoke: b0
+  state 1: b0 call %2 = %1 -> resume b1
+      saved frame (0):
+  resume switch: 0 -> b0 1 -> b1
+  frame size: 0
+== stage_run ==
+  counters: blocks 2, branches inlined 0, suspend points 1, resumes 0, saved slots 0

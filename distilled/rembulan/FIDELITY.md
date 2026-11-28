@@ -1,0 +1,53 @@
+# Fidelity: rembulan
+
+Real design being mimicked: Rembulan, Miroslav Janicek's Lua 5.3 compiler to JVM classes. Two parts are kept: the resumable-function transform, where every function has an `invoke` entry and a `resume` entry and a pause copies the live slots of every frame into a saved state, and the type analysis that runs together with branch inlining to a fixed point.
+
+Reference material used:
+
+- Source: [mjanicek/rembulan](https://github.com/mjanicek/rembulan) at commit `ee7cfe334b8e3b1e979c8c8adf3531a36263a885` (Apache-2.0).
+- Read in the compiler module (`rembulan-compiler/src/main/java/net/sandius/rembulan/compiler/`): `analysis/Typer.java` and `TyperVisitor.java` (the visit methods for calls, branches, `BinOp`, `LoadConst` and the phi nodes, and `callReturnType`), all of `analysis/types/` (`Type`, `AbstractType`, `BottomType`, `ConcreteType`, `ConcreteLitType`, `LiteralType`, `DynamicType`, `TopType`, `FunctionType`, `ReturnType`, `TypeSeq`, `LuaTypes`), `analysis/LivenessAnalyser.java`, `analysis/SlotAllocator.java`, `tf/BranchInliner.java` and `BranchInlinerVisitor.java`, the IR nodes in `ir/` (`Code`, `BasicBlock`, `Val`, `Var`, `PhiVal`, `BinOp`, `LoadConst`, `Call`, `TCall`, `Ret`, `Branch`, `Jmp`, `PhiLoad`, `PhiStore`, `CPUWithdraw`), `gen/asm/InvokeMethod.java`, `gen/asm/ResumeMethod.java`, and parts of `gen/asm/RunMethod.java` (the resumption-point switch) and `gen/asm/BytecodeEmitVisitor.java`.
+- Read in `doc/`: `CompilerOverview.md` and `CoroutinesOverview.md`.
+- Not read: `LuaCompiler.java` and the loop that drives the passes, `parser/`, `IRTranslator.java`, `gen/CodeSegmenter.java`, `gen/asm/ASMBytecodeEmitter.java` and the other `gen/asm/helpers/` classes, the runtime module, and the tests.
+- The real compiler was **not built or run**. It needs Maven and a JVM, and only its source and documents were read. There is no comparison of generated classes or of dumps with a real run, unlike the entries that run their reference tool.
+
+## Stage mapping
+
+| Stage in this entry | Real stage name | Where it lives in the real source | Kept | Dropped or simplified |
+|---------------------|-----------------|-----------------------------------|------|-----------------------|
+| `stage_ir` | The IR the front end leaves, after translation | `IRTranslator.java` (not read), `ir/Code.java`, `ir/BasicBlock.java`, `ir/Val.java`, `ir/Var.java`, `ir/PhiVal.java`, and the node classes | A CFG of blocks, mutable variables, single-assignment values, phi loads and stores, constants, integer arithmetic and comparisons, direct calls, branches, returns, and a yield as a body instruction | The front end and the IR translator. Every example is built by hand in the IR. No `TabGet`/`TabSet`, `UnOp`, `ToNumber`, upvalues, varargs, closures, `TCall` or multi-values, and no source line nodes |
+| `stage_types` | `Typer`, `ConstFolder` and `BranchInliner`, run in a loop | `analysis/Typer.java`, `analysis/TyperVisitor.java`, `analysis/types/*`, `tf/ConstFolder.java`, `tf/BranchInliner.java`, `tf/BranchInlinerVisitor.java` | A lattice with bottom, nil, bool, int, str, function and a dynamic top; literals as types; arithmetic and comparisons of literals folded while typing; phi and variable merges joined per block; branches inlined when the condition's type tells the truth; typing and inlining repeated until a round inlines nothing | The gradual relation (`restrict`, `meet`, `TypeSeq`, `ReturnType`, vararg returns) and the split between `any` and `dynamic`; float, table, `nonnil` and `number`; slot typing and unboxing; the metamethod-guard elimination that is the real point of the analysis. Branch inlining is a separate pass in Rembulan (`tf/BranchInliner`) and is folded into this stage here, and constant folding is not a separate pass either |
+| `stage_resume` | `RunMethod`, `InvokeMethod`, `ResumeMethod`, and the saved-state class | `gen/asm/RunMethod.java`, `gen/asm/InvokeMethod.java`, `gen/asm/ResumeMethod.java`, `analysis/LivenessAnalyser.java`, `analysis/SlotAllocator.java` | The `invoke` entry, a `resume` entry that reads a state number and switches to the continuation block, a block split after every call and yield, and the set of live slots that a frame has to keep across each suspend point | The exception-based unwind (`UnresolvedControlThrowable` resolved and rethrown by every frame), the `DefaultSavedState` object and its register array, method segmentation, and CPU accounting. Slots are not shared between values, so a live slot is simply its own index. Only calls and yields suspend; Rembulan also suspends at any metamethod |
+| `stage_run` | The JVM running the generated classes, plus the runtime's call and coroutine machinery | Not part of the compiler; the JVM and `rembulan-runtime` | An explicit frame stack, saving the live slots of every suspended frame on a yield, restoring them on a resume, pushing a frame for a compiled call, writing the result back, and printing | The JVM, the runtime, metatables, floats, tables, errors, upvalues, the garbage collector, and the parts of the scheduler a real coroutine library needs (dead and running states, errors, `wrap` versus `create`) |
+
+## Deliberate deviations
+
+- `callResultType` in Rembulan's `TyperVisitor` is a `TODO` that returns `TypeSeq.empty().withVararg()`, so a call's result is statically a vararg of unknown type. This entry instead uses the declared result type of the callee, which is what makes `t` an `int` in `types` and lets the branch on `t` be inlined. Without it the example would type `t` as dynamic and keep both arms.
+- Branch inlining is part of the typing loop here (`stage_types`), with a single `Branch` node and one truthiness rule. Rembulan has condition nodes (`Branch.Condition.Nil`, `Bool`, `NumLoopEnd`) and inlines from `TypeInfo` in a separate pass. The rule this entry uses matches the real one for nil and for bool conditions: a nil condition takes the false arm, a bool literal takes its own arm, any other concrete type takes the true arm, and an unknown type keeps both arms.
+- The lattice collapses Rembulan's `any` (top), `dynamic` (the gradually typed value) and the intermediate `nonnil` and `number` into one `Dynamic`, printed as `any`. Joining two different concrete kinds gives `Dynamic`, as joining integer and string would give `any` in the real hierarchy.
+- A join of two literals of the same kind keeps the literal only while they agree, otherwise it gives the concrete kind. Rembulan's `LiteralType.join` falls back to the type of the literal, so this matches, but the entry does not keep a union of two literals because it has no union type.
+- Values and variables do not share slots. Rembulan's `SlotAllocator` uses liveness to let values with disjoint live ranges share a JVM local; here every variable, value and phi gets its own slot, which makes the saved frame a plain mask over `[vars][vals][phis]`.
+- A yield is modeled as a body instruction that ends a block's head, and `stage_run` returns from `exec` when it sees one. In Rembulan a `coroutine.yield` is a call into the library, and a suspension can also be forced by the CPU-accounting `CPUWithdraw` node. Neither the exception that unwinds the frames nor the throwable resolution exists here, and there is no cost accounting.
+- `stage_run` prints the yielded value to stdout, which is this entry's way of standing in for `coroutine.wrap` plus `print`. The real `coroutine` library is not modeled: a yielded value that nobody prints is dropped, and a main function that finishes while frames are still suspended is not diagnosed.
+- One side effect per statement is a rule of this entry, not of Rembulan. Dumps must be byte-identical under gcc and clang, and C leaves the order of two side-effecting calls in one initializer list or two sibling operands unspecified. So an emission never does `emit(a(), b())`; it stores the first result and then calls the second. The same rule keeps the IR builders to one `emit_*` call per statement.
+- The examples' `program.lua` files are ordinary Lua, but the IR is written by hand next to them. That is the repo's rule for every entry, not a deviation from Rembulan's design.
+
+## Comparison with Rembulan and `distilled/puc-lua`
+
+- **Against Rembulan.** This is a source-level comparison only, since the real compiler was not run. The two entry points, the state number, the switch in `resume`, the block split after a call and the live-out set as the saved frame all follow `RunMethod`/`ResumeMethod` and `LivenessAnalyser`. The difference the entry is built to show, that a suspension in Rembulan copies only the live slots rather than a whole activation, is visible in `dumps/types` (`pick` saves `p0`) and `dumps/call` (`fact` saves `v0`). What cannot be compared is the generated bytecode, because nothing is generated. The analysis also stops at typing: the real compiler uses the types to drop metamethod guards and to keep values unboxed, and neither appears here.
+- **Against `distilled/puc-lua`.** Lua 5.4 and Rembulan suspend differently. `puc-lua` keeps the paused function's frame where it is, on the coroutine's own Lua stack, and a resume re-enters `luaV_execute` at the saved pc; the C stack is unwound with a long jump, but no live values are copied. Rembulan cannot do that, because the JVM stack that holds its locals is destroyed by the unwind, so it copies the live slots into a snapshot and rebuilds the frame from it. The entry's `stage_resume` and `stage_run` show exactly that copy, and the `coroutine` dump is the counterpart of the `puc-lua` resume path: no shared value stack, no register window, just two saved slots and a switch on the state.
+
+## Regenerating expected.txt
+
+Every `examples/<name>/expected.txt` is the output of real Lua 5.4 on that example's `program.lua`, so it does not rest on this entry. Never edit one by hand. From the repository root:
+
+```
+for d in distilled/rembulan/examples/*/; do lua5.4 "$d/program.lua" > "$d/expected.txt"; done
+```
+
+`scripts/check-expected.sh` re-runs the oracle for every entry and fails if a file differs.
+
+## Review
+
+| Date | Reviewer | References given to the reviewer | Result |
+|------|----------|----------------------------------|--------|
+| 2026-11-28 | The agent that wrote the entry (self review, no independent reviewer) | The source and doc files listed above, and the dumps in `dumps/` | The stage behavior was checked against the read code of `TyperVisitor`, `BranchInlinerVisitor`, `LivenessAnalyser` and `ResumeMethod`. The real compiler was not built, so nothing was compared with a real run, and the parts listed as not read were not checked. An independent review is still open |
