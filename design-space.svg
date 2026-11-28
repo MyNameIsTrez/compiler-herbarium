@@ -123,6 +123,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="454" y="445">luajit-interpreter</text>
 <circle class="dn" cx="442" cy="469" r="6"/>
 <text class="n" x="454" y="473">luajit-remake</text>
+<circle class="dn" cx="442" cy="483" r="6"/>
+<text class="n" x="454" y="487">luau</text>
 <circle class="dn" cx="582" cy="427" r="6"/>
 <text class="n" x="594" y="431">luajit</text>
 <circle class="dn" cx="582" cy="455" r="6"/>
