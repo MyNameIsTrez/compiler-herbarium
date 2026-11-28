@@ -1,0 +1,86 @@
+== stage 1: patterns ==
+types:
+  int: literal integers
+  tag = A | B | C
+  list = Nil | Cons(int, list)
+  option = None | Some(int)
+  pair = Pair(tag, int)
+subject:
+  v.0 : list = Cons(0, Nil)
+clauses:
+  #0 [Nil] -> "empty"
+  #1 [(Cons(0, rest) | Cons(1, rest))] -> "zero or one"
+  #2 [(Cons(0, _) | Cons(1, _))] -> "small"
+  #3 [Cons(_, _)] -> "nonempty"
+expand or-patterns and check usefulness:
+  [Nil] -> clause 0: useful
+  [Cons(0, _)] -> clause 1: useful
+  [Cons(1, _)] -> clause 1: useful
+  [Cons(0, _)] -> clause 2: redundant, dropped
+  [Cons(1, _)] -> clause 2: redundant, dropped
+  [Cons(_, _)] -> clause 3: useful
+matrix after the redundancy check:
+  matrix 4 rows x 1 col (v.0:list)
+    [Nil] -> clause 0
+    [Cons(0, _)] -> clause 1
+    [Cons(1, _)] -> clause 1
+    [Cons(_, _)] -> clause 3
+the match is exhaustive: the failure leaf is unreachable
+== stage 2: matrix ==
+matrix 4 rows x 1 col (v.0:list)
+  [Nil] -> clause 0
+  [Cons(0, _)] -> clause 1
+  [Cons(1, _)] -> clause 1
+  [Cons(_, _)] -> clause 3
+choose column v.0 (list): 2 heads, switch on v.0
+case Nil:
+  matrix 1 row x 0 cols
+    [] -> clause 0
+  leaf: clause 0
+case Cons:
+  matrix 3 rows x 2 cols (v.0.0:int, v.0.1:list)
+    [0, _] -> clause 1
+    [1, _] -> clause 1
+    [_, _] -> clause 3
+  column v.0.1 has no constructor or literal: drop it
+  matrix 3 rows x 1 col (v.0.0:int)
+    [0] -> clause 1
+    [1] -> clause 1
+    [_] -> clause 3
+  choose column v.0.0 (int): 2 heads, switch on v.0.0
+  case 0:
+    matrix 2 rows x 0 cols
+      [] -> clause 1
+      [] -> clause 3
+    leaf: clause 1
+  case 1:
+    matrix 2 rows x 0 cols
+      [] -> clause 1
+      [] -> clause 3
+    leaf: clause 1
+  default:
+    matrix 1 row x 0 cols
+      [] -> clause 3
+    leaf: clause 3
+== stage 3: tree ==
+switch v.0 : list (complete signature)
+  case Nil:
+    arm clause 0: "empty"
+  case Cons:
+    switch v.0.0 : int
+      case 0:
+        bind rest = v.0.1
+          arm clause 1: "zero or one"
+      case 1:
+        bind rest = v.0.1
+          arm clause 1: "zero or one"
+      default:
+        arm clause 3: "nonempty"
+heuristic (branching, then wildcards, then leftmost): 2 switches, 8 nodes
+leftmost column: 2 switches, 8 nodes
+== stage 4: run ==
+subject v.0 : list = Cons(0, Nil)
+switch v.0 = Cons(0, Nil): case Cons
+  switch v.0.0 = 0: case 0
+    bind rest = v.0.1 = Nil
+      arm clause 1: "zero or one"

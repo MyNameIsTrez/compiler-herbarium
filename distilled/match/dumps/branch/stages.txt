@@ -1,0 +1,66 @@
+== stage 1: patterns ==
+types:
+  int: literal integers
+  tag = A | B | C
+  list = Nil | Cons(int, list)
+  option = None | Some(int)
+  pair = Pair(tag, int)
+subject:
+  v.0 : option = Some(5)
+clauses:
+  #0 [Some(n)] when n < 3 -> "3"
+  #1 [Some(n)] -> "5"
+  #2 [None] -> "0"
+expand or-patterns and check usefulness:
+  [Some(_)] -> clause 0: useful
+  [Some(_)] -> clause 1: useful
+  [None] -> clause 2: useful
+matrix after the redundancy check:
+  matrix 3 rows x 1 col (v.0:option)
+    [Some(_)] -> clause 0
+    [Some(_)] -> clause 1
+    [None] -> clause 2
+the match is exhaustive: the failure leaf is unreachable
+== stage 2: matrix ==
+matrix 3 rows x 1 col (v.0:option)
+  [Some(_)] -> clause 0
+  [Some(_)] -> clause 1
+  [None] -> clause 2
+choose column v.0 (option): 2 heads, switch on v.0
+case None:
+  matrix 1 row x 0 cols
+    [] -> clause 2
+  leaf: clause 2
+case Some:
+  matrix 2 rows x 1 col (v.0.0:int)
+    [_] -> clause 0
+    [_] -> clause 1
+  column v.0.0 has no constructor or literal: drop it
+  matrix 2 rows x 0 cols
+    [] -> clause 0
+    [] -> clause 1
+  leaf: clause 0 is guarded, else continue with the rest
+  matrix 1 row x 0 cols
+    [] -> clause 1
+  leaf: clause 1
+== stage 3: tree ==
+switch v.0 : option (complete signature)
+  case None:
+    arm clause 2: "0"
+  case Some:
+    bind n = v.0.0
+      guard n < 3:
+        true:
+          arm clause 0: "3"
+        false:
+          bind n = v.0.0
+            arm clause 1: "5"
+heuristic (branching, then wildcards, then leftmost): 1 switches, 7 nodes
+leftmost column: 1 switches, 7 nodes
+== stage 4: run ==
+subject v.0 : option = Some(5)
+switch v.0 = Some(5): case Some
+  bind n = v.0.0 = 5
+    guard n < 3: false
+      bind n = v.0.0 = 5
+        arm clause 1: "5"
