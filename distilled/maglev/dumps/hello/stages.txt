@@ -1,0 +1,17 @@
+FUNCTION main: 1 registers, 3 instructions, 1 constants
+  block 0: pc 0..2, 0 predecessor(s)
+      0: loadk   r0, "Hello, world!"
+      1: print   r0
+      2: halt
+  feedback slots:
+  branch targets:
+  loop headers:
+FUNCTION main: 3 nodes, phi types settle after 1 pass(es)
+  block 0:
+    v0 = const "Hello, world!" : string
+    v1 = print v0
+    v2 = halt
+FUNCTION main: 4 registers
+  v0 = const "Hello, world!" -> r0
+  free r0 (v0)
+runtime: 3 nodes executed, 0 phis, 0 checks, 0 deopts, 0 spills

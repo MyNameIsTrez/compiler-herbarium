@@ -1,0 +1,87 @@
+FUNCTION main: 3 registers, 5 instructions, 2 constants
+  block 0: pc 0..4, 0 predecessor(s)
+      0: loadk   r0, func fact
+      1: loadk   r1, 5
+      2: call    r2, fact(r1)
+      3: print   r2
+      4: halt
+  feedback slots:
+    pc 2: call -> fact
+  branch targets:
+  loop headers:
+FUNCTION fact: 4 registers, 11 instructions, 3 constants
+  block 0: pc 0..2, 0 predecessor(s)
+  block 1: pc 3..4, 1 predecessor(s)
+  block 2: pc 5..10, 1 predecessor(s)
+      0: loadk   r1, 2
+      1: lt      r2, r0, r1
+      2: jmpifnot r2, 5
+      3: loadk   r1, 1
+      4: return  r1
+      5: loadk   r1, 1
+      6: sub     r2, r0, r1
+      7: loadk   r1, func fact
+      8: call    r3, fact(r2)
+      9: mul     r2, r0, r3
+     10: return  r2
+  feedback slots:
+    pc 6: binary -> smi
+    pc 8: call -> fact
+    pc 9: binary -> smi
+  branch targets:
+    pc 2 -> pc 5 (block 2)
+  loop headers:
+FUNCTION main: 6 nodes, phi types settle after 1 pass(es)
+  block 0:
+    v0 = const func fact : func
+    v1 = const 5 : smi
+    v2 = check func fact, v0 : deopt pc 2 frame [r0=v0, r1=v1, r2=-]
+    v3 = call fact(v1) : unknown
+    v4 = print v3
+    v5 = halt
+FUNCTION fact: 15 nodes, phi types settle after 2 pass(es)
+  block 0:
+    v0 = param r0 : unknown
+    v1 = const 2 : smi
+    v2 = lt v0, v1 : bool
+    v3 = jmpifnot v2, block 2
+  block 1:
+    v4 = const 1 : smi
+    v5 = return v4
+  block 2:
+    v6 = const 1 : smi
+    v7 = check smi, v0, v6 : deopt pc 6 frame [r0=v0, r1=v6, r2=v2, r3=-]
+    v8 = sub.i32 v0, v6 : smi
+    v9 = const func fact : func
+    v10 = check func fact, v9 : deopt pc 8 frame [r0=v0, r1=v9, r2=v8, r3=-]
+    v11 = call fact(v8) : unknown
+    v12 = check smi, v0, v11 : deopt pc 9 frame [r0=v0, r1=v9, r2=v8, r3=v11]
+    v13 = mul.i32 v0, v11 : smi
+    v14 = return v13
+FUNCTION main: 4 registers
+  v0 = const func fact -> r0
+  v1 = const 5 -> r1
+  v3 = call fact -> r2
+  free r0 (v0)
+  free r1 (v1)
+  free r2 (v3)
+FUNCTION fact: 4 registers
+  v0 = param r0 -> r0
+  v1 = const 2 -> r1
+  v2 = lt -> r2
+  free r1 (v1)
+  free r2 (v2)
+  v4 = const 1 -> r2
+  free r2 (v4)
+  v6 = const 1 -> r2
+  v8 = sub.i32 -> r1
+  free r2 (v6)
+  v9 = const func fact -> r2
+  v11 = call fact -> r3
+  free r2 (v9)
+  free r1 (v8)
+  v13 = mul.i32 -> r1
+  free r0 (v0)
+  free r3 (v11)
+  free r1 (v13)
+runtime: 64 nodes executed, 0 phis, 4 checks, 0 deopts, 0 spills

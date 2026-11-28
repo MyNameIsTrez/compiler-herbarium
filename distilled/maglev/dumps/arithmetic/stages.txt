@@ -1,0 +1,47 @@
+FUNCTION main: 4 registers, 9 instructions, 4 constants
+  block 0: pc 0..8, 0 predecessor(s)
+      0: loadk   r0, 2
+      1: loadk   r1, 3
+      2: add     r2, r0, r1
+      3: loadk   r3, 4
+      4: mul     r2, r2, r3
+      5: loadk   r3, 6
+      6: sub     r2, r2, r3
+      7: print   r2
+      8: halt
+  feedback slots:
+    pc 2: binary -> smi
+    pc 4: binary -> smi
+    pc 6: binary -> smi
+  branch targets:
+  loop headers:
+FUNCTION main: 12 nodes, phi types settle after 2 pass(es)
+  block 0:
+    v0 = const 2 : smi
+    v1 = const 3 : smi
+    v2 = check smi, v0, v1 : deopt pc 2 frame [r0=v0, r1=v1, r2=-, r3=-]
+    v3 = add.i32 v0, v1 : smi
+    v4 = const 4 : smi
+    v5 = check smi, v3, v4 : deopt pc 4 frame [r0=v0, r1=v1, r2=v3, r3=v4]
+    v6 = mul.i32 v3, v4 : smi
+    v7 = const 6 : smi
+    v8 = check smi, v6, v7 : deopt pc 6 frame [r0=v0, r1=v1, r2=v6, r3=v7]
+    v9 = sub.i32 v6, v7 : smi
+    v10 = print v9
+    v11 = halt
+FUNCTION main: 4 registers
+  v0 = const 2 -> r0
+  v1 = const 3 -> r1
+  v3 = add.i32 -> r2
+  free r0 (v0)
+  free r1 (v1)
+  v4 = const 4 -> r1
+  v6 = mul.i32 -> r0
+  free r2 (v3)
+  free r1 (v4)
+  v7 = const 6 -> r1
+  v9 = sub.i32 -> r2
+  free r0 (v6)
+  free r1 (v7)
+  free r2 (v9)
+runtime: 12 nodes executed, 0 phis, 3 checks, 0 deopts, 0 spills

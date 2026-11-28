@@ -1,0 +1,326 @@
+FUNCTION main: 13 registers, 65 instructions, 12 constants
+  block 0: pc 0..3, 0 predecessor(s)
+  block 1: pc 4..4, 1 predecessor(s)
+  block 2: pc 5..46, 2 predecessor(s)
+  block 3: pc 47..48, 1 predecessor(s)
+  block 4: pc 49..49, 1 predecessor(s)
+  block 5: pc 50..51, 2 predecessor(s)
+  block 6: pc 52..53, 1 predecessor(s)
+  block 7: pc 54..64, 2 predecessor(s)
+      0: loadk   r0, 1
+      1: loadk   r1, 2
+      2: lt      r2, r0, r1
+      3: jmpifnot r2, 5
+      4: loadk   r3, 7
+      5: print   r3
+      6: loadk   r8, func cat
+      7: loadk   r9, "cd"
+      8: loadk   r10, "cd"
+      9: call    r11, cat(r9, r10)
+     10: print   r11
+     11: loadk   r8, func cat
+     12: loadk   r9, "ab"
+     13: loadk   r10, 1.5
+     14: call    r11, cat(r9, r10)
+     15: print   r11
+     16: loadk   r0, 1
+     17: loadk   r1, 2
+     18: loadk   r2, 1.5
+     19: loadk   r3, 3.5
+     20: loadk   r4, "ab"
+     21: loadk   r5, "ab"
+     22: concat  r6, r4, r5
+     23: print   r6
+     24: sub     r6, r0, r1
+     25: print   r6
+     26: mul     r6, r0, r1
+     27: print   r6
+     28: add     r6, r2, r3
+     29: print   r6
+     30: move    r6, r6
+     31: sub     r6, r6, r0
+     32: print   r6
+     33: mul     r6, r0, r1
+     34: print   r6
+     35: add     r6, r0, r1
+     36: print   r6
+     37: sub     r6, r1, r0
+     38: print   r6
+     39: add     r6, r0, r2
+     40: print   r6
+     41: sub     r6, r0, r2
+     42: print   r6
+     43: mul     r6, r0, r2
+     44: print   r6
+     45: lt      r7, r0, r1
+     46: jmpifnot r7, 49
+     47: print   r0
+     48: jmp     50
+     49: print   r1
+     50: lt      r7, r1, r0
+     51: jmpifnot r7, 54
+     52: print   r0
+     53: print   r1
+     54: loadk   r8, func cat
+     55: loadk   r9, 1.5
+     56: loadk   r10, "ab"
+     57: call    r11, cat(r9, r10)
+     58: print   r11
+     59: loadk   r8, func calc
+     60: loadk   r9, 1.5
+     61: call    r11, calc(r9)
+     62: print   r11
+     63: print   r12
+     64: halt
+  feedback slots:
+    pc 9: call -> cat
+    pc 14: call -> cat
+    pc 28: binary -> smi
+    pc 57: call -> cat
+    pc 61: call -> calc
+  branch targets:
+    pc 3 -> pc 5 (block 2)
+    pc 46 -> pc 49 (block 4)
+    pc 48 -> pc 50 (block 5)
+    pc 51 -> pc 54 (block 7)
+  loop headers:
+FUNCTION cat: 3 registers, 2 instructions, 0 constants
+  block 0: pc 0..1, 0 predecessor(s)
+      0: concat  r2, r0, r1
+      1: return  r2
+  feedback slots:
+    pc 0: concat -> string
+  branch targets:
+  loop headers:
+FUNCTION calc: 4 registers, 7 instructions, 3 constants
+  block 0: pc 0..6, 0 predecessor(s)
+      0: loadk   r1, 2.5
+      1: add     r2, r0, r1
+      2: loadk   r3, 1
+      3: sub     r2, r2, r3
+      4: loadk   r3, 2
+      5: mul     r2, r2, r3
+      6: return  r2
+  feedback slots:
+    pc 1: binary -> smi
+  branch targets:
+  loop headers:
+FUNCTION main: 73 nodes, phi types settle after 2 pass(es)
+  block 0:
+    v0 = const 1 : smi
+    v1 = const 2 : smi
+    v2 = lt v0, v1 : bool
+    v3 = jmpifnot v2, block 2
+  block 1:
+    v4 = const 7 : smi
+  block 2:
+    v5 = phi r3 (v6, v4) : smi|nil
+    v6 = const nil : nil
+    v7 = print v5
+    v8 = const func cat : func
+    v9 = const "cd" : string
+    v10 = const "cd" : string
+    v11 = check func cat, v8 : deopt pc 9 frame [r0=v0, r1=v1, r2=v2, r3=v5, r4=-, r5=-, r6=-, r7=-, r8=v8, r9=v9, r10=v10, r11=-, r12=-]
+    v12 = call cat(v9, v10) : unknown
+    v13 = print v12
+    v14 = const func cat : func
+    v15 = const "ab" : string
+    v16 = const 1.5 : double
+    v17 = check func cat, v14 : deopt pc 14 frame [r0=v0, r1=v1, r2=v2, r3=v5, r4=-, r5=-, r6=-, r7=-, r8=v14, r9=v15, r10=v16, r11=v12, r12=-]
+    v18 = call cat(v15, v16) : unknown
+    v19 = print v18
+    v20 = const 1 : smi
+    v21 = const 2 : smi
+    v22 = const 1.5 : double
+    v23 = const 3.5 : double
+    v24 = const "ab" : string
+    v25 = const "ab" : string
+    v26 = concat v24, v25 : string
+    v27 = print v26
+    v28 = sub v20, v21 : unknown
+    v29 = print v28
+    v30 = mul v20, v21 : unknown
+    v31 = print v30
+    v32 = check smi, v22, v23 : deopt pc 28 frame [r0=v20, r1=v21, r2=v22, r3=v23, r4=v24, r5=v25, r6=v30, r7=-, r8=v14, r9=v15, r10=v16, r11=v18, r12=-]
+    v33 = add.i32 v22, v23 : smi
+    v34 = print v33
+    v35 = move v33 : smi
+    v36 = sub v35, v20 : unknown
+    v37 = print v36
+    v38 = mul v20, v21 : unknown
+    v39 = print v38
+    v40 = add v20, v21 : unknown
+    v41 = print v40
+    v42 = sub v21, v20 : unknown
+    v43 = print v42
+    v44 = add v20, v22 : unknown
+    v45 = print v44
+    v46 = sub v20, v22 : unknown
+    v47 = print v46
+    v48 = mul v20, v22 : unknown
+    v49 = print v48
+    v50 = lt v20, v21 : bool
+    v51 = jmpifnot v50, block 4
+  block 3:
+    v52 = print v20
+    v53 = jmp block 5
+  block 4:
+    v54 = print v21
+  block 5:
+    v55 = lt v21, v20 : bool
+    v56 = jmpifnot v55, block 7
+  block 6:
+    v57 = print v20
+    v58 = print v21
+  block 7:
+    v59 = const func cat : func
+    v60 = const 1.5 : double
+    v61 = const "ab" : string
+    v62 = check func cat, v59 : deopt pc 57 frame [r0=v20, r1=v21, r2=v22, r3=v23, r4=v24, r5=v25, r6=v48, r7=v55, r8=v59, r9=v60, r10=v61, r11=v18, r12=-]
+    v63 = call cat(v60, v61) : unknown
+    v64 = print v63
+    v65 = const func calc : func
+    v66 = const 1.5 : double
+    v67 = check func calc, v65 : deopt pc 61 frame [r0=v20, r1=v21, r2=v22, r3=v23, r4=v24, r5=v25, r6=v48, r7=v55, r8=v65, r9=v66, r10=v61, r11=v63, r12=-]
+    v68 = call calc(v66) : unknown
+    v69 = print v68
+    v70 = print v71
+    v71 = const nil : nil
+    v72 = halt
+FUNCTION cat: 5 nodes, phi types settle after 2 pass(es)
+  block 0:
+    v0 = param r0 : unknown
+    v1 = param r1 : unknown
+    v2 = check string, v0, v1 : deopt pc 0 frame [r0=v0, r1=v1, r2=-]
+    v3 = concat.str v0, v1 : string
+    v4 = return v3
+FUNCTION calc: 9 nodes, phi types settle after 2 pass(es)
+  block 0:
+    v0 = param r0 : unknown
+    v1 = const 2.5 : double
+    v2 = check smi, v0, v1 : deopt pc 1 frame [r0=v0, r1=v1, r2=-, r3=-]
+    v3 = add.i32 v0, v1 : smi
+    v4 = const 1 : double
+    v5 = sub v3, v4 : unknown
+    v6 = const 2 : smi
+    v7 = mul v5, v6 : unknown
+    v8 = return v7
+FUNCTION main: 4 registers
+  v0 = const 1 -> r0
+  v1 = const 2 -> r1
+  v2 = lt -> r2
+  free r0 (v0)
+  free r1 (v1)
+  free r2 (v2)
+  v4 = const 7 -> r2
+  v5 = phi r3 -> r1
+  free r2 (v4)
+  v6 = const nil -> r2
+  free r1 (v5)
+  v8 = const func cat -> r1
+  v9 = const "cd" -> r0
+  v10 = const "cd" -> r3
+  spill v6 (value) r2 -> slot 0
+  v12 = call cat -> r2
+  free r1 (v8)
+  free r0 (v9)
+  free r3 (v10)
+  free r2 (v12)
+  v14 = const func cat -> r2
+  v15 = const "ab" -> r3
+  v16 = const 1.5 -> r0
+  v18 = call cat -> r1
+  free r2 (v14)
+  free r3 (v15)
+  free r0 (v16)
+  free r1 (v18)
+  v20 = const 1 -> r1
+  v21 = const 2 -> r0
+  v22 = const 1.5 -> r3
+  v23 = const 3.5 -> r2
+  spill v20 (value) r1 -> slot 1
+  v24 = const "ab" -> r1
+  spill v21 (value) r0 -> slot 2
+  v25 = const "ab" -> r0
+  spill v22 (value) r3 -> slot 3
+  v26 = concat -> r3
+  free r1 (v24)
+  free r0 (v25)
+  free r3 (v26)
+  reload v20 -> r3
+  reload v21 -> r0
+  v28 = sub -> r1
+  free r1 (v28)
+  v30 = mul -> r1
+  free r1 (v30)
+  reload v22 -> r1
+  spill v23 (value) r2 -> slot 4
+  v33 = add.i32 -> r2
+  spill v21 (value) r0 -> slot 5
+  v35 = move -> r0
+  free r2 (v33)
+  v36 = sub -> r2
+  free r0 (v35)
+  free r2 (v36)
+  reload v21 -> r2
+  v38 = mul -> r0
+  free r0 (v38)
+  v40 = add -> r0
+  free r0 (v40)
+  v42 = sub -> r0
+  free r0 (v42)
+  v44 = add -> r0
+  free r0 (v44)
+  v46 = sub -> r0
+  free r0 (v46)
+  v48 = mul -> r0
+  free r1 (v22)
+  free r0 (v48)
+  v50 = lt -> r0
+  free r0 (v50)
+  v55 = lt -> r0
+  free r0 (v55)
+  free r3 (v20)
+  free r2 (v21)
+  v59 = const func cat -> r2
+  v60 = const 1.5 -> r3
+  v61 = const "ab" -> r0
+  v63 = call cat -> r1
+  free r2 (v59)
+  free r3 (v60)
+  free r0 (v61)
+  free r1 (v63)
+  v65 = const func calc -> r1
+  v66 = const 1.5 -> r0
+  v68 = call calc -> r3
+  free r1 (v65)
+  free r0 (v66)
+  free r3 (v68)
+  v71 = const nil -> r3
+FUNCTION cat: 4 registers
+  v0 = param r0 -> r0
+  v1 = param r1 -> r1
+  v3 = concat.str -> r2
+  free r0 (v0)
+  free r1 (v1)
+  free r2 (v3)
+FUNCTION calc: 4 registers
+  v0 = param r0 -> r0
+  v1 = const 2.5 -> r1
+  v3 = add.i32 -> r2
+  free r0 (v0)
+  free r1 (v1)
+  v4 = const 1 -> r1
+  v5 = sub -> r0
+  free r2 (v3)
+  free r1 (v4)
+  v6 = const 2 -> r1
+  v7 = mul -> r2
+  free r0 (v5)
+  free r1 (v6)
+  free r2 (v7)
+  deopt at pc 0 in cat: check wanted string, value is string
+  deopt at pc 28 in main: check wanted smi, value is double
+  deopt at pc 0 in cat: check wanted string, value is double
+  deopt at pc 1 in calc: check wanted smi, value is double
+runtime: 47 nodes executed, 1 phis, 7 checks, 4 deopts, 6 spills
