@@ -1,0 +1,93 @@
+== stage_interp ==
+proto main: 9 instructions, merge point at pc 2
+   0  LOADI   sum, 0
+   1  LOADI   i, 1
+   2  LTK     i_lt_11, i, 11
+   3  JF      pc 7
+   4  ADD     sum, sum, i
+   5  ADDK    i, i, 1
+   6  JMP     pc 2
+   7  PRINT   sum
+   8  RET     sum
+  jit_merge_point: green (proto main, pc 2)
+  reds, carried by the trace and the job of the loop key r0=sum r1=i
+  others, computed inside one iteration so never carried r2=i_lt_11
+  can_enter_jit at pc 6, back to the merge point: the pc is a green, so the
+  dispatch on it is constant in the trace and only the reds stay live
+== stage_trace ==
+hot: (proto main, pc 2) after 2 back edge(s), arming the merge point
+recording: (proto main, pc 2), one interpreter iteration
+  the green pc is now a constant, so the recorded ops are the loop body only
+main trace: 12 ops, entry (proto main, pc 2)
+   0  guard_type i == int   ; pc 2
+   1  new i_lt_11, int   ; pc 2
+   2  int_lt_k i_lt_11, i, 11   ; pc 2
+   3  guard_true i_lt_11   ; pc 3
+   4  guard_type sum == int   ; pc 4
+   5  guard_type i == int   ; pc 4
+   6  new sum, int   ; pc 4
+   7  int_add sum, sum, i   ; pc 4
+   8  guard_type i == int   ; pc 5
+   9  new i, int   ; pc 5
+  10  int_add_k i, i, 1   ; pc 5
+  11  jump pc 2   ; pc 2
+no bridge: no guard failed
+== stage_optimize ==
+-- main trace: rewrite --
+  0 rule(s) fired
+main trace: 12 ops, entry (proto main, pc 2)
+   0  guard_type i == int   ; pc 2
+   1  new i_lt_11, int   ; pc 2
+   2  int_lt_k i_lt_11, i, 11   ; pc 2
+   3  guard_true i_lt_11   ; pc 3
+   4  guard_type sum == int   ; pc 4
+   5  guard_type i == int   ; pc 4
+   6  new sum, int   ; pc 4
+   7  int_add sum, sum, i   ; pc 4
+   8  guard_type i == int   ; pc 5
+   9  new i, int   ; pc 5
+  10  int_add_k i, i, 1   ; pc 5
+  11  jump pc 2   ; pc 2
+-- main trace: pure --
+  pure: guard_type on i is already guarded, removed
+  pure: guard_type on i is already guarded, removed
+  1 rule(s) fired
+main trace: 10 ops, entry (proto main, pc 2)
+   0  guard_type i == int   ; pc 2
+   1  new i_lt_11, int   ; pc 2
+   2  int_lt_k i_lt_11, i, 11   ; pc 2
+   3  guard_true i_lt_11   ; pc 3
+   4  guard_type sum == int   ; pc 4
+   5  new sum, int   ; pc 4
+   6  int_add sum, sum, i   ; pc 4
+   7  new i, int   ; pc 5
+   8  int_add_k i, i, 1   ; pc 5
+   9  jump pc 2   ; pc 2
+-- main trace: intbounds --
+  0 rule(s) fired
+main trace: 10 ops, entry (proto main, pc 2)
+   0  guard_type i == int   ; pc 2
+   1  new i_lt_11, int   ; pc 2
+   2  int_lt_k i_lt_11, i, 11   ; pc 2
+   3  guard_true i_lt_11   ; pc 3
+   4  guard_type sum == int   ; pc 4
+   5  new sum, int   ; pc 4
+   6  int_add sum, sum, i   ; pc 4
+   7  new i, int   ; pc 5
+   8  int_add_k i, i, 1   ; pc 5
+   9  jump pc 2   ; pc 2
+-- main trace: virtualize --
+  virtualize: new i_lt_11, int is virtual, so no box is allocated and the op is removed
+  virtualize: new sum, int is virtual, so no box is allocated and the op is removed
+  virtualize: new i, int is virtual, so no box is allocated and the op is removed
+  1 rule(s) fired
+main trace: 7 ops, entry (proto main, pc 2)
+   0  guard_type i == int   ; pc 2
+   1  int_lt_k i_lt_11, i, 11   ; pc 2
+   2  guard_true i_lt_11   ; pc 3
+   3  guard_type sum == int   ; pc 4
+   4  int_add sum, sum, i   ; pc 4
+   5  int_add_k i, i, 1   ; pc 5
+   6  jump pc 2   ; pc 2
+== stage_run ==
+trace entries: 11, bridge entries: 0, guard exits: 1, bridges: 0

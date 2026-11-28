@@ -1,0 +1,13 @@
+== stage_interp ==
+proto main: 3 instructions, no backward jump
+   0  LOADK   msg, Hello, world!
+   1  PRINT   msg
+   2  RET     msg
+  no backward jump: jit_merge_point is never reached in main
+== stage_trace ==
+no trace: no loop became hot
+no bridge: no guard failed
+== stage_optimize ==
+no trace to optimize
+== stage_run ==
+trace entries: 0, bridge entries: 0, guard exits: 0, bridges: 0

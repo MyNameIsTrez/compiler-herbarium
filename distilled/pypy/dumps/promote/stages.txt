@@ -1,0 +1,329 @@
+== stage_interp ==
+proto main: 33 instructions, merge point at pc 6
+   0  LOADI   n, 10
+   1  LOADI   limit, 100
+   2  LOADI   stop, 1000
+   3  LOADI   i, 0
+   4  LOADI   sum, 0
+   5  JMP     pc 6
+   6  PROMOTE n
+   7  PROMOTE limit
+   8  LT      cond, i, n
+   9  JF      pc 31
+  10  ADDK    t, i, 1
+  11  LT      cond, t, limit
+  12  JF      pc 14
+  13  ADD     sum, sum, t
+  14  ADDK    tmp, stop, 1
+  15  LTK     cond, tmp, 1000
+  16  JF      pc 18
+  17  ADDK    sum, sum, 0
+  18  ADDK    tmp, i, 1000
+  19  LTK     cond, tmp, 1005
+  20  JF      pc 22
+  21  ADDK    sum, sum, 0
+  22  ADD     tmp, i, t
+  23  LTK     cond, tmp, 1000
+  24  JF      pc 26
+  25  ADDK    sum, sum, 0
+  26  LT      cond, i, stop
+  27  JF      pc 31
+  28  ADDK    sum, sum, 0
+  29  ADDK    i, i, 1
+  30  JMP     pc 6
+  31  PRINT   sum
+  32  RET     sum
+  jit_merge_point: green (proto main, pc 6)
+  reds, carried by the trace and the job of the loop key r0=n r1=limit r2=stop r3=i r4=sum
+  others, computed inside one iteration so never carried r5=t r6=cond r7=tmp
+  can_enter_jit at pc 30, back to the merge point: the pc is a green, so the
+  dispatch on it is constant in the trace and only the reds stay live
+== stage_trace ==
+hot: (proto main, pc 6) after 2 back edge(s), arming the merge point
+recording: (proto main, pc 6), one interpreter iteration
+  the green pc is now a constant, so the recorded ops are the loop body only
+main trace: 59 ops, entry (proto main, pc 6)
+   0  guard_value n == 10   ; pc 6
+   1  guard_value limit == 100   ; pc 7
+   2  guard_type i == int   ; pc 8
+   3  guard_type n == int   ; pc 8
+   4  new cond, int   ; pc 8
+   5  int_lt cond, i, n   ; pc 8
+   6  guard_true cond   ; pc 9
+   7  guard_type i == int   ; pc 10
+   8  new t, int   ; pc 10
+   9  int_add_k t, i, 1   ; pc 10
+  10  guard_type t == int   ; pc 11
+  11  guard_type limit == int   ; pc 11
+  12  new cond, int   ; pc 11
+  13  int_lt cond, t, limit   ; pc 11
+  14  guard_true cond   ; pc 12
+  15  guard_type sum == int   ; pc 13
+  16  guard_type t == int   ; pc 13
+  17  new sum, int   ; pc 13
+  18  int_add sum, sum, t   ; pc 13
+  19  guard_type stop == int   ; pc 14
+  20  new tmp, int   ; pc 14
+  21  int_add_k tmp, stop, 1   ; pc 14
+  22  guard_type tmp == int   ; pc 15
+  23  new cond, int   ; pc 15
+  24  int_lt_k cond, tmp, 1000   ; pc 15
+  25  guard_true cond   ; pc 16
+  26  guard_type i == int   ; pc 18
+  27  new tmp, int   ; pc 18
+  28  int_add_k tmp, i, 1000   ; pc 18
+  29  guard_type tmp == int   ; pc 19
+  30  new cond, int   ; pc 19
+  31  int_lt_k cond, tmp, 1005   ; pc 19
+  32  guard_true cond   ; pc 20
+  33  guard_type sum == int   ; pc 21
+  34  new sum, int   ; pc 21
+  35  int_add_k sum, sum, 0   ; pc 21
+  36  guard_type i == int   ; pc 22
+  37  guard_type t == int   ; pc 22
+  38  new tmp, int   ; pc 22
+  39  int_add tmp, i, t   ; pc 22
+  40  guard_type tmp == int   ; pc 23
+  41  new cond, int   ; pc 23
+  42  int_lt_k cond, tmp, 1000   ; pc 23
+  43  guard_true cond   ; pc 24
+  44  guard_type sum == int   ; pc 25
+  45  new sum, int   ; pc 25
+  46  int_add_k sum, sum, 0   ; pc 25
+  47  guard_type i == int   ; pc 26
+  48  guard_type stop == int   ; pc 26
+  49  new cond, int   ; pc 26
+  50  int_lt cond, i, stop   ; pc 26
+  51  guard_true cond   ; pc 27
+  52  guard_type sum == int   ; pc 28
+  53  new sum, int   ; pc 28
+  54  int_add_k sum, sum, 0   ; pc 28
+  55  guard_type i == int   ; pc 29
+  56  new i, int   ; pc 29
+  57  int_add_k i, i, 1   ; pc 29
+  58  jump pc 6   ; pc 6
+no bridge: no guard failed
+== stage_optimize ==
+-- main trace: rewrite --
+  rewrite: n is guarded to 10, so int_lt i, n becomes int_lt_k i, 10
+  rewrite: limit is guarded to 100, so int_lt t, limit becomes int_lt_k t, 100
+  1 rule(s) fired
+main trace: 59 ops, entry (proto main, pc 6)
+   0  guard_value n == 10   ; pc 6
+   1  guard_value limit == 100   ; pc 7
+   2  guard_type i == int   ; pc 8
+   3  guard_type n == int   ; pc 8
+   4  new cond, int   ; pc 8
+   5  int_lt_k cond, i, 10   ; pc 8
+   6  guard_true cond   ; pc 9
+   7  guard_type i == int   ; pc 10
+   8  new t, int   ; pc 10
+   9  int_add_k t, i, 1   ; pc 10
+  10  guard_type t == int   ; pc 11
+  11  guard_type limit == int   ; pc 11
+  12  new cond, int   ; pc 11
+  13  int_lt_k cond, t, 100   ; pc 11
+  14  guard_true cond   ; pc 12
+  15  guard_type sum == int   ; pc 13
+  16  guard_type t == int   ; pc 13
+  17  new sum, int   ; pc 13
+  18  int_add sum, sum, t   ; pc 13
+  19  guard_type stop == int   ; pc 14
+  20  new tmp, int   ; pc 14
+  21  int_add_k tmp, stop, 1   ; pc 14
+  22  guard_type tmp == int   ; pc 15
+  23  new cond, int   ; pc 15
+  24  int_lt_k cond, tmp, 1000   ; pc 15
+  25  guard_true cond   ; pc 16
+  26  guard_type i == int   ; pc 18
+  27  new tmp, int   ; pc 18
+  28  int_add_k tmp, i, 1000   ; pc 18
+  29  guard_type tmp == int   ; pc 19
+  30  new cond, int   ; pc 19
+  31  int_lt_k cond, tmp, 1005   ; pc 19
+  32  guard_true cond   ; pc 20
+  33  guard_type sum == int   ; pc 21
+  34  new sum, int   ; pc 21
+  35  int_add_k sum, sum, 0   ; pc 21
+  36  guard_type i == int   ; pc 22
+  37  guard_type t == int   ; pc 22
+  38  new tmp, int   ; pc 22
+  39  int_add tmp, i, t   ; pc 22
+  40  guard_type tmp == int   ; pc 23
+  41  new cond, int   ; pc 23
+  42  int_lt_k cond, tmp, 1000   ; pc 23
+  43  guard_true cond   ; pc 24
+  44  guard_type sum == int   ; pc 25
+  45  new sum, int   ; pc 25
+  46  int_add_k sum, sum, 0   ; pc 25
+  47  guard_type i == int   ; pc 26
+  48  guard_type stop == int   ; pc 26
+  49  new cond, int   ; pc 26
+  50  int_lt cond, i, stop   ; pc 26
+  51  guard_true cond   ; pc 27
+  52  guard_type sum == int   ; pc 28
+  53  new sum, int   ; pc 28
+  54  int_add_k sum, sum, 0   ; pc 28
+  55  guard_type i == int   ; pc 29
+  56  new i, int   ; pc 29
+  57  int_add_k i, i, 1   ; pc 29
+  58  jump pc 6   ; pc 6
+-- main trace: pure --
+  pure: guard_type on i is already guarded, removed
+  pure: guard_type on t is already guarded, removed
+  pure: guard_type on i is already guarded, removed
+  pure: guard_type on tmp is already guarded, removed
+  pure: guard_type on sum is already guarded, removed
+  pure: guard_type on i is already guarded, removed
+  pure: guard_type on t is already guarded, removed
+  pure: guard_type on tmp is already guarded, removed
+  pure: guard_type on sum is already guarded, removed
+  pure: guard_type on i is already guarded, removed
+  pure: guard_type on stop is already guarded, removed
+  pure: guard_type on sum is already guarded, removed
+  pure: guard_type on i is already guarded, removed
+  1 rule(s) fired
+main trace: 46 ops, entry (proto main, pc 6)
+   0  guard_value n == 10   ; pc 6
+   1  guard_value limit == 100   ; pc 7
+   2  guard_type i == int   ; pc 8
+   3  guard_type n == int   ; pc 8
+   4  new cond, int   ; pc 8
+   5  int_lt_k cond, i, 10   ; pc 8
+   6  guard_true cond   ; pc 9
+   7  new t, int   ; pc 10
+   8  int_add_k t, i, 1   ; pc 10
+   9  guard_type t == int   ; pc 11
+  10  guard_type limit == int   ; pc 11
+  11  new cond, int   ; pc 11
+  12  int_lt_k cond, t, 100   ; pc 11
+  13  guard_true cond   ; pc 12
+  14  guard_type sum == int   ; pc 13
+  15  new sum, int   ; pc 13
+  16  int_add sum, sum, t   ; pc 13
+  17  guard_type stop == int   ; pc 14
+  18  new tmp, int   ; pc 14
+  19  int_add_k tmp, stop, 1   ; pc 14
+  20  guard_type tmp == int   ; pc 15
+  21  new cond, int   ; pc 15
+  22  int_lt_k cond, tmp, 1000   ; pc 15
+  23  guard_true cond   ; pc 16
+  24  new tmp, int   ; pc 18
+  25  int_add_k tmp, i, 1000   ; pc 18
+  26  new cond, int   ; pc 19
+  27  int_lt_k cond, tmp, 1005   ; pc 19
+  28  guard_true cond   ; pc 20
+  29  new sum, int   ; pc 21
+  30  int_add_k sum, sum, 0   ; pc 21
+  31  new tmp, int   ; pc 22
+  32  int_add tmp, i, t   ; pc 22
+  33  new cond, int   ; pc 23
+  34  int_lt_k cond, tmp, 1000   ; pc 23
+  35  guard_true cond   ; pc 24
+  36  new sum, int   ; pc 25
+  37  int_add_k sum, sum, 0   ; pc 25
+  38  new cond, int   ; pc 26
+  39  int_lt cond, i, stop   ; pc 26
+  40  guard_true cond   ; pc 27
+  41  new sum, int   ; pc 28
+  42  int_add_k sum, sum, 0   ; pc 28
+  43  new i, int   ; pc 29
+  44  int_add_k i, i, 1   ; pc 29
+  45  jump pc 6   ; pc 6
+-- main trace: intbounds --
+  intbounds: t < 100 follows from i < 10 and t = i + 1, removed the redundant guard
+  1 rule(s) fired
+main trace: 44 ops, entry (proto main, pc 6)
+   0  guard_value n == 10   ; pc 6
+   1  guard_value limit == 100   ; pc 7
+   2  guard_type i == int   ; pc 8
+   3  guard_type n == int   ; pc 8
+   4  new cond, int   ; pc 8
+   5  int_lt_k cond, i, 10   ; pc 8
+   6  guard_true cond   ; pc 9
+   7  new t, int   ; pc 10
+   8  int_add_k t, i, 1   ; pc 10
+   9  guard_type t == int   ; pc 11
+  10  guard_type limit == int   ; pc 11
+  11  new cond, int   ; pc 11
+  12  guard_type sum == int   ; pc 13
+  13  new sum, int   ; pc 13
+  14  int_add sum, sum, t   ; pc 13
+  15  guard_type stop == int   ; pc 14
+  16  new tmp, int   ; pc 14
+  17  int_add_k tmp, stop, 1   ; pc 14
+  18  guard_type tmp == int   ; pc 15
+  19  new cond, int   ; pc 15
+  20  int_lt_k cond, tmp, 1000   ; pc 15
+  21  guard_true cond   ; pc 16
+  22  new tmp, int   ; pc 18
+  23  int_add_k tmp, i, 1000   ; pc 18
+  24  new cond, int   ; pc 19
+  25  int_lt_k cond, tmp, 1005   ; pc 19
+  26  guard_true cond   ; pc 20
+  27  new sum, int   ; pc 21
+  28  int_add_k sum, sum, 0   ; pc 21
+  29  new tmp, int   ; pc 22
+  30  int_add tmp, i, t   ; pc 22
+  31  new cond, int   ; pc 23
+  32  int_lt_k cond, tmp, 1000   ; pc 23
+  33  guard_true cond   ; pc 24
+  34  new sum, int   ; pc 25
+  35  int_add_k sum, sum, 0   ; pc 25
+  36  new cond, int   ; pc 26
+  37  int_lt cond, i, stop   ; pc 26
+  38  guard_true cond   ; pc 27
+  39  new sum, int   ; pc 28
+  40  int_add_k sum, sum, 0   ; pc 28
+  41  new i, int   ; pc 29
+  42  int_add_k i, i, 1   ; pc 29
+  43  jump pc 6   ; pc 6
+-- main trace: virtualize --
+  virtualize: new cond, int is virtual, so no box is allocated and the op is removed
+  virtualize: new t, int is virtual, so no box is allocated and the op is removed
+  virtualize: new cond, int is virtual, so no box is allocated and the op is removed
+  virtualize: new sum, int is virtual, so no box is allocated and the op is removed
+  virtualize: new tmp, int is virtual, so no box is allocated and the op is removed
+  virtualize: new cond, int is virtual, so no box is allocated and the op is removed
+  virtualize: new tmp, int is virtual, so no box is allocated and the op is removed
+  virtualize: new cond, int is virtual, so no box is allocated and the op is removed
+  virtualize: new sum, int is virtual, so no box is allocated and the op is removed
+  virtualize: new tmp, int is virtual, so no box is allocated and the op is removed
+  virtualize: new cond, int is virtual, so no box is allocated and the op is removed
+  virtualize: new sum, int is virtual, so no box is allocated and the op is removed
+  virtualize: new cond, int is virtual, so no box is allocated and the op is removed
+  virtualize: new sum, int is virtual, so no box is allocated and the op is removed
+  virtualize: new i, int is virtual, so no box is allocated and the op is removed
+  1 rule(s) fired
+main trace: 29 ops, entry (proto main, pc 6)
+   0  guard_value n == 10   ; pc 6
+   1  guard_value limit == 100   ; pc 7
+   2  guard_type i == int   ; pc 8
+   3  guard_type n == int   ; pc 8
+   4  int_lt_k cond, i, 10   ; pc 8
+   5  guard_true cond   ; pc 9
+   6  int_add_k t, i, 1   ; pc 10
+   7  guard_type t == int   ; pc 11
+   8  guard_type limit == int   ; pc 11
+   9  guard_type sum == int   ; pc 13
+  10  int_add sum, sum, t   ; pc 13
+  11  guard_type stop == int   ; pc 14
+  12  int_add_k tmp, stop, 1   ; pc 14
+  13  guard_type tmp == int   ; pc 15
+  14  int_lt_k cond, tmp, 1000   ; pc 15
+  15  guard_true cond   ; pc 16
+  16  int_add_k tmp, i, 1000   ; pc 18
+  17  int_lt_k cond, tmp, 1005   ; pc 19
+  18  guard_true cond   ; pc 20
+  19  int_add_k sum, sum, 0   ; pc 21
+  20  int_add tmp, i, t   ; pc 22
+  21  int_lt_k cond, tmp, 1000   ; pc 23
+  22  guard_true cond   ; pc 24
+  23  int_add_k sum, sum, 0   ; pc 25
+  24  int_lt cond, i, stop   ; pc 26
+  25  guard_true cond   ; pc 27
+  26  int_add_k sum, sum, 0   ; pc 28
+  27  int_add_k i, i, 1   ; pc 29
+  28  jump pc 6   ; pc 6
+== stage_run ==
+trace entries: 11, bridge entries: 0, guard exits: 11, bridges: 0
