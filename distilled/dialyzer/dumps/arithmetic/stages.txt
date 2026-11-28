@@ -1,0 +1,32 @@
+== stage_core ==
+function main/0
+  clause 1: patterns
+    body: let _ = call 'print'((- (* (+ 2 3) 4) 6)) in 'ok'
+== stage_callgraph ==
+edges:
+SCCs in solve order (callees before callers):
+  scc 0: main/0
+== stage_constraints ==
+function main/0 clause 1
+    constraint: 2 :: sub integer()   [arith +, operand has type integer()]
+    constraint: 3 :: sub integer()   [arith +, operand has type integer()]
+    constraint: (+ 2 3) :: sub integer()   [arith *, operand has type integer()]
+    constraint: 4 :: sub integer()   [arith *, operand has type integer()]
+    constraint: (* (+ 2 3) 4) :: sub integer()   [arith -, operand has type integer()]
+    constraint: 6 :: sub integer()   [arith -, operand has type integer()]
+    constraint: call print/1 argument 1 :: sub domain(print/1)[1]   [argument has type integer(), callee domain any()]
+  clause type: fun() -> atom()
+== stage_solve ==
+scc 0: main/0
+  round 1
+    main/0 :: fun() -> none()
+      range: none() -> atom()  [union over clauses]
+  round 2
+    main/0 :: fun() -> atom()
+  fixpoint reached in round 2
+final success typings:
+  main/0 :: fun() -> atom()
+== stage_warn ==
+  call to print/1 argument 1: integer() & any() = integer()
+warnings: 0
+== stage_run ==

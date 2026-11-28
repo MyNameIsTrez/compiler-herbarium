@@ -1,0 +1,66 @@
+== stage_core ==
+function loop/2
+  clause 1: patterns var i var s
+    body: case (< i 11)
+      clause atom 'true' -> call 'loop'((+ i 1), (+ s i))
+      clause atom 'false' -> s
+    end
+function main/0
+  clause 1: patterns
+    body: let _ = call 'print'(call 'loop'(1, 0)) in 'ok'
+== stage_callgraph ==
+edges: loop->loop main->loop
+SCCs in solve order (callees before callers):
+  scc 0: loop/2
+  scc 1: main/0
+== stage_constraints ==
+function loop/2 clause 1
+  parameter var i :: sub any()   [pattern]
+  parameter var s :: sub any()   [pattern]
+    constraint: i :: sub integer()   [comparison <, operand has type any()]
+    constraint: 11 :: sub integer()   [comparison <, operand has type integer()]
+    case on (< i 11) :: atom()
+    constraint: case argument :: pattern atom 'true' narrows it to atom()
+    constraint: i :: sub integer()   [arith +, operand has type any()]
+    constraint: 1 :: sub integer()   [arith +, operand has type integer()]
+    constraint: s :: sub integer()   [arith +, operand has type any()]
+    constraint: i :: sub integer()   [arith +, operand has type any()]
+    constraint: call loop/2 argument 1 :: sub domain(loop/2)[1]   [argument has type integer(), callee domain none()]
+    constraint: call loop/2 argument 2 :: sub domain(loop/2)[2]   [argument has type integer(), callee domain none()]
+    constraint: case argument :: pattern atom 'false' narrows it to atom()
+  clause type: fun(integer(), integer()) -> any()
+function main/0 clause 1
+    constraint: call loop/2 argument 1 :: sub domain(loop/2)[1]   [argument has type integer(), callee domain none()]
+    constraint: call loop/2 argument 2 :: sub domain(loop/2)[2]   [argument has type integer(), callee domain none()]
+    constraint: call print/1 argument 1 :: sub domain(print/1)[1]   [argument has type none(), callee domain any()]
+  clause type: fun() -> atom()
+== stage_solve ==
+scc 0: loop/2
+  round 1
+    loop/2 :: fun(none(), none()) -> none()
+      parameter 1: none() -> integer()  [union over clauses]
+      parameter 2: none() -> integer()  [union over clauses]
+  round 2
+    loop/2 :: fun(integer(), integer()) -> none()
+      range: none() -> integer()  [union over clauses]
+  round 3
+    loop/2 :: fun(integer(), integer()) -> integer()
+  fixpoint reached in round 3
+scc 1: main/0
+  round 1
+    main/0 :: fun() -> none()
+      range: none() -> atom()  [union over clauses]
+  round 2
+    main/0 :: fun() -> atom()
+  fixpoint reached in round 2
+final success typings:
+  loop/2 :: fun(integer(), integer()) -> integer()
+  main/0 :: fun() -> atom()
+== stage_warn ==
+  call to loop/2 argument 1: integer() & integer() = integer()
+  call to loop/2 argument 2: integer() & integer() = integer()
+  call to loop/2 argument 1: integer() & integer() = integer()
+  call to loop/2 argument 2: integer() & integer() = integer()
+  call to print/1 argument 1: integer() & any() = integer()
+warnings: 0
+== stage_run ==

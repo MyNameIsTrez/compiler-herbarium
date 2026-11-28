@@ -1,0 +1,79 @@
+== stage_core ==
+function len/1
+  clause 1: patterns var l
+    body: call 'count'(l)
+function count/1
+  clause 1: patterns var l
+    body: case l
+      clause nil -> 0
+      clause cons(var h, var t) -> (+ 1 call 'count'(t))
+    end
+function main/0
+  clause 1: patterns
+    body: let _ = call 'print'(call 'len'([])) in call 'print'(call 'len'([10 | [20 | [30 | []]]]))
+== stage_callgraph ==
+edges: len->count count->count main->len
+SCCs in solve order (callees before callers):
+  scc 0: count/1
+  scc 1: len/1
+  scc 2: main/0
+== stage_constraints ==
+function len/1 clause 1
+  parameter var l :: sub any()   [pattern]
+    constraint: call count/1 argument 1 :: sub domain(count/1)[1]   [argument has type any(), callee domain none()]
+  clause type: fun(any()) -> none()
+function count/1 clause 1
+  parameter var l :: sub any()   [pattern]
+    case on l :: any()
+    constraint: case argument :: pattern nil narrows it to nil()
+    constraint: case argument :: pattern cons(var h, var t) narrows it to cons()
+    constraint: call count/1 argument 1 :: sub domain(count/1)[1]   [argument has type nil()|cons(), callee domain none()]
+    constraint: 1 :: sub integer()   [arith +, operand has type integer()]
+    constraint: call 'count'(t) :: sub integer()   [arith +, operand has type none()]
+  clause type: fun(nil()|cons()) -> integer()
+function main/0 clause 1
+    constraint: call len/1 argument 1 :: sub domain(len/1)[1]   [argument has type nil(), callee domain none()]
+    constraint: call print/1 argument 1 :: sub domain(print/1)[1]   [argument has type none(), callee domain any()]
+    constraint: call len/1 argument 1 :: sub domain(len/1)[1]   [argument has type cons(), callee domain none()]
+    constraint: call print/1 argument 1 :: sub domain(print/1)[1]   [argument has type none(), callee domain any()]
+  clause type: fun() -> atom()
+== stage_solve ==
+scc 0: count/1
+  round 1
+    count/1 :: fun(none()) -> none()
+      parameter 1: none() -> nil()  [union over clauses]
+      range: none() -> integer()  [union over clauses]
+  round 2
+    count/1 :: fun(nil()) -> integer()
+      parameter 1: nil() -> nil()|cons()  [union over clauses]
+  round 3
+    count/1 :: fun(nil()|cons()) -> integer()
+  fixpoint reached in round 3
+scc 1: len/1
+  round 1
+    len/1 :: fun(none()) -> none()
+      parameter 1: none() -> nil()|cons()  [union over clauses]
+      range: none() -> integer()  [union over clauses]
+  round 2
+    len/1 :: fun(nil()|cons()) -> integer()
+  fixpoint reached in round 2
+scc 2: main/0
+  round 1
+    main/0 :: fun() -> none()
+      range: none() -> atom()  [union over clauses]
+  round 2
+    main/0 :: fun() -> atom()
+  fixpoint reached in round 2
+final success typings:
+  len/1 :: fun(nil()|cons()) -> integer()
+  count/1 :: fun(nil()|cons()) -> integer()
+  main/0 :: fun() -> atom()
+== stage_warn ==
+  call to count/1 argument 1: nil()|cons() & nil()|cons() = nil()|cons()
+  call to count/1 argument 1: nil()|cons() & nil()|cons() = nil()|cons()
+  call to len/1 argument 1: nil() & nil()|cons() = nil()
+  call to print/1 argument 1: integer() & any() = integer()
+  call to len/1 argument 1: cons() & nil()|cons() = cons()
+  call to print/1 argument 1: integer() & any() = integer()
+warnings: 0
+== stage_run ==
