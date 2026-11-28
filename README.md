@@ -4,9 +4,9 @@ A collection of heavily cut-down compilers and interpreters, each written from s
 
 The repo is meant as a learning resource for people, and as a reference that LLMs can read when researching new ways to do compilation.
 
-![The design space of the entries: what sits between the source and execution, against how the program is run (interpreted, compiled ahead of time, compiled while running, or only analyzed). Filled dots are finished entries, dashed dots are planned ones.](design-space.svg)
+![The design space of the entries: what sits between the source and execution, against how the program is run (interpreted, compiled ahead of time, compiled while running, or only analyzed). Filled dots are finished distilled entries, and amber diamonds are original entries.](design-space.svg)
 
-The map shows where each design sits, and where nothing sits yet. Finished entries are filled dots. A dashed dot would mark an entry that is still being built. The placement is a judgement call, and `scripts/check-map.sh` checks only that every entry is on it. A crossed cell is one this repo has ruled out for good: analysis only with nothing in between, since there is no representation to analyze, and analysis only over a tree, since type checkers, linters and similar source checks are front-end work that this repo leaves out (the same reason Idris 2 is declined).
+The map shows where each design sits, and where nothing sits yet. Finished entries are filled dots. The placement is a judgement call, and `scripts/check-map.sh` checks only that every entry is on it. A crossed cell is one this repo has ruled out for good: analysis only with nothing in between, since there is no representation to analyze, and analysis only over a tree, since type checkers, linters and similar source checks are front-end work that this repo leaves out (the same reason Idris 2 is declined).
 
 **What the map does not show.** It places a design by its pipeline, so some properties are invisible on it:
 

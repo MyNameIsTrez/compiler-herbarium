@@ -8,7 +8,7 @@ There is no holding table for leads: a new candidate is read and decided on the 
 
 These do not pass "What earns an entry" in the [README](README.md).
 
-| Lead | Why declined |
+| Design | Why declined |
 |------|--------------|
 | A Bestiary of Single-File Implementations | A link list, not a design: at `ad4719b3` the repo holds only `README.md` and an image, so no implementation could be read. Its remaining pick, Pascal-S, compiles to P-code for a stack machine, repeating `original/naive` and `distilled/puc-lua`. |
 | A language that only lowers to LLVM IR | The back end would repeat `distilled/clang`. The front end, a language-specific lowering, is the part this repo leaves out. A design whose middle IR is the interesting part, such as MIR in rustc, is judged on that IR instead. |
