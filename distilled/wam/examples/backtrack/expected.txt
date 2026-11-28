@@ -1,0 +1,15 @@
+same
+ok
+no
+red
+green
+blue
+one
+two
+three
+none
+wrapped
+red
+_
+_
+f(a,b)

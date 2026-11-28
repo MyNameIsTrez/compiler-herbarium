@@ -1,0 +1,9 @@
+red
+red-red
+green-red
+blue-red
+a
+red
+green
+blue
+once

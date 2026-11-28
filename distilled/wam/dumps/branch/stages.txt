@@ -1,0 +1,137 @@
+== stage_clauses ==
+the program is a clause set over these predicates:
+  size/1, 2 clause(s)
+  small/1, 1 clause(s)
+clause 1: size(5).
+clause 2: size(9).
+clause 3: small(X1) :-
+    size(X1),
+    <(X1, 6).
+query 1: ?-
+    small(X1),
+    write(X1),
+    nl.
+query 2: ?-
+    <(0, apple).
+== stage_compile ==
+predicate table:
+  size/1: 2 clause(s), entry 0, end 6
+  small/1: 1 clause(s), entry 6, end 15
+  is/2: 0 clause(s), entry 15, end 17 (builtin)
+  </2: 0 clause(s), entry 17, end 19 (builtin)
+  write/1: 0 clause(s), entry 19, end 21 (builtin)
+  nl/0: 0 clause(s), entry 21, end 23 (builtin)
+predicate size/1:
+    0: try_me_else L3
+    1: get_constant 5, A1
+    2: proceed
+L3:
+    3: trust_me
+    4: get_constant 9, A1
+    5: proceed
+predicate small/1:
+    6: allocate 1
+    7: get_variable Y1, A1
+    8: put_value Y1, A1
+    9: call size/1
+   10: put_value Y1, A1
+   11: put_constant 6, A2
+   12: call </2
+   13: deallocate
+   14: proceed
+predicate is/2:
+   15: builtin is/2
+   16: proceed
+predicate </2:
+   17: builtin </2
+   18: proceed
+predicate write/1:
+   19: builtin write/1
+   20: proceed
+predicate nl/0:
+   21: builtin nl/0
+   22: proceed
+query 1:
+   23: allocate 1
+   24: put_variable Y1, A1
+   25: call small/1
+   26: put_value Y1, A1
+   27: call write/1
+   28: call nl/0
+   29: deallocate
+   30: proceed
+query 2:
+   31: allocate 0
+   32: put_constant 0, A1
+   33: put_constant apple, A2
+   34: call </2
+   35: deallocate
+   36: proceed
+== stage_execute ==
+query 1: entry 23, 1 variable(s), 3 goal(s)
+step 0:  23: allocate 1                     E=-1 B=-1 H=0 TR=0
+step 1:  24: put_variable Y1, A1            E=0 B=-1 H=0 TR=0
+step 2:  25: call small/1                   E=0 B=-1 H=1 TR=0
+step 3:   6: allocate 1                     E=0 B=-1 H=1 TR=0
+step 4:   7: get_variable Y1, A1            E=4 B=-1 H=1 TR=0
+step 5:   8: put_value Y1, A1               E=4 B=-1 H=1 TR=0
+step 6:   9: call size/1                    E=4 B=-1 H=1 TR=0
+step 7:   0: try_me_else L3                 E=4 B=-1 H=1 TR=0
+  create   choicepoint 8: BP L3, arity 1, CE 4, CP 10, B -1, TR 0, H 1, args [REF h0]
+step 8:   1: get_constant 5, A1             E=4 B=8 H=1 TR=0
+step 9:   2: proceed                        E=4 B=8 H=1 TR=1
+step 10:  10: put_value Y1, A1               E=4 B=8 H=1 TR=1
+step 11:  11: put_constant 6, A2             E=4 B=8 H=1 TR=1
+step 12:  12: call </2                       E=4 B=8 H=1 TR=1
+step 13:  17: builtin </2                    E=4 B=8 H=1 TR=1
+step 14:  18: proceed                        E=4 B=8 H=1 TR=1
+step 15:  13: deallocate                     E=4 B=8 H=1 TR=1
+step 16:  14: proceed                        E=0 B=8 H=1 TR=1
+step 17:  26: put_value Y1, A1               E=0 B=8 H=1 TR=1
+step 18:  27: call write/1                   E=0 B=8 H=1 TR=1
+step 19:  19: builtin write/1                E=0 B=8 H=1 TR=1
+step 20:  20: proceed                        E=0 B=8 H=1 TR=1
+step 21:  28: call nl/0                      E=0 B=8 H=1 TR=1
+step 22:  21: builtin nl/0                   E=0 B=8 H=1 TR=1
+step 23:  22: proceed                        E=0 B=8 H=1 TR=1
+step 24:  29: deallocate                     E=0 B=8 H=1 TR=1
+step 25:  30: proceed                        E=-1 B=8 H=1 TR=1
+step 26:   3: trust_me                       E=-1 B=8 H=1 TR=1
+  undo trail[0] = h0, reset to REF h0
+  pop choicepoint 8, B=-1 (trust_me)
+step 27:   4: get_constant 9, A1             E=4 B=-1 H=1 TR=0
+step 28:   5: proceed                        E=4 B=-1 H=1 TR=0
+step 29:  10: put_value Y1, A1               E=4 B=-1 H=1 TR=0
+step 30:  11: put_constant 6, A2             E=4 B=-1 H=1 TR=0
+step 31:  12: call </2                       E=4 B=-1 H=1 TR=0
+step 32:  17: builtin </2                    E=4 B=-1 H=1 TR=0
+  fail at 17: builtin </2
+  no choicepoint: the query fails
+query 1: 1 solution(s)
+  final registers: H=1 TR=0 E=4 B=-1 CP=13
+  heap (1 cells):
+    h0: INT 9
+  trail (0 entries):
+  environments (current first):
+    environment 4: CE 0, CP 26, 1 Y slot(s)
+    REF h0
+    environment 0: CE -1, CP -1, 1 Y slot(s)
+    REF h0
+query 2: entry 31, 0 variable(s), 1 goal(s)
+step 0:  31: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1:  32: put_constant 0, A1             E=0 B=-1 H=0 TR=0
+step 2:  33: put_constant apple, A2         E=0 B=-1 H=0 TR=0
+step 3:  34: call </2                       E=0 B=-1 H=0 TR=0
+step 4:  17: builtin </2                    E=0 B=-1 H=0 TR=0
+  fail at 17: builtin </2
+  no choicepoint: the query fails
+query 2: 0 solution(s)
+  final registers: H=0 TR=0 E=0 B=-1 CP=35
+  heap (0 cells):
+  trail (0 entries):
+  environments (current first):
+    environment 0: CE -1, CP -1, 0 Y slot(s)
+== stage_run ==
+query 1: 1 solution(s)
+solution 1: X1 = 5
+query 2: 0 solution(s)

@@ -1,0 +1,1050 @@
+== stage_clauses ==
+the program is a clause set over these predicates:
+  colour/1, 3 clause(s)
+  same/2, 1 clause(s)
+  match/1, 3 clause(s)
+  shape/2, 3 clause(s)
+  kind/1, 2 clause(s)
+  wrapped/1, 1 clause(s)
+  paint/1, 1 clause(s)
+  broken/1, 1 clause(s)
+clause 1: colour(red).
+clause 2: colour(green).
+clause 3: colour(blue).
+clause 4: same(X1, X1).
+clause 5: match(ok) :-
+    same(f(a), f(a)).
+clause 6: match(ok) :-
+    same(f(a), f(b)).
+clause 7: match(no).
+clause 8: shape(one, f(a)).
+clause 9: shape(two, f(b)).
+clause 10: shape(three, g(c)).
+clause 11: kind(X1) :-
+    shape(X1, plain).
+clause 12: kind(none).
+clause 13: wrapped(f(X1, X1)).
+clause 14: paint(f(red)).
+clause 15: broken(X1) :-
+    missing(X1).
+query 1: ?-
+    same(f(a), f(a)),
+    write(same),
+    nl.
+query 2: ?-
+    same(f(a), f(b)),
+    write(different),
+    nl.
+query 3: ?-
+    match(X1),
+    write(X1),
+    nl.
+query 4: ?-
+    colour(X1),
+    write(X1),
+    nl.
+query 5: ?-
+    shape(X1, X2),
+    write(X1),
+    nl.
+query 6: ?-
+    kind(X1),
+    write(X1),
+    nl.
+query 7: ?-
+    wrapped(f(a, a)),
+    write(wrapped),
+    nl.
+query 8: ?-
+    wrapped(f(a, b)),
+    nl.
+query 9: ?-
+    paint(f(X1)),
+    write(X1),
+    nl.
+query 10: ?-
+    wrapped(f(X1, X1)),
+    write(X1),
+    nl.
+query 11: ?-
+    same(red, 1).
+query 12: ?-
+    broken(test),
+    write(no),
+    nl.
+query 13: ?-
+    same(X1, X2),
+    write(X1),
+    nl.
+query 14: ?-
+    same(f(a), red).
+query 15: ?-
+    same(f(a), g(a)).
+query 16: ?-
+    wrapped(a).
+query 17: ?-
+    colour(purple).
+query 18: ?-
+    wrapped(g(g(a))).
+query 19: ?-
+    colour(1).
+query 20: ?-
+    paint(f(blue)).
+query 21: ?-
+    write(f(a, b)),
+    nl.
+== stage_compile ==
+predicate table:
+  colour/1: 3 clause(s), entry 0, end 9
+  same/2: 1 clause(s), entry 9, end 12
+  match/1: 3 clause(s), entry 12, end 35
+  shape/2: 3 clause(s), entry 35, end 50
+  kind/1: 2 clause(s), entry 50, end 61
+  wrapped/1: 1 clause(s), entry 61, end 65
+  paint/1: 1 clause(s), entry 65, end 68
+  broken/1: 1 clause(s), entry 68, end 74
+  is/2: 0 clause(s), entry 74, end 76 (builtin)
+  </2: 0 clause(s), entry 76, end 78 (builtin)
+  write/1: 0 clause(s), entry 78, end 80 (builtin)
+  nl/0: 0 clause(s), entry 80, end 82 (builtin)
+  missing/1: 0 clause(s), entry 249, end 251 (builtin)
+predicate colour/1:
+    0: try_me_else L3
+    1: get_constant red, A1
+    2: proceed
+L3:
+    3: retry_me_else L6
+    4: get_constant green, A1
+    5: proceed
+L6:
+    6: trust_me
+    7: get_constant blue, A1
+    8: proceed
+predicate same/2:
+    9: get_variable X1, A1
+   10: get_value X1, A2
+   11: proceed
+predicate match/1:
+   12: try_me_else L22
+   13: allocate 0
+   14: get_constant ok, A1
+   15: put_structure f/1, A1
+   16: unify_constant a
+   17: put_structure f/1, A2
+   18: unify_constant a
+   19: call same/2
+   20: deallocate
+   21: proceed
+L22:
+   22: retry_me_else L32
+   23: allocate 0
+   24: get_constant ok, A1
+   25: put_structure f/1, A1
+   26: unify_constant a
+   27: put_structure f/1, A2
+   28: unify_constant b
+   29: call same/2
+   30: deallocate
+   31: proceed
+L32:
+   32: trust_me
+   33: get_constant no, A1
+   34: proceed
+predicate shape/2:
+   35: try_me_else L40
+   36: get_constant one, A1
+   37: get_structure f/1, A2
+   38: unify_constant a
+   39: proceed
+L40:
+   40: retry_me_else L45
+   41: get_constant two, A1
+   42: get_structure f/1, A2
+   43: unify_constant b
+   44: proceed
+L45:
+   45: trust_me
+   46: get_constant three, A1
+   47: get_structure g/1, A2
+   48: unify_constant c
+   49: proceed
+predicate kind/1:
+   50: try_me_else L58
+   51: allocate 1
+   52: get_variable Y1, A1
+   53: put_value Y1, A1
+   54: put_constant plain, A2
+   55: call shape/2
+   56: deallocate
+   57: proceed
+L58:
+   58: trust_me
+   59: get_constant none, A1
+   60: proceed
+predicate wrapped/1:
+   61: get_structure f/2, A1
+   62: unify_variable X1
+   63: unify_value X1
+   64: proceed
+predicate paint/1:
+   65: get_structure f/1, A1
+   66: unify_constant red
+   67: proceed
+predicate broken/1:
+   68: allocate 1
+   69: get_variable Y1, A1
+   70: put_value Y1, A1
+   71: call missing/1
+   72: deallocate
+   73: proceed
+predicate is/2:
+   74: builtin is/2
+   75: proceed
+predicate </2:
+   76: builtin </2
+   77: proceed
+predicate write/1:
+   78: builtin write/1
+   79: proceed
+predicate nl/0:
+   80: builtin nl/0
+   81: proceed
+predicate missing/1:
+  249: builtin missing/1
+  250: proceed
+query 1:
+   82: allocate 0
+   83: put_structure f/1, A1
+   84: unify_constant a
+   85: put_structure f/1, A2
+   86: unify_constant a
+   87: call same/2
+   88: put_constant same, A1
+   89: call write/1
+   90: call nl/0
+   91: deallocate
+   92: proceed
+query 2:
+   93: allocate 0
+   94: put_structure f/1, A1
+   95: unify_constant a
+   96: put_structure f/1, A2
+   97: unify_constant b
+   98: call same/2
+   99: put_constant different, A1
+  100: call write/1
+  101: call nl/0
+  102: deallocate
+  103: proceed
+query 3:
+  104: allocate 1
+  105: put_variable Y1, A1
+  106: call match/1
+  107: put_value Y1, A1
+  108: call write/1
+  109: call nl/0
+  110: deallocate
+  111: proceed
+query 4:
+  112: allocate 1
+  113: put_variable Y1, A1
+  114: call colour/1
+  115: put_value Y1, A1
+  116: call write/1
+  117: call nl/0
+  118: deallocate
+  119: proceed
+query 5:
+  120: allocate 2
+  121: put_variable Y1, A1
+  122: put_variable Y2, A2
+  123: call shape/2
+  124: put_value Y1, A1
+  125: call write/1
+  126: call nl/0
+  127: deallocate
+  128: proceed
+query 6:
+  129: allocate 1
+  130: put_variable Y1, A1
+  131: call kind/1
+  132: put_value Y1, A1
+  133: call write/1
+  134: call nl/0
+  135: deallocate
+  136: proceed
+query 7:
+  137: allocate 0
+  138: put_structure f/2, A1
+  139: unify_constant a
+  140: unify_constant a
+  141: call wrapped/1
+  142: put_constant wrapped, A1
+  143: call write/1
+  144: call nl/0
+  145: deallocate
+  146: proceed
+query 8:
+  147: allocate 0
+  148: put_structure f/2, A1
+  149: unify_constant a
+  150: unify_constant b
+  151: call wrapped/1
+  152: call nl/0
+  153: deallocate
+  154: proceed
+query 9:
+  155: allocate 1
+  156: put_structure f/1, A1
+  157: unify_variable Y1
+  158: call paint/1
+  159: put_value Y1, A1
+  160: call write/1
+  161: call nl/0
+  162: deallocate
+  163: proceed
+query 10:
+  164: allocate 1
+  165: put_structure f/2, A1
+  166: unify_variable Y1
+  167: unify_value Y1
+  168: call wrapped/1
+  169: put_value Y1, A1
+  170: call write/1
+  171: call nl/0
+  172: deallocate
+  173: proceed
+query 11:
+  174: allocate 0
+  175: put_constant red, A1
+  176: put_constant 1, A2
+  177: call same/2
+  178: deallocate
+  179: proceed
+query 12:
+  180: allocate 0
+  181: put_constant test, A1
+  182: call broken/1
+  183: put_constant no, A1
+  184: call write/1
+  185: call nl/0
+  186: deallocate
+  187: proceed
+query 13:
+  188: allocate 2
+  189: put_variable Y1, A1
+  190: put_variable Y2, A2
+  191: call same/2
+  192: put_value Y1, A1
+  193: call write/1
+  194: call nl/0
+  195: deallocate
+  196: proceed
+query 14:
+  197: allocate 0
+  198: put_structure f/1, A1
+  199: unify_constant a
+  200: put_constant red, A2
+  201: call same/2
+  202: deallocate
+  203: proceed
+query 15:
+  204: allocate 0
+  205: put_structure f/1, A1
+  206: unify_constant a
+  207: put_structure g/1, A2
+  208: unify_constant a
+  209: call same/2
+  210: deallocate
+  211: proceed
+query 16:
+  212: allocate 0
+  213: put_constant a, A1
+  214: call wrapped/1
+  215: deallocate
+  216: proceed
+query 17:
+  217: allocate 0
+  218: put_constant purple, A1
+  219: call colour/1
+  220: deallocate
+  221: proceed
+query 18:
+  222: allocate 0
+  223: put_structure g/1, A1
+  224: unify_variable X1
+  225: get_structure g/1, X1
+  226: unify_constant a
+  227: call wrapped/1
+  228: deallocate
+  229: proceed
+query 19:
+  230: allocate 0
+  231: put_constant 1, A1
+  232: call colour/1
+  233: deallocate
+  234: proceed
+query 20:
+  235: allocate 0
+  236: put_structure f/1, A1
+  237: unify_constant blue
+  238: call paint/1
+  239: deallocate
+  240: proceed
+query 21:
+  241: allocate 0
+  242: put_structure f/2, A1
+  243: unify_constant a
+  244: unify_constant b
+  245: call write/1
+  246: call nl/0
+  247: deallocate
+  248: proceed
+  249: builtin missing/1
+  250: proceed
+== stage_execute ==
+query 1: entry 82, 0 variable(s), 3 goal(s)
+step 0:  82: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1:  83: put_structure f/1, A1          E=0 B=-1 H=0 TR=0
+step 2:  84: unify_constant a               E=0 B=-1 H=2 TR=0
+step 3:  85: put_structure f/1, A2          E=0 B=-1 H=3 TR=0
+step 4:  86: unify_constant a               E=0 B=-1 H=5 TR=0
+step 5:  87: call same/2                    E=0 B=-1 H=6 TR=0
+step 6:   9: get_variable X1, A1            E=0 B=-1 H=6 TR=0
+step 7:  10: get_value X1, A2               E=0 B=-1 H=6 TR=0
+step 8:  11: proceed                        E=0 B=-1 H=6 TR=0
+step 9:  88: put_constant same, A1          E=0 B=-1 H=6 TR=0
+step 10:  89: call write/1                   E=0 B=-1 H=6 TR=0
+step 11:  78: builtin write/1                E=0 B=-1 H=6 TR=0
+step 12:  79: proceed                        E=0 B=-1 H=6 TR=0
+step 13:  90: call nl/0                      E=0 B=-1 H=6 TR=0
+step 14:  80: builtin nl/0                   E=0 B=-1 H=6 TR=0
+step 15:  81: proceed                        E=0 B=-1 H=6 TR=0
+step 16:  91: deallocate                     E=0 B=-1 H=6 TR=0
+step 17:  92: proceed                        E=-1 B=-1 H=6 TR=0
+query 1: 1 solution(s)
+  final registers: H=6 TR=0 E=-1 B=-1 CP=-1
+  heap (6 cells):
+    h0: STR h1
+    h1: FUN f/1
+    h2: CON a
+    h3: STR h4
+    h4: FUN f/1
+    h5: CON a
+  trail (0 entries):
+  environments (current first):
+query 2: entry 93, 0 variable(s), 3 goal(s)
+step 0:  93: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1:  94: put_structure f/1, A1          E=0 B=-1 H=0 TR=0
+step 2:  95: unify_constant a               E=0 B=-1 H=2 TR=0
+step 3:  96: put_structure f/1, A2          E=0 B=-1 H=3 TR=0
+step 4:  97: unify_constant b               E=0 B=-1 H=5 TR=0
+step 5:  98: call same/2                    E=0 B=-1 H=6 TR=0
+step 6:   9: get_variable X1, A1            E=0 B=-1 H=6 TR=0
+step 7:  10: get_value X1, A2               E=0 B=-1 H=6 TR=0
+  fail at 10: get_value X1, A2
+  no choicepoint: the query fails
+query 2: 0 solution(s)
+  final registers: H=6 TR=0 E=0 B=-1 CP=99
+  heap (6 cells):
+    h0: STR h1
+    h1: FUN f/1
+    h2: CON a
+    h3: STR h4
+    h4: FUN f/1
+    h5: CON b
+  trail (0 entries):
+  environments (current first):
+    environment 0: CE -1, CP -1, 0 Y slot(s)
+query 3: entry 104, 1 variable(s), 3 goal(s)
+step 0: 104: allocate 1                     E=-1 B=-1 H=0 TR=0
+step 1: 105: put_variable Y1, A1            E=0 B=-1 H=0 TR=0
+step 2: 106: call match/1                   E=0 B=-1 H=1 TR=0
+step 3:  12: try_me_else L22                E=0 B=-1 H=1 TR=0
+  create   choicepoint 4: BP L22, arity 1, CE 0, CP 107, B -1, TR 0, H 1, args [REF h0]
+step 4:  13: allocate 0                     E=0 B=4 H=1 TR=0
+step 5:  14: get_constant ok, A1            E=12 B=4 H=1 TR=0
+step 6:  15: put_structure f/1, A1          E=12 B=4 H=1 TR=1
+step 7:  16: unify_constant a               E=12 B=4 H=3 TR=1
+step 8:  17: put_structure f/1, A2          E=12 B=4 H=4 TR=1
+step 9:  18: unify_constant a               E=12 B=4 H=6 TR=1
+step 10:  19: call same/2                    E=12 B=4 H=7 TR=1
+step 11:   9: get_variable X1, A1            E=12 B=4 H=7 TR=1
+step 12:  10: get_value X1, A2               E=12 B=4 H=7 TR=1
+step 13:  11: proceed                        E=12 B=4 H=7 TR=1
+step 14:  20: deallocate                     E=12 B=4 H=7 TR=1
+step 15:  21: proceed                        E=0 B=4 H=7 TR=1
+step 16: 107: put_value Y1, A1               E=0 B=4 H=7 TR=1
+step 17: 108: call write/1                   E=0 B=4 H=7 TR=1
+step 18:  78: builtin write/1                E=0 B=4 H=7 TR=1
+step 19:  79: proceed                        E=0 B=4 H=7 TR=1
+step 20: 109: call nl/0                      E=0 B=4 H=7 TR=1
+step 21:  80: builtin nl/0                   E=0 B=4 H=7 TR=1
+step 22:  81: proceed                        E=0 B=4 H=7 TR=1
+step 23: 110: deallocate                     E=0 B=4 H=7 TR=1
+step 24: 111: proceed                        E=-1 B=4 H=7 TR=1
+step 25:  22: retry_me_else L32              E=-1 B=4 H=7 TR=1
+  undo trail[0] = h0, reset to REF h0
+  retry   choicepoint 4: BP L32, arity 1, CE 0, CP 107, B -1, TR 0, H 1, args [REF h0]
+step 26:  23: allocate 0                     E=0 B=4 H=1 TR=0
+step 27:  24: get_constant ok, A1            E=12 B=4 H=1 TR=0
+step 28:  25: put_structure f/1, A1          E=12 B=4 H=1 TR=1
+step 29:  26: unify_constant a               E=12 B=4 H=3 TR=1
+step 30:  27: put_structure f/1, A2          E=12 B=4 H=4 TR=1
+step 31:  28: unify_constant b               E=12 B=4 H=6 TR=1
+step 32:  29: call same/2                    E=12 B=4 H=7 TR=1
+step 33:   9: get_variable X1, A1            E=12 B=4 H=7 TR=1
+step 34:  10: get_value X1, A2               E=12 B=4 H=7 TR=1
+  fail at 10: get_value X1, A2
+  backtrack to L32
+step 35:  32: trust_me                       E=12 B=4 H=7 TR=1
+  undo trail[0] = h0, reset to REF h0
+  pop choicepoint 4, B=-1 (trust_me)
+step 36:  33: get_constant no, A1            E=0 B=-1 H=1 TR=0
+step 37:  34: proceed                        E=0 B=-1 H=1 TR=0
+step 38: 107: put_value Y1, A1               E=0 B=-1 H=1 TR=0
+step 39: 108: call write/1                   E=0 B=-1 H=1 TR=0
+step 40:  78: builtin write/1                E=0 B=-1 H=1 TR=0
+step 41:  79: proceed                        E=0 B=-1 H=1 TR=0
+step 42: 109: call nl/0                      E=0 B=-1 H=1 TR=0
+step 43:  80: builtin nl/0                   E=0 B=-1 H=1 TR=0
+step 44:  81: proceed                        E=0 B=-1 H=1 TR=0
+step 45: 110: deallocate                     E=0 B=-1 H=1 TR=0
+step 46: 111: proceed                        E=-1 B=-1 H=1 TR=0
+query 3: 2 solution(s)
+  final registers: H=1 TR=0 E=-1 B=-1 CP=-1
+  heap (1 cells):
+    h0: CON no
+  trail (0 entries):
+  environments (current first):
+query 4: entry 112, 1 variable(s), 3 goal(s)
+step 0: 112: allocate 1                     E=-1 B=-1 H=0 TR=0
+step 1: 113: put_variable Y1, A1            E=0 B=-1 H=0 TR=0
+step 2: 114: call colour/1                  E=0 B=-1 H=1 TR=0
+step 3:   0: try_me_else L3                 E=0 B=-1 H=1 TR=0
+  create   choicepoint 4: BP L3, arity 1, CE 0, CP 115, B -1, TR 0, H 1, args [REF h0]
+step 4:   1: get_constant red, A1           E=0 B=4 H=1 TR=0
+step 5:   2: proceed                        E=0 B=4 H=1 TR=1
+step 6: 115: put_value Y1, A1               E=0 B=4 H=1 TR=1
+step 7: 116: call write/1                   E=0 B=4 H=1 TR=1
+step 8:  78: builtin write/1                E=0 B=4 H=1 TR=1
+step 9:  79: proceed                        E=0 B=4 H=1 TR=1
+step 10: 117: call nl/0                      E=0 B=4 H=1 TR=1
+step 11:  80: builtin nl/0                   E=0 B=4 H=1 TR=1
+step 12:  81: proceed                        E=0 B=4 H=1 TR=1
+step 13: 118: deallocate                     E=0 B=4 H=1 TR=1
+step 14: 119: proceed                        E=-1 B=4 H=1 TR=1
+step 15:   3: retry_me_else L6               E=-1 B=4 H=1 TR=1
+  undo trail[0] = h0, reset to REF h0
+  retry   choicepoint 4: BP L6, arity 1, CE 0, CP 115, B -1, TR 0, H 1, args [REF h0]
+step 16:   4: get_constant green, A1         E=0 B=4 H=1 TR=0
+step 17:   5: proceed                        E=0 B=4 H=1 TR=1
+step 18: 115: put_value Y1, A1               E=0 B=4 H=1 TR=1
+step 19: 116: call write/1                   E=0 B=4 H=1 TR=1
+step 20:  78: builtin write/1                E=0 B=4 H=1 TR=1
+step 21:  79: proceed                        E=0 B=4 H=1 TR=1
+step 22: 117: call nl/0                      E=0 B=4 H=1 TR=1
+step 23:  80: builtin nl/0                   E=0 B=4 H=1 TR=1
+step 24:  81: proceed                        E=0 B=4 H=1 TR=1
+step 25: 118: deallocate                     E=0 B=4 H=1 TR=1
+step 26: 119: proceed                        E=-1 B=4 H=1 TR=1
+step 27:   6: trust_me                       E=-1 B=4 H=1 TR=1
+  undo trail[0] = h0, reset to REF h0
+  pop choicepoint 4, B=-1 (trust_me)
+step 28:   7: get_constant blue, A1          E=0 B=-1 H=1 TR=0
+step 29:   8: proceed                        E=0 B=-1 H=1 TR=0
+step 30: 115: put_value Y1, A1               E=0 B=-1 H=1 TR=0
+step 31: 116: call write/1                   E=0 B=-1 H=1 TR=0
+step 32:  78: builtin write/1                E=0 B=-1 H=1 TR=0
+step 33:  79: proceed                        E=0 B=-1 H=1 TR=0
+step 34: 117: call nl/0                      E=0 B=-1 H=1 TR=0
+step 35:  80: builtin nl/0                   E=0 B=-1 H=1 TR=0
+step 36:  81: proceed                        E=0 B=-1 H=1 TR=0
+step 37: 118: deallocate                     E=0 B=-1 H=1 TR=0
+step 38: 119: proceed                        E=-1 B=-1 H=1 TR=0
+query 4: 3 solution(s)
+  final registers: H=1 TR=0 E=-1 B=-1 CP=-1
+  heap (1 cells):
+    h0: CON blue
+  trail (0 entries):
+  environments (current first):
+query 5: entry 120, 2 variable(s), 3 goal(s)
+step 0: 120: allocate 2                     E=-1 B=-1 H=0 TR=0
+step 1: 121: put_variable Y1, A1            E=0 B=-1 H=0 TR=0
+step 2: 122: put_variable Y2, A2            E=0 B=-1 H=1 TR=0
+step 3: 123: call shape/2                   E=0 B=-1 H=2 TR=0
+step 4:  35: try_me_else L40                E=0 B=-1 H=2 TR=0
+  create   choicepoint 5: BP L40, arity 2, CE 0, CP 124, B -1, TR 0, H 2, args [REF h0, REF h1]
+step 5:  36: get_constant one, A1           E=0 B=5 H=2 TR=0
+step 6:  37: get_structure f/1, A2          E=0 B=5 H=2 TR=1
+step 7:  38: unify_constant a               E=0 B=5 H=4 TR=2
+step 8:  39: proceed                        E=0 B=5 H=5 TR=2
+step 9: 124: put_value Y1, A1               E=0 B=5 H=5 TR=2
+step 10: 125: call write/1                   E=0 B=5 H=5 TR=2
+step 11:  78: builtin write/1                E=0 B=5 H=5 TR=2
+step 12:  79: proceed                        E=0 B=5 H=5 TR=2
+step 13: 126: call nl/0                      E=0 B=5 H=5 TR=2
+step 14:  80: builtin nl/0                   E=0 B=5 H=5 TR=2
+step 15:  81: proceed                        E=0 B=5 H=5 TR=2
+step 16: 127: deallocate                     E=0 B=5 H=5 TR=2
+step 17: 128: proceed                        E=-1 B=5 H=5 TR=2
+step 18:  40: retry_me_else L45              E=-1 B=5 H=5 TR=2
+  undo trail[1] = h1, reset to REF h1
+  undo trail[0] = h0, reset to REF h0
+  retry   choicepoint 5: BP L45, arity 2, CE 0, CP 124, B -1, TR 0, H 2, args [REF h0, REF h1]
+step 19:  41: get_constant two, A1           E=0 B=5 H=2 TR=0
+step 20:  42: get_structure f/1, A2          E=0 B=5 H=2 TR=1
+step 21:  43: unify_constant b               E=0 B=5 H=4 TR=2
+step 22:  44: proceed                        E=0 B=5 H=5 TR=2
+step 23: 124: put_value Y1, A1               E=0 B=5 H=5 TR=2
+step 24: 125: call write/1                   E=0 B=5 H=5 TR=2
+step 25:  78: builtin write/1                E=0 B=5 H=5 TR=2
+step 26:  79: proceed                        E=0 B=5 H=5 TR=2
+step 27: 126: call nl/0                      E=0 B=5 H=5 TR=2
+step 28:  80: builtin nl/0                   E=0 B=5 H=5 TR=2
+step 29:  81: proceed                        E=0 B=5 H=5 TR=2
+step 30: 127: deallocate                     E=0 B=5 H=5 TR=2
+step 31: 128: proceed                        E=-1 B=5 H=5 TR=2
+step 32:  45: trust_me                       E=-1 B=5 H=5 TR=2
+  undo trail[1] = h1, reset to REF h1
+  undo trail[0] = h0, reset to REF h0
+  pop choicepoint 5, B=-1 (trust_me)
+step 33:  46: get_constant three, A1         E=0 B=-1 H=2 TR=0
+step 34:  47: get_structure g/1, A2          E=0 B=-1 H=2 TR=0
+step 35:  48: unify_constant c               E=0 B=-1 H=4 TR=0
+step 36:  49: proceed                        E=0 B=-1 H=5 TR=0
+step 37: 124: put_value Y1, A1               E=0 B=-1 H=5 TR=0
+step 38: 125: call write/1                   E=0 B=-1 H=5 TR=0
+step 39:  78: builtin write/1                E=0 B=-1 H=5 TR=0
+step 40:  79: proceed                        E=0 B=-1 H=5 TR=0
+step 41: 126: call nl/0                      E=0 B=-1 H=5 TR=0
+step 42:  80: builtin nl/0                   E=0 B=-1 H=5 TR=0
+step 43:  81: proceed                        E=0 B=-1 H=5 TR=0
+step 44: 127: deallocate                     E=0 B=-1 H=5 TR=0
+step 45: 128: proceed                        E=-1 B=-1 H=5 TR=0
+query 5: 3 solution(s)
+  final registers: H=5 TR=0 E=-1 B=-1 CP=-1
+  heap (5 cells):
+    h0: CON three
+    h1: STR h3
+    h2: STR h3
+    h3: FUN g/1
+    h4: CON c
+  trail (0 entries):
+  environments (current first):
+query 6: entry 129, 1 variable(s), 3 goal(s)
+step 0: 129: allocate 1                     E=-1 B=-1 H=0 TR=0
+step 1: 130: put_variable Y1, A1            E=0 B=-1 H=0 TR=0
+step 2: 131: call kind/1                    E=0 B=-1 H=1 TR=0
+step 3:  50: try_me_else L58                E=0 B=-1 H=1 TR=0
+  create   choicepoint 4: BP L58, arity 1, CE 0, CP 132, B -1, TR 0, H 1, args [REF h0]
+step 4:  51: allocate 1                     E=0 B=4 H=1 TR=0
+step 5:  52: get_variable Y1, A1            E=12 B=4 H=1 TR=0
+step 6:  53: put_value Y1, A1               E=12 B=4 H=1 TR=0
+step 7:  54: put_constant plain, A2         E=12 B=4 H=1 TR=0
+step 8:  55: call shape/2                   E=12 B=4 H=1 TR=0
+step 9:  35: try_me_else L40                E=12 B=4 H=1 TR=0
+  create   choicepoint 16: BP L40, arity 2, CE 12, CP 56, B 4, TR 0, H 1, args [REF h0, CON plain]
+step 10:  36: get_constant one, A1           E=12 B=16 H=1 TR=0
+step 11:  37: get_structure f/1, A2          E=12 B=16 H=1 TR=1
+  fail at 37: get_structure f/1, A2
+  backtrack to L40
+step 12:  40: retry_me_else L45              E=12 B=16 H=1 TR=1
+  undo trail[0] = h0, reset to REF h0
+  retry   choicepoint 16: BP L45, arity 2, CE 12, CP 56, B 4, TR 0, H 1, args [REF h0, CON plain]
+step 13:  41: get_constant two, A1           E=12 B=16 H=1 TR=0
+step 14:  42: get_structure f/1, A2          E=12 B=16 H=1 TR=1
+  fail at 42: get_structure f/1, A2
+  backtrack to L45
+step 15:  45: trust_me                       E=12 B=16 H=1 TR=1
+  undo trail[0] = h0, reset to REF h0
+  pop choicepoint 16, B=4 (trust_me)
+step 16:  46: get_constant three, A1         E=12 B=4 H=1 TR=0
+step 17:  47: get_structure g/1, A2          E=12 B=4 H=1 TR=1
+  fail at 47: get_structure g/1, A2
+  backtrack to L58
+step 18:  58: trust_me                       E=12 B=4 H=1 TR=1
+  undo trail[0] = h0, reset to REF h0
+  pop choicepoint 4, B=-1 (trust_me)
+step 19:  59: get_constant none, A1          E=0 B=-1 H=1 TR=0
+step 20:  60: proceed                        E=0 B=-1 H=1 TR=0
+step 21: 132: put_value Y1, A1               E=0 B=-1 H=1 TR=0
+step 22: 133: call write/1                   E=0 B=-1 H=1 TR=0
+step 23:  78: builtin write/1                E=0 B=-1 H=1 TR=0
+step 24:  79: proceed                        E=0 B=-1 H=1 TR=0
+step 25: 134: call nl/0                      E=0 B=-1 H=1 TR=0
+step 26:  80: builtin nl/0                   E=0 B=-1 H=1 TR=0
+step 27:  81: proceed                        E=0 B=-1 H=1 TR=0
+step 28: 135: deallocate                     E=0 B=-1 H=1 TR=0
+step 29: 136: proceed                        E=-1 B=-1 H=1 TR=0
+query 6: 1 solution(s)
+  final registers: H=1 TR=0 E=-1 B=-1 CP=-1
+  heap (1 cells):
+    h0: CON none
+  trail (0 entries):
+  environments (current first):
+query 7: entry 137, 0 variable(s), 3 goal(s)
+step 0: 137: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1: 138: put_structure f/2, A1          E=0 B=-1 H=0 TR=0
+step 2: 139: unify_constant a               E=0 B=-1 H=2 TR=0
+step 3: 140: unify_constant a               E=0 B=-1 H=3 TR=0
+step 4: 141: call wrapped/1                 E=0 B=-1 H=4 TR=0
+step 5:  61: get_structure f/2, A1          E=0 B=-1 H=4 TR=0
+step 6:  62: unify_variable X1              E=0 B=-1 H=4 TR=0
+step 7:  63: unify_value X1                 E=0 B=-1 H=4 TR=0
+step 8:  64: proceed                        E=0 B=-1 H=4 TR=0
+step 9: 142: put_constant wrapped, A1       E=0 B=-1 H=4 TR=0
+step 10: 143: call write/1                   E=0 B=-1 H=4 TR=0
+step 11:  78: builtin write/1                E=0 B=-1 H=4 TR=0
+step 12:  79: proceed                        E=0 B=-1 H=4 TR=0
+step 13: 144: call nl/0                      E=0 B=-1 H=4 TR=0
+step 14:  80: builtin nl/0                   E=0 B=-1 H=4 TR=0
+step 15:  81: proceed                        E=0 B=-1 H=4 TR=0
+step 16: 145: deallocate                     E=0 B=-1 H=4 TR=0
+step 17: 146: proceed                        E=-1 B=-1 H=4 TR=0
+query 7: 1 solution(s)
+  final registers: H=4 TR=0 E=-1 B=-1 CP=-1
+  heap (4 cells):
+    h0: STR h1
+    h1: FUN f/2
+    h2: CON a
+    h3: CON a
+  trail (0 entries):
+  environments (current first):
+query 8: entry 147, 0 variable(s), 2 goal(s)
+step 0: 147: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1: 148: put_structure f/2, A1          E=0 B=-1 H=0 TR=0
+step 2: 149: unify_constant a               E=0 B=-1 H=2 TR=0
+step 3: 150: unify_constant b               E=0 B=-1 H=3 TR=0
+step 4: 151: call wrapped/1                 E=0 B=-1 H=4 TR=0
+step 5:  61: get_structure f/2, A1          E=0 B=-1 H=4 TR=0
+step 6:  62: unify_variable X1              E=0 B=-1 H=4 TR=0
+step 7:  63: unify_value X1                 E=0 B=-1 H=4 TR=0
+  fail at 63: unify_value X1
+  no choicepoint: the query fails
+query 8: 0 solution(s)
+  final registers: H=4 TR=0 E=0 B=-1 CP=152
+  heap (4 cells):
+    h0: STR h1
+    h1: FUN f/2
+    h2: CON a
+    h3: CON b
+  trail (0 entries):
+  environments (current first):
+    environment 0: CE -1, CP -1, 0 Y slot(s)
+query 9: entry 155, 1 variable(s), 3 goal(s)
+step 0: 155: allocate 1                     E=-1 B=-1 H=0 TR=0
+step 1: 156: put_structure f/1, A1          E=0 B=-1 H=0 TR=0
+step 2: 157: unify_variable Y1              E=0 B=-1 H=2 TR=0
+step 3: 158: call paint/1                   E=0 B=-1 H=3 TR=0
+step 4:  65: get_structure f/1, A1          E=0 B=-1 H=3 TR=0
+step 5:  66: unify_constant red             E=0 B=-1 H=3 TR=0
+step 6:  67: proceed                        E=0 B=-1 H=3 TR=0
+step 7: 159: put_value Y1, A1               E=0 B=-1 H=3 TR=0
+step 8: 160: call write/1                   E=0 B=-1 H=3 TR=0
+step 9:  78: builtin write/1                E=0 B=-1 H=3 TR=0
+step 10:  79: proceed                        E=0 B=-1 H=3 TR=0
+step 11: 161: call nl/0                      E=0 B=-1 H=3 TR=0
+step 12:  80: builtin nl/0                   E=0 B=-1 H=3 TR=0
+step 13:  81: proceed                        E=0 B=-1 H=3 TR=0
+step 14: 162: deallocate                     E=0 B=-1 H=3 TR=0
+step 15: 163: proceed                        E=-1 B=-1 H=3 TR=0
+query 9: 1 solution(s)
+  final registers: H=3 TR=0 E=-1 B=-1 CP=-1
+  heap (3 cells):
+    h0: STR h1
+    h1: FUN f/1
+    h2: CON red
+  trail (0 entries):
+  environments (current first):
+query 10: entry 164, 1 variable(s), 3 goal(s)
+step 0: 164: allocate 1                     E=-1 B=-1 H=0 TR=0
+step 1: 165: put_structure f/2, A1          E=0 B=-1 H=0 TR=0
+step 2: 166: unify_variable Y1              E=0 B=-1 H=2 TR=0
+step 3: 167: unify_value Y1                 E=0 B=-1 H=3 TR=0
+step 4: 168: call wrapped/1                 E=0 B=-1 H=4 TR=0
+step 5:  61: get_structure f/2, A1          E=0 B=-1 H=4 TR=0
+step 6:  62: unify_variable X1              E=0 B=-1 H=4 TR=0
+step 7:  63: unify_value X1                 E=0 B=-1 H=4 TR=0
+step 8:  64: proceed                        E=0 B=-1 H=4 TR=0
+step 9: 169: put_value Y1, A1               E=0 B=-1 H=4 TR=0
+step 10: 170: call write/1                   E=0 B=-1 H=4 TR=0
+step 11:  78: builtin write/1                E=0 B=-1 H=4 TR=0
+step 12:  79: proceed                        E=0 B=-1 H=4 TR=0
+step 13: 171: call nl/0                      E=0 B=-1 H=4 TR=0
+step 14:  80: builtin nl/0                   E=0 B=-1 H=4 TR=0
+step 15:  81: proceed                        E=0 B=-1 H=4 TR=0
+step 16: 172: deallocate                     E=0 B=-1 H=4 TR=0
+step 17: 173: proceed                        E=-1 B=-1 H=4 TR=0
+query 10: 1 solution(s)
+  final registers: H=4 TR=0 E=-1 B=-1 CP=-1
+  heap (4 cells):
+    h0: STR h1
+    h1: FUN f/2
+    h2: REF h2
+    h3: REF h2
+  trail (0 entries):
+  environments (current first):
+query 11: entry 174, 0 variable(s), 1 goal(s)
+step 0: 174: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1: 175: put_constant red, A1           E=0 B=-1 H=0 TR=0
+step 2: 176: put_constant 1, A2             E=0 B=-1 H=0 TR=0
+step 3: 177: call same/2                    E=0 B=-1 H=0 TR=0
+step 4:   9: get_variable X1, A1            E=0 B=-1 H=0 TR=0
+step 5:  10: get_value X1, A2               E=0 B=-1 H=0 TR=0
+  fail at 10: get_value X1, A2
+  no choicepoint: the query fails
+query 11: 0 solution(s)
+  final registers: H=0 TR=0 E=0 B=-1 CP=178
+  heap (0 cells):
+  trail (0 entries):
+  environments (current first):
+    environment 0: CE -1, CP -1, 0 Y slot(s)
+query 12: entry 180, 0 variable(s), 3 goal(s)
+step 0: 180: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1: 181: put_constant test, A1          E=0 B=-1 H=0 TR=0
+step 2: 182: call broken/1                  E=0 B=-1 H=0 TR=0
+step 3:  68: allocate 1                     E=0 B=-1 H=0 TR=0
+step 4:  69: get_variable Y1, A1            E=3 B=-1 H=0 TR=0
+step 5:  70: put_value Y1, A1               E=3 B=-1 H=0 TR=0
+step 6:  71: call missing/1                 E=3 B=-1 H=0 TR=0
+step 7: 249: builtin missing/1              E=3 B=-1 H=0 TR=0
+  undefined procedure missing/1, fail
+  fail at 249: builtin missing/1
+  no choicepoint: the query fails
+query 12: 0 solution(s)
+  final registers: H=0 TR=0 E=3 B=-1 CP=72
+  heap (0 cells):
+  trail (0 entries):
+  environments (current first):
+    environment 3: CE 0, CP 183, 1 Y slot(s)
+    CON test
+    environment 0: CE -1, CP -1, 0 Y slot(s)
+query 13: entry 188, 2 variable(s), 3 goal(s)
+step 0: 188: allocate 2                     E=-1 B=-1 H=0 TR=0
+step 1: 189: put_variable Y1, A1            E=0 B=-1 H=0 TR=0
+step 2: 190: put_variable Y2, A2            E=0 B=-1 H=1 TR=0
+step 3: 191: call same/2                    E=0 B=-1 H=2 TR=0
+step 4:   9: get_variable X1, A1            E=0 B=-1 H=2 TR=0
+step 5:  10: get_value X1, A2               E=0 B=-1 H=2 TR=0
+step 6:  11: proceed                        E=0 B=-1 H=2 TR=0
+step 7: 192: put_value Y1, A1               E=0 B=-1 H=2 TR=0
+step 8: 193: call write/1                   E=0 B=-1 H=2 TR=0
+step 9:  78: builtin write/1                E=0 B=-1 H=2 TR=0
+step 10:  79: proceed                        E=0 B=-1 H=2 TR=0
+step 11: 194: call nl/0                      E=0 B=-1 H=2 TR=0
+step 12:  80: builtin nl/0                   E=0 B=-1 H=2 TR=0
+step 13:  81: proceed                        E=0 B=-1 H=2 TR=0
+step 14: 195: deallocate                     E=0 B=-1 H=2 TR=0
+step 15: 196: proceed                        E=-1 B=-1 H=2 TR=0
+query 13: 1 solution(s)
+  final registers: H=2 TR=0 E=-1 B=-1 CP=-1
+  heap (2 cells):
+    h0: REF h1
+    h1: REF h1
+  trail (0 entries):
+  environments (current first):
+query 14: entry 197, 0 variable(s), 1 goal(s)
+step 0: 197: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1: 198: put_structure f/1, A1          E=0 B=-1 H=0 TR=0
+step 2: 199: unify_constant a               E=0 B=-1 H=2 TR=0
+step 3: 200: put_constant red, A2           E=0 B=-1 H=3 TR=0
+step 4: 201: call same/2                    E=0 B=-1 H=3 TR=0
+step 5:   9: get_variable X1, A1            E=0 B=-1 H=3 TR=0
+step 6:  10: get_value X1, A2               E=0 B=-1 H=3 TR=0
+  fail at 10: get_value X1, A2
+  no choicepoint: the query fails
+query 14: 0 solution(s)
+  final registers: H=3 TR=0 E=0 B=-1 CP=202
+  heap (3 cells):
+    h0: STR h1
+    h1: FUN f/1
+    h2: CON a
+  trail (0 entries):
+  environments (current first):
+    environment 0: CE -1, CP -1, 0 Y slot(s)
+query 15: entry 204, 0 variable(s), 1 goal(s)
+step 0: 204: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1: 205: put_structure f/1, A1          E=0 B=-1 H=0 TR=0
+step 2: 206: unify_constant a               E=0 B=-1 H=2 TR=0
+step 3: 207: put_structure g/1, A2          E=0 B=-1 H=3 TR=0
+step 4: 208: unify_constant a               E=0 B=-1 H=5 TR=0
+step 5: 209: call same/2                    E=0 B=-1 H=6 TR=0
+step 6:   9: get_variable X1, A1            E=0 B=-1 H=6 TR=0
+step 7:  10: get_value X1, A2               E=0 B=-1 H=6 TR=0
+  fail at 10: get_value X1, A2
+  no choicepoint: the query fails
+query 15: 0 solution(s)
+  final registers: H=6 TR=0 E=0 B=-1 CP=210
+  heap (6 cells):
+    h0: STR h1
+    h1: FUN f/1
+    h2: CON a
+    h3: STR h4
+    h4: FUN g/1
+    h5: CON a
+  trail (0 entries):
+  environments (current first):
+    environment 0: CE -1, CP -1, 0 Y slot(s)
+query 16: entry 212, 0 variable(s), 1 goal(s)
+step 0: 212: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1: 213: put_constant a, A1             E=0 B=-1 H=0 TR=0
+step 2: 214: call wrapped/1                 E=0 B=-1 H=0 TR=0
+step 3:  61: get_structure f/2, A1          E=0 B=-1 H=0 TR=0
+  fail at 61: get_structure f/2, A1
+  no choicepoint: the query fails
+query 16: 0 solution(s)
+  final registers: H=0 TR=0 E=0 B=-1 CP=215
+  heap (0 cells):
+  trail (0 entries):
+  environments (current first):
+    environment 0: CE -1, CP -1, 0 Y slot(s)
+query 17: entry 217, 0 variable(s), 1 goal(s)
+step 0: 217: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1: 218: put_constant purple, A1        E=0 B=-1 H=0 TR=0
+step 2: 219: call colour/1                  E=0 B=-1 H=0 TR=0
+step 3:   0: try_me_else L3                 E=0 B=-1 H=0 TR=0
+  create   choicepoint 3: BP L3, arity 1, CE 0, CP 220, B -1, TR 0, H 0, args [CON purple]
+step 4:   1: get_constant red, A1           E=0 B=3 H=0 TR=0
+  fail at 1: get_constant red, A1
+  backtrack to L3
+step 5:   3: retry_me_else L6               E=0 B=3 H=0 TR=0
+  retry   choicepoint 3: BP L6, arity 1, CE 0, CP 220, B -1, TR 0, H 0, args [CON purple]
+step 6:   4: get_constant green, A1         E=0 B=3 H=0 TR=0
+  fail at 4: get_constant green, A1
+  backtrack to L6
+step 7:   6: trust_me                       E=0 B=3 H=0 TR=0
+  pop choicepoint 3, B=-1 (trust_me)
+step 8:   7: get_constant blue, A1          E=0 B=-1 H=0 TR=0
+  fail at 7: get_constant blue, A1
+  no choicepoint: the query fails
+query 17: 0 solution(s)
+  final registers: H=0 TR=0 E=0 B=-1 CP=220
+  heap (0 cells):
+  trail (0 entries):
+  environments (current first):
+    environment 0: CE -1, CP -1, 0 Y slot(s)
+query 18: entry 222, 0 variable(s), 1 goal(s)
+step 0: 222: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1: 223: put_structure g/1, A1          E=0 B=-1 H=0 TR=0
+step 2: 224: unify_variable X1              E=0 B=-1 H=2 TR=0
+step 3: 225: get_structure g/1, X1          E=0 B=-1 H=3 TR=0
+step 4: 226: unify_constant a               E=0 B=-1 H=5 TR=0
+step 5: 227: call wrapped/1                 E=0 B=-1 H=6 TR=0
+step 6:  61: get_structure f/2, A1          E=0 B=-1 H=6 TR=0
+  fail at 61: get_structure f/2, A1
+  no choicepoint: the query fails
+query 18: 0 solution(s)
+  final registers: H=6 TR=0 E=0 B=-1 CP=228
+  heap (6 cells):
+    h0: STR h1
+    h1: FUN g/1
+    h2: STR h4
+    h3: STR h4
+    h4: FUN g/1
+    h5: CON a
+  trail (0 entries):
+  environments (current first):
+    environment 0: CE -1, CP -1, 0 Y slot(s)
+query 19: entry 230, 0 variable(s), 1 goal(s)
+step 0: 230: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1: 231: put_constant 1, A1             E=0 B=-1 H=0 TR=0
+step 2: 232: call colour/1                  E=0 B=-1 H=0 TR=0
+step 3:   0: try_me_else L3                 E=0 B=-1 H=0 TR=0
+  create   choicepoint 3: BP L3, arity 1, CE 0, CP 233, B -1, TR 0, H 0, args [INT 1]
+step 4:   1: get_constant red, A1           E=0 B=3 H=0 TR=0
+  fail at 1: get_constant red, A1
+  backtrack to L3
+step 5:   3: retry_me_else L6               E=0 B=3 H=0 TR=0
+  retry   choicepoint 3: BP L6, arity 1, CE 0, CP 233, B -1, TR 0, H 0, args [INT 1]
+step 6:   4: get_constant green, A1         E=0 B=3 H=0 TR=0
+  fail at 4: get_constant green, A1
+  backtrack to L6
+step 7:   6: trust_me                       E=0 B=3 H=0 TR=0
+  pop choicepoint 3, B=-1 (trust_me)
+step 8:   7: get_constant blue, A1          E=0 B=-1 H=0 TR=0
+  fail at 7: get_constant blue, A1
+  no choicepoint: the query fails
+query 19: 0 solution(s)
+  final registers: H=0 TR=0 E=0 B=-1 CP=233
+  heap (0 cells):
+  trail (0 entries):
+  environments (current first):
+    environment 0: CE -1, CP -1, 0 Y slot(s)
+query 20: entry 235, 0 variable(s), 1 goal(s)
+step 0: 235: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1: 236: put_structure f/1, A1          E=0 B=-1 H=0 TR=0
+step 2: 237: unify_constant blue            E=0 B=-1 H=2 TR=0
+step 3: 238: call paint/1                   E=0 B=-1 H=3 TR=0
+step 4:  65: get_structure f/1, A1          E=0 B=-1 H=3 TR=0
+step 5:  66: unify_constant red             E=0 B=-1 H=3 TR=0
+  fail at 66: unify_constant red
+  no choicepoint: the query fails
+query 20: 0 solution(s)
+  final registers: H=3 TR=0 E=0 B=-1 CP=239
+  heap (3 cells):
+    h0: STR h1
+    h1: FUN f/1
+    h2: CON blue
+  trail (0 entries):
+  environments (current first):
+    environment 0: CE -1, CP -1, 0 Y slot(s)
+query 21: entry 241, 0 variable(s), 2 goal(s)
+step 0: 241: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1: 242: put_structure f/2, A1          E=0 B=-1 H=0 TR=0
+step 2: 243: unify_constant a               E=0 B=-1 H=2 TR=0
+step 3: 244: unify_constant b               E=0 B=-1 H=3 TR=0
+step 4: 245: call write/1                   E=0 B=-1 H=4 TR=0
+step 5:  78: builtin write/1                E=0 B=-1 H=4 TR=0
+step 6:  79: proceed                        E=0 B=-1 H=4 TR=0
+step 7: 246: call nl/0                      E=0 B=-1 H=4 TR=0
+step 8:  80: builtin nl/0                   E=0 B=-1 H=4 TR=0
+step 9:  81: proceed                        E=0 B=-1 H=4 TR=0
+step 10: 247: deallocate                     E=0 B=-1 H=4 TR=0
+step 11: 248: proceed                        E=-1 B=-1 H=4 TR=0
+query 21: 1 solution(s)
+  final registers: H=4 TR=0 E=-1 B=-1 CP=-1
+  heap (4 cells):
+    h0: STR h1
+    h1: FUN f/2
+    h2: CON a
+    h3: CON b
+  trail (0 entries):
+  environments (current first):
+== stage_run ==
+query 1: 1 solution(s)
+solution 1: (no variables)
+query 2: 0 solution(s)
+query 3: 2 solution(s)
+solution 1: X1 = ok
+solution 2: X1 = no
+query 4: 3 solution(s)
+solution 1: X1 = red
+solution 2: X1 = green
+solution 3: X1 = blue
+query 5: 3 solution(s)
+solution 1: X1 = one, X2 = f(a)
+solution 2: X1 = two, X2 = f(b)
+solution 3: X1 = three, X2 = g(c)
+query 6: 1 solution(s)
+solution 1: X1 = none
+query 7: 1 solution(s)
+solution 1: (no variables)
+query 8: 0 solution(s)
+query 9: 1 solution(s)
+solution 1: X1 = red
+query 10: 1 solution(s)
+solution 1: X1 = _
+query 11: 0 solution(s)
+query 12: 0 solution(s)
+query 13: 1 solution(s)
+solution 1: X1 = _, X2 = _
+query 14: 0 solution(s)
+query 15: 0 solution(s)
+query 16: 0 solution(s)
+query 17: 0 solution(s)
+query 18: 0 solution(s)
+query 19: 0 solution(s)
+query 20: 0 solution(s)
+query 21: 1 solution(s)
+solution 1: (no variables)
