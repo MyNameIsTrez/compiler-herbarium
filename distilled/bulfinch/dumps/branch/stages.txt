@@ -1,0 +1,104 @@
+== stage_ast: the hardcoded expression tree ==
+fn main
+  seq
+    var a
+      num 3
+    var b
+      num 5
+    if
+      call
+        name lt
+        name a
+        name b
+      seq
+        assign a
+          name b
+        call
+          name print
+          name a
+      call
+        name print
+        assign a
+          name b
+== stage_resolve: locals in declaration order, upvar chains flattened ==
+functions:
+fn main
+  params:
+  locals: 0:a 1:b
+  upvars:
+tree:
+fn main
+  seq
+    var a : local r0
+      num 3
+    var b : local r1
+      num 5
+    if
+      call
+        name lt : global
+        name a : local r0
+        name b : local r1
+      seq
+        assign a : local r0
+          name b : local r1
+        call
+          name print : global
+          name a : local r0
+      call
+        name print : global
+        assign a : local r0
+          name b : local r1
+== stage_frame: [params][locals][temporaries], locals reserved first ==
+fn main  params 0  locals 2  registers 6
+  r0  a          local
+  r1  b          local
+  r2  <temp>
+  r3  <temp>
+  r4  <temp>
+  r5  <temp>
+== stage_codegen: every expression has the destination its parent chose ==
+function main (6 registers, 0 upvars)
+constants
+  0   : 3
+  1   : 5
+  2   : "lt"
+  3   : "print"
+  4   : "print"
+code
+   0  CONSTANT       0 (3) -> r0 (a)
+   1  CONSTANT       1 (5) -> r1 (b)
+   2  LOAD_GLOBAL    2 ("lt") -> r3
+   3  MOVE           r0 (a) -> r4
+   4  MOVE           r1 (b) -> r5
+   5  CALL           r2 <- r3, 2 args  [window r4]
+   6  JUMP_IF_FALSE  r2, +5 -> 12
+   7  MOVE           r1 (b) -> r0 (a)
+   8  LOAD_GLOBAL    3 ("print") -> r3
+   9  MOVE           r0 (a) -> r4
+  10  CALL           r2 <- r3, 1 arg  [window r4]
+  11  JUMP           +4 -> 16
+  12  LOAD_GLOBAL    4 ("print") -> r3
+  13  MOVE           r1 (b) -> r0 (a)
+  14  MOVE           r0 (a) -> r4
+  15  CALL           r2 <- r3, 1 arg  [window r4]
+  16  RETURN         r2
+== stage_run: executed instructions, indented by call depth ==
+main      0  CONSTANT       0 (3) -> r0 (a)
+main      1  CONSTANT       1 (5) -> r1 (b)
+main      2  LOAD_GLOBAL    2 ("lt") -> r3
+main      3  MOVE           r0 (a) -> r4
+main      4  MOVE           r1 (b) -> r5
+main      5  CALL           r2 <- r3, 2 args  [window r4]
+main      6  JUMP_IF_FALSE  r2, +5 -> 12
+main      7  MOVE           r1 (b) -> r0 (a)
+main      8  LOAD_GLOBAL    3 ("print") -> r3
+main      9  MOVE           r0 (a) -> r4
+main     10  CALL           r2 <- r3, 1 arg  [window r4]
+main     11  JUMP           +4 -> 16
+main     16  RETURN         r2
+           -> program result
+== stage_run: counters ==
+instructions 13
+calls 2
+deepest frame 1
+registers per frame: main 6
