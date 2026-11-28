@@ -141,6 +141,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="734" y="609">egglog</text>
 <circle class="dn" cx="722" cy="629" r="6"/>
 <text class="n" x="734" y="633">go</text>
+<circle class="dn" cx="722" cy="653" r="6"/>
+<text class="n" x="734" y="657">salsa</text>
 <circle class="dn" cx="1002" cy="605" r="6"/>
 <text class="n" x="1014" y="609">polonius</text>
 <circle class="dn" cx="30" cy="718" r="6"/><text class="n" x="42" y="722">finished distilled entry</text>

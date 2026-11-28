@@ -1,0 +1,100 @@
+== stage_queries: the query database of call ==
+world revision 1
+input queries (1)
+  n: Int = 5 (changed at rev 1)
+derived queries (2)
+  fact(k) = if k < 2 { 1 } else { k * fact(k - 1) }
+    would read: fact(k - 1)
+  answer() = fact(n)
+    would read: fact(n)
+output query: answer()
+memo table is empty at revision 1
+== stage_compute: demand the output at revision 1 ==
+demand answer()
+execute answer() at revision 1
+  read n = 5
+  read fact(5)
+  execute fact(5) at revision 1
+    read fact(4)
+    execute fact(4) at revision 1
+      read fact(3)
+      execute fact(3) at revision 1
+        read fact(2)
+        execute fact(2) at revision 1
+          read fact(1)
+          execute fact(1) at revision 1
+          memo fact(1) = 1, deps: (none) (changed at rev 1)
+        memo fact(2) = 2, deps: fact(1) (changed at rev 1)
+      memo fact(3) = 6, deps: fact(2) (changed at rev 1)
+    memo fact(4) = 24, deps: fact(3) (changed at rev 1)
+  memo fact(5) = 120, deps: fact(4) (changed at rev 1)
+memo answer() = 120, deps: n, fact(5) (changed at rev 1)
+memo table at revision 1 (7 entries)
+  n (input) = 5, changed at rev 1
+  fact(1) = 1, changed at rev 1, verified at rev 1, deps: (none)
+  fact(2) = 2, changed at rev 1, verified at rev 1, deps: fact(1)
+  fact(3) = 6, changed at rev 1, verified at rev 1, deps: fact(2)
+  fact(4) = 24, changed at rev 1, verified at rev 1, deps: fact(3)
+  fact(5) = 120, changed at rev 1, verified at rev 1, deps: fact(4)
+  answer() = 120, changed at rev 1, verified at rev 1, deps: n, fact(5)
+read edges (6)
+  fact(2) -> fact(1)
+  fact(3) -> fact(2)
+  fact(4) -> fact(3)
+  fact(5) -> fact(4)
+  answer() -> n
+  answer() -> fact(5)
+computed 6 queries, recorded 6 read edges
+== stage_edit: set n from 5 to 5 ==
+world revision 2
+input n changed at rev 2 (the setter records a write even when the value is equal)
+memos verified before this revision
+  fact(1) verified at rev 1
+  fact(2) verified at rev 1
+  fact(3) verified at rev 1
+  fact(4) verified at rev 1
+  fact(5) verified at rev 1
+  answer() verified at rev 1
+== stage_recompute: demand the output at revision 2 ==
+demand answer()
+verify answer() after rev 1
+  check n: maybe_changed_after(rev 1) -> changed (input changed at rev 2)
+execute answer() at revision 2, forced by n
+  read n = 5
+  read fact(5)
+  verify fact(5) after rev 1
+    check fact(4): maybe_changed_after(rev 1)
+      verify fact(4) after rev 1
+        check fact(3): maybe_changed_after(rev 1)
+          verify fact(3) after rev 1
+            check fact(2): maybe_changed_after(rev 1)
+              verify fact(2) after rev 1
+                check fact(1): maybe_changed_after(rev 1)
+                  verify fact(1) after rev 1
+                  memo fact(1): verified green, body not run
+                -> unchanged (changed at rev 1)
+              memo fact(2): verified green, body not run
+            -> unchanged (changed at rev 1)
+          memo fact(3): verified green, body not run
+        -> unchanged (changed at rev 1)
+      memo fact(4): verified green, body not run
+    -> unchanged (changed at rev 1)
+  memo fact(5): verified green, body not run
+memo answer() = 120, deps: n, fact(5) (same value, backdated to rev 1, green)
+memo table at revision 2 (7 entries)
+  n (input) = 5, changed at rev 2
+  fact(1) = 1, changed at rev 1, verified at rev 2, deps: (none) (green)
+  fact(2) = 2, changed at rev 1, verified at rev 2, deps: fact(1) (green)
+  fact(3) = 6, changed at rev 1, verified at rev 2, deps: fact(2) (green)
+  fact(4) = 24, changed at rev 1, verified at rev 2, deps: fact(3) (green)
+  fact(5) = 120, changed at rev 1, verified at rev 2, deps: fact(4) (green)
+  answer() = 120, changed at rev 1, verified at rev 2, deps: n, fact(5) (green)
+read edges recorded during recomputation: 2
+verified green: 5, recomputed: 1 (0 red, 1 backdated), edges checked: 5
+== stage_run: output and counters ==
+output answer() = 120
+queries computed: 6
+queries verified green (body not run): 5
+queries recomputed: 1 (0 red, 1 backdated)
+dependency edges checked: 5
+read edges recorded: 8

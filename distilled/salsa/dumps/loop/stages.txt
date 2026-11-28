@@ -1,0 +1,166 @@
+== stage_queries: the query database of loop ==
+world revision 1
+input queries (1)
+  limit: Int = 10 (changed at rev 1)
+derived queries (2)
+  sum(n) = if n < 1 { 0 } else { n + sum(n - 1) }
+    would read: sum(n - 1)
+  answer() = sum(limit)
+    would read: sum(limit)
+output query: answer()
+memo table is empty at revision 1
+== stage_compute: demand the output at revision 1 ==
+demand answer()
+execute answer() at revision 1
+  read limit = 10
+  read sum(10)
+  execute sum(10) at revision 1
+    read sum(9)
+    execute sum(9) at revision 1
+      read sum(8)
+      execute sum(8) at revision 1
+        read sum(7)
+        execute sum(7) at revision 1
+          read sum(6)
+          execute sum(6) at revision 1
+            read sum(5)
+            execute sum(5) at revision 1
+              read sum(4)
+              execute sum(4) at revision 1
+                read sum(3)
+                execute sum(3) at revision 1
+                  read sum(2)
+                  execute sum(2) at revision 1
+                    read sum(1)
+                    execute sum(1) at revision 1
+                      read sum(0)
+                      execute sum(0) at revision 1
+                      memo sum(0) = 0, deps: (none) (changed at rev 1)
+                    memo sum(1) = 1, deps: sum(0) (changed at rev 1)
+                  memo sum(2) = 3, deps: sum(1) (changed at rev 1)
+                memo sum(3) = 6, deps: sum(2) (changed at rev 1)
+              memo sum(4) = 10, deps: sum(3) (changed at rev 1)
+            memo sum(5) = 15, deps: sum(4) (changed at rev 1)
+          memo sum(6) = 21, deps: sum(5) (changed at rev 1)
+        memo sum(7) = 28, deps: sum(6) (changed at rev 1)
+      memo sum(8) = 36, deps: sum(7) (changed at rev 1)
+    memo sum(9) = 45, deps: sum(8) (changed at rev 1)
+  memo sum(10) = 55, deps: sum(9) (changed at rev 1)
+memo answer() = 55, deps: limit, sum(10) (changed at rev 1)
+memo table at revision 1 (13 entries)
+  limit (input) = 10, changed at rev 1
+  sum(0) = 0, changed at rev 1, verified at rev 1, deps: (none)
+  sum(1) = 1, changed at rev 1, verified at rev 1, deps: sum(0)
+  sum(2) = 3, changed at rev 1, verified at rev 1, deps: sum(1)
+  sum(3) = 6, changed at rev 1, verified at rev 1, deps: sum(2)
+  sum(4) = 10, changed at rev 1, verified at rev 1, deps: sum(3)
+  sum(5) = 15, changed at rev 1, verified at rev 1, deps: sum(4)
+  sum(6) = 21, changed at rev 1, verified at rev 1, deps: sum(5)
+  sum(7) = 28, changed at rev 1, verified at rev 1, deps: sum(6)
+  sum(8) = 36, changed at rev 1, verified at rev 1, deps: sum(7)
+  sum(9) = 45, changed at rev 1, verified at rev 1, deps: sum(8)
+  sum(10) = 55, changed at rev 1, verified at rev 1, deps: sum(9)
+  answer() = 55, changed at rev 1, verified at rev 1, deps: limit, sum(10)
+read edges (12)
+  sum(1) -> sum(0)
+  sum(2) -> sum(1)
+  sum(3) -> sum(2)
+  sum(4) -> sum(3)
+  sum(5) -> sum(4)
+  sum(6) -> sum(5)
+  sum(7) -> sum(6)
+  sum(8) -> sum(7)
+  sum(9) -> sum(8)
+  sum(10) -> sum(9)
+  answer() -> limit
+  answer() -> sum(10)
+computed 12 queries, recorded 12 read edges
+== stage_edit: set limit from 10 to 10 ==
+world revision 2
+input limit changed at rev 2 (the setter records a write even when the value is equal)
+memos verified before this revision
+  sum(0) verified at rev 1
+  sum(1) verified at rev 1
+  sum(2) verified at rev 1
+  sum(3) verified at rev 1
+  sum(4) verified at rev 1
+  sum(5) verified at rev 1
+  sum(6) verified at rev 1
+  sum(7) verified at rev 1
+  sum(8) verified at rev 1
+  sum(9) verified at rev 1
+  sum(10) verified at rev 1
+  answer() verified at rev 1
+== stage_recompute: demand the output at revision 2 ==
+demand answer()
+verify answer() after rev 1
+  check limit: maybe_changed_after(rev 1) -> changed (input changed at rev 2)
+execute answer() at revision 2, forced by limit
+  read limit = 10
+  read sum(10)
+  verify sum(10) after rev 1
+    check sum(9): maybe_changed_after(rev 1)
+      verify sum(9) after rev 1
+        check sum(8): maybe_changed_after(rev 1)
+          verify sum(8) after rev 1
+            check sum(7): maybe_changed_after(rev 1)
+              verify sum(7) after rev 1
+                check sum(6): maybe_changed_after(rev 1)
+                  verify sum(6) after rev 1
+                    check sum(5): maybe_changed_after(rev 1)
+                      verify sum(5) after rev 1
+                        check sum(4): maybe_changed_after(rev 1)
+                          verify sum(4) after rev 1
+                            check sum(3): maybe_changed_after(rev 1)
+                              verify sum(3) after rev 1
+                                check sum(2): maybe_changed_after(rev 1)
+                                  verify sum(2) after rev 1
+                                    check sum(1): maybe_changed_after(rev 1)
+                                      verify sum(1) after rev 1
+                                        check sum(0): maybe_changed_after(rev 1)
+                                          verify sum(0) after rev 1
+                                          memo sum(0): verified green, body not run
+                                        -> unchanged (changed at rev 1)
+                                      memo sum(1): verified green, body not run
+                                    -> unchanged (changed at rev 1)
+                                  memo sum(2): verified green, body not run
+                                -> unchanged (changed at rev 1)
+                              memo sum(3): verified green, body not run
+                            -> unchanged (changed at rev 1)
+                          memo sum(4): verified green, body not run
+                        -> unchanged (changed at rev 1)
+                      memo sum(5): verified green, body not run
+                    -> unchanged (changed at rev 1)
+                  memo sum(6): verified green, body not run
+                -> unchanged (changed at rev 1)
+              memo sum(7): verified green, body not run
+            -> unchanged (changed at rev 1)
+          memo sum(8): verified green, body not run
+        -> unchanged (changed at rev 1)
+      memo sum(9): verified green, body not run
+    -> unchanged (changed at rev 1)
+  memo sum(10): verified green, body not run
+memo answer() = 55, deps: limit, sum(10) (same value, backdated to rev 1, green)
+memo table at revision 2 (13 entries)
+  limit (input) = 10, changed at rev 2
+  sum(0) = 0, changed at rev 1, verified at rev 2, deps: (none) (green)
+  sum(1) = 1, changed at rev 1, verified at rev 2, deps: sum(0) (green)
+  sum(2) = 3, changed at rev 1, verified at rev 2, deps: sum(1) (green)
+  sum(3) = 6, changed at rev 1, verified at rev 2, deps: sum(2) (green)
+  sum(4) = 10, changed at rev 1, verified at rev 2, deps: sum(3) (green)
+  sum(5) = 15, changed at rev 1, verified at rev 2, deps: sum(4) (green)
+  sum(6) = 21, changed at rev 1, verified at rev 2, deps: sum(5) (green)
+  sum(7) = 28, changed at rev 1, verified at rev 2, deps: sum(6) (green)
+  sum(8) = 36, changed at rev 1, verified at rev 2, deps: sum(7) (green)
+  sum(9) = 45, changed at rev 1, verified at rev 2, deps: sum(8) (green)
+  sum(10) = 55, changed at rev 1, verified at rev 2, deps: sum(9) (green)
+  answer() = 55, changed at rev 1, verified at rev 2, deps: limit, sum(10) (green)
+read edges recorded during recomputation: 2
+verified green: 11, recomputed: 1 (0 red, 1 backdated), edges checked: 11
+== stage_run: output and counters ==
+output answer() = 55
+queries computed: 12
+queries verified green (body not run): 11
+queries recomputed: 1 (0 red, 1 backdated)
+dependency edges checked: 11
+read edges recorded: 14
