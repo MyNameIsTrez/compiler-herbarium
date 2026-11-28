@@ -1,0 +1,36 @@
+== stage_core ==
+function main/0
+  clause 1: patterns
+    body: let a = 3 in let b = 5 in case (< a b)
+      clause atom 'true' -> call 'print'(b)
+      clause atom 'false' -> call 'print'(a)
+    end
+== stage_callgraph ==
+edges:
+SCCs in solve order (callees before callers):
+  scc 0: main/0
+== stage_constraints ==
+function main/0 clause 1
+    constraint: a :: sub integer()   [comparison <, operand has type integer()]
+    constraint: b :: sub integer()   [comparison <, operand has type integer()]
+    case on (< a b) :: atom()
+    constraint: case argument :: pattern atom 'true' narrows it to atom()
+    constraint: call print/1 argument 1 :: sub domain(print/1)[1]   [argument has type integer(), callee domain any()]
+    constraint: case argument :: pattern atom 'false' narrows it to atom()
+    constraint: call print/1 argument 1 :: sub domain(print/1)[1]   [argument has type integer(), callee domain any()]
+  clause type: fun() -> atom()
+== stage_solve ==
+scc 0: main/0
+  round 1
+    main/0 :: fun() -> none()
+      range: none() -> atom()  [union over clauses]
+  round 2
+    main/0 :: fun() -> atom()
+  fixpoint reached in round 2
+final success typings:
+  main/0 :: fun() -> atom()
+== stage_warn ==
+  call to print/1 argument 1: integer() & any() = integer()
+  call to print/1 argument 1: integer() & any() = integer()
+warnings: 0
+== stage_run ==

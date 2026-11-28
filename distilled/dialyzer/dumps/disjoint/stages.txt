@@ -1,0 +1,94 @@
+== stage_core ==
+function f/1
+  clause 1: patterns var x
+    body: (+ x 1)
+function sum/1
+  clause 1: patterns nil
+    body: 0
+  clause 2: patterns cons(var h, var t)
+    body: (+ h call 'sum'(t))
+function main/0
+  clause 1: patterns
+    body: let _ = case call 'sum'('unused')
+      clause atom 'zero' -> 0
+      clause cons(var h, var t) -> h
+    end in case (< 1 0)
+      clause atom 'true' -> call 'print'(call 'f'('ok'))
+      clause atom 'false' -> call 'print'(call 'f'(41))
+    end
+== stage_callgraph ==
+edges: sum->sum main->f main->sum
+SCCs in solve order (callees before callers):
+  scc 0: f/1 sum/1
+  scc 1: main/0
+== stage_constraints ==
+function f/1 clause 1
+  parameter var x :: sub any()   [pattern]
+    constraint: x :: sub integer()   [arith +, operand has type any()]
+    constraint: 1 :: sub integer()   [arith +, operand has type integer()]
+  clause type: fun(integer()) -> integer()
+function sum/1 clause 1
+  parameter nil :: sub nil()   [pattern]
+  clause type: fun(nil()) -> integer()
+function sum/1 clause 2
+  parameter cons(var h, var t) :: sub cons()   [pattern]
+    constraint: call sum/1 argument 1 :: sub domain(sum/1)[1]   [argument has type nil()|cons(), callee domain none()]
+    constraint: h :: sub integer()   [arith +, operand has type any()]
+    constraint: call 'sum'(t) :: sub integer()   [arith +, operand has type none()]
+  clause type: fun(cons()) -> integer()
+function main/0 clause 1
+    constraint: call sum/1 argument 1 :: sub domain(sum/1)[1]   [argument has type atom(), callee domain none()]
+    case on call 'sum'('unused') :: none()
+    constraint: case argument :: pattern atom 'zero' narrows it to none()
+    constraint: case argument :: pattern cons(var h, var t) narrows it to none()
+    constraint: 1 :: sub integer()   [comparison <, operand has type integer()]
+    constraint: 0 :: sub integer()   [comparison <, operand has type integer()]
+    case on (< 1 0) :: atom()
+    constraint: case argument :: pattern atom 'true' narrows it to atom()
+    constraint: call f/1 argument 1 :: sub domain(f/1)[1]   [argument has type atom(), callee domain none()]
+    constraint: call print/1 argument 1 :: sub domain(print/1)[1]   [argument has type none(), callee domain any()]
+    constraint: case argument :: pattern atom 'false' narrows it to atom()
+    constraint: call f/1 argument 1 :: sub domain(f/1)[1]   [argument has type integer(), callee domain none()]
+    constraint: call print/1 argument 1 :: sub domain(print/1)[1]   [argument has type none(), callee domain any()]
+  clause type: fun() -> atom()
+== stage_solve ==
+scc 0: f/1 sum/1
+  round 1
+    f/1 :: fun(none()) -> none()
+      parameter 1: none() -> integer()  [union over clauses]
+      range: none() -> integer()  [union over clauses]
+    sum/1 :: fun(none()) -> none()
+      parameter 1: none() -> nil()  [union over clauses]
+      range: none() -> integer()  [union over clauses]
+  round 2
+    f/1 :: fun(integer()) -> integer()
+    sum/1 :: fun(nil()) -> integer()
+      parameter 1: nil() -> nil()|cons()  [union over clauses]
+  round 3
+    f/1 :: fun(integer()) -> integer()
+    sum/1 :: fun(nil()|cons()) -> integer()
+  fixpoint reached in round 3
+scc 1: main/0
+  round 1
+    main/0 :: fun() -> none()
+      range: none() -> atom()  [union over clauses]
+  round 2
+    main/0 :: fun() -> atom()
+  fixpoint reached in round 2
+final success typings:
+  f/1 :: fun(integer()) -> integer()
+  sum/1 :: fun(nil()|cons()) -> integer()
+  main/0 :: fun() -> atom()
+== stage_warn ==
+  call to sum/1 argument 1: nil()|cons() & nil()|cons() = nil()|cons()
+  warning: call to sum/1 with argument 1 of type atom()
+    sum/1 accepts argument 1 of type nil()|cons()
+    the two types are disjoint, so this call can never succeed
+  warning: call to f/1 with argument 1 of type atom()
+    f/1 accepts argument 1 of type integer()
+    the two types are disjoint, so this call can never succeed
+  call to print/1 argument 1: integer() & any() = integer()
+  call to f/1 argument 1: integer() & integer() = integer()
+  call to print/1 argument 1: integer() & any() = integer()
+warnings: 2
+== stage_run ==
