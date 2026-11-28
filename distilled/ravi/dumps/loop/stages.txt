@@ -1,0 +1,54 @@
+== stage_ast: the typed tree of loop ==
+function main()
+  local sum = 0
+  local i = 1
+  while (i < 11) do
+    sum = (sum + i)
+    i = (i + 1)
+  end
+  print(sum)
+end
+== stage_typemap: a mask for every local and expression, bottom up ==
+function main
+  local sum : any
+    0 : integer
+  local i : any
+    1 : integer
+  while ...
+    (<) : boolean
+      i : any
+      11 : integer
+body
+    sum = ...
+      (+) : any
+        sum : any
+        i : any
+    i = ...
+      (+) : any
+        i : any
+        1 : integer
+  call ...
+    call print : nil
+      sum : any
+== stage_check: stores and widening conversions ==
+== stage_bytecode: typed (T) and generic (G) opcodes ==
+function main: 2 locals, 4 registers
+    0  T  LOADIZ        2   0   0     0
+    1  G  MOVE          0   2   0     0
+    2  G  LOADI         2   0   0     0
+    3  G  MOVE          1   2   0     0
+    4  G  LOADI         2   0   0     1
+    5  G  LT            3   1   2     0
+    6  G  JMPIFNOT      3   0   0    13
+    7  G  ADD           2   0   1     0
+    8  G  MOVE          0   2   0     0
+    9  G  LOADI         2   0   0     0
+   10  G  ADD           3   1   2     0
+   11  G  MOVE          1   3   0     0
+   12  G  JMP           0   0   0     4
+   13  G  CALL          0   1   2    -1
+   14  G  RETURN0       0   0   0     0
+    int const 0 = 1
+    int const 1 = 11
+== stage_run: typed and generic opcodes in one dispatch loop ==
+   executed: 1 typed, 98 generic, 0 conversions, 31 generic numeric operations
