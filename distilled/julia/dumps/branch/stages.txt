@@ -1,0 +1,96 @@
+== stage_ir ==
+generic function @print
+  method print#1 sig(Any) builtin, no body
+generic function @main
+  method main#2 sig()
+    block 0
+      %0 = const 3 : Const(3)
+      %1 = const 5 : Const(5)
+      %2 = lt %1, %0 : Bool
+      br %2, block 1, block 2
+    block 1
+      %3 = call @print(%0) : Any
+      ret %3
+    block 2
+      %4 = lt %0, %1 : Bool
+      br %4, block 3, block 4
+    block 3
+      %5 = call @print(%1) : Any
+      ret %5
+    block 4
+      %6 = call @print(%0) : Any
+      ret %6
+== stage_lattice ==
+the lattice, from the bottom up:
+  Bottom                  the empty type, the identity of the join
+  Int Float Bool String   pairwise disjoint concrete types
+  Union{A, B}             the join of two concrete types
+  Const(v)                a value known exactly, of the singleton type of v
+  Conditional(x, T, F)    a Bool that also narrows x to T on the true arm
+                          and to F on the false arm
+  Any                     the top, the join of every concrete type
+the subtype relation, from the join:
+  Int = Int
+  Float = Float
+  Bool = Bool
+  String = String
+the joins the program can form:
+  tmerge(Int, Float) = Union{Int, Float}
+  tmerge(Int, Bool) = Union{Int, Bool}
+  tmerge(Int, String) = Union{Int, String}
+  tmerge(Float, Bool) = Union{Float, Bool}
+  tmerge(Float, String) = Union{Float, String}
+  tmerge(Bool, String) = Union{Bool, String}
+  tmerge(Const(3), Const(4)) = Int
+  tmerge(Const(3), Const(4.5)) = Union{Int, Float}
+  tmerge(Bottom, Int) = Int
+  tmerge(Int, Bottom) = Int
+  widenconst(Const(3)) = Int
+  widenconst(Conditional(%0, Int, Float)) = Bool
+the method table, by world age:
+  world 1:
+    print#1 sig(Any)
+    main#2 sig()
+== stage_infer ==
+  lookup @main() at world 1: miss, dispatch to main#2
+round 1 of @main() (instance #1)
+  block 0 entry:
+  %0 = const 3 : Const(3)
+  %1 = const 5 : Const(5)
+  %2 = lt %1, %0 : Const(false)
+  the condition is Const(false): only block 2 follows
+  tmerge into block 2: %0 is now Const(3)
+  tmerge into block 2: %1 is now Const(5)
+  tmerge into block 2: %2 is now Const(false)
+  block 2 entry:
+  %4 = lt %0, %1 : Const(true)
+  the condition is Const(true): only block 3 follows
+  tmerge into block 3: %0 is now Const(3)
+  tmerge into block 3: %1 is now Const(5)
+  tmerge into block 3: %2 is now Const(false)
+  tmerge into block 3: %4 is now Const(true)
+  block 3 entry:
+  lookup @print(Int) at world 1: miss, dispatch to print#1
+  cache misses @print(Int) at world 1 -> instance #2
+  call @print(Int) -> instance #2 : Int
+  %5 = call @print(%1) : Int
+  return is now Int
+round 2 of @main() (instance #1)
+  block 0 entry:
+  the condition is Const(false): only block 2 follows
+  block 2 entry:
+  the condition is Const(true): only block 3 follows
+  block 3 entry:
+  lookup @print(Int) at world 1: hit instance #2
+  call @print(Int) -> instance #2 : Int
+converged @main() -> Int (instance #1, 2 rounds)
+  cache misses @main() at world 1 -> instance #1
+== stage_cache ==
+instances, keyed by generic function and the widened argument types:
+  instance #1 @main() -> Int, from main#2, valid at world 1 to end
+  instance #2 @print(Int) -> Int, from print#1, valid at world 1 to end
+2 instances, 1 cache hits, 2 misses
+== stage_run ==
+running instance #1 @main()
+  lookup @print(Int) at world 1: hit instance #2
+2 instances, 2 inference rounds, 2 cache hits, 2 misses

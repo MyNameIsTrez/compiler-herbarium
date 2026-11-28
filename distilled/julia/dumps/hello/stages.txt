@@ -1,0 +1,65 @@
+== stage_ir ==
+generic function @print
+  method print#1 sig(Any) builtin, no body
+generic function @main
+  method main#2 sig()
+    block 0
+      %0 = const "Hello, world!" : Const("Hello, world!")
+      %1 = call @print(%0) : Any
+      ret %1
+== stage_lattice ==
+the lattice, from the bottom up:
+  Bottom                  the empty type, the identity of the join
+  Int Float Bool String   pairwise disjoint concrete types
+  Union{A, B}             the join of two concrete types
+  Const(v)                a value known exactly, of the singleton type of v
+  Conditional(x, T, F)    a Bool that also narrows x to T on the true arm
+                          and to F on the false arm
+  Any                     the top, the join of every concrete type
+the subtype relation, from the join:
+  Int = Int
+  Float = Float
+  Bool = Bool
+  String = String
+the joins the program can form:
+  tmerge(Int, Float) = Union{Int, Float}
+  tmerge(Int, Bool) = Union{Int, Bool}
+  tmerge(Int, String) = Union{Int, String}
+  tmerge(Float, Bool) = Union{Float, Bool}
+  tmerge(Float, String) = Union{Float, String}
+  tmerge(Bool, String) = Union{Bool, String}
+  tmerge(Const(3), Const(4)) = Int
+  tmerge(Const(3), Const(4.5)) = Union{Int, Float}
+  tmerge(Bottom, Int) = Int
+  tmerge(Int, Bottom) = Int
+  widenconst(Const(3)) = Int
+  widenconst(Conditional(%0, Int, Float)) = Bool
+the method table, by world age:
+  world 1:
+    print#1 sig(Any)
+    main#2 sig()
+== stage_infer ==
+  lookup @main() at world 1: miss, dispatch to main#2
+round 1 of @main() (instance #1)
+  block 0 entry:
+  %0 = const "Hello, world!" : Const("Hello, world!")
+  lookup @print(String) at world 1: miss, dispatch to print#1
+  cache misses @print(String) at world 1 -> instance #2
+  call @print(String) -> instance #2 : Int
+  %1 = call @print(%0) : Int
+  return is now Int
+round 2 of @main() (instance #1)
+  block 0 entry:
+  lookup @print(String) at world 1: hit instance #2
+  call @print(String) -> instance #2 : Int
+converged @main() -> Int (instance #1, 2 rounds)
+  cache misses @main() at world 1 -> instance #1
+== stage_cache ==
+instances, keyed by generic function and the widened argument types:
+  instance #1 @main() -> Int, from main#2, valid at world 1 to end
+  instance #2 @print(String) -> Int, from print#1, valid at world 1 to end
+2 instances, 1 cache hits, 2 misses
+== stage_run ==
+running instance #1 @main()
+  lookup @print(String) at world 1: hit instance #2
+2 instances, 2 inference rounds, 2 cache hits, 2 misses
