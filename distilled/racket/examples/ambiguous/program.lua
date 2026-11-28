@@ -1,0 +1,3 @@
+-- The program expands to a reference that two bindings of tmp fit equally
+-- well, without one scope set containing the other. The expander reports an
+-- ambiguous reference and the program prints nothing.

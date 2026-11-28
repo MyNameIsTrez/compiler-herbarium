@@ -1,0 +1,100 @@
+== stage_syntax ==
+module scope 0 on every identifier
+program: ((letrec{0} ((fact{0} (lambda{0} (n{0}) (if{0} (<{0} n{0} 2) 1 (*{0} n{0} (fact{0} (-{0} n{0} 1))))))) (print{0} ((lambda{0} (f{0}) (f{0} 5)) fact{0}))))
+== stage_expand ==
+initial binding table:
+  #1 core form lambda {0}
+  #2 core form if {0}
+  #3 core form let {0}
+  #4 core form letrec {0}
+  #5 core form begin {0}
+  #6 core form define-syntax {0}
+  #7 primitive print {0}
+  #8 primitive + {0}
+  #9 primitive - {0}
+  #10 primitive * {0}
+  #11 primitive < {0}
+expansion:
+  resolve letrec{0} -> #4 core form letrec {0}
+  letrec scope 1 added to the binder, the right-hand side and the body
+    bind fact{0,1} as #12 variable fact {0,1}
+  resolve lambda{0,1} -> #1 core form lambda {0}
+    lambda scope 2 added to parameters and body
+      bind n{0,1,2} as #13 variable n {0,1,2}
+  resolve if{0,1,2} -> #2 core form if {0}
+  resolve <{0,1,2} -> #11 primitive < {0}
+  resolve *{0,1,2} -> #10 primitive * {0}
+  resolve fact{0,1,2} -> #12 variable fact {0,1}
+  resolve -{0,1,2} -> #9 primitive - {0}
+  resolve print{0,1} -> #7 primitive print {0}
+  resolve lambda{0,1} -> #1 core form lambda {0}
+        lambda scope 3 added to parameters and body
+          bind f{0,1,3} as #14 variable f {0,1,3}
+  resolve f{0,1,3} -> #14 variable f {0,1,3}
+core tree, references unresolved:
+(begin
+  (letrec ((fact{0,1} (lambda (n{0,1,2})
+      (if
+        (apply
+          <{0,1,2}
+          n{0,1,2}
+          2)
+        1
+        (apply
+          *{0,1,2}
+          n{0,1,2}
+          (apply
+            fact{0,1,2}
+            (apply
+              -{0,1,2}
+              n{0,1,2}
+              1)))))))
+    (apply
+      print{0,1}
+      (apply
+        (lambda (f{0,1,3})
+          (apply
+            f{0,1,3}
+            5))
+        fact{0,1}))))
+== stage_resolve ==
+resolution:
+  resolve <{0,1,2} -> #11 primitive < {0}
+  resolve n{0,1,2} -> #13 variable n {0,1,2}
+  resolve *{0,1,2} -> #10 primitive * {0}
+  resolve n{0,1,2} -> #13 variable n {0,1,2}
+  resolve fact{0,1,2} -> #12 variable fact {0,1}
+  resolve -{0,1,2} -> #9 primitive - {0}
+  resolve n{0,1,2} -> #13 variable n {0,1,2}
+  resolve print{0,1} -> #7 primitive print {0}
+  resolve f{0,1,3} -> #14 variable f {0,1,3}
+  resolve fact{0,1} -> #12 variable fact {0,1}
+core tree, references resolved:
+(begin
+  (letrec ((fact{0,1} (lambda (n{0,1,2})
+      (if
+        (apply
+          <#11
+          n#13
+          2)
+        1
+        (apply
+          *#10
+          n#13
+          (apply
+            fact#12
+            (apply
+              -#9
+              n#13
+              1)))))))
+    (apply
+      print#7
+      (apply
+        (lambda (f{0,1,3})
+          (apply
+            f#14
+            5))
+        fact#12))))
+== stage_run ==
+output:
+120

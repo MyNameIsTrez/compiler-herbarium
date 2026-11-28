@@ -1,0 +1,2 @@
+-- (print free) with free unbound: the expander reports an unbound identifier
+-- and the program prints nothing.

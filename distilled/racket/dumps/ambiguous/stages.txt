@@ -1,0 +1,40 @@
+== stage_syntax ==
+module scope 0 on every identifier
+program: ((define-syntax{0} plain-app{0} (syntax-rule{0} (plain{0} _f{0}) (let{0} ((tmp{0} _f{0})) _f{0}))) (let{0} ((tmp{0} 9)) (plain-app{0} tmp{0})))
+== stage_expand ==
+initial binding table:
+  #1 core form lambda {0}
+  #2 core form if {0}
+  #3 core form let {0}
+  #4 core form letrec {0}
+  #5 core form begin {0}
+  #6 core form define-syntax {0}
+  #7 primitive print {0}
+  #8 primitive + {0}
+  #9 primitive - {0}
+  #10 primitive * {0}
+  #11 primitive < {0}
+expansion:
+  resolve define-syntax{0} -> #6 core form define-syntax {0}
+    define-syntax plain-app{0}: binds #12 macro plain-app {0}
+  resolve let{0} -> #3 core form let {0}
+  let scope 1 added to the binder and the body
+    bind tmp{0,1} as #13 variable tmp {0,1}
+  resolve plain-app{0,1} -> #12 macro plain-app {0}
+    apply macro plain-app{0,1}: plain, definition-site scopes only
+      use: (plain-app{0,1} tmp{0,1})
+      instantiated: (let{0} ((tmp{0} tmp{0,1})) tmp{0,1})
+      re-expand
+  resolve let{0} -> #3 core form let {0}
+        let scope 2 added to the binder and the body
+          bind tmp{0,2} as #14 variable tmp {0,2}
+core tree, references unresolved:
+(begin
+  (let ((tmp{0,1} 9))
+    (let ((tmp{0,2} tmp{0,1}))
+      tmp{0,1,2})))
+== stage_resolve ==
+resolution:
+  resolve tmp{0,1} -> #13 variable tmp {0,1}
+  ambiguous reference tmp{0,1,2}: candidates #13 variable tmp {0,1} and #14 variable tmp {0,2}
+== rejected ==
