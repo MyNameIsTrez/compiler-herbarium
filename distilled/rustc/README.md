@@ -1,0 +1,19 @@
+# rustc
+
+A cut-down copy of the non-lexical-lifetime borrow checker inside rustc: regions solved as a graph, then loans checked by a forward dataflow pass. It is the second entry that decides whether a program is allowed instead of running one, and the one that shows how the borrow checker does it without Datalog.
+
+## The idea
+
+Polonius, the other borrow checker here, expresses the whole check as rules over tables. rustc does not. It splits the check in two analyses that share nothing but the control-flow graph.
+
+- **Regions are a graph.** Type checking has already turned the program into outlives constraints of the form `'a: 'b`, meaning every point where `'b` is live is also a point where `'a` is live. The constraint graph is condensed into strongly connected components. A region and its SCC siblings are the same region as far as points are concerned, since they outlive each other. The SCCs are then put in an order where every successor comes before its predecessors, and `stage_regions` walks that order once: each region's point set is the union of the components it constrains, taken from already-finished successors. No rule engine and no iteration: the condensation is what makes a single pass enough. rustc calls this `RegionInferenceContext::solve`, and the same pass fills in `contains_points`, which is what the type tests ask.
+- **Loans are a forward may-analysis.** A `&` or `&mut` statement issues a loan, and the loan is attached to the region of the reference that stores it. The loan is in scope at every point that region contains, so its kill point falls out of the region solution instead of being a separate rule. `stage_loans` then walks the CFG forward carrying the set of loans in scope, and checks every read, every write and every activation against it. A write conflicts with any live loan of the same place; a read conflicts only with a live *active* mutable loan.
+- **Two-phase borrows.** A method call like `v.push(v.len())` needs a mutable borrow of `v` while it also reads `v` to compute the length. rustc reserves the mutable borrow at the argument's temporary and only *activates* it at the call itself, so `stage_loans` tracks two sets: reserved and active. Before activation a reservation is compatible with reads; at the activation point it is a full mutable borrow, and a reservation conflicts with other loans of the same place.
+
+The region graph is what makes the answer non-lexical. In `nll-loop` a borrow of the loop variable is issued inside the body and used once, and its region covers exactly those two points, so the back edge and the increment do not meet it. The rejected program at the end of that dump holds a borrow across the whole loop, its region contains the back edge, and the increment to the loop variable conflicts with it.
+
+The entry is checked against the seven programs in [`examples/`](examples/). Five are the conventional set, and two are written for this entry: `two-phase` exercises the reservation and activation split, and `nll-loop` shows a borrow that ends before the end of its scope. The MIR, the constraints, the SCC order, the region point sets, the type tests, the live loans at every point and the verdict are in `dumps/<example>/stages.txt`. An accepted program is then run by a small interpreter, which is not part of the borrow checker, so that the output can be compared with `expected.txt`.
+
+## Fidelity
+
+See [FIDELITY.md](FIDELITY.md) for the mapping to the real source and the list of what was dropped. The short version: no Rust, no type checker and no MIR builder, so the examples are hand-built MIR bodies; regions are solved with a bitset per region instead of rustc's interval lists; and the loan analysis is one forward pass over whole locals instead of rustc's lazy `BorrowIndex` with `MaybeInitializedPlaces` and move paths.

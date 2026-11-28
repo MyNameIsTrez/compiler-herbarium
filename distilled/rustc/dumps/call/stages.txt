@@ -1,0 +1,136 @@
+stage_mir: fn main {
+_0: int
+_1: int  // a
+_2: &'2 int
+_3: &'3 int
+_4: int
+  bb0: {
+  bb0[0]      _2: live;
+  bb0[1]      _1 = 5;
+  bb0[2]      _2 = &_1;
+  bb0[3]      _3: live;
+  bb0[4]      _3 = &*_2;
+  bb0[5]      _2 = _3;
+     call fn1(_2) -> [return: bb1]
+  }
+  bb1: {
+     call print_int(_4) -> [return: bb2]
+  }
+  bb2: {
+  bb2[0]      _0 = 0;
+  bb2[1]      _3: dead;
+  bb2[2]      _2: dead;
+     return;
+  }
+}
+
+stage_mir: fn fact {
+_0: int
+_1: &'a int  // n
+_2: int
+_3: int  // res
+_4: int  // i
+_5: int
+_6: int
+_7: int
+_8: int
+  bb0: {
+  bb0[0]      _1: live;
+  bb0[1]      _2 = (*_1);
+  bb0[2]      _3 = 1;
+  bb0[3]      _4 = 1;
+     goto -> bb1;
+  }
+  bb1: {
+  bb1[0]      _6 = _2 < _4;
+     switch(_6) -> [0: bb2, otherwise: bb3];
+  }
+  bb2: {
+  bb2[0]      _7 = _3 * _4;
+  bb2[1]      _3 = _7;
+  bb2[2]      _5 = 1;
+  bb2[3]      _8 = _4 + _5;
+  bb2[4]      _4 = _8;
+     goto -> bb1;
+  }
+  bb3: {
+  bb3[0]      _0 = _3;
+  bb3[1]      _1: dead;
+     return;
+  }
+}
+
+stage_constraints: fn main
+  universal regions: 'static
+  outlives:
+    '2: '3  [reborrow]
+    '3: '2  [assign]
+    '2: 'p3  [call]
+  loans:
+    L0 = &_1  in '2, at bb0[2]
+    L1 = &_1  in '3, at bb0[4]
+  liveness of reference locals:
+    _2: {bb0[3], bb0[4], bb0[6]}
+    _3: {bb0[5]}
+stage_regions: fn main
+  4 regions, 3 SCCs, propagation order (successors first):
+    scc2: 'p3
+    scc1: '2 '3
+    scc0: 'static
+  region points:
+    'static = {bb0[0], bb0[1], bb0[2], bb0[3], bb0[4], bb0[5], bb0[6], bb1[0], bb2[0], bb2[1], bb2[2], bb2[3]}
+    '2 = {bb0[2], bb0[3], bb0[4], bb0[5], bb0[6]}
+    '3 = {bb0[2], bb0[3], bb0[4], bb0[5], bb0[6]}
+    'p3 = {bb0[6]}
+  type tests:
+stage_loans: fn main
+  live loans at each point ('*' means active):
+    bb0[0]: -
+    bb0[1]: -
+    bb0[2]: -
+    bb0[3]: L0
+    bb0[4]: L0
+    bb0[5]: L0 L1
+    bb0[6]: L0 L1
+    bb1[0]: -
+    bb2[0]: -
+    bb2[1]: -
+    bb2[2]: -
+    bb2[3]: -
+  0 conflicts
+stage_check: fn main: 0 conflicts, 0 failed type tests: accepted
+stage_constraints: fn fact
+  universal regions: 'static, 'a
+  outlives:
+  loans:
+  liveness of reference locals:
+    _1: {bb0[1]}
+stage_regions: fn fact
+  2 regions, 2 SCCs, propagation order (successors first):
+    scc1: 'a
+    scc0: 'static
+  region points:
+    'static = {bb0[0], bb0[1], bb0[2], bb0[3], bb0[4], bb1[0], bb1[1], bb2[0], bb2[1], bb2[2], bb2[3], bb2[4], bb2[5], bb3[0], bb3[1], bb3[2]}
+    'a = {bb0[1]}
+  type tests:
+    at bb0[1]: &'a int: 'a  holds
+stage_loans: fn fact
+  live loans at each point ('*' means active):
+    bb0[0]: -
+    bb0[1]: -
+    bb0[2]: -
+    bb0[3]: -
+    bb0[4]: -
+    bb1[0]: -
+    bb1[1]: -
+    bb2[0]: -
+    bb2[1]: -
+    bb2[2]: -
+    bb2[3]: -
+    bb2[4]: -
+    bb2[5]: -
+    bb3[0]: -
+    bb3[1]: -
+    bb3[2]: -
+  0 conflicts
+stage_check: fn fact: 0 conflicts, 0 failed type tests: accepted

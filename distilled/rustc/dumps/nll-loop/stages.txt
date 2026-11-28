@@ -1,0 +1,166 @@
+stage_mir: fn main {
+_0: int
+_1: int  // sum
+_2: int  // i
+_3: int
+_4: int
+_5: int
+_6: int
+_7: &'6 int
+  bb0: {
+  bb0[0]      _1 = 0;
+  bb0[1]      _2 = 1;
+     goto -> bb1;
+  }
+  bb1: {
+  bb1[0]      _5 = 4;
+  bb1[1]      _3 = _2 < _5;
+     switch(_3) -> [0: bb3, otherwise: bb2];
+  }
+  bb2: {
+  bb2[0]      _7: live;
+  bb2[1]      _7 = &_2;
+  bb2[2]      _4 = (*_7);
+  bb2[3]      _1 = _1 + _4;
+  bb2[4]      _7: dead;
+  bb2[5]      _6 = 1;
+  bb2[6]      _5 = _2 + _6;
+  bb2[7]      _2 = _5;
+     goto -> bb1;
+  }
+  bb3: {
+     call print_int(_1) -> [return: bb4]
+  }
+  bb4: {
+  bb4[0]      _0 = 0;
+     return;
+  }
+}
+
+stage_mir: fn main_rejected {
+_0: int
+_1: int  // sum
+_2: int  // i
+_3: int
+_4: int
+_5: int
+_6: int
+_7: &'6 int
+_8: &'7 int
+  bb0: {
+  bb0[0]      _1 = 0;
+  bb0[1]      _2 = 1;
+  bb0[2]      _7: live;
+  bb0[3]      _7 = &_2;
+  bb0[4]      _8: live;
+  bb0[5]      _8 = &_2;
+     goto -> bb1;
+  }
+  bb1: {
+  bb1[0]      _5 = 4;
+  bb1[1]      _3 = _2 < _5;
+     switch(_3) -> [0: bb3, otherwise: bb2];
+  }
+  bb2: {
+  bb2[0]      _4 = (*_7);
+  bb2[1]      _1 = _1 + _4;
+  bb2[2]      _6 = 1;
+  bb2[3]      _5 = _2 + _6;
+  bb2[4]      _2 = _5;
+     goto -> bb1;
+  }
+  bb3: {
+     call print_int(_1) -> [return: bb4]
+  }
+  bb4: {
+  bb4[0]      _8: dead;
+  bb4[1]      _7: dead;
+  bb4[2]      _0 = 0;
+     return;
+  }
+}
+
+stage_constraints: fn main
+  universal regions: 'static
+  outlives:
+  loans:
+    L0 = &_2  in '6, at bb2[1]
+  liveness of reference locals:
+    _7: {bb2[2]}
+stage_regions: fn main
+  2 regions, 2 SCCs, propagation order (successors first):
+    scc1: '6
+    scc0: 'static
+  region points:
+    'static = {bb0[0], bb0[1], bb0[2], bb1[0], bb1[1], bb1[2], bb2[0], bb2[1], bb2[2], bb2[3], bb2[4], bb2[5], bb2[6], bb2[7], bb2[8], bb3[0], bb4[0], bb4[1]}
+    '6 = {bb2[1], bb2[2]}
+  type tests:
+stage_loans: fn main
+  live loans at each point ('*' means active):
+    bb0[0]: -
+    bb0[1]: -
+    bb0[2]: -
+    bb1[0]: -
+    bb1[1]: -
+    bb1[2]: -
+    bb2[0]: -
+    bb2[1]: -
+    bb2[2]: L0
+    bb2[3]: -
+    bb2[4]: -
+    bb2[5]: -
+    bb2[6]: -
+    bb2[7]: -
+    bb2[8]: -
+    bb3[0]: -
+    bb4[0]: -
+    bb4[1]: -
+  0 conflicts
+stage_check: fn main: 0 conflicts, 0 failed type tests: accepted
+stage_constraints: fn main_rejected
+  universal regions: 'static
+  outlives:
+  loans:
+    L0 = &_2  in '6, at bb0[3]
+    L1 = &_2  in '7, at bb0[5]
+  liveness of reference locals:
+    _7: {bb0[4], bb0[5], bb0[6], bb1[0], bb1[1], bb1[2], bb2[0], bb2[1], bb2[2], bb2[3], bb2[4], bb2[5]}
+    _8: {}
+stage_regions: fn main_rejected
+  3 regions, 3 SCCs, propagation order (successors first):
+    scc2: '7
+    scc1: '6
+    scc0: 'static
+  region points:
+    'static = {bb0[0], bb0[1], bb0[2], bb0[3], bb0[4], bb0[5], bb0[6], bb1[0], bb1[1], bb1[2], bb2[0], bb2[1], bb2[2], bb2[3], bb2[4], bb2[5], bb3[0], bb4[0], bb4[1], bb4[2], bb4[3]}
+    '6 = {bb0[3], bb0[4], bb0[5], bb0[6], bb1[0], bb1[1], bb1[2], bb2[0], bb2[1], bb2[2], bb2[3], bb2[4], bb2[5]}
+    '7 = {bb0[5]}
+  type tests:
+    at bb0[0]: &'7 int: 'static  fails (20 points missing)
+stage_loans: fn main_rejected
+  live loans at each point ('*' means active):
+    bb0[0]: -
+    bb0[1]: -
+    bb0[2]: -
+    bb0[3]: -
+    bb0[4]: L0
+    bb0[5]: L0
+    bb0[6]: L0
+    bb1[0]: L0
+    bb1[1]: L0
+    bb1[2]: L0
+    bb2[0]: L0
+    bb2[1]: L0
+    bb2[2]: L0
+    bb2[3]: L0
+    bb2[4]: L0
+      write _2 conflicts with L0
+    bb2[5]: L0
+    bb3[0]: -
+    bb4[0]: -
+    bb4[1]: -
+    bb4[2]: -
+    bb4[3]: -
+  1 conflict
+stage_check: fn main_rejected: 1 conflict, 1 failed type test: rejected
+  the type at bb0[0] does not outlive 'static
