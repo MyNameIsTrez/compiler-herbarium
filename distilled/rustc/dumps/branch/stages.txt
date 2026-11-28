@@ -1,0 +1,46 @@
+stage_mir: fn main {
+_0: int
+_1: int  // a
+_2: int  // b
+_3: int
+  bb0: {
+  bb0[0]      _1 = 3;
+  bb0[1]      _2 = 5;
+  bb0[2]      _3 = _1 < _2;
+     switch(_3) -> [0: bb2, otherwise: bb1];
+  }
+  bb1: {
+     call print_int(_2) -> [return: bb3]
+  }
+  bb2: {
+     call print_int(_1) -> [return: bb3]
+  }
+  bb3: {
+  bb3[0]      _0 = 0;
+     return;
+  }
+}
+
+stage_constraints: fn main
+  universal regions: 'static
+  outlives:
+  loans:
+  liveness of reference locals:
+stage_regions: fn main
+  1 regions, 1 SCCs, propagation order (successors first):
+    scc0: 'static
+  region points:
+    'static = {bb0[0], bb0[1], bb0[2], bb0[3], bb1[0], bb2[0], bb3[0], bb3[1]}
+  type tests:
+stage_loans: fn main
+  live loans at each point ('*' means active):
+    bb0[0]: -
+    bb0[1]: -
+    bb0[2]: -
+    bb0[3]: -
+    bb1[0]: -
+    bb2[0]: -
+    bb3[0]: -
+    bb3[1]: -
+  0 conflicts
+stage_check: fn main: 0 conflicts, 0 failed type tests: accepted

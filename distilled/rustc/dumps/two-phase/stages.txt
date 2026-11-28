@@ -1,0 +1,191 @@
+stage_mir: fn main {
+_0: int
+_1: int  // v
+_2: &mut '2 int
+_3: &'3 int
+_4: &'4 int
+_5: int
+_6: int
+  bb0: {
+  bb0[0]      _2: live;
+  bb0[1]      _1 = 0;
+  bb0[2]      _2 = &mut _1;  // two-phase reservation
+  bb0[3]      _3: live;
+  bb0[4]      _3 = &_1;
+  bb0[5]      _4: live;
+  bb0[6]      _4 = _3;
+  bb0[7]      _5 = (*_4);
+  bb0[8]      _4: dead;
+  bb0[9]      _3: dead;
+     call push(_2, _5) -> [return: bb1]
+  }
+  bb1: {
+  bb1[0]      _5 = (*_2);
+     call print_int(_5) -> [return: bb2]
+  }
+  bb2: {
+  bb2[0]      _0 = 0;
+  bb2[1]      _2: dead;
+     return;
+  }
+}
+
+stage_mir: fn main_rejected {
+_0: int
+_1: int  // v
+_2: &mut '2 int
+_3: &'3 int
+_4: int
+_5: int
+_6: int
+  bb0: {
+  bb0[0]      _2: live;
+  bb0[1]      _1 = 0;
+  bb0[2]      _2 = &mut _1;  // two-phase reservation
+  bb0[3]      _3: live;
+  bb0[4]      _3 = &_1;
+  bb0[5]      _4 = (*_3);
+     call push(_2, _4) -> [return: bb1]
+  }
+  bb1: {
+  bb1[0]      _6 = (*_3);
+     call print_int(_6) -> [return: bb2]
+  }
+  bb2: {
+  bb2[0]      _0 = 0;
+  bb2[1]      _3: dead;
+  bb2[2]      _2: dead;
+     return;
+  }
+}
+
+stage_mir: fn main_unused {
+_0: int
+_1: int  // v
+_2: &mut '2 int
+  bb0: {
+  bb0[0]      _2: live;
+  bb0[1]      _1 = 0;
+  bb0[2]      _2 = &mut _1;  // two-phase reservation
+     goto -> bb1;
+  }
+  bb1: {
+  bb1[0]      _0 = 0;
+  bb1[1]      _2: dead;
+     return;
+  }
+}
+
+stage_constraints: fn main
+  universal regions: 'static
+  outlives:
+    '3: '4  [assign]
+    '2: 'p4  [call]
+  loans:
+    L0 = &mut _1  in '2, at bb0[2] (two-phase reservation)
+    L1 = &_1  in '3, at bb0[4]
+  liveness of reference locals:
+    _2: {bb0[3], bb0[4], bb0[5], bb0[6], bb0[7], bb0[8], bb0[9], bb0[10], bb1[0]}
+    _3: {bb0[5], bb0[6]}
+    _4: {bb0[7]}
+stage_regions: fn main
+  5 regions, 5 SCCs, propagation order (successors first):
+    scc4: 'p4
+    scc3: '4
+    scc2: '3
+    scc1: '2
+    scc0: 'static
+  region points:
+    'static = {bb0[0], bb0[1], bb0[2], bb0[3], bb0[4], bb0[5], bb0[6], bb0[7], bb0[8], bb0[9], bb0[10], bb1[0], bb1[1], bb2[0], bb2[1], bb2[2]}
+    '2 = {bb0[2], bb0[3], bb0[4], bb0[5], bb0[6], bb0[7], bb0[8], bb0[9], bb0[10], bb1[0]}
+    '3 = {bb0[4], bb0[5], bb0[6], bb0[7]}
+    '4 = {bb0[7]}
+    'p4 = {bb0[10]}
+  type tests:
+    at bb0[0]: int: 'static  holds
+stage_loans: fn main
+  live loans at each point ('*' means active):
+    bb0[0]: -
+    bb0[1]: -
+    bb0[2]: -
+    bb0[3]: L0
+    bb0[4]: L0
+    bb0[5]: L0 L1
+    bb0[6]: L0 L1
+    bb0[7]: L0 L1
+    bb0[8]: L0
+    bb0[9]: L0
+    bb0[10]: L0
+    bb1[0]: L0*
+    bb1[1]: -
+    bb2[0]: -
+    bb2[1]: -
+    bb2[2]: -
+  0 conflicts
+stage_check: fn main: 0 conflicts, 0 failed type tests: accepted
+stage_constraints: fn main_rejected
+  universal regions: 'static
+  outlives:
+    '2: 'p3  [call]
+  loans:
+    L0 = &mut _1  in '2, at bb0[2] (two-phase reservation)
+    L1 = &_1  in '3, at bb0[4]
+  liveness of reference locals:
+    _2: {bb0[3], bb0[4], bb0[5], bb0[6]}
+    _3: {bb0[5], bb0[6], bb1[0]}
+stage_regions: fn main_rejected
+  4 regions, 4 SCCs, propagation order (successors first):
+    scc3: 'p3
+    scc2: '3
+    scc1: '2
+    scc0: 'static
+  region points:
+    'static = {bb0[0], bb0[1], bb0[2], bb0[3], bb0[4], bb0[5], bb0[6], bb1[0], bb1[1], bb2[0], bb2[1], bb2[2], bb2[3]}
+    '2 = {bb0[2], bb0[3], bb0[4], bb0[5], bb0[6]}
+    '3 = {bb0[4], bb0[5], bb0[6], bb1[0]}
+    'p3 = {bb0[6]}
+  type tests:
+stage_loans: fn main_rejected
+  live loans at each point ('*' means active):
+    bb0[0]: -
+    bb0[1]: -
+    bb0[2]: -
+    bb0[3]: L0
+    bb0[4]: L0
+    bb0[5]: L0 L1
+    bb0[6]: L0 L1
+      activation _1 conflicts with L1
+    bb1[0]: L1
+    bb1[1]: -
+    bb2[0]: -
+    bb2[1]: -
+    bb2[2]: -
+    bb2[3]: -
+  1 conflict
+stage_check: fn main_rejected: 1 conflict, 0 failed type tests: rejected
+stage_constraints: fn main_unused
+  universal regions: 'static
+  outlives:
+  loans:
+    L0 = &mut _1  in '2, at bb0[2] (two-phase reservation)
+  liveness of reference locals:
+    _2: {}
+stage_regions: fn main_unused
+  2 regions, 2 SCCs, propagation order (successors first):
+    scc1: '2
+    scc0: 'static
+  region points:
+    'static = {bb0[0], bb0[1], bb0[2], bb0[3], bb1[0], bb1[1], bb1[2]}
+    '2 = {bb0[2]}
+  type tests:
+stage_loans: fn main_unused
+  live loans at each point ('*' means active):
+    bb0[0]: -
+    bb0[1]: -
+    bb0[2]: -
+    bb0[3]: -
+    bb1[0]: -
+    bb1[1]: -
+    bb1[2]: -
+  0 conflicts
+stage_check: fn main_unused: 0 conflicts, 0 failed type tests: accepted

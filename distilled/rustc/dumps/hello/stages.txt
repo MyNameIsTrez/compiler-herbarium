@@ -1,0 +1,29 @@
+stage_mir: fn main {
+_0: int
+  bb0: {
+     call print_str("Hello, world!") -> [return: bb1]
+  }
+  bb1: {
+  bb1[0]      _0 = 0;
+     return;
+  }
+}
+
+stage_constraints: fn main
+  universal regions: 'static
+  outlives:
+  loans:
+  liveness of reference locals:
+stage_regions: fn main
+  1 regions, 1 SCCs, propagation order (successors first):
+    scc0: 'static
+  region points:
+    'static = {bb0[0], bb1[0], bb1[1]}
+  type tests:
+stage_loans: fn main
+  live loans at each point ('*' means active):
+    bb0[0]: -
+    bb1[0]: -
+    bb1[1]: -
+  0 conflicts
+stage_check: fn main: 0 conflicts, 0 failed type tests: accepted
