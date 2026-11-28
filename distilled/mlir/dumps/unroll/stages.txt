@@ -1,0 +1,100 @@
+== stage_ir: the module in generic operation form ==
+"builtin.module"() ({
+  ^bb0:
+    "func.func"() ({
+      ^bb1(%0: tensor<4xi32>):
+        %1 = "arith.constant"() {value = 2 : i32} : () -> (i32)
+        %2 = "arith.constant"() {value = 3 : i32} : () -> (i32)
+        %3 = "arith.muli"(%1, %2) : (i32, i32) -> (i32)
+        %4 = "tensor.map"(%0) ({
+          ^bb2(%5: i32):
+            %6 = "arith.addi"(%5, %3) : (i32, i32) -> (i32)
+            "scf.yield"(%6) : (i32) -> ()
+        }) : (tensor<4xi32>) -> (tensor<4xi32>)
+        %7 = "tensor.extract"(%4) {index = 0 : i32} : (tensor<4xi32>) -> (i32)
+        %8 = "func.call"(%7) {callee = "print_int"} : (i32) -> (i32)
+        %9 = "tensor.extract"(%4) {index = 1 : i32} : (tensor<4xi32>) -> (i32)
+        %10 = "func.call"(%9) {callee = "print_int"} : (i32) -> (i32)
+        %11 = "tensor.extract"(%4) {index = 2 : i32} : (tensor<4xi32>) -> (i32)
+        %12 = "func.call"(%11) {callee = "print_int"} : (i32) -> (i32)
+        %13 = "tensor.extract"(%4) {index = 3 : i32} : (tensor<4xi32>) -> (i32)
+        %14 = "func.call"(%13) {callee = "print_int"} : (i32) -> (i32)
+        "func.return"() : () -> ()
+    }) {sym_name = "main"} : () -> ()
+}) : () -> ()
+== stage_target: the conversion target ==
+legal dialects:    func, arith, scf
+illegal operation: tensor.map, tensor.extract, tensor.splat, and every other tensor op
+dynamic legality:  a func.func whose region has an illegal block argument,
+                   an arith.muli whose two operands are constants
+type converter:    i32 -> i32
+                   i1  -> i1
+                   tensor<4xi32> -> i32, i32, i32, i32 (1:N)
+legality of every operation, in preorder:
+  legal    "builtin.module"
+  dynamic  "func.func" @main: a block argument has an illegal type
+  legal    "arith.constant"
+  legal    "arith.constant"
+  dynamic  "arith.muli": both operands are constants, so it has to be folded
+  illegal  "tensor.map"
+  legal    "arith.addi"
+  legal    "scf.yield"
+  illegal  "tensor.extract"
+  legal    "func.call" @print_int
+  illegal  "tensor.extract"
+  legal    "func.call" @print_int
+  illegal  "tensor.extract"
+  legal    "func.call" @print_int
+  illegal  "tensor.extract"
+  legal    "func.call" @print_int
+  legal    "func.return"
+values the type converter changes:
+  %0: tensor<4xi32> -> i32, i32, i32, i32
+  %4: tensor<4xi32> -> i32, i32, i32, i32
+== stage_convert: applying the conversion patterns ==
+  * pattern func-signature-conversion on "func.func" @main
+      signature ^bb1(v0: tensor<4xi32>) -> ^bb3(v15, v16, v17, v18: i32)
+      remap v0 -> v15, v16, v17, v18
+      remap use in "tensor.map" operand #0
+  * pattern mul-of-constants on "arith.muli": two operands, one result
+      fold 2 * 3 = 6
+      replace v3 with v19
+  * pattern map-to-scalars on "tensor.map": one op and one value become four
+      element 0: body arg v5 -> v15, yields v20
+      element 1: body arg v5 -> v16, yields v21
+      element 2: body arg v5 -> v17, yields v22
+      element 3: body arg v5 -> v18, yields v23
+      replace v4 with v20, v21, v22, v23
+  * pattern extract-element on "tensor.extract": picks value 0 of the 1:N mapping
+      replace v7 with v20
+  * pattern extract-element on "tensor.extract": picks value 1 of the 1:N mapping
+      replace v9 with v21
+  * pattern extract-element on "tensor.extract": picks value 2 of the 1:N mapping
+      replace v11 with v22
+  * pattern extract-element on "tensor.extract": picks value 3 of the 1:N mapping
+      replace v13 with v23
+conversion succeeded, 7 pattern applications
+== stage_convert: every operation is legal on the target ==
+"builtin.module"() ({
+  ^bb0:
+    "func.func"() ({
+      ^bb3(%0: i32, %1: i32, %2: i32, %3: i32):
+        %4 = "arith.constant"() {value = 2 : i32} : () -> (i32)
+        %5 = "arith.constant"() {value = 3 : i32} : () -> (i32)
+        %6 = "arith.constant"() {value = 6 : i32} : () -> (i32)
+        %7 = "arith.addi"(%0, %6) : (i32, i32) -> (i32)
+        %8 = "arith.addi"(%1, %6) : (i32, i32) -> (i32)
+        %9 = "arith.addi"(%2, %6) : (i32, i32) -> (i32)
+        %10 = "arith.addi"(%3, %6) : (i32, i32) -> (i32)
+        %11 = "func.call"(%7) {callee = "print_int"} : (i32) -> (i32)
+        %12 = "func.call"(%8) {callee = "print_int"} : (i32) -> (i32)
+        %13 = "func.call"(%9) {callee = "print_int"} : (i32) -> (i32)
+        %14 = "func.call"(%10) {callee = "print_int"} : (i32) -> (i32)
+        "func.return"() : () -> ()
+    }) {sym_name = "main"} : () -> ()
+}) : () -> ()
+== stage_run: interpreting the converted module, no machine code ==
+  "func.call" @print_int(7)
+  "func.call" @print_int(8)
+  "func.call" @print_int(9)
+  "func.call" @print_int(10)
