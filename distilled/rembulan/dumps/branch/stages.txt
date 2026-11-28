@@ -1,0 +1,58 @@
+== stage_ir ==
+function main ()
+  block b0: preds -
+      %0 = const 3
+      %1 = const 5
+      %2 = < %0, %1
+      branch %2 ? b1 : b2
+  block b1: preds b0
+      p0 <- %1
+      jmp b3
+  block b2: preds b0
+      p0 <- %0
+      jmp b3
+  block b3: preds b1 b2
+      phi p0: b1 <- %1 b2 <- %0
+      %3 <- p0
+      %4 = const fn print
+      %5 = call %4 %3
+      ret
+  edges: b0->b1 b0->b2 b1->b3 b2->b3
+== stage_types ==
+round 1
+  function main
+    phi p0 = bottom join int(5) = int(5)
+    phi p0 = int(5) join int(3) = int
+    block b0 entry:
+      %0 : int(3)
+      %1 : int(5)
+      %2 : bool(true)
+    block b1 entry:
+    block b2 entry:
+    block b3 entry:
+      %3 : int
+      %4 : fn print
+      %5 : nil
+    inline b0: branch %2 bool(true) -> b1 (drop b2)
+round 2
+  function main
+    block b0 entry:
+      %0 : int(3)
+      %1 : int(5)
+      %2 : bool(true)
+    block b1 entry:
+    block b2 entry: (unreachable)
+    block b3 entry:
+      %3 : int(5)
+      %4 : fn print
+      %5 : nil
+fixpoint: round 2 inlined no branch
+== stage_resume ==
+function main
+  invoke: b0
+  state 1: b3 call %5 = %4 -> resume b4
+      saved frame (0):
+  resume switch: 0 -> b0 1 -> b4
+  frame size: 0
+== stage_run ==
+  counters: blocks 5, branches inlined 1, suspend points 1, resumes 0, saved slots 0
