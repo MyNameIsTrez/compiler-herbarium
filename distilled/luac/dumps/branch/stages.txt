@@ -1,0 +1,73 @@
+== stage_ast: the tree the parser would build ==
+function main()
+  local a = int 3
+  local b = int 5
+  if (< name a name b)
+    (call name print name b)
+  else
+    (call name print name a)
+== stage_expdesc: descriptors, folds and register allocation ==
+  exp2nextreg VKINT    -> R0
+  discharge VKINT    -> R0
+local now at 1 registers
+  exp2nextreg VKINT    -> R1
+  discharge VKINT    -> R1
+local now at 2 registers
+  name a -> VLOCAL
+  name b -> VLOCAL
+  posfix <
+  jump at 4
+  LT       R0 1 then jump 4
+  goiftrue: negate jump 4
+  patch -1 -> 5
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R2
+  discharge VRELOC   -> R2
+  name b -> VLOCAL
+  free R1
+  exp2nextreg VNONRELOC -> R3
+  discharge VNONRELOC -> R3
+  call at R2, 1 arguments, pc 7
+  call statement keeps no results
+  jump at 8
+  patch 4 -> 9
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R2
+  discharge VRELOC   -> R2
+  name a -> VLOCAL
+  free R0
+  exp2nextreg VNONRELOC -> R3
+  discharge VNONRELOC -> R3
+  call at R2, 1 arguments, pc 11
+  call statement keeps no results
+  patch 8 -> 12
+  main: 13 instructions, 4 registers, 1 constants
+== stage_code: luac-style listing, instruction numbers start at 1 ==
+function <main>: 13 instructions, 4 registers, 1 constants, 1 upvalues
+  1  0x00000051  VARARGPREP 0
+  2  0x80010001  LOADI      0 3
+  3  0x80020081  LOADI      1 5
+  4  0x0001003a  LT         0 1 0
+  5  0x800001b8  JMP        4 ; to 10
+  6  0x0000010b  GETTABUP   2 0 0 ; _ENV "print"
+  7  0x00010180  MOVE       3 1
+  8  0x01020144  CALL       2 2 1
+  9  0x80000138  JMP        3 ; to 13
+ 10  0x0000010b  GETTABUP   2 0 0 ; _ENV "print"
+ 11  0x00000180  MOVE       3 0
+ 12  0x01020144  CALL       2 2 1
+ 13  0x01010146  RETURN     2 1 1
+  K0 = "print"
+  upvalue 0: _ENV (instack 0)
+== stage_run: executed instructions, indented by call depth ==
+main:1  VARARGPREP 0
+main:2  LOADI      0 3
+main:3  LOADI      1 5
+main:4  LT         0 1 0
+main:6  GETTABUP   2 0 0 ; _ENV "print"
+main:7  MOVE       3 1
+main:8  CALL       2 2 1
+main:9  JMP        3 ; to 13
+main:13  RETURN     2 1 1

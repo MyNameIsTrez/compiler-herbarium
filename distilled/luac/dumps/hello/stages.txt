@@ -1,0 +1,29 @@
+== stage_ast: the tree the parser would build ==
+function main()
+  (call name print string "Hello, world!")
+== stage_expdesc: descriptors, folds and register allocation ==
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R0
+  discharge VRELOC   -> R0
+  exp2nextreg VKSTR    -> R1
+  discharge VK       -> R1
+  call at R0, 1 arguments, pc 3
+  call statement keeps no results
+  main: 5 instructions, 2 registers, 2 constants
+== stage_code: luac-style listing, instruction numbers start at 1 ==
+function <main>: 5 instructions, 2 registers, 2 constants, 1 upvalues
+  1  0x00000051  VARARGPREP 0
+  2  0x0000000b  GETTABUP   0 0 0 ; _ENV "print"
+  3  0x00008083  LOADK      1 1 ; "Hello, world!"
+  4  0x01020044  CALL       0 2 1
+  5  0x01010046  RETURN     0 1 1
+  K0 = "print"
+  K1 = "Hello, world!"
+  upvalue 0: _ENV (instack 0)
+== stage_run: executed instructions, indented by call depth ==
+main:1  VARARGPREP 0
+main:2  GETTABUP   0 0 0 ; _ENV "print"
+main:3  LOADK      1 1 ; "Hello, world!"
+main:4  CALL       0 2 1
+main:5  RETURN     0 1 1
