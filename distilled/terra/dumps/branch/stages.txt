@@ -1,0 +1,105 @@
+== stage_quote ==
+level-0 generator (the metaprogram that builds the term):
+function gen()
+  emit 3 as int
+  emit 5 as int
+end
+captured naming environment: (empty)
+quoted term (level 1, untyped; escapes are not evaluated yet):
+fn branch() {
+  var p = {x = <escape 0>, y = <escape 1>}
+  if ((p).x < (p).y) {
+    print (p).y
+  } else {
+    print (p).x
+  }
+}
+== stage_specialize ==
+specialization 0: gen()
+  escape 0: 3 in {} -> int 3
+  escape 1: 5 in {} -> int 5
+  splice:
+  splice node 1: <escape 0> -> luaobject 3
+  splice node 2: <escape 1> -> luaobject 5
+  rename:
+  binder branch -> $branch#0
+  binder p -> $p#1
+  reference p -> $p#1
+  reference p -> $p#1
+  reference p -> $p#1
+  reference p -> $p#1
+  specialized term:
+fn $branch#0() {
+  var p = {x = luaobject 3, y = luaobject 5}
+  if (($p#1).x < ($p#1).y) {
+    print ($p#1).y
+  } else {
+    print ($p#1).x
+  }
+}
+entry main:
+  rename:
+  binder main -> $main#2
+  reference branch -> free (resolved while typing)
+== stage_typecheck ==
+specialization 0 ($branch#0): key [3, 5]
+  typecheck: new
+  function $branch#0 -> void
+  cast luaobject 3 -> int
+  cast luaobject 5 -> int
+  untyped constructor -> pair
+  var $p#1 : pair
+  untyped select .x -> int
+  untyped select .y -> int
+  untyped select .y -> int
+  print : int
+  untyped select .x -> int
+  print : int
+entry main:
+  typecheck: new
+  function $main#2 -> void
+  call branch -> $branch#0 : void
+typed specialization 0 ($branch#0):
+fn $branch#0() {
+  var p = pair(cast int 3, cast int 5)
+  if (($p#1).x < ($p#1).y) {
+    print ($p#1).y
+  } else {
+    print ($p#1).x
+  }
+}
+typed entry:
+fn $main#2() {
+  $branch#0()
+}
+== stage_lower ==
+reachable from main: main, branch
+function main (0 slots)
+  r0 = call branch
+  ret
+function branch (1 slots)
+  r0 = const 3
+  r1 = mov r0
+  r2 = const 5
+  r3 = mov r2
+  r4 = pair r1, r3
+  store slot0, r4
+  r5 = load slot0
+  r6 = sel r5, x
+  r7 = load slot0
+  r8 = sel r7, y
+  r9 = lt r6, r8
+  jz r9, L0
+  r10 = load slot0
+  r11 = sel r10, y
+  print r11
+  jmp L1
+L0:
+  r12 = load slot0
+  r13 = sel r12, x
+  print r13
+L1:
+  ret
+== stage_run ==
+(program output is on stdout)
+counters: escapes evaluated 2, symbols renamed 3, specializations 1, typechecks 1 new, 0 cached

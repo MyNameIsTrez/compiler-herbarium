@@ -1,0 +1,77 @@
+== stage_quote ==
+level-0 generator (the metaprogram that builds the term):
+function gen()
+  emit 2 as int
+  emit 3 as int
+  emit 4 as int
+  emit (2 * 3) as int
+end
+captured naming environment: (empty)
+quoted term (level 1, untyped; escapes are not evaluated yet):
+fn arith() {
+  print (((<escape 0> + <escape 1>) * <escape 2>) - <escape 3>)
+}
+== stage_specialize ==
+specialization 0: gen()
+  escape 0: 2 in {} -> int 2
+  escape 1: 3 in {} -> int 3
+  escape 2: 4 in {} -> int 4
+  escape 3: 6 in {} -> int 6
+  splice:
+  splice node 1: <escape 0> -> luaobject 2
+  splice node 2: <escape 1> -> luaobject 3
+  splice node 4: <escape 2> -> luaobject 4
+  splice node 6: <escape 3> -> luaobject 6
+  rename:
+  binder arith -> $arith#0
+  specialized term:
+fn $arith#0() {
+  print (((luaobject 2 + luaobject 3) * luaobject 4) - luaobject 6)
+}
+entry main:
+  rename:
+  binder main -> $main#1
+  reference arith -> free (resolved while typing)
+== stage_typecheck ==
+specialization 0 ($arith#0): key [2, 3, 4, 6]
+  typecheck: new
+  function $arith#0 -> void
+  cast luaobject 2 -> int
+  cast luaobject 3 -> int
+  cast luaobject 4 -> int
+  cast luaobject 6 -> int
+  print : int
+entry main:
+  typecheck: new
+  function $main#1 -> void
+  call arith -> $arith#0 : void
+typed specialization 0 ($arith#0):
+fn $arith#0() {
+  print (((cast int 2 + cast int 3) * cast int 4) - cast int 6)
+}
+typed entry:
+fn $main#1() {
+  $arith#0()
+}
+== stage_lower ==
+reachable from main: main, arith
+function main (0 slots)
+  r0 = call arith
+  ret
+function arith (0 slots)
+  r0 = const 2
+  r1 = mov r0
+  r2 = const 3
+  r3 = mov r2
+  r4 = add r1, r3
+  r5 = const 4
+  r6 = mov r5
+  r7 = mul r4, r6
+  r8 = const 6
+  r9 = mov r8
+  r10 = sub r7, r9
+  print r10
+  ret
+== stage_run ==
+(program output is on stdout)
+counters: escapes evaluated 4, symbols renamed 2, specializations 1, typechecks 1 new, 0 cached

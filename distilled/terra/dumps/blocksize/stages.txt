@@ -1,0 +1,470 @@
+== stage_quote ==
+level-0 generator (the metaprogram that builds the term):
+function gen(B)
+  emit B as ident
+  nest(4, B)
+end
+function nest(depth, B)
+  if (2 < depth) then
+    emit 0 as int
+    emit 8 as int
+    emit B as int
+  else
+    emit B as int
+    emit 1 as int
+  end
+  if (1 < depth) then
+    nest((depth - 1), B)
+  end
+end
+captured naming environment: B
+quoted term (level 1, untyped; escapes are not evaluated yet):
+fn <ident escape 0>() -> int {
+  var sum = 0
+  var bi = <escape 1>
+  while (bi < <escape 2>) {
+    var bj = <escape 4>
+    while (bj < <escape 5>) {
+      var i = bi
+      while (i < (bi + <escape 7>)) {
+        var j = bj
+        while (j < (bj + <escape 9>)) {
+          sum = ((sum + (i * 8)) + j)
+          j = (j + <escape 10>)
+        }
+        i = (i + <escape 8>)
+      }
+      bj = (bj + <escape 6>)
+    }
+    bi = (bi + <escape 3>)
+  }
+  return sum
+}
+== stage_specialize ==
+specialization 0: gen(4)
+  escape 0: B in {B = 4} -> ident #4 blocked4
+  escape 1: 0 in {depth = 4, B = 4} -> int 0
+  escape 2: 8 in {depth = 4, B = 4} -> int 8
+  escape 3: B in {depth = 4, B = 4} -> int 4
+  escape 4: 0 in {depth = 3, B = 4} -> int 0
+  escape 5: 8 in {depth = 3, B = 4} -> int 8
+  escape 6: B in {depth = 3, B = 4} -> int 4
+  escape 7: B in {depth = 2, B = 4} -> int 4
+  escape 8: 1 in {depth = 2, B = 4} -> int 1
+  escape 9: B in {depth = 1, B = 4} -> int 4
+  escape 10: 1 in {depth = 1, B = 4} -> int 1
+  splice:
+  splice node 0: <ident escape 0> -> name blocked4
+  splice node 2: <escape 1> -> luaobject 0
+  splice node 4: <escape 2> -> luaobject 8
+  splice node 6: <escape 4> -> luaobject 0
+  splice node 8: <escape 5> -> luaobject 8
+  splice node 13: <escape 7> -> luaobject 4
+  splice node 19: <escape 9> -> luaobject 4
+  splice node 30: <escape 10> -> luaobject 1
+  splice node 35: <escape 8> -> luaobject 1
+  splice node 41: <escape 6> -> luaobject 4
+  splice node 47: <escape 3> -> luaobject 4
+  rename:
+  binder blocked4 -> $blocked4#0
+  binder sum -> $sum#1
+  binder bi -> $bi#2
+  reference bi -> $bi#2
+  binder bj -> $bj#3
+  reference bj -> $bj#3
+  reference bi -> $bi#2
+  binder i -> $i#4
+  reference i -> $i#4
+  reference bi -> $bi#2
+  reference bj -> $bj#3
+  binder j -> $j#5
+  reference j -> $j#5
+  reference bj -> $bj#3
+  reference sum -> $sum#1
+  reference sum -> $sum#1
+  reference i -> $i#4
+  reference j -> $j#5
+  reference j -> $j#5
+  reference j -> $j#5
+  reference i -> $i#4
+  reference i -> $i#4
+  reference bj -> $bj#3
+  reference bj -> $bj#3
+  reference bi -> $bi#2
+  reference bi -> $bi#2
+  reference sum -> $sum#1
+  specialized term:
+fn $blocked4#0() -> int {
+  var sum = 0
+  var bi = luaobject 0
+  while ($bi#2 < luaobject 8) {
+    var bj = luaobject 0
+    while ($bj#3 < luaobject 8) {
+      var i = $bi#2
+      while ($i#4 < ($bi#2 + luaobject 4)) {
+        var j = $bj#3
+        while ($j#5 < ($bj#3 + luaobject 4)) {
+          sum = (($sum#1 + ($i#4 * 8)) + $j#5)
+          j = ($j#5 + luaobject 1)
+        }
+        i = ($i#4 + luaobject 1)
+      }
+      bj = ($bj#3 + luaobject 4)
+    }
+    bi = ($bi#2 + luaobject 4)
+  }
+  return $sum#1
+}
+specialization 1: gen(2)
+  escape 0: B in {B = 2} -> ident #2 blocked2
+  escape 1: 0 in {depth = 4, B = 2} -> int 0
+  escape 2: 8 in {depth = 4, B = 2} -> int 8
+  escape 3: B in {depth = 4, B = 2} -> int 2
+  escape 4: 0 in {depth = 3, B = 2} -> int 0
+  escape 5: 8 in {depth = 3, B = 2} -> int 8
+  escape 6: B in {depth = 3, B = 2} -> int 2
+  escape 7: B in {depth = 2, B = 2} -> int 2
+  escape 8: 1 in {depth = 2, B = 2} -> int 1
+  escape 9: B in {depth = 1, B = 2} -> int 2
+  escape 10: 1 in {depth = 1, B = 2} -> int 1
+  splice:
+  splice node 0: <ident escape 0> -> name blocked2
+  splice node 2: <escape 1> -> luaobject 0
+  splice node 4: <escape 2> -> luaobject 8
+  splice node 6: <escape 4> -> luaobject 0
+  splice node 8: <escape 5> -> luaobject 8
+  splice node 13: <escape 7> -> luaobject 2
+  splice node 19: <escape 9> -> luaobject 2
+  splice node 30: <escape 10> -> luaobject 1
+  splice node 35: <escape 8> -> luaobject 1
+  splice node 41: <escape 6> -> luaobject 2
+  splice node 47: <escape 3> -> luaobject 2
+  rename:
+  binder blocked2 -> $blocked2#6
+  binder sum -> $sum#7
+  binder bi -> $bi#8
+  reference bi -> $bi#8
+  binder bj -> $bj#9
+  reference bj -> $bj#9
+  reference bi -> $bi#8
+  binder i -> $i#10
+  reference i -> $i#10
+  reference bi -> $bi#8
+  reference bj -> $bj#9
+  binder j -> $j#11
+  reference j -> $j#11
+  reference bj -> $bj#9
+  reference sum -> $sum#7
+  reference sum -> $sum#7
+  reference i -> $i#10
+  reference j -> $j#11
+  reference j -> $j#11
+  reference j -> $j#11
+  reference i -> $i#10
+  reference i -> $i#10
+  reference bj -> $bj#9
+  reference bj -> $bj#9
+  reference bi -> $bi#8
+  reference bi -> $bi#8
+  reference sum -> $sum#7
+  specialized term:
+fn $blocked2#6() -> int {
+  var sum = 0
+  var bi = luaobject 0
+  while ($bi#8 < luaobject 8) {
+    var bj = luaobject 0
+    while ($bj#9 < luaobject 8) {
+      var i = $bi#8
+      while ($i#10 < ($bi#8 + luaobject 2)) {
+        var j = $bj#9
+        while ($j#11 < ($bj#9 + luaobject 2)) {
+          sum = (($sum#7 + ($i#10 * 8)) + $j#11)
+          j = ($j#11 + luaobject 1)
+        }
+        i = ($i#10 + luaobject 1)
+      }
+      bj = ($bj#9 + luaobject 2)
+    }
+    bi = ($bi#8 + luaobject 2)
+  }
+  return $sum#7
+}
+entry main:
+  rename:
+  binder main -> $main#12
+  reference blocked4 -> free (resolved while typing)
+  reference blocked2 -> free (resolved while typing)
+== stage_typecheck ==
+specialization 0 ($blocked4#0): key [0, 8, 4, 0, 8, 4, 4, 1, 4, 1]
+  typecheck: new
+  function $blocked4#0 -> int
+  var $sum#1 : int
+  cast luaobject 0 -> int
+  var $bi#2 : int
+  cast luaobject 8 -> int
+  cast luaobject 0 -> int
+  var $bj#3 : int
+  cast luaobject 8 -> int
+  var $i#4 : int
+  cast luaobject 4 -> int
+  var $j#5 : int
+  cast luaobject 4 -> int
+  assign $sum#1 : int
+  cast luaobject 1 -> int
+  assign $j#5 : int
+  cast luaobject 1 -> int
+  assign $i#4 : int
+  cast luaobject 4 -> int
+  assign $bj#3 : int
+  cast luaobject 4 -> int
+  assign $bi#2 : int
+  return : int
+specialization 1 ($blocked2#6): key [0, 8, 2, 0, 8, 2, 2, 1, 2, 1]
+  typecheck: new
+  function $blocked2#6 -> int
+  var $sum#7 : int
+  cast luaobject 0 -> int
+  var $bi#8 : int
+  cast luaobject 8 -> int
+  cast luaobject 0 -> int
+  var $bj#9 : int
+  cast luaobject 8 -> int
+  var $i#10 : int
+  cast luaobject 2 -> int
+  var $j#11 : int
+  cast luaobject 2 -> int
+  assign $sum#7 : int
+  cast luaobject 1 -> int
+  assign $j#11 : int
+  cast luaobject 1 -> int
+  assign $i#10 : int
+  cast luaobject 2 -> int
+  assign $bj#9 : int
+  cast luaobject 2 -> int
+  assign $bi#8 : int
+  return : int
+entry main:
+  typecheck: new
+  function $main#12 -> void
+  call blocked4 -> $blocked4#0 : int
+  print : int
+  call blocked2 -> $blocked2#6 : int
+  print : int
+typed specialization 0 ($blocked4#0):
+fn $blocked4#0() -> int {
+  var sum = 0
+  var bi = cast int 0
+  while ($bi#2 < cast int 8) {
+    var bj = cast int 0
+    while ($bj#3 < cast int 8) {
+      var i = $bi#2
+      while ($i#4 < ($bi#2 + cast int 4)) {
+        var j = $bj#3
+        while ($j#5 < ($bj#3 + cast int 4)) {
+          sum = (($sum#1 + ($i#4 * 8)) + $j#5)
+          j = ($j#5 + cast int 1)
+        }
+        i = ($i#4 + cast int 1)
+      }
+      bj = ($bj#3 + cast int 4)
+    }
+    bi = ($bi#2 + cast int 4)
+  }
+  return $sum#1
+}
+typed specialization 1 ($blocked2#6):
+fn $blocked2#6() -> int {
+  var sum = 0
+  var bi = cast int 0
+  while ($bi#8 < cast int 8) {
+    var bj = cast int 0
+    while ($bj#9 < cast int 8) {
+      var i = $bi#8
+      while ($i#10 < ($bi#8 + cast int 2)) {
+        var j = $bj#9
+        while ($j#11 < ($bj#9 + cast int 2)) {
+          sum = (($sum#7 + ($i#10 * 8)) + $j#11)
+          j = ($j#11 + cast int 1)
+        }
+        i = ($i#10 + cast int 1)
+      }
+      bj = ($bj#9 + cast int 2)
+    }
+    bi = ($bi#8 + cast int 2)
+  }
+  return $sum#7
+}
+typed entry:
+fn $main#12() {
+  print $blocked4#0()
+  print $blocked2#6()
+}
+== stage_lower ==
+reachable from main: main, blocked4, blocked2
+function main (0 slots)
+  r0 = call blocked4
+  print r0
+  r1 = call blocked2
+  print r1
+  ret
+function blocked4 (5 slots)
+  r0 = const 0
+  store slot0, r0
+  r1 = const 0
+  r2 = mov r1
+  store slot1, r2
+L0:
+  r3 = load slot1
+  r4 = const 8
+  r5 = mov r4
+  r6 = lt r3, r5
+  jz r6, L1
+  r7 = const 0
+  r8 = mov r7
+  store slot2, r8
+L2:
+  r9 = load slot2
+  r10 = const 8
+  r11 = mov r10
+  r12 = lt r9, r11
+  jz r12, L3
+  r13 = load slot1
+  store slot3, r13
+L4:
+  r14 = load slot3
+  r15 = load slot1
+  r16 = const 4
+  r17 = mov r16
+  r18 = add r15, r17
+  r19 = lt r14, r18
+  jz r19, L5
+  r20 = load slot2
+  store slot4, r20
+L6:
+  r21 = load slot4
+  r22 = load slot2
+  r23 = const 4
+  r24 = mov r23
+  r25 = add r22, r24
+  r26 = lt r21, r25
+  jz r26, L7
+  r27 = load slot0
+  r28 = load slot3
+  r29 = const 8
+  r30 = mul r28, r29
+  r31 = add r27, r30
+  r32 = load slot4
+  r33 = add r31, r32
+  store slot0, r33
+  r34 = load slot4
+  r35 = const 1
+  r36 = mov r35
+  r37 = add r34, r36
+  store slot4, r37
+  jmp L6
+L7:
+  r38 = load slot3
+  r39 = const 1
+  r40 = mov r39
+  r41 = add r38, r40
+  store slot3, r41
+  jmp L4
+L5:
+  r42 = load slot2
+  r43 = const 4
+  r44 = mov r43
+  r45 = add r42, r44
+  store slot2, r45
+  jmp L2
+L3:
+  r46 = load slot1
+  r47 = const 4
+  r48 = mov r47
+  r49 = add r46, r48
+  store slot1, r49
+  jmp L0
+L1:
+  r50 = load slot0
+  ret r50
+function blocked2 (5 slots)
+  r0 = const 0
+  store slot0, r0
+  r1 = const 0
+  r2 = mov r1
+  store slot1, r2
+L0:
+  r3 = load slot1
+  r4 = const 8
+  r5 = mov r4
+  r6 = lt r3, r5
+  jz r6, L1
+  r7 = const 0
+  r8 = mov r7
+  store slot2, r8
+L2:
+  r9 = load slot2
+  r10 = const 8
+  r11 = mov r10
+  r12 = lt r9, r11
+  jz r12, L3
+  r13 = load slot1
+  store slot3, r13
+L4:
+  r14 = load slot3
+  r15 = load slot1
+  r16 = const 2
+  r17 = mov r16
+  r18 = add r15, r17
+  r19 = lt r14, r18
+  jz r19, L5
+  r20 = load slot2
+  store slot4, r20
+L6:
+  r21 = load slot4
+  r22 = load slot2
+  r23 = const 2
+  r24 = mov r23
+  r25 = add r22, r24
+  r26 = lt r21, r25
+  jz r26, L7
+  r27 = load slot0
+  r28 = load slot3
+  r29 = const 8
+  r30 = mul r28, r29
+  r31 = add r27, r30
+  r32 = load slot4
+  r33 = add r31, r32
+  store slot0, r33
+  r34 = load slot4
+  r35 = const 1
+  r36 = mov r35
+  r37 = add r34, r36
+  store slot4, r37
+  jmp L6
+L7:
+  r38 = load slot3
+  r39 = const 1
+  r40 = mov r39
+  r41 = add r38, r40
+  store slot3, r41
+  jmp L4
+L5:
+  r42 = load slot2
+  r43 = const 2
+  r44 = mov r43
+  r45 = add r42, r44
+  store slot2, r45
+  jmp L2
+L3:
+  r46 = load slot1
+  r47 = const 2
+  r48 = mov r47
+  r49 = add r46, r48
+  store slot1, r49
+  jmp L0
+L1:
+  r50 = load slot0
+  ret r50
+== stage_run ==
+(program output is on stdout)
+counters: escapes evaluated 22, symbols renamed 13, specializations 2, typechecks 2 new, 0 cached

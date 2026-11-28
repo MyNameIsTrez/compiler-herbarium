@@ -1,0 +1,108 @@
+== stage_quote ==
+level-0 generator (the metaprogram that builds the term):
+function gen()
+  emit 1 as int
+  emit 2 as int
+end
+captured naming environment: (empty)
+quoted term (level 1, untyped; escapes are not evaluated yet):
+fn fact(n, acc) -> int {
+  if (n < <escape 1>) {
+    return acc
+  } else {
+    return fact((n - <escape 0>), (acc * n))
+  }
+}
+== stage_specialize ==
+specialization 0: gen()
+  escape 0: 1 in {} -> int 1
+  escape 1: 2 in {} -> int 2
+  splice:
+  splice node 4: <escape 1> -> luaobject 2
+  splice node 10: <escape 0> -> luaobject 1
+  rename:
+  binder fact -> $fact#0
+  binder n -> $n#1
+  binder acc -> $acc#2
+  reference n -> $n#1
+  reference acc -> $acc#2
+  reference fact -> free (resolved while typing)
+  reference n -> $n#1
+  reference acc -> $acc#2
+  reference n -> $n#1
+  specialized term:
+fn $fact#0(n, acc) -> int {
+  if ($n#1 < luaobject 2) {
+    return $acc#2
+  } else {
+    return fact(($n#1 - luaobject 1), ($acc#2 * $n#1))
+  }
+}
+entry main:
+  rename:
+  binder main -> $main#3
+  reference fact -> free (resolved while typing)
+== stage_typecheck ==
+specialization 0 ($fact#0): key [1, 2]
+  typecheck: new
+  function $fact#0 -> int
+  parameter $n#1 : int
+  parameter $acc#2 : int
+  cast luaobject 2 -> int
+  return : int
+  call fact -> $fact#0 : int
+  cast luaobject 1 -> int
+  argument : int
+  argument : int
+  return : int
+entry main:
+  typecheck: new
+  function $main#3 -> void
+  call fact -> $fact#0 : int
+  argument : int
+  argument : int
+  print : int
+typed specialization 0 ($fact#0):
+fn $fact#0(n, acc) -> int {
+  if ($n#1 < cast int 2) {
+    return $acc#2
+  } else {
+    return $fact#0(($n#1 - cast int 1), ($acc#2 * $n#1))
+  }
+}
+typed entry:
+fn $main#3() {
+  print $fact#0(5, 1)
+}
+== stage_lower ==
+reachable from main: main, fact
+function main (0 slots)
+  r1 = const 5
+  r2 = const 1
+  r0 = call fact r1, r2
+  print r0
+  ret
+function fact (2 slots)
+  r0 = load slot0
+  r1 = const 2
+  r2 = mov r1
+  r3 = lt r0, r2
+  jz r3, L0
+  r4 = load slot1
+  ret r4
+  jmp L1
+L0:
+  r6 = load slot0
+  r7 = const 1
+  r8 = mov r7
+  r9 = sub r6, r8
+  r10 = load slot1
+  r11 = load slot0
+  r12 = mul r10, r11
+  r5 = call fact r9, r12
+  ret r5
+L1:
+  ret
+== stage_run ==
+(program output is on stdout)
+counters: escapes evaluated 2, symbols renamed 4, specializations 1, typechecks 1 new, 0 cached
