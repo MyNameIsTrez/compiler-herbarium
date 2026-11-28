@@ -1,0 +1,72 @@
+== stage_ir: the module in generic operation form ==
+"builtin.module"() ({
+  ^bb0:
+    "func.func"() ({
+      ^bb1:
+        %0 = "arith.constant"() {value = 0 : i32} : () -> (i32)
+        %1 = "arith.constant"() {value = 1 : i32} : () -> (i32)
+        %2 = "arith.constant"() {value = 11 : i32} : () -> (i32)
+        "scf.while"(%0, %1) ({
+          ^bb2(%5: i32, %6: i32):
+            %7 = "arith.cmpi"(%6, %2) {predicate = "slt"} : (i32, i32) -> (i1)
+            "scf.condition"(%7, %5, %6) : (i1, i32, i32) -> ()
+        }) ({
+          ^bb3(%8: i32, %9: i32):
+            %10 = "arith.addi"(%8, %9) : (i32, i32) -> (i32)
+            %11 = "arith.addi"(%9, %1) : (i32, i32) -> (i32)
+            "scf.yield"(%10, %11) : (i32, i32) -> ()
+        }) : (i32, i32) -> (i32, i32)
+        %12 = "func.call"(%3) {callee = "print_int"} : (i32) -> (i32)
+        "func.return"() : () -> ()
+    }) {sym_name = "main"} : () -> ()
+}) : () -> ()
+== stage_target: the conversion target ==
+legal dialects:    func, arith, scf
+illegal operation: tensor.map, tensor.extract, tensor.splat, and every other tensor op
+dynamic legality:  a func.func whose region has an illegal block argument,
+                   an arith.muli whose two operands are constants
+type converter:    i32 -> i32
+                   i1  -> i1
+                   tensor<4xi32> -> i32, i32, i32, i32 (1:N)
+legality of every operation, in preorder:
+  legal    "builtin.module"
+  legal    "func.func" @main
+  legal    "arith.constant"
+  legal    "arith.constant"
+  legal    "arith.constant"
+  legal    "scf.while"
+  legal    "arith.cmpi"
+  legal    "scf.condition"
+  legal    "arith.addi"
+  legal    "arith.addi"
+  legal    "scf.yield"
+  legal    "func.call" @print_int
+  legal    "func.return"
+values the type converter changes:
+  none
+== stage_convert: applying the conversion patterns ==
+conversion succeeded, 0 pattern applications
+== stage_convert: every operation is legal on the target ==
+"builtin.module"() ({
+  ^bb0:
+    "func.func"() ({
+      ^bb1:
+        %0 = "arith.constant"() {value = 0 : i32} : () -> (i32)
+        %1 = "arith.constant"() {value = 1 : i32} : () -> (i32)
+        %2 = "arith.constant"() {value = 11 : i32} : () -> (i32)
+        "scf.while"(%0, %1) ({
+          ^bb2(%5: i32, %6: i32):
+            %7 = "arith.cmpi"(%6, %2) {predicate = "slt"} : (i32, i32) -> (i1)
+            "scf.condition"(%7, %5, %6) : (i1, i32, i32) -> ()
+        }) ({
+          ^bb3(%8: i32, %9: i32):
+            %10 = "arith.addi"(%8, %9) : (i32, i32) -> (i32)
+            %11 = "arith.addi"(%9, %1) : (i32, i32) -> (i32)
+            "scf.yield"(%10, %11) : (i32, i32) -> ()
+        }) : (i32, i32) -> (i32, i32)
+        %12 = "func.call"(%3) {callee = "print_int"} : (i32) -> (i32)
+        "func.return"() : () -> ()
+    }) {sym_name = "main"} : () -> ()
+}) : () -> ()
+== stage_run: interpreting the converted module, no machine code ==
+  "func.call" @print_int(55)
