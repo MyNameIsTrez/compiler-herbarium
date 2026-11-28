@@ -1,0 +1,264 @@
+== stage_bytecode: the register bytecode a front end writes ==
+function main: 31 instructions, 8 registers, 6 constants, 0 upvalues, 2 children
+   0 LOADK     0 0        ; 10
+   1 LOADK     1 1        ; 0
+   2 CLOSURE   2 0        ; readbase
+   3 CLOSURE   3 1        ; add
+   4 LOADK     4 2        ; print
+   5 MOVE      5 2
+   6 CALL      5 1 2
+   7 CALL      4 2 1
+   8 LOADK     4 2        ; print
+   9 MOVE      5 3
+  10 LOADK     6 3        ; 5
+  11 LOADK     7 1        ; 0
+  12 CALL      5 3 2
+  13 CALL      4 2 1
+  14 LOADK     4 2        ; print
+  15 MOVE      5 1
+  16 CALL      4 2 1
+  17 LOADK     4 2        ; print
+  18 LOADK     5 4        ; 11
+  19 EQ        0 1 0
+  20 JMP       +3        ; to 24
+  21 LOADK     4 2        ; print
+  22 LOADK     5 4        ; 11
+  23 CALL      4 2 1
+  24 LOADK     5 3        ; 5
+  25 LE        1 5 0
+  26 JMP       +3        ; to 30
+  27 LOADK     4 2        ; print
+  28 LOADK     5 5        ; 12
+  29 CALL      4 2 1
+  30 RETURN    4 1 1
+  blocks: 0-20 21-23 24-26 27-29 30-30
+  block 0 at 0-20: preds entry; succs 2 1
+  block 1 at 21-23: preds 0; succs 2
+  block 2 at 24-26: preds 0 1; succs 4 3
+  block 3 at 27-29: preds 2; succs 4
+  block 4 at 30-30: preds 2 3; succs exit
+function readbase: 2 instructions, 2 registers, 0 constants, 1 upvalues, 0 children
+   0 GETUPVAL  0 0
+   1 RETURN    0 2 0
+  blocks: 0-1
+  block 0 at 0-1: preds entry; succs exit
+function add: 11 instructions, 4 registers, 0 constants, 2 upvalues, 0 children
+   0 GETUPVAL  2 0
+   1 ADD       2 2 0
+   2 MMBIN     2 0 6
+   3 ADD       2 2 1
+   4 MMBIN     2 1 6
+   5 SETUPVAL  2 0
+   6 GETUPVAL  2 0
+   7 GETUPVAL  3 1
+   8 ADD       2 2 3
+   9 MMBIN     2 3 6
+  10 RETURN    2 2 0
+  blocks: 0-10
+  block 0 at 0-10: preds entry; succs exit
+== stage_vars: registers become variables, joins become phis ==
+function main: 45 variables
+ block 0 (0-20)
+  r0 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C] 0.0[C]
+  r1 1.p[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw] 1.1[rw]
+  r2 2.p 2.p 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2
+  r3 3.p 3.p 3.p 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3
+  r4 4.p 4.p 4.p 4.p 4.4 4.4 4.4 4.4 4.8 4.8 4.8 4.8 4.8 4.8 4.14 4.14 4.14 4.17 4.17 4.17 4.17
+  r5 5.p 5.p 5.p 5.p 5.p 5.5 5.6 5.6 5.6 5.9 5.9 5.9 5.12 5.12 5.12 5.15 5.15 5.15 5.18 5.18 5.18
+  r6 6.p 6.p 6.p 6.p 6.p 6.p 6.p 6.p 6.p 6.p 6.10 6.10 6.10 6.10 6.10 6.10 6.10 6.10 6.10 6.10 6.10
+  r7 7.p 7.p 7.p 7.p 7.p 7.p 7.p 7.p 7.p 7.p 7.p 7.11 7.11 7.11 7.11 7.11 7.11 7.11 7.11 7.11 7.11
+ block 1 (21-23)
+  r0 0.0[C] 0.0[C] 0.0[C]
+  r1 1.1[rw] 1.1[rw] 1.1[rw]
+  r2 2.2 2.2 2.2
+  r3 3.3 3.3 3.3
+  r4 4.21 4.21 4.21
+  r5 5.18 5.22 5.22
+  r6 6.10 6.10 6.10
+  r7 7.11 7.11 7.11
+ block 2 (24-26)
+  r0 0.0[C] 0.0[C] 0.0[C]
+  r1 1.1[rw] 1.1[rw] 1.1[rw]
+  r2 2.2 2.2 2.2
+  r3 3.3 3.3 3.3
+  r4 4.24 4.24 4.24
+  r5 5.24 5.24 5.24
+  r6 6.10 6.10 6.10
+  r7 7.11 7.11 7.11
+  phi r4 in block 2: 4.17 | 4.21
+ block 3 (27-29)
+  r0 0.0[C] 0.0[C] 0.0[C]
+  r1 1.1[rw] 1.1[rw] 1.1[rw]
+  r2 2.2 2.2 2.2
+  r3 3.3 3.3 3.3
+  r4 4.27 4.27 4.27
+  r5 5.24 5.28 5.28
+  r6 6.10 6.10 6.10
+  r7 7.11 7.11 7.11
+ block 4 (30-30)
+  r0 0.0[C]
+  r1 1.1[rw]
+  r2 2.2
+  r3 3.3
+  r4 4.30
+  r5 5.30
+  r6 6.10
+  r7 7.11
+  phi r4 in block 4: 4.17 | 4.21 | 4.27
+  phi r5 in block 4: 5.24 | 5.28
+ removed trivial phis:
+  0.24[C] becomes 0.0[C]
+  1.24[rw] becomes 1.1[rw]
+  2.24 becomes 2.2
+  3.24 becomes 3.3
+  6.24 becomes 6.10
+  7.24 becomes 7.11
+  0.30[C] becomes 0.0[C]
+  1.30[rw] becomes 1.1[rw]
+  2.30 becomes 2.2
+  3.30 becomes 3.3
+  6.30 becomes 6.10
+  7.30 becomes 7.11
+ captured registers:
+  r0 is a copy (read-only) for readbase upvalue 0 for add upvalue 1
+  r1 is a shared cell (read-write) for add upvalue 0
+ own upvalues: none
+function readbase: 3 variables
+ block 0 (0-1)
+  r0 0.0 0.0
+  r1 1.p 1.p
+ removed trivial phis:
+  none
+ captured registers: none
+ own upvalues:
+  up0 is a copy of r0 of main
+function add: 10 variables
+ block 0 (0-10)
+  r0 0.p 0.p 0.p 0.p 0.p 0.p 0.p 0.p 0.p 0.p 0.p
+  r1 1.p 1.p 1.p 1.p 1.p 1.p 1.p 1.p 1.p 1.p 1.p
+  r2 2.0 2.1 2.1 2.3 2.3 2.3 2.6 2.6 2.8 2.8 2.8
+  r3 3.p 3.p 3.p 3.p 3.p 3.p 3.p 3.7 3.7 3.7 3.7
+ removed trivial phis:
+  none
+ captured registers: none
+ own upvalues:
+  up0 is a shared cell of r1 of main
+  up1 is a copy of r0 of main
+== stage_stack: a stack code in which every variable has a slot ==
+function main: 80 instructions
+    0 K       k0
+    1 STORE  0.0[C]
+    2 K       k1
+    3 STORE  *1.1[rw]
+    4 CLOSURE readbase into 2.2 up0=copy of 0.0[C]
+    5 CLOSURE add into 3.3 up0=cell of *1.1[rw] up1=copy of 0.0[C]
+    6 K       k2
+    7 STORE  4.4
+    8 VAR    2.2
+    9 STORE  5.5
+   10 VAR    5.5
+   11 CALL    args 1 results 1
+   12 STORE  5.6
+   13 VAR    4.4
+   14 VAR    5.6
+   15 CALL    args 2 results 0
+   16 K       k2
+   17 STORE  4.8
+   18 VAR    3.3
+   19 STORE  5.9
+   20 K       k3
+   21 STORE  6.10
+   22 K       k1
+   23 STORE  7.11
+   24 VAR    5.9
+   25 VAR    6.10
+   26 VAR    7.11
+   27 CALL    args 3 results 1
+   28 STORE  5.12
+   29 VAR    4.8
+   30 VAR    5.12
+   31 CALL    args 2 results 0
+   32 K       k2
+   33 STORE  4.14
+   34 VAR    *1.1[rw]
+   35 STORE  5.15
+   36 VAR    4.14
+   37 VAR    5.15
+   38 CALL    args 2 results 0
+   39 K       k2
+   40 STORE  4.17
+   41 K       k4
+   42 STORE  5.18
+   43 CMPJ    eq 0.0[C], *1.1[rw]; if @0 then to 45
+   44 JMP     to 48
+   45 VAR    4.17
+   46 STORE  4.24
+   47 JMP     to 58
+   48 K       k2
+   49 STORE  4.21
+   50 K       k4
+   51 STORE  5.22
+   52 VAR    4.21
+   53 VAR    5.22
+   54 CALL    args 2 results 0
+   55 VAR    4.21
+   56 STORE  4.24
+   57 JMP     to 58
+   58 K       k3
+   59 STORE  5.24
+   60 CMPJ    le *1.1[rw], 5.24; if @0 then to 62
+   61 JMP     to 67
+   62 VAR    4.24
+   63 STORE  4.30
+   64 VAR    5.24
+   65 STORE  5.30
+   66 JMP     to 79
+   67 K       k2
+   68 STORE  4.27
+   69 K       k5
+   70 STORE  5.28
+   71 VAR    4.27
+   72 VAR    5.28
+   73 CALL    args 2 results 0
+   74 VAR    4.27
+   75 STORE  4.30
+   76 VAR    5.28
+   77 STORE  5.30
+   78 JMP     to 79
+   79 RET     0 values
+function readbase: 4 instructions
+    0 GETUP   up0
+    1 STORE  0.0
+    2 VAR    0.0
+    3 RET     1 values
+function add: 22 instructions
+    0 GETUP   up0
+    1 STORE  2.0
+    2 VAR    2.0
+    3 VAR    0.p
+    4 ADD    
+    5 STORE  2.1
+    6 VAR    2.1
+    7 VAR    1.p
+    8 ADD    
+    9 STORE  2.3
+   10 VAR    2.3
+   11 SETUP   up0
+   12 GETUP   up0
+   13 STORE  2.6
+   14 GETUP   up1
+   15 STORE  3.7
+   16 VAR    2.6
+   17 VAR    3.7
+   18 ADD    
+   19 STORE  2.8
+   20 VAR    2.8
+   21 RET     1 values
+== stage_run: the stack code runs, print writes the program output ==
+  call readbase()
+  call print(10)
+  call add(5, 0)
+  call print(15)
+  call print(5)
+  call print(12)
+ran 90 stack instructions, main returned 0 value(s)

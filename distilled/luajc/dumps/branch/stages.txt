@@ -1,0 +1,85 @@
+== stage_bytecode: the register bytecode a front end writes ==
+function main: 12 instructions, 4 registers, 3 constants, 0 upvalues, 0 children
+   0 LOADK     0 0        ; 3
+   1 LOADK     1 1        ; 5
+   2 LT        0 1 0
+   3 JMP       +4        ; to 8
+   4 LOADK     2 2        ; print
+   5 MOVE      3 1
+   6 CALL      2 2 1
+   7 JMP       +3        ; to 11
+   8 LOADK     2 2        ; print
+   9 MOVE      3 0
+  10 CALL      2 2 1
+  11 RETURN    2 1 1
+  blocks: 0-3 4-7 8-10 11-11
+  block 0 at 0-3: preds entry; succs 2 1
+  block 1 at 4-7: preds 0; succs 3
+  block 2 at 8-10: preds 0; succs 3
+  block 3 at 11-11: preds 1 2; succs exit
+== stage_vars: registers become variables, joins become phis ==
+function main: 14 variables
+ block 0 (0-3)
+  r0 0.0 0.0 0.0 0.0
+  r1 1.p 1.1 1.1 1.1
+  r2 2.p 2.p 2.p 2.p
+  r3 3.p 3.p 3.p 3.p
+ block 1 (4-7)
+  r0 0.0 0.0 0.0 0.0
+  r1 1.1 1.1 1.1 1.1
+  r2 2.4 2.4 2.4 2.4
+  r3 3.p 3.5 3.5 3.5
+ block 2 (8-10)
+  r0 0.0 0.0 0.0
+  r1 1.1 1.1 1.1
+  r2 2.8 2.8 2.8
+  r3 3.p 3.9 3.9
+ block 3 (11-11)
+  r0 0.0
+  r1 1.1
+  r2 2.11
+  r3 3.11
+  phi r2 in block 3: 2.4 | 2.8
+  phi r3 in block 3: 3.5 | 3.9
+ removed trivial phis:
+  0.11 becomes 0.0
+  1.11 becomes 1.1
+ captured registers: none
+ own upvalues: none
+== stage_stack: a stack code in which every variable has a slot ==
+function main: 32 instructions
+    0 K       k0
+    1 STORE  0.0
+    2 K       k1
+    3 STORE  1.1
+    4 CMPJ    lt 0.0, 1.1; if @0 then to 6
+    5 JMP     to 7
+    6 JMP     to 19
+    7 K       k2
+    8 STORE  2.4
+    9 VAR    1.1
+   10 STORE  3.5
+   11 VAR    2.4
+   12 VAR    3.5
+   13 CALL    args 2 results 0
+   14 VAR    2.4
+   15 STORE  2.11
+   16 VAR    3.5
+   17 STORE  3.11
+   18 JMP     to 31
+   19 K       k2
+   20 STORE  2.8
+   21 VAR    0.0
+   22 STORE  3.9
+   23 VAR    2.8
+   24 VAR    3.9
+   25 CALL    args 2 results 0
+   26 VAR    2.8
+   27 STORE  2.11
+   28 VAR    3.9
+   29 STORE  3.11
+   30 JMP     to 31
+   31 RET     0 values
+== stage_run: the stack code runs, print writes the program output ==
+  call print(5)
+ran 19 stack instructions, main returned 0 value(s)

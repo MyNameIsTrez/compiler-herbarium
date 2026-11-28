@@ -1,0 +1,60 @@
+== stage_bytecode: the register bytecode a front end writes ==
+function main: 14 instructions, 2 registers, 5 constants, 0 upvalues, 0 children
+   0 LOADK     0 0        ; 2
+   1 LOADK     1 1        ; 3
+   2 ADD       0 0 1
+   3 MMBIN     0 1 6
+   4 LOADK     1 2        ; 4
+   5 MUL       0 0 1
+   6 MMBIN     0 1 8
+   7 LOADK     1 3        ; 6
+   8 SUB       0 0 1
+   9 MMBIN     0 1 7
+  10 MOVE      1 0
+  11 LOADK     0 4        ; print
+  12 CALL      0 2 1
+  13 RETURN    0 1 1
+  blocks: 0-13
+  block 0 at 0-13: preds entry; succs exit
+== stage_vars: registers become variables, joins become phis ==
+function main: 11 variables
+ block 0 (0-13)
+  r0 0.0 0.0 0.2 0.2 0.2 0.5 0.5 0.5 0.8 0.8 0.8 0.11 0.11 0.11
+  r1 1.p 1.1 1.1 1.1 1.4 1.4 1.4 1.7 1.7 1.7 1.10 1.10 1.10 1.10
+ removed trivial phis:
+  none
+ captured registers: none
+ own upvalues: none
+== stage_stack: a stack code in which every variable has a slot ==
+function main: 28 instructions
+    0 K       k0
+    1 STORE  0.0
+    2 K       k1
+    3 STORE  1.1
+    4 VAR    0.0
+    5 VAR    1.1
+    6 ADD    
+    7 STORE  0.2
+    8 K       k2
+    9 STORE  1.4
+   10 VAR    0.2
+   11 VAR    1.4
+   12 MUL    
+   13 STORE  0.5
+   14 K       k3
+   15 STORE  1.7
+   16 VAR    0.5
+   17 VAR    1.7
+   18 SUB    
+   19 STORE  0.8
+   20 VAR    0.8
+   21 STORE  1.10
+   22 K       k4
+   23 STORE  0.11
+   24 VAR    0.11
+   25 VAR    1.10
+   26 CALL    args 2 results 0
+   27 RET     0 values
+== stage_run: the stack code runs, print writes the program output ==
+  call print(14)
+ran 28 stack instructions, main returned 0 value(s)
