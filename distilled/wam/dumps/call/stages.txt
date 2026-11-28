@@ -1,0 +1,294 @@
+== stage_clauses ==
+the program is a clause set over these predicates:
+  fact/2, 2 clause(s)
+clause 1: fact(0, 1).
+clause 2: fact(X1, X2) :-
+    <(0, X1),
+    is(X3, -(X1, 1)),
+    fact(X3, X4),
+    is(X2, *(X1, X4)).
+query 1: ?-
+    fact(5, X1),
+    write(X1),
+    nl.
+query 2: ?-
+    fact(0, X1),
+    write(X1),
+    nl.
+== stage_compile ==
+predicate table:
+  fact/2: 2 clause(s), entry 0, end 26
+  is/2: 0 clause(s), entry 26, end 28 (builtin)
+  </2: 0 clause(s), entry 28, end 30 (builtin)
+  write/1: 0 clause(s), entry 30, end 32 (builtin)
+  nl/0: 0 clause(s), entry 32, end 34 (builtin)
+predicate fact/2:
+    0: try_me_else L4
+    1: get_constant 0, A1
+    2: get_constant 1, A2
+    3: proceed
+L4:
+    4: trust_me
+    5: allocate 4
+    6: get_variable Y1, A1
+    7: get_variable Y2, A2
+    8: put_constant 0, A1
+    9: put_value Y1, A2
+   10: call </2
+   11: put_variable Y3, A1
+   12: put_structure -/2, A2
+   13: unify_value Y1
+   14: unify_constant 1
+   15: call is/2
+   16: put_value Y3, A1
+   17: put_variable Y4, A2
+   18: call fact/2
+   19: put_value Y2, A1
+   20: put_structure */2, A2
+   21: unify_value Y1
+   22: unify_value Y4
+   23: call is/2
+   24: deallocate
+   25: proceed
+predicate is/2:
+   26: builtin is/2
+   27: proceed
+predicate </2:
+   28: builtin </2
+   29: proceed
+predicate write/1:
+   30: builtin write/1
+   31: proceed
+predicate nl/0:
+   32: builtin nl/0
+   33: proceed
+query 1:
+   34: allocate 1
+   35: put_constant 5, A1
+   36: put_variable Y1, A2
+   37: call fact/2
+   38: put_value Y1, A1
+   39: call write/1
+   40: call nl/0
+   41: deallocate
+   42: proceed
+query 2:
+   43: allocate 1
+   44: put_constant 0, A1
+   45: put_variable Y1, A2
+   46: call fact/2
+   47: put_value Y1, A1
+   48: call write/1
+   49: call nl/0
+   50: deallocate
+   51: proceed
+== stage_execute ==
+query 1: entry 34, 1 variable(s), 3 goal(s)
+step 0:  34: allocate 1                     E=-1 B=-1 H=0 TR=0
+step 1:  35: put_constant 5, A1             E=0 B=-1 H=0 TR=0
+step 2:  36: put_variable Y1, A2            E=0 B=-1 H=0 TR=0
+step 3:  37: call fact/2                    E=0 B=-1 H=1 TR=0
+step 4:   0: try_me_else L4                 E=0 B=-1 H=1 TR=0
+  create   choicepoint 4: BP L4, arity 2, CE 0, CP 38, B -1, TR 0, H 1, args [INT 5, REF h0]
+step 5:   1: get_constant 0, A1             E=0 B=4 H=1 TR=0
+  fail at 1: get_constant 0, A1
+  backtrack to L4
+step 6:   4: trust_me                       E=0 B=4 H=1 TR=0
+  pop choicepoint 4, B=-1 (trust_me)
+step 7:   5: allocate 4                     E=0 B=-1 H=1 TR=0
+step 8:   6: get_variable Y1, A1            E=4 B=-1 H=1 TR=0
+step 9:   7: get_variable Y2, A2            E=4 B=-1 H=1 TR=0
+step 10:   8: put_constant 0, A1             E=4 B=-1 H=1 TR=0
+step 11:   9: put_value Y1, A2               E=4 B=-1 H=1 TR=0
+step 12:  10: call </2                       E=4 B=-1 H=1 TR=0
+step 13:  28: builtin </2                    E=4 B=-1 H=1 TR=0
+step 14:  29: proceed                        E=4 B=-1 H=1 TR=0
+step 15:  11: put_variable Y3, A1            E=4 B=-1 H=1 TR=0
+step 16:  12: put_structure -/2, A2          E=4 B=-1 H=2 TR=0
+step 17:  13: unify_value Y1                 E=4 B=-1 H=4 TR=0
+step 18:  14: unify_constant 1               E=4 B=-1 H=5 TR=0
+step 19:  15: call is/2                      E=4 B=-1 H=6 TR=0
+step 20:  26: builtin is/2                   E=4 B=-1 H=6 TR=0
+step 21:  27: proceed                        E=4 B=-1 H=6 TR=0
+step 22:  16: put_value Y3, A1               E=4 B=-1 H=6 TR=0
+step 23:  17: put_variable Y4, A2            E=4 B=-1 H=6 TR=0
+step 24:  18: call fact/2                    E=4 B=-1 H=7 TR=0
+step 25:   0: try_me_else L4                 E=4 B=-1 H=7 TR=0
+  create   choicepoint 11: BP L4, arity 2, CE 4, CP 19, B -1, TR 0, H 7, args [REF h1, REF h6]
+step 26:   1: get_constant 0, A1             E=4 B=11 H=7 TR=0
+  fail at 1: get_constant 0, A1
+  backtrack to L4
+step 27:   4: trust_me                       E=4 B=11 H=7 TR=0
+  pop choicepoint 11, B=-1 (trust_me)
+step 28:   5: allocate 4                     E=4 B=-1 H=7 TR=0
+step 29:   6: get_variable Y1, A1            E=11 B=-1 H=7 TR=0
+step 30:   7: get_variable Y2, A2            E=11 B=-1 H=7 TR=0
+step 31:   8: put_constant 0, A1             E=11 B=-1 H=7 TR=0
+step 32:   9: put_value Y1, A2               E=11 B=-1 H=7 TR=0
+step 33:  10: call </2                       E=11 B=-1 H=7 TR=0
+step 34:  28: builtin </2                    E=11 B=-1 H=7 TR=0
+step 35:  29: proceed                        E=11 B=-1 H=7 TR=0
+step 36:  11: put_variable Y3, A1            E=11 B=-1 H=7 TR=0
+step 37:  12: put_structure -/2, A2          E=11 B=-1 H=8 TR=0
+step 38:  13: unify_value Y1                 E=11 B=-1 H=10 TR=0
+step 39:  14: unify_constant 1               E=11 B=-1 H=11 TR=0
+step 40:  15: call is/2                      E=11 B=-1 H=12 TR=0
+step 41:  26: builtin is/2                   E=11 B=-1 H=12 TR=0
+step 42:  27: proceed                        E=11 B=-1 H=12 TR=0
+step 43:  16: put_value Y3, A1               E=11 B=-1 H=12 TR=0
+step 44:  17: put_variable Y4, A2            E=11 B=-1 H=12 TR=0
+step 45:  18: call fact/2                    E=11 B=-1 H=13 TR=0
+step 46:   0: try_me_else L4                 E=11 B=-1 H=13 TR=0
+  create   choicepoint 18: BP L4, arity 2, CE 11, CP 19, B -1, TR 0, H 13, args [REF h7, REF h12]
+step 47:   1: get_constant 0, A1             E=11 B=18 H=13 TR=0
+  fail at 1: get_constant 0, A1
+  backtrack to L4
+step 48:   4: trust_me                       E=11 B=18 H=13 TR=0
+  pop choicepoint 18, B=-1 (trust_me)
+step 49:   5: allocate 4                     E=11 B=-1 H=13 TR=0
+step 50:   6: get_variable Y1, A1            E=18 B=-1 H=13 TR=0
+step 51:   7: get_variable Y2, A2            E=18 B=-1 H=13 TR=0
+step 52:   8: put_constant 0, A1             E=18 B=-1 H=13 TR=0
+step 53:   9: put_value Y1, A2               E=18 B=-1 H=13 TR=0
+step 54:  10: call </2                       E=18 B=-1 H=13 TR=0
+step 55:  28: builtin </2                    E=18 B=-1 H=13 TR=0
+step 56:  29: proceed                        E=18 B=-1 H=13 TR=0
+step 57:  11: put_variable Y3, A1            E=18 B=-1 H=13 TR=0
+step 58:  12: put_structure -/2, A2          E=18 B=-1 H=14 TR=0
+step 59:  13: unify_value Y1                 E=18 B=-1 H=16 TR=0
+... trace truncated at 60 steps
+  create   choicepoint 25: BP L4, arity 2, CE 18, CP 19, B -1, TR 0, H 19, args [REF h13, REF h18]
+  fail at 1: get_constant 0, A1
+  backtrack to L4
+  pop choicepoint 25, B=-1 (trust_me)
+  create   choicepoint 32: BP L4, arity 2, CE 25, CP 19, B -1, TR 0, H 25, args [REF h19, REF h24]
+  fail at 1: get_constant 0, A1
+  backtrack to L4
+  pop choicepoint 32, B=-1 (trust_me)
+  create   choicepoint 39: BP L4, arity 2, CE 32, CP 19, B -1, TR 0, H 31, args [REF h25, REF h30]
+  undo trail[5] = h0, reset to REF h0
+  undo trail[4] = h6, reset to REF h6
+  undo trail[3] = h12, reset to REF h12
+  undo trail[2] = h18, reset to REF h18
+  undo trail[1] = h24, reset to REF h24
+  undo trail[0] = h30, reset to REF h30
+  pop choicepoint 39, B=-1 (trust_me)
+  fail at 28: builtin </2
+  no choicepoint: the query fails
+query 1: 1 solution(s)
+  final registers: H=31 TR=0 E=39 B=-1 CP=11
+  heap (31 cells):
+    h0: REF h0
+    h1: INT 4
+    h2: STR h3
+    h3: FUN -/2
+    h4: INT 5
+    h5: INT 1
+    h6: REF h6
+    h7: INT 3
+    h8: STR h9
+    h9: FUN -/2
+    h10: REF h1
+    h11: INT 1
+    h12: REF h12
+    h13: INT 2
+    h14: STR h15
+    h15: FUN -/2
+    h16: REF h7
+    h17: INT 1
+    h18: REF h18
+    h19: INT 1
+    h20: STR h21
+    h21: FUN -/2
+    h22: REF h13
+    h23: INT 1
+    h24: REF h24
+    h25: INT 0
+    h26: STR h27
+    h27: FUN -/2
+    h28: REF h19
+    h29: INT 1
+    h30: REF h30
+  trail (0 entries):
+  environments (current first):
+    environment 39: CE 32, CP 19, 4 Y slot(s)
+    REF h25
+    REF h30
+    INT 0
+    INT 0
+    environment 32: CE 25, CP 19, 4 Y slot(s)
+    REF h19
+    REF h24
+    REF h25
+    REF h30
+    environment 25: CE 18, CP 19, 4 Y slot(s)
+    REF h13
+    REF h18
+    REF h19
+    REF h24
+    environment 18: CE 11, CP 19, 4 Y slot(s)
+    REF h7
+    REF h12
+    REF h13
+    REF h18
+    environment 11: CE 4, CP 19, 4 Y slot(s)
+    REF h1
+    REF h6
+    REF h7
+    REF h12
+    environment 4: CE 0, CP 38, 4 Y slot(s)
+    INT 5
+    REF h0
+    REF h1
+    REF h6
+    environment 0: CE -1, CP -1, 1 Y slot(s)
+    REF h0
+query 2: entry 43, 1 variable(s), 3 goal(s)
+step 0:  43: allocate 1                     E=-1 B=-1 H=0 TR=0
+step 1:  44: put_constant 0, A1             E=0 B=-1 H=0 TR=0
+step 2:  45: put_variable Y1, A2            E=0 B=-1 H=0 TR=0
+step 3:  46: call fact/2                    E=0 B=-1 H=1 TR=0
+step 4:   0: try_me_else L4                 E=0 B=-1 H=1 TR=0
+  create   choicepoint 4: BP L4, arity 2, CE 0, CP 47, B -1, TR 0, H 1, args [INT 0, REF h0]
+step 5:   1: get_constant 0, A1             E=0 B=4 H=1 TR=0
+step 6:   2: get_constant 1, A2             E=0 B=4 H=1 TR=0
+step 7:   3: proceed                        E=0 B=4 H=1 TR=1
+step 8:  47: put_value Y1, A1               E=0 B=4 H=1 TR=1
+step 9:  48: call write/1                   E=0 B=4 H=1 TR=1
+step 10:  30: builtin write/1                E=0 B=4 H=1 TR=1
+step 11:  31: proceed                        E=0 B=4 H=1 TR=1
+step 12:  49: call nl/0                      E=0 B=4 H=1 TR=1
+step 13:  32: builtin nl/0                   E=0 B=4 H=1 TR=1
+step 14:  33: proceed                        E=0 B=4 H=1 TR=1
+step 15:  50: deallocate                     E=0 B=4 H=1 TR=1
+step 16:  51: proceed                        E=-1 B=4 H=1 TR=1
+step 17:   4: trust_me                       E=-1 B=4 H=1 TR=1
+  undo trail[0] = h0, reset to REF h0
+  pop choicepoint 4, B=-1 (trust_me)
+step 18:   5: allocate 4                     E=0 B=-1 H=1 TR=0
+step 19:   6: get_variable Y1, A1            E=4 B=-1 H=1 TR=0
+step 20:   7: get_variable Y2, A2            E=4 B=-1 H=1 TR=0
+step 21:   8: put_constant 0, A1             E=4 B=-1 H=1 TR=0
+step 22:   9: put_value Y1, A2               E=4 B=-1 H=1 TR=0
+step 23:  10: call </2                       E=4 B=-1 H=1 TR=0
+step 24:  28: builtin </2                    E=4 B=-1 H=1 TR=0
+  fail at 28: builtin </2
+  no choicepoint: the query fails
+query 2: 1 solution(s)
+  final registers: H=1 TR=0 E=4 B=-1 CP=11
+  heap (1 cells):
+    h0: REF h0
+  trail (0 entries):
+  environments (current first):
+    environment 4: CE 0, CP 47, 4 Y slot(s)
+    INT 0
+    REF h0
+    INT 0
+    INT 0
+    environment 0: CE -1, CP -1, 1 Y slot(s)
+    REF h0
+== stage_run ==
+query 1: 1 solution(s)
+solution 1: X1 = 120
+query 2: 1 solution(s)
+solution 1: X1 = 1

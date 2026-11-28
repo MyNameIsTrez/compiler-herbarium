@@ -1,0 +1,365 @@
+== stage_clauses ==
+the program is a clause set over these predicates:
+  colour/1, 3 clause(s)
+  first/1, 1 clause(s)
+  pick/1, 2 clause(s)
+clause 1: colour(red).
+clause 2: colour(green).
+clause 3: colour(blue).
+clause 4: first(X1) :-
+    colour(X1),
+    !.
+clause 5: pick(a) :-
+    !.
+clause 6: pick(b).
+query 1: ?-
+    first(X1),
+    write(X1),
+    nl.
+query 2: ?-
+    colour(X1),
+    first(X2),
+    write(X1),
+    write(-),
+    write(X2),
+    nl.
+query 3: ?-
+    pick(X1),
+    write(X1),
+    nl.
+query 4: ?-
+    colour(X1),
+    write(X1),
+    nl.
+query 5: ?-
+    !,
+    write(once),
+    nl.
+== stage_compile ==
+predicate table:
+  colour/1: 3 clause(s), entry 0, end 9
+  first/1: 1 clause(s), entry 9, end 16
+  pick/1: 2 clause(s), entry 16, end 25
+  is/2: 0 clause(s), entry 25, end 27 (builtin)
+  </2: 0 clause(s), entry 27, end 29 (builtin)
+  write/1: 0 clause(s), entry 29, end 31 (builtin)
+  nl/0: 0 clause(s), entry 31, end 33 (builtin)
+predicate colour/1:
+    0: try_me_else L3
+    1: get_constant red, A1
+    2: proceed
+L3:
+    3: retry_me_else L6
+    4: get_constant green, A1
+    5: proceed
+L6:
+    6: trust_me
+    7: get_constant blue, A1
+    8: proceed
+predicate first/1:
+    9: allocate 1
+   10: get_variable Y1, A1
+   11: put_value Y1, A1
+   12: call colour/1
+   13: neck_cut
+   14: deallocate
+   15: proceed
+predicate pick/1:
+   16: try_me_else L22
+   17: allocate 0
+   18: get_constant a, A1
+   19: neck_cut
+   20: deallocate
+   21: proceed
+L22:
+   22: trust_me
+   23: get_constant b, A1
+   24: proceed
+predicate is/2:
+   25: builtin is/2
+   26: proceed
+predicate </2:
+   27: builtin </2
+   28: proceed
+predicate write/1:
+   29: builtin write/1
+   30: proceed
+predicate nl/0:
+   31: builtin nl/0
+   32: proceed
+query 1:
+   33: allocate 1
+   34: put_variable Y1, A1
+   35: call first/1
+   36: put_value Y1, A1
+   37: call write/1
+   38: call nl/0
+   39: deallocate
+   40: proceed
+query 2:
+   41: allocate 2
+   42: put_variable Y1, A1
+   43: call colour/1
+   44: put_variable Y2, A1
+   45: call first/1
+   46: put_value Y1, A1
+   47: call write/1
+   48: put_constant -, A1
+   49: call write/1
+   50: put_value Y2, A1
+   51: call write/1
+   52: call nl/0
+   53: deallocate
+   54: proceed
+query 3:
+   55: allocate 1
+   56: put_variable Y1, A1
+   57: call pick/1
+   58: put_value Y1, A1
+   59: call write/1
+   60: call nl/0
+   61: deallocate
+   62: proceed
+query 4:
+   63: allocate 1
+   64: put_variable Y1, A1
+   65: call colour/1
+   66: put_value Y1, A1
+   67: call write/1
+   68: call nl/0
+   69: deallocate
+   70: proceed
+query 5:
+   71: allocate 0
+   72: neck_cut
+   73: put_constant once, A1
+   74: call write/1
+   75: call nl/0
+   76: deallocate
+   77: proceed
+== stage_execute ==
+query 1: entry 33, 1 variable(s), 3 goal(s)
+step 0:  33: allocate 1                     E=-1 B=-1 H=0 TR=0
+step 1:  34: put_variable Y1, A1            E=0 B=-1 H=0 TR=0
+step 2:  35: call first/1                   E=0 B=-1 H=1 TR=0
+step 3:   9: allocate 1                     E=0 B=-1 H=1 TR=0
+step 4:  10: get_variable Y1, A1            E=4 B=-1 H=1 TR=0
+step 5:  11: put_value Y1, A1               E=4 B=-1 H=1 TR=0
+step 6:  12: call colour/1                  E=4 B=-1 H=1 TR=0
+step 7:   0: try_me_else L3                 E=4 B=-1 H=1 TR=0
+  create   choicepoint 8: BP L3, arity 1, CE 4, CP 13, B -1, TR 0, H 1, args [REF h0]
+step 8:   1: get_constant red, A1           E=4 B=8 H=1 TR=0
+step 9:   2: proceed                        E=4 B=8 H=1 TR=1
+step 10:  13: neck_cut                       E=4 B=8 H=1 TR=1
+  neck_cut: discarded choicepoint 8, B=-1, dropped 0 trail entries
+step 11:  14: deallocate                     E=4 B=-1 H=1 TR=1
+step 12:  15: proceed                        E=0 B=-1 H=1 TR=1
+step 13:  36: put_value Y1, A1               E=0 B=-1 H=1 TR=1
+step 14:  37: call write/1                   E=0 B=-1 H=1 TR=1
+step 15:  29: builtin write/1                E=0 B=-1 H=1 TR=1
+step 16:  30: proceed                        E=0 B=-1 H=1 TR=1
+step 17:  38: call nl/0                      E=0 B=-1 H=1 TR=1
+step 18:  31: builtin nl/0                   E=0 B=-1 H=1 TR=1
+step 19:  32: proceed                        E=0 B=-1 H=1 TR=1
+step 20:  39: deallocate                     E=0 B=-1 H=1 TR=1
+step 21:  40: proceed                        E=-1 B=-1 H=1 TR=1
+query 1: 1 solution(s)
+  final registers: H=1 TR=1 E=-1 B=-1 CP=-1
+  heap (1 cells):
+    h0: CON red
+  trail (1 entries):
+    trail[0] = h0
+  environments (current first):
+query 2: entry 41, 2 variable(s), 6 goal(s)
+step 0:  41: allocate 2                     E=-1 B=-1 H=0 TR=0
+step 1:  42: put_variable Y1, A1            E=0 B=-1 H=0 TR=0
+step 2:  43: call colour/1                  E=0 B=-1 H=1 TR=0
+step 3:   0: try_me_else L3                 E=0 B=-1 H=1 TR=0
+  create   choicepoint 5: BP L3, arity 1, CE 0, CP 44, B -1, TR 0, H 1, args [REF h0]
+step 4:   1: get_constant red, A1           E=0 B=5 H=1 TR=0
+step 5:   2: proceed                        E=0 B=5 H=1 TR=1
+step 6:  44: put_variable Y2, A1            E=0 B=5 H=1 TR=1
+step 7:  45: call first/1                   E=0 B=5 H=2 TR=1
+step 8:   9: allocate 1                     E=0 B=5 H=2 TR=1
+step 9:  10: get_variable Y1, A1            E=13 B=5 H=2 TR=1
+step 10:  11: put_value Y1, A1               E=13 B=5 H=2 TR=1
+step 11:  12: call colour/1                  E=13 B=5 H=2 TR=1
+step 12:   0: try_me_else L3                 E=13 B=5 H=2 TR=1
+  create   choicepoint 17: BP L3, arity 1, CE 13, CP 13, B 5, TR 1, H 2, args [REF h1]
+step 13:   1: get_constant red, A1           E=13 B=17 H=2 TR=1
+step 14:   2: proceed                        E=13 B=17 H=2 TR=2
+step 15:  13: neck_cut                       E=13 B=17 H=2 TR=2
+  neck_cut: discarded choicepoint 17, B=5, dropped 1 trail entry
+step 16:  14: deallocate                     E=13 B=5 H=2 TR=1
+step 17:  15: proceed                        E=0 B=5 H=2 TR=1
+step 18:  46: put_value Y1, A1               E=0 B=5 H=2 TR=1
+step 19:  47: call write/1                   E=0 B=5 H=2 TR=1
+step 20:  29: builtin write/1                E=0 B=5 H=2 TR=1
+step 21:  30: proceed                        E=0 B=5 H=2 TR=1
+step 22:  48: put_constant -, A1             E=0 B=5 H=2 TR=1
+step 23:  49: call write/1                   E=0 B=5 H=2 TR=1
+step 24:  29: builtin write/1                E=0 B=5 H=2 TR=1
+step 25:  30: proceed                        E=0 B=5 H=2 TR=1
+step 26:  50: put_value Y2, A1               E=0 B=5 H=2 TR=1
+step 27:  51: call write/1                   E=0 B=5 H=2 TR=1
+step 28:  29: builtin write/1                E=0 B=5 H=2 TR=1
+step 29:  30: proceed                        E=0 B=5 H=2 TR=1
+step 30:  52: call nl/0                      E=0 B=5 H=2 TR=1
+step 31:  31: builtin nl/0                   E=0 B=5 H=2 TR=1
+step 32:  32: proceed                        E=0 B=5 H=2 TR=1
+step 33:  53: deallocate                     E=0 B=5 H=2 TR=1
+step 34:  54: proceed                        E=-1 B=5 H=2 TR=1
+step 35:   3: retry_me_else L6               E=-1 B=5 H=2 TR=1
+  undo trail[0] = h0, reset to REF h0
+  retry   choicepoint 5: BP L6, arity 1, CE 0, CP 44, B -1, TR 0, H 1, args [REF h0]
+step 36:   4: get_constant green, A1         E=0 B=5 H=1 TR=0
+step 37:   5: proceed                        E=0 B=5 H=1 TR=1
+step 38:  44: put_variable Y2, A1            E=0 B=5 H=1 TR=1
+step 39:  45: call first/1                   E=0 B=5 H=2 TR=1
+step 40:   9: allocate 1                     E=0 B=5 H=2 TR=1
+step 41:  10: get_variable Y1, A1            E=13 B=5 H=2 TR=1
+step 42:  11: put_value Y1, A1               E=13 B=5 H=2 TR=1
+step 43:  12: call colour/1                  E=13 B=5 H=2 TR=1
+step 44:   0: try_me_else L3                 E=13 B=5 H=2 TR=1
+  create   choicepoint 17: BP L3, arity 1, CE 13, CP 13, B 5, TR 1, H 2, args [REF h1]
+step 45:   1: get_constant red, A1           E=13 B=17 H=2 TR=1
+step 46:   2: proceed                        E=13 B=17 H=2 TR=2
+step 47:  13: neck_cut                       E=13 B=17 H=2 TR=2
+  neck_cut: discarded choicepoint 17, B=5, dropped 1 trail entry
+step 48:  14: deallocate                     E=13 B=5 H=2 TR=1
+step 49:  15: proceed                        E=0 B=5 H=2 TR=1
+step 50:  46: put_value Y1, A1               E=0 B=5 H=2 TR=1
+step 51:  47: call write/1                   E=0 B=5 H=2 TR=1
+step 52:  29: builtin write/1                E=0 B=5 H=2 TR=1
+step 53:  30: proceed                        E=0 B=5 H=2 TR=1
+step 54:  48: put_constant -, A1             E=0 B=5 H=2 TR=1
+step 55:  49: call write/1                   E=0 B=5 H=2 TR=1
+step 56:  29: builtin write/1                E=0 B=5 H=2 TR=1
+step 57:  30: proceed                        E=0 B=5 H=2 TR=1
+step 58:  50: put_value Y2, A1               E=0 B=5 H=2 TR=1
+step 59:  51: call write/1                   E=0 B=5 H=2 TR=1
+... trace truncated at 60 steps
+  undo trail[0] = h0, reset to REF h0
+  pop choicepoint 5, B=-1 (trust_me)
+  create   choicepoint 9: BP L3, arity 1, CE 5, CP 13, B -1, TR 0, H 2, args [REF h1]
+  neck_cut: discarded choicepoint 9, B=-1, dropped 0 trail entries
+query 2: 3 solution(s)
+  final registers: H=2 TR=1 E=-1 B=-1 CP=-1
+  heap (2 cells):
+    h0: CON blue
+    h1: CON red
+  trail (1 entries):
+    trail[0] = h1
+  environments (current first):
+query 3: entry 55, 1 variable(s), 3 goal(s)
+step 0:  55: allocate 1                     E=-1 B=-1 H=0 TR=0
+step 1:  56: put_variable Y1, A1            E=0 B=-1 H=0 TR=0
+step 2:  57: call pick/1                    E=0 B=-1 H=1 TR=0
+step 3:  16: try_me_else L22                E=0 B=-1 H=1 TR=0
+  create   choicepoint 4: BP L22, arity 1, CE 0, CP 58, B -1, TR 0, H 1, args [REF h0]
+step 4:  17: allocate 0                     E=0 B=4 H=1 TR=0
+step 5:  18: get_constant a, A1             E=12 B=4 H=1 TR=0
+step 6:  19: neck_cut                       E=12 B=4 H=1 TR=1
+  neck_cut: discarded choicepoint 4, B=-1, dropped 0 trail entries
+step 7:  20: deallocate                     E=12 B=-1 H=1 TR=1
+step 8:  21: proceed                        E=0 B=-1 H=1 TR=1
+step 9:  58: put_value Y1, A1               E=0 B=-1 H=1 TR=1
+step 10:  59: call write/1                   E=0 B=-1 H=1 TR=1
+step 11:  29: builtin write/1                E=0 B=-1 H=1 TR=1
+step 12:  30: proceed                        E=0 B=-1 H=1 TR=1
+step 13:  60: call nl/0                      E=0 B=-1 H=1 TR=1
+step 14:  31: builtin nl/0                   E=0 B=-1 H=1 TR=1
+step 15:  32: proceed                        E=0 B=-1 H=1 TR=1
+step 16:  61: deallocate                     E=0 B=-1 H=1 TR=1
+step 17:  62: proceed                        E=-1 B=-1 H=1 TR=1
+query 3: 1 solution(s)
+  final registers: H=1 TR=1 E=-1 B=-1 CP=-1
+  heap (1 cells):
+    h0: CON a
+  trail (1 entries):
+    trail[0] = h0
+  environments (current first):
+query 4: entry 63, 1 variable(s), 3 goal(s)
+step 0:  63: allocate 1                     E=-1 B=-1 H=0 TR=0
+step 1:  64: put_variable Y1, A1            E=0 B=-1 H=0 TR=0
+step 2:  65: call colour/1                  E=0 B=-1 H=1 TR=0
+step 3:   0: try_me_else L3                 E=0 B=-1 H=1 TR=0
+  create   choicepoint 4: BP L3, arity 1, CE 0, CP 66, B -1, TR 0, H 1, args [REF h0]
+step 4:   1: get_constant red, A1           E=0 B=4 H=1 TR=0
+step 5:   2: proceed                        E=0 B=4 H=1 TR=1
+step 6:  66: put_value Y1, A1               E=0 B=4 H=1 TR=1
+step 7:  67: call write/1                   E=0 B=4 H=1 TR=1
+step 8:  29: builtin write/1                E=0 B=4 H=1 TR=1
+step 9:  30: proceed                        E=0 B=4 H=1 TR=1
+step 10:  68: call nl/0                      E=0 B=4 H=1 TR=1
+step 11:  31: builtin nl/0                   E=0 B=4 H=1 TR=1
+step 12:  32: proceed                        E=0 B=4 H=1 TR=1
+step 13:  69: deallocate                     E=0 B=4 H=1 TR=1
+step 14:  70: proceed                        E=-1 B=4 H=1 TR=1
+step 15:   3: retry_me_else L6               E=-1 B=4 H=1 TR=1
+  undo trail[0] = h0, reset to REF h0
+  retry   choicepoint 4: BP L6, arity 1, CE 0, CP 66, B -1, TR 0, H 1, args [REF h0]
+step 16:   4: get_constant green, A1         E=0 B=4 H=1 TR=0
+step 17:   5: proceed                        E=0 B=4 H=1 TR=1
+step 18:  66: put_value Y1, A1               E=0 B=4 H=1 TR=1
+step 19:  67: call write/1                   E=0 B=4 H=1 TR=1
+step 20:  29: builtin write/1                E=0 B=4 H=1 TR=1
+step 21:  30: proceed                        E=0 B=4 H=1 TR=1
+step 22:  68: call nl/0                      E=0 B=4 H=1 TR=1
+step 23:  31: builtin nl/0                   E=0 B=4 H=1 TR=1
+step 24:  32: proceed                        E=0 B=4 H=1 TR=1
+step 25:  69: deallocate                     E=0 B=4 H=1 TR=1
+step 26:  70: proceed                        E=-1 B=4 H=1 TR=1
+step 27:   6: trust_me                       E=-1 B=4 H=1 TR=1
+  undo trail[0] = h0, reset to REF h0
+  pop choicepoint 4, B=-1 (trust_me)
+step 28:   7: get_constant blue, A1          E=0 B=-1 H=1 TR=0
+step 29:   8: proceed                        E=0 B=-1 H=1 TR=0
+step 30:  66: put_value Y1, A1               E=0 B=-1 H=1 TR=0
+step 31:  67: call write/1                   E=0 B=-1 H=1 TR=0
+step 32:  29: builtin write/1                E=0 B=-1 H=1 TR=0
+step 33:  30: proceed                        E=0 B=-1 H=1 TR=0
+step 34:  68: call nl/0                      E=0 B=-1 H=1 TR=0
+step 35:  31: builtin nl/0                   E=0 B=-1 H=1 TR=0
+step 36:  32: proceed                        E=0 B=-1 H=1 TR=0
+step 37:  69: deallocate                     E=0 B=-1 H=1 TR=0
+step 38:  70: proceed                        E=-1 B=-1 H=1 TR=0
+query 4: 3 solution(s)
+  final registers: H=1 TR=0 E=-1 B=-1 CP=-1
+  heap (1 cells):
+    h0: CON blue
+  trail (0 entries):
+  environments (current first):
+query 5: entry 71, 0 variable(s), 3 goal(s)
+step 0:  71: allocate 0                     E=-1 B=-1 H=0 TR=0
+step 1:  72: neck_cut                       E=0 B=-1 H=0 TR=0
+  neck_cut: no choicepoint newer than B0, nothing to do
+step 2:  73: put_constant once, A1          E=0 B=-1 H=0 TR=0
+step 3:  74: call write/1                   E=0 B=-1 H=0 TR=0
+step 4:  29: builtin write/1                E=0 B=-1 H=0 TR=0
+step 5:  30: proceed                        E=0 B=-1 H=0 TR=0
+step 6:  75: call nl/0                      E=0 B=-1 H=0 TR=0
+step 7:  31: builtin nl/0                   E=0 B=-1 H=0 TR=0
+step 8:  32: proceed                        E=0 B=-1 H=0 TR=0
+step 9:  76: deallocate                     E=0 B=-1 H=0 TR=0
+step 10:  77: proceed                        E=-1 B=-1 H=0 TR=0
+query 5: 1 solution(s)
+  final registers: H=0 TR=0 E=-1 B=-1 CP=-1
+  heap (0 cells):
+  trail (0 entries):
+  environments (current first):
+== stage_run ==
+query 1: 1 solution(s)
+solution 1: X1 = red
+query 2: 3 solution(s)
+solution 1: X1 = red, X2 = red
+solution 2: X1 = green, X2 = red
+solution 3: X1 = blue, X2 = red
+query 3: 1 solution(s)
+solution 1: X1 = a
+query 4: 3 solution(s)
+solution 1: X1 = red
+solution 2: X1 = green
+solution 3: X1 = blue
+query 5: 1 solution(s)
+solution 1: (no variables)
