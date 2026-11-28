@@ -1,0 +1,121 @@
+== stage_core ==
+main = (letrec fact = (\n. (if (< n 2) 1 (* n (fact (- n 1))))) in (print_i (fact 5)))
+== stage_lift ==
+fact = \fact. \n. (if (< n 2) 1 (* n (fact (- n 1))))   [recursive, Y]
+main = (print_i (Y fact 5))
+== stage_bracket ==
+  fact (2 params):
+    abstract n over:
+      (if (< n 2) 1 (* n (fact (- n 1))))
+    S (K e1) I: (S (K <) I) --> <
+    S e1 (K e2): (S < (K 2)) --> (C < 2)
+    S (K e1) e2: (S (K if) (C < 2)) --> (B if (C < 2))
+    S e1 (K e2): (S (B if (C < 2)) (K 1)) --> (C (B if (C < 2)) 1)
+    S (K e1) I: (S (K *) I) --> *
+    S (K e1) I: (S (K -) I) --> -
+    S e1 (K e2): (S - (K 1)) --> (C - 1)
+    S (K e1) e2: (S (K fact) (C - 1)) --> (B fact (C - 1))
+    result:
+      (S (C (B if (C < 2)) 1) (S * (B fact (C - 1))))
+    abstract fact over:
+      (S (C (B if (C < 2)) 1) (S * (B fact (C - 1))))
+    S (K e1) (K e2): (S (K B) (K if)) --> (K (B if))
+    S (K e1) (K e2): (S (K C) (K <)) --> (K (C <))
+    S (K e1) (K e2): (S (K (C <)) (K 2)) --> (K (C < 2))
+    S (K e1) (K e2): (S (K (B if)) (K (C < 2))) --> (K (B if (C < 2)))
+    S (K e1) (K e2): (S (K C) (K (B if (C < 2)))) --> (K (C (B if (C < 2))))
+    S (K e1) (K e2): (S (K (C (B if (C < 2)))) (K 1)) --> (K (C (B if (C < 2)) 1))
+    S (K e1) (K e2): (S (K S) (K (C (B if (C < 2)) 1))) --> (K (S (C (B if (C < 2)) 1)))
+    S (K e1) (K e2): (S (K S) (K *)) --> (K (S *))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) (K e2): (S (K C) (K -)) --> (K (C -))
+    S (K e1) (K e2): (S (K (C -)) (K 1)) --> (K (C - 1))
+    S e1 (K e2): (S B (K (C - 1))) --> (C B (C - 1))
+    S (K e1) e2: (S (K (S *)) (C B (C - 1))) --> (B (S *) (C B (C - 1)))
+    S (K e1) e2: (S (K (S (C (B if (C < 2)) 1))) (B (S *) (C B (C - 1)))) --> (B (S (C (B if (C < 2)) 1)) (B (S *) (C B (C - 1))))
+    result:
+      (B (S (C (B if (C < 2)) 1)) (B (S *) (C B (C - 1))))
+  = (B (S (C (B if (C < 2)) 1)) (B (S *) (C B (C - 1))))
+  main (0 params):
+  = (print_i (Y fact 5))
+== stage_graph ==
+  32 nodes
+  #0    B   shared (4 parents)
+  #1    S   shared (2 parents)
+  #2    C   shared (4 parents)
+  #3    if
+  #4    AP #0 #3   thunk
+  #5    <
+  #6    AP #2 #5   thunk
+  #7    2
+  #8    AP #6 #7   thunk
+  #9    AP #4 #8   thunk
+  #10   AP #2 #9   thunk
+  #11   1
+  #12   AP #10 #11   thunk
+  #13   AP #1 #12   thunk
+  #14   AP #0 #13   thunk
+  #15   *
+  #16   AP #1 #15   thunk
+  #17   AP #0 #16   thunk
+  #18   AP #2 #0   thunk
+  #19   -
+  #20   AP #2 #19   thunk
+  #21   1
+  #22   AP #20 #21   thunk
+  #23   AP #18 #22   thunk
+  #24   AP #17 #23   thunk
+  #25   AP #14 #24   thunk   shared (root)
+  #26   print_i
+  #27   Y
+  #28   AP #27 #25   thunk
+  #29   5
+  #30   AP #28 #29   thunk
+  #31   AP #26 #30   thunk   shared (root)
+  bindings:
+    fact -> #25
+    main -> #31
+  main spine stack (1 entries, innermost first):
+    head print_i
+    #31 arg AP #28 #29
+== stage_run ==
+  unfold #28 Y -> AP #25 #28
+  reduce #28 B -> AP #13 #32
+  reduce #30 S -> AP #33 #34
+  reduce #33 C -> AP #35 #11
+  reduce #35 B -> AP #3 #36
+  reduce #36 C -> AP #37 #7
+  reduce #36 < -> 0
+  reduce #30 if -> IND #34
+  reduce #32 B -> AP #16 #38
+  reduce #34 S -> AP #39 #40
+  reduce #38 C -> AP #41 #22
+  reduce #40 B -> AP #28 #42
+  reduce #40 S -> AP #43 #44
+  reduce #43 C -> AP #45 #11
+  reduce #45 B -> AP #3 #46
+  reduce #46 C -> AP #47 #7
+  reduce #42 C -> AP #48 #21
+  reduce #42 - -> 4
+  reduce #46 < -> 0
+  reduce #40 if -> IND #44
+  reduce #44 S -> AP #49 #50
+  reduce #50 B -> AP #28 #51
+  reduce #50 S -> AP #52 #53
+  reduce #52 C -> AP #54 #11
+  reduce #54 B -> AP #3 #55
+  reduce #55 C -> AP #56 #7
+  reduce #51 C -> AP #57 #21
+  reduce #51 - -> 3
+  reduce #55 < -> 0
+  reduce #50 if -> IND #53
+  reduce #53 S -> AP #58 #59
+  reduce #59 B -> AP #28 #60
+  reduce #59 S -> AP #61 #62
+  update #31 (shared) -> 0
+  result: 0
+  (55 reductions, only the first 32 shown)
+  reductions: 55
+  updates: 1 (shared thunks overwritten once)
+  allocated nodes: 76 (32 in the initial graph, 44 during reduction)
+  maximum spine depth: 17

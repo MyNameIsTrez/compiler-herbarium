@@ -1,0 +1,38 @@
+== stage_core ==
+main = (let a = 3 in (let b = 5 in (if (< a b) (print_i b) (print_i a))))
+== stage_lift ==
+main = (let a = 3 in (let b = 5 in (if (< a b) (print_i b) (print_i a))))
+== stage_bracket ==
+  main (0 params):
+  = (let a = 3 in (let b = 5 in (if (< a b) (print_i b) (print_i a))))
+== stage_graph ==
+  12 nodes
+  #0    3   shared (2 parents)
+  #1    5   shared (2 parents)
+  #2    if
+  #3    <
+  #4    AP #3 #0   thunk
+  #5    AP #4 #1   thunk
+  #6    AP #2 #5   thunk
+  #7    print_i   shared (2 parents)
+  #8    AP #7 #1   thunk
+  #9    AP #6 #8   thunk
+  #10   AP #7 #0   thunk
+  #11   AP #9 #10   thunk   shared (root)
+  bindings:
+    main -> #11
+  main spine stack (3 entries, innermost first):
+    head if
+    #6 arg AP #4 #1
+    #9 arg AP #7 #1
+    #11 arg AP #7 #0
+== stage_run ==
+  reduce #5 < -> 1
+  update #11 (shared) -> IND #8
+  reduce #11 if -> IND #8
+  reduce #8 print_i -> AP #7 #1
+  result: 0
+  reductions: 3
+  updates: 1 (shared thunks overwritten once)
+  allocated nodes: 12 (12 in the initial graph, 0 during reduction)
+  maximum spine depth: 5

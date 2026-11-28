@@ -1,0 +1,40 @@
+== stage_core ==
+main = (print_i (- (* (+ 2 3) 4) 6))
+== stage_lift ==
+main = (print_i (- (* (+ 2 3) 4) 6))
+== stage_bracket ==
+  main (0 params):
+  = (print_i (- (* (+ 2 3) 4) 6))
+== stage_graph ==
+  15 nodes
+  #0    print_i
+  #1    -
+  #2    *
+  #3    +
+  #4    2
+  #5    AP #3 #4   thunk
+  #6    3
+  #7    AP #5 #6   thunk
+  #8    AP #2 #7   thunk
+  #9    4
+  #10   AP #8 #9   thunk
+  #11   AP #1 #10   thunk
+  #12   6
+  #13   AP #11 #12   thunk
+  #14   AP #0 #13   thunk   shared (root)
+  bindings:
+    main -> #14
+  main spine stack (1 entries, innermost first):
+    head print_i
+    #14 arg AP #11 #12
+== stage_run ==
+  reduce #7 + -> 5
+  reduce #10 * -> 20
+  reduce #13 - -> 14
+  reduce #14 print_i -> AP #0 #13
+  update #14 (shared) -> 0
+  result: 0
+  reductions: 4
+  updates: 1 (shared thunks overwritten once)
+  allocated nodes: 15 (15 in the initial graph, 0 during reduction)
+  maximum spine depth: 7

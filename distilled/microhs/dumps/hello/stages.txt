@@ -1,0 +1,25 @@
+== stage_core ==
+main = (print_s "Hello, world!")
+== stage_lift ==
+main = (print_s "Hello, world!")
+== stage_bracket ==
+  main (0 params):
+  = (print_s "Hello, world!")
+== stage_graph ==
+  3 nodes
+  #0    print_s
+  #1    "Hello, world!"
+  #2    AP #0 #1   thunk   shared (root)
+  bindings:
+    main -> #2
+  main spine stack (1 entries, innermost first):
+    head print_s
+    #2 arg "Hello, world!"
+== stage_run ==
+  reduce #2 print_s -> AP #0 #1
+  update #2 (shared) -> 0
+  result: 0
+  reductions: 1
+  updates: 1 (shared thunks overwritten once)
+  allocated nodes: 3 (3 in the initial graph, 0 during reduction)
+  maximum spine depth: 1
