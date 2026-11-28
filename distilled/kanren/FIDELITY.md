@@ -1,0 +1,66 @@
+# Fidelity: kanren
+
+Real design being mimicked: miniKanren, the relational language embedded in Scheme, as the canonical implementation and the microKanren paper describe it.
+
+Reference material used:
+
+- Source: [miniKanren/miniKanren](https://github.com/miniKanren/miniKanren) at commit `2d50ec5002fe052f5c2f2d72530dcbeb8760fde8`. Files read: `README.md`, `mk.scm` (the core: `mzero`, `unit`, `choice`, `case-inf`, `run`, `run*`, `take`, `fresh`, `bind`, `bind*`, `mplus`, `conde`, `mplus*`, `var`, `var?`, `walk`, `unify`, `unify-nonpair`, `ext-S`, `occurs-check`, `walk*`, `reify-S`, `reify-name`, `reify`, `==`, `post-unify-==`), `==-tests.scm` in full (the `run` examples and `appendo`), and the first part of `simple-interp.scm` (`evalo`, `eval-expro`, `lookupo`, `not-in-envo`).
+- Paper: Jason Hemann and Daniel P. Friedman, "microKanren: A Minimal Functional Core for Relational Programming", Scheme Workshop 2013. The PDF at `webyrd.net` was not reachable from the machine where the entry was written, so the paper itself was not read. The authors' companion implementation was read instead: [jasonhemann/microKanren](https://github.com/jasonhemann/microKanren) at `master` (unpinned), files `microKanren.scm` (all of `var`, `walk`, `ext-s`, `==`, `unit`, `mzero`, `unify`, `call/fresh`, `disj`, `conj`, `mplus`, `bind`), `miniKanren-wrappers.scm` (all of `Zzz`, `conj+`, `disj+`, `fresh`, `conde`, `run`, `run*`, `call/goal`, `pull`, `take`, `take-all`, `reify-1st`, `walk*`, `reify-s`, `reify-name`) and the first part of `microKanren-test-programs.scm` (`appendo`, `fives`, `a-and-b`).
+- Not read: the constraint extensions of `mk.scm` (`=/=`, `absento`, `symbolo`, `numbero`, and the tagged-value machinery behind them), `numbers.scm`, every constraint test file (`absento-tests.scm`, `absento-closure-tests.scm`, `disequality-tests.scm`, `numbero-tests.scm`, `symbolo-tests.scm`, `symbolo-numbero-tests.scm`, `test-numbers.scm`, `test-simple-interp.scm`, `test-all.scm`, `test-check.scm`), the rest of `simple-interp.scm`, the host Scheme's implementation, and the macro layer's full definitions of `conda`, `condu`, `ifa`, `ifu` and `project` beyond their names and a short look. There is no tabling work in this repository, so none was read. miniKanren was not installed or run, so no output was compared with it; the entry is checked against the read source and the paper's companion code.
+
+## Stage mapping
+
+| Stage in this entry | Real stage name | Where it lives in the real source | Kept | Dropped or simplified |
+|---------------------|-----------------|-----------------------------------|------|-----------------------|
+| `stage_relations` | The program: relations as goals, `fresh` and `conde` | `mk.scm` (`==`, `conde`, `fresh`, `bind*`, `mplus*`); the `appendo` and `evalo` definitions in `==-tests.scm` and `simple-interp.scm`; `microKanren.scm` (`disj`, `conj`, `call/fresh`) | A set of relations, each a goal constructor with clause alternatives, and a query over logic variables. `appendo`, `membero`, `conso`, `addo`, `mulo`, `subo`, `lto`, `facto`, `sumto`, `evalo` and `numeralo` are written in the same relational style, with a recursive call inside a clause | No parser, no `fresh` or `conde` macros, no `run` or `run*` syntax. The relations are C functions that build goals; the printed clause text is documentation of those functions. The examples are queries over one shared program, selected by name |
+| `stage_unify` | `walk`, `unify`, `unify-nonpair`, `ext-S` | `mk.scm` (`walk`, `unify`, `unify-nonpair`, `ext-S`, `occurs-check`); `microKanren.scm` (`walk`, `unify`, `ext-s`) | The walk through the substitution, pair-by-pair unification, binding a variable on either side, atom and integer equality, and a failure that leaves the old substitution in place. No trail, because bindings are prepended and never mutated | No occurs check, following microKanren's `unify` rather than `mk.scm`'s `ext-S`, which checks pair values. The substitution is a linked list of bindings in C instead of an association list of Scheme pairs. The demonstration is a fixed sequence of unifications, not part of the query's own run |
+| `stage_stream` | `mzero`, `unit`, `mplus`, `bind`, `take` | `mk.scm` (`mzero`, `unit`, `choice`, `case-inf`, `mplus`, `bind`, `take`); `microKanren.scm` (`mzero`, `unit`, `mplus`, `bind`) | The four stream cases (empty, suspension, one answer, an answer and a rest), disjunction as `mplus`, conjunction as `bind`, recursive calls through a delay, the swap that puts the other branch first when the left is suspended, and a bounded take of the answer stream. The dump prints every stream event and the state it produces | The stream is a tagged record in C instead of a Scheme pair or closure. `bind` follows `mk.scm` and suspends the continuation of the tail; `mplus` follows microKanren's swap on a suspended left stream. The trace is capped and the take is a fixed per-query bound, not `run`'s optional count. No interactive `pull` loop and no `take-all` |
+| `stage_reify` | `walk*`, `reify-S`, `reify-name`, `reify` | `mk.scm` (`walk*`, `reify-S`, `reify-name`, `reify`, `reify+`); `miniKanren-wrappers.scm` (`walk*`, `reify-s`, `reify-name`, `reify-1st`) | Walking the answer term, naming each unbound variable `_.0`, `_.1` in the order the walk meets it, so two occurrences of one variable share a name | Only the substitution part of `reify`. The constraint store (`D`, `A`, `T`) and `reify+` do not exist here. A ground Peano numeral is printed in decimal by the answer printer, which is an output convention, not part of reification |
+| `stage_run` | The toplevel's answer collection and the counters | `mk.scm` (`run`, `take`); no counter stage exists in the real code | Taking the answers, printing them, and counting the unifications, walk steps, bindings, suspensions and stream nodes | The real implementation has no counters and no stage boundaries; this is the entry's instrumentation. Answers beyond the per-query bound are not collected, and a capped stream trace is not part of `run` |
+
+## Deliberate deviations
+
+- **No surface syntax and no macros.** `fresh`, `conde`, `run` and `run*` are Scheme macros. Here a relation is a C function that allocates its clause variables when it is called, a conjunction and a disjunction are two goal constructors, and the query is a builder call. The printed clause text is documentation, not an input.
+- **A global variable counter.** microKanren's `call/fresh` increments a counter carried in the state. This entry allocates a variable index from one global counter when a relation builds its clause, so the counter is not part of the state. The order of allocation is still fixed by the order of the builder statements.
+- **The state is only a substitution.** miniKanren's `s/c` carries the substitution and the variable counter, and `mk.scm`'s `c` carries the substitution, the disequality store, the absento set and the type constraints. Here a state is a substitution and an id for the dumps.
+- **No occurs check.** microKanren's `unify` has none; `mk.scm`'s `ext-S` checks pair values before binding. This entry follows microKanren, so unifying a variable with a term that contains it would build a cycle and make `walk` loop. The examples never do that.
+- **No constraints.** `=/=`, `absento`, `symbolo`, `numbero` and the tagged-value machinery are absent, as is the disequality store that makes them work. Terms are first order: variables, integers, atoms and pairs.
+- **Stream operators are the two implementations' shapes combined.** `mplus` is microKanren's: a suspended left stream becomes a suspension that forces the right branch first. `bind` is `mk.scm`'s: an answer is followed by a suspension of the continuation over the tail. Both are fair, and the dump names the swap so the two can be told apart.
+- **Recursive calls are delayed explicitly.** microKanren's test programs wrap a recursive call in `(lambda (s/c) (lambda () ...))`; this entry wraps it in a delayed goal that builds the relation body only when forced, which is the same one-level-at-a-time expansion.
+- **Peano arithmetic and decimal printing.** The arithmetic relations are Peano relations, and the answer printer turns a canonical ground numeral into decimal so the output matches the Lua examples. The dumps still show the Peano term, and a partially bound numeral prints as a term.
+- **Bounded streams.** Each query takes at most four answers (nine in the `unify` example, one per query) and the stream trace stops at 96 events. An infinite relation, such as `ones` or `fives`, is observed for a bounded prefix rather than run forever. This is a fixed bound, not `run`'s optional count and not `take`'s recursion.
+- **Fixed pools.** Terms, goals, streams, substitutions and states live in fixed arrays with no collection. The samples are sized to fit.
+- **No cut.** miniKanren has no cut; a disjunction is a stream of both branches and there is no choice point to prune.
+
+## Comparison with miniKanren
+
+- **Kept.** The term language of variables, constants and pairs; the walk over an association-list style substitution; unification with no occurs check; goals as functions from a state to a stream; `mzero`, `unit`, `mplus` and `bind`; the delay around a recursive call; the interleaving that makes a recursive relation fair; and reification that names unbound variables in walk order, with shared variables sharing a name.
+- **Different.** The host language is C, so goals are function pointers over a fixed goal record rather than Scheme closures, and a suspension is a tagged record with an operator and its operands rather than a thunk. The variable counter is global instead of living in the state. The constraint store, the tagged-value machinery, the macros and the interactive toplevel are gone. The stream is bounded and instrumented; the real `run` has no counters.
+
+## Comparison with `distilled/wam`
+
+- **State.** The WAM mutates a heap, a stack and a trail, and a choice point saves the machine registers so failure can restore them. This entry never mutates a substitution: a binding is prepended, so every state keeps its own history and a branch is abandoned by dropping a pointer. The WAM needs `retry_me_else` and a trail mark; here there is nothing to undo.
+- **Search.** The WAM is depth first with an explicit choice-point chain, and failure jumps to the next alternative. This entry's search is the stream: both branches exist at once, and `mplus` decides how to interleave them. The WAM cannot leave a branch that does not terminate; a fair miniKanren stream can, by suspending it and taking the other branch.
+- **Control.** The WAM has cut, which truncates the choice-point chain and commits to the choices already made. miniKanren has no cut and no commitment: a relation either yields an answer or does not, and a disjunction always offers both sides.
+- **Terms.** The WAM uses tagged heap cells, a global stack and structure copying, with the trail recording bound cells. This entry has no heap at all: terms are small records shared by pointer, and the only mutable-looking operation is prepending a binding.
+- **What is shared.** Both compile a clause set into an executable form and answer a query by running it. Both have no parser, so the clause set is built by hand. Both run the query to a bounded set of answers and print them to stdout while the machine's state goes to stderr.
+
+## Regenerating expected.txt
+
+Every `examples/<name>/expected.txt` is the output of that example's `program.lua` under real Lua 5.4, so it does not rest on this entry. The five conventional examples and their `program.lua` files are copied unchanged from `distilled/clang/examples/`; `interleave` and `unify` have their own Lua programs. Never edit an `expected.txt` by hand. From the repository root:
+
+```
+for d in distilled/kanren/examples/*/; do lua5.4 "$d/program.lua" > "$d/expected.txt"; done
+```
+
+`scripts/check-expected.sh` re-runs the oracle for every entry and fails if a file differs.
+
+## Determinism
+
+The dumps are deterministic: no pointer, address or time is printed, only term, variable, substitution, state and stream indices, and the trace stops after 96 events. Every statement in the builders performs at most one side-effecting call, so no argument list, declaration list, initializer list or pair of sibling operands depends on the order in which a C compiler evaluates it. GCC and Clang produce byte-identical `stages.txt` for all seven examples.
+
+## Review
+
+| Date | Reviewer | References given to the reviewer | Result |
+|------|----------|----------------------------------|--------|
+| 2026-11-28 | The agent that wrote the entry (self review, no independent reviewer) | The miniKanren files and the microKanren companion files listed above, at the pinned commit and at `master` | The term representation, the walk, unification, the stream cases and the delays were compared with `mk.scm` and `microKanren.scm`; the answers were checked against the `run` and `appendo` examples in `==-tests.scm` and against the paper's implementation. The paper PDF itself, the constraint extensions and the rest of the files listed as not read were not checked against this entry. An independent review is still open |
