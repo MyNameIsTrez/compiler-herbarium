@@ -61,20 +61,24 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="174" y="459">winch</text>
 <circle class="dn" cx="442" cy="94" r="6"/>
 <text class="n" x="454" y="98">puc-lua</text>
-<circle class="dn" cx="442" cy="112" r="6"/>
-<text class="n" x="454" y="116">cpython</text>
-<circle class="dn" cx="442" cy="130" r="6"/>
-<text class="n" x="454" y="134">clox</text>
-<circle class="dn" cx="442" cy="148" r="6"/>
-<text class="n" x="454" y="152">wizard</text>
-<circle class="dn" cx="442" cy="166" r="6"/>
-<text class="n" x="454" y="170">wren</text>
-<circle class="dn" cx="442" cy="184" r="6"/>
-<text class="n" x="454" y="188">sqlite-vdbe</text>
-<circle class="dn" cx="442" cy="202" r="6"/>
-<text class="n" x="454" y="206">wam</text>
-<circle class="dn" cx="442" cy="220" r="6"/>
-<text class="n" x="454" y="224">regex</text>
+<circle class="dn" cx="442" cy="108" r="6"/>
+<text class="n" x="454" y="112">cpython</text>
+<circle class="dn" cx="442" cy="122" r="6"/>
+<text class="n" x="454" y="126">clox</text>
+<circle class="dn" cx="442" cy="136" r="6"/>
+<text class="n" x="454" y="140">wizard</text>
+<circle class="dn" cx="442" cy="150" r="6"/>
+<text class="n" x="454" y="154">wren</text>
+<circle class="dn" cx="442" cy="164" r="6"/>
+<text class="n" x="454" y="168">sqlite-vdbe</text>
+<circle class="dn" cx="442" cy="178" r="6"/>
+<text class="n" x="454" y="182">wam</text>
+<circle class="dn" cx="442" cy="192" r="6"/>
+<text class="n" x="454" y="196">regex</text>
+<circle class="pl" cx="442" cy="206" r="6"/>
+<text class="n" x="454" y="210">bulfinch</text>
+<circle class="pl" cx="442" cy="220" r="6"/>
+<text class="n" x="454" y="224">ravi</text>
 <circle class="dn" cx="442" cy="291" r="6"/>
 <text class="n" x="454" y="295">zig</text>
 <circle class="dn" cx="442" cy="305" r="6"/>
@@ -95,32 +99,36 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="314" y="323">match</text>
 <circle class="dn" cx="302" cy="183" r="6"/>
 <text class="n" x="314" y="187">racket</text>
-<circle class="dn" cx="582" cy="239" r="6"/>
-<text class="n" x="594" y="243">pallene</text>
-<circle class="dn" cx="582" cy="251" r="6"/>
-<text class="n" x="594" y="255">cir</text>
-<circle class="dn" cx="582" cy="263" r="6"/>
-<text class="n" x="594" y="267">clang</text>
-<circle class="dn" cx="582" cy="277" r="6"/>
-<text class="n" x="594" y="281">c--</text>
-<circle class="dn" cx="582" cy="291" r="6"/>
-<text class="n" x="594" y="295">gcc</text>
-<circle class="dn" cx="582" cy="319" r="6"/>
-<text class="n" x="594" y="323">qbe</text>
-<circle class="dn" cx="582" cy="333" r="6"/>
-<text class="n" x="594" y="337">virgil</text>
-<circle class="dn" cx="582" cy="347" r="6"/>
-<text class="n" x="594" y="351">mlir</text>
-<circle class="dn" cx="582" cy="361" r="6"/>
-<text class="n" x="594" y="365">rembulan</text>
-<circle class="dn" cx="582" cy="375" r="6"/>
-<text class="n" x="594" y="379">go-ssa</text>
+<circle class="dn" cx="582" cy="236" r="6"/>
+<text class="n" x="594" y="240">pallene</text>
+<circle class="dn" cx="582" cy="249" r="6"/>
+<text class="n" x="594" y="253">cir</text>
+<circle class="dn" cx="582" cy="262" r="6"/>
+<text class="n" x="594" y="266">clang</text>
+<circle class="dn" cx="582" cy="275" r="6"/>
+<text class="n" x="594" y="279">c--</text>
+<circle class="dn" cx="582" cy="288" r="6"/>
+<text class="n" x="594" y="292">gcc</text>
+<circle class="dn" cx="582" cy="301" r="6"/>
+<text class="n" x="594" y="305">qbe</text>
+<circle class="dn" cx="582" cy="314" r="6"/>
+<text class="n" x="594" y="318">virgil</text>
+<circle class="dn" cx="582" cy="327" r="6"/>
+<text class="n" x="594" y="331">mlir</text>
+<circle class="dn" cx="582" cy="340" r="6"/>
+<text class="n" x="594" y="344">rembulan</text>
+<circle class="dn" cx="582" cy="353" r="6"/>
+<text class="n" x="594" y="357">go-ssa</text>
+<circle class="pl" cx="582" cy="366" r="6"/>
+<text class="n" x="594" y="370">regalloc2</text>
 <circle class="dn" cx="722" cy="291" r="6"/>
 <text class="n" x="734" y="295">sea-of-nodes</text>
 <circle class="dn" cx="722" cy="319" r="6"/>
 <text class="n" x="734" y="323">cranelift</text>
 <circle class="dn" cx="722" cy="347" r="6"/>
 <text class="n" x="734" y="351">globalisel</text>
+<circle class="pl" cx="722" cy="365" r="6"/>
+<text class="n" x="734" y="369">sbcl</text>
 <circle class="dn" cx="862" cy="291" r="6"/>
 <text class="n" x="874" y="295">ghc</text>
 <circle class="dn" cx="862" cy="319" r="6"/>
@@ -133,6 +141,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="1014" y="323">souffle</text>
 <circle class="dn" cx="302" cy="455" r="6"/>
 <text class="n" x="314" y="459">truffle</text>
+<circle class="pl" cx="302" cy="469" r="6"/>
+<text class="n" x="314" y="473">terra</text>
 <circle class="dn" cx="442" cy="441" r="6"/>
 <text class="n" x="454" y="445">luajit-interpreter</text>
 <circle class="dn" cx="442" cy="455" r="6"/>
@@ -143,6 +153,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="454" y="487">luau</text>
 <circle class="dn" cx="582" cy="427" r="6"/>
 <text class="n" x="594" y="431">luajit</text>
+<circle class="pl" cx="582" cy="441" r="6"/>
+<text class="n" x="594" y="445">cpython-jit</text>
 <circle class="dn" cx="582" cy="455" r="6"/>
 <text class="n" x="594" y="459">pypy</text>
 <circle class="dn" cx="582" cy="483" r="6"/>
