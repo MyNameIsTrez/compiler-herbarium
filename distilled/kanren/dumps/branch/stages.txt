@@ -1,0 +1,194 @@
+== stage_relations: the program ==
+relation greeting/1
+  clause 1: greeting(X) :- X = "Hello, world!"
+relation conso/3
+  clause 1: conso(H, T, Out) :- Out = (H . T)
+relation appendo/3
+  clause 1: appendo(L, S, Out) :- L = (), Out = S
+  clause 2: appendo(L, S, Out) :- L = (A . D), Out = (A . Res), appendo(D, S, Res)
+relation membero/2
+  clause 1: membero(X, L) :- L = (X . T)
+  clause 2: membero(X, L) :- L = (H . D), membero(X, D)
+relation addo/3
+  clause 1: addo(A, B, C) :- A = 0, B = C
+  clause 2: addo(A, B, C) :- A = (s A1), C = (s C1), addo(A1, B, C1)
+relation mulo/3
+  clause 1: mulo(A, B, C) :- A = 0, C = 0
+  clause 2: mulo(A, B, C) :- A = (s A1), mulo(A1, B, P), addo(B, P, C)
+relation subo/3
+  clause 1: subo(A, B, C) :- B = 0, A = C
+  clause 2: subo(A, B, C) :- A = (s A1), B = (s B1), subo(A1, B1, C)
+relation lto/2
+  clause 1: lto(A, B) :- A = 0, B = (s W)
+  clause 2: lto(A, B) :- A = (s A1), B = (s B1), lto(A1, B1)
+relation facto/2
+  clause 1: facto(N, F) :- N = 0, F = 1
+  clause 2: facto(N, F) :- N = (s N1), facto(N1, F1), mulo((s N1), F1, F)
+relation sumto/2
+  clause 1: sumto(N, T) :- N = 0, T = 0
+  clause 2: sumto(N, T) :- N = (s N1), sumto(N1, T1), addo(T1, (s N1), T)
+relation numeralo/1
+  clause 1: numeralo(N) :- N = 0
+  clause 2: numeralo(N) :- N = (s M), numeralo(M)
+relation evalo/2
+  clause 1: evalo(E, V) :- numeralo(E), V = E
+  clause 2: evalo(E, V) :- E = (add X Y), evalo(X, A), evalo(Y, B), addo(A, B, V)
+  clause 3: evalo(E, V) :- E = (sub X Y), evalo(X, A), evalo(Y, B), subo(A, B, V)
+relation evalo/2
+  clause 1: evalo(E, V) :- E = (mul X Y), evalo(X, A), evalo(Y, B), mulo(A, B, V)
+relation ones/1
+  clause 1: ones(X) :- X = 1
+  clause 2: ones(X) :- ones(X)
+relation fives/1
+  clause 1: fives(X) :- X = 5
+  clause 2: fives(X) :- fives(X)
+relation pair/1
+  clause 1: pair(Q) :- Q = (X . Y), X = a, Y = b, X = c
+  clause 2: pair(Q) :- Q = (X . Y), X = a, Y = b
+relation share/1
+  clause 1: share(Q) :- Q = (X . Y), X = Y
+relation self/1
+  clause 1: self(Q) :- Q = Q
+relation dotted/1
+  clause 1: dotted(Q) :- Q = (s . X)
+relation nested/1
+  clause 1: nested(Q) :- Q = ((a b) . c)
+relation extra/1
+  clause 1: extra(Q) :- Q = (s a b)
+relation successor/1
+  clause 1: successor(Q) :- Q = (s X)
+relation two/1
+  clause 1: two(Q) :- Q = (X . Y)
+queries for branch:
+  query 1: membero(Q, (3 5)), lto(3, Q) [up to 4 answers]
+initial state: the empty substitution S0 and mzero
+== stage_unify: walk, binding, failure ==
+the empty substitution:
+  S0 {} (empty)
+unify v7 with (a b c):
+  S1 {v7=(a b c)}
+    binding: v7 = (a b c)
+  walk v7 in S1 gives (a b c)
+unify (a . v8) with (a . b):
+  S2 {v8=b, v7=(a b c)}
+    binding: v8 = b
+    binding: v7 = (a b c)
+unify v8 with c in S2:
+  result: failed; the substitution is still S2
+unify 5 with 5:
+  result: succeeded; no binding is added, the substitution is S2
+unify 5 with 6:
+  result: failed; the substitution is still S2
+unify 5 with the atom a:
+  result: failed; the substitution is still S2
+== stage_stream: the fair stream, forced ==
+  unify ((s (s (s 0))) (s (s (s (s (... ...)))))) (v0 . v1) -> c2
+  unify ((s (s (s 0))) (s (s (s (s (... ...)))))) (v3 . v2) -> c3
+  call membero suspends -> #3
+  mplus #3 #4: #3 suspends, #4 goes first -> #5
+  bind #2 on membero -> #5
+  mplus empty -> #5
+  mplus #1 #5 -> cons #6
+  unify (s (s (s 0))) 0 -> fail
+  bind empty on unify -> empty
+  unify (s (s (s 0))) (s v4) -> c4
+  unify v0 (s v5) -> c5
+  call lto suspends -> #9
+  mplus #9 #10: #9 suspends, #10 goes first -> #11
+  bind #8 on lto -> #11
+  mplus #11 #12: #11 suspends, #12 goes first -> #13
+  bind #7 on conj -> #13
+  mplus empty -> #13
+  mplus #13 #14: #13 suspends, #14 goes first -> #15
+  bind #6 on disj -> #15
+  force #9 (call lto)
+  unify v4 0 -> fail
+  bind empty on unify -> empty
+  unify v4 (s v9) -> c6
+  unify v5 (s v10) -> c7
+  call lto suspends -> #18
+  mplus #18 #19: #18 suspends, #19 goes first -> #20
+  bind #17 on lto -> #20
+  mplus #20 #21: #20 suspends, #21 goes first -> #22
+  bind #16 on conj -> #22
+  mplus empty -> #22
+  force #18 (call lto)
+  unify v9 0 -> fail
+  bind empty on unify -> empty
+  unify v9 (s v12) -> c8
+  unify v10 (s v13) -> c9
+  call lto suspends -> #25
+  mplus #25 #26: #25 suspends, #26 goes first -> #27
+  bind #24 on lto -> #27
+  mplus #27 #28: #27 suspends, #28 goes first -> #29
+  bind #23 on conj -> #29
+  mplus empty -> #29
+  force #25 (call lto)
+  unify v12 0 -> c10
+  unify v13 (s v17) -> fail
+  mplus empty -> #31
+  bind #30 on unify -> #31
+  unify v12 (s v15) -> fail
+  bind empty on conj -> empty
+  mplus #31 #0: #31 suspends, #0 goes first -> #32
+  force #31 (bind unify)
+  bind empty on unify -> empty
+  force #32 (swap): #0 then #0
+  mplus empty -> #0
+  force #27 (swap): #26 then #0
+  mplus #26 #0: #26 suspends, #0 goes first -> #33
+  force #26 (bind lto)
+  bind empty on lto -> empty
+  force #33 (swap): #0 then #0
+  mplus empty -> #0
+  force #29 (swap): #28 then #0
+  mplus #28 #0: #28 suspends, #0 goes first -> #34
+  force #28 (bind conj)
+  bind empty on conj -> empty
+  force #34 (swap): #0 then #0
+  mplus empty -> #0
+  force #20 (swap): #19 then #0
+  mplus #19 #0: #19 suspends, #0 goes first -> #35
+  force #19 (bind lto)
+  bind empty on lto -> empty
+  force #35 (swap): #0 then #0
+  mplus empty -> #0
+  force #22 (swap): #21 then #0
+  mplus #21 #0: #21 suspends, #0 goes first -> #36
+  force #21 (bind conj)
+  bind empty on conj -> empty
+  force #36 (swap): #0 then #0
+  mplus empty -> #0
+  force #11 (swap): #10 then #0
+  mplus #10 #0: #10 suspends, #0 goes first -> #37
+  force #10 (bind lto)
+  bind empty on lto -> empty
+  force #37 (swap): #0 then #0
+  mplus empty -> #0
+  force #13 (swap): #12 then #0
+  mplus #12 #0: #12 suspends, #0 goes first -> #38
+  force #12 (bind conj)
+  bind empty on conj -> empty
+  force #38 (swap): #0 then #0
+  mplus empty -> #0
+  force #15 (swap): #14 then #0
+  mplus #14 #0: #14 suspends, #0 goes first -> #39
+  force #3 (call membero)
+  unify v2 (v0 . v18) -> c11
+  unify v2 (v20 . v19) -> c12
+  call membero suspends -> #42
+  mplus #42 #43: #42 suspends, #43 goes first -> #44
+  (trace capped at 96 events)
+== stage_reify: each answer as a term ==
+query 1: membero(Q, (3 5)), lto(3, Q)
+  answer 1: c20/S23 {v29=(s 0), v25=(s (... ...)), +9}
+    reified: 5
+== stage_run: counters ==
+  answers: 1
+  unifications: 90
+  walk steps: 25
+  bindings added: 21
+  suspensions made: 68
+  suspensions forced: 68
+  stream nodes: 99
+  trace events: 96 (capped)
