@@ -1,0 +1,58 @@
+== stage_queries: the query database of hello ==
+world revision 1
+input queries (3)
+  salutation: Str = "Hello" (changed at rev 1)
+  name: Str = "world" (changed at rev 1)
+  punctuation: Str = "!" (changed at rev 1)
+derived queries (1)
+  hello() = salutation ++ ", " ++ name ++ punctuation
+    would read: salutation, name, punctuation
+output query: hello()
+memo table is empty at revision 1
+== stage_compute: demand the output at revision 1 ==
+demand hello()
+execute hello() at revision 1
+  read salutation = "Hello"
+  read name = "world"
+  read punctuation = "!"
+memo hello() = "Hello, world!", deps: salutation, name, punctuation (changed at rev 1)
+memo table at revision 1 (4 entries)
+  salutation (input) = "Hello", changed at rev 1
+  name (input) = "world", changed at rev 1
+  punctuation (input) = "!", changed at rev 1
+  hello() = "Hello, world!", changed at rev 1, verified at rev 1, deps: salutation, name, punctuation
+read edges (3)
+  hello() -> salutation
+  hello() -> name
+  hello() -> punctuation
+computed 1 queries, recorded 3 read edges
+== stage_edit: set punctuation from "!" to "!" ==
+world revision 2
+input punctuation changed at rev 2 (the setter records a write even when the value is equal)
+memos verified before this revision
+  hello() verified at rev 1
+== stage_recompute: demand the output at revision 2 ==
+demand hello()
+verify hello() after rev 1
+  check salutation: maybe_changed_after(rev 1) -> unchanged (input changed at rev 1)
+  check name: maybe_changed_after(rev 1) -> unchanged (input changed at rev 1)
+  check punctuation: maybe_changed_after(rev 1) -> changed (input changed at rev 2)
+execute hello() at revision 2, forced by punctuation
+  read salutation = "Hello"
+  read name = "world"
+  read punctuation = "!"
+memo hello() = "Hello, world!", deps: salutation, name, punctuation (same value, backdated to rev 1, green)
+memo table at revision 2 (4 entries)
+  salutation (input) = "Hello", changed at rev 1
+  name (input) = "world", changed at rev 1
+  punctuation (input) = "!", changed at rev 2
+  hello() = "Hello, world!", changed at rev 1, verified at rev 2, deps: salutation, name, punctuation (green)
+read edges recorded during recomputation: 3
+verified green: 0, recomputed: 1 (0 red, 1 backdated), edges checked: 3
+== stage_run: output and counters ==
+output hello() = "Hello, world!"
+queries computed: 1
+queries verified green (body not run): 0
+queries recomputed: 1 (0 red, 1 backdated)
+dependency edges checked: 3
+read edges recorded: 6

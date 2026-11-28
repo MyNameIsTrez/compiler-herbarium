@@ -1,0 +1,89 @@
+== stage_queries: the query database of arithmetic ==
+world revision 1
+input queries (4)
+  two: Int = 2 (changed at rev 1)
+  three: Int = 3 (changed at rev 1)
+  four: Int = 4 (changed at rev 1)
+  six: Int = 6 (changed at rev 1)
+derived queries (3)
+  sum() = two + three
+    would read: two, three
+  product() = sum() * four
+    would read: sum(), four
+  result() = product() - six
+    would read: product(), six
+output query: result()
+memo table is empty at revision 1
+== stage_compute: demand the output at revision 1 ==
+demand result()
+execute result() at revision 1
+  read product()
+  execute product() at revision 1
+    read sum()
+    execute sum() at revision 1
+      read two = 2
+      read three = 3
+    memo sum() = 5, deps: two, three (changed at rev 1)
+    read four = 4
+  memo product() = 20, deps: sum(), four (changed at rev 1)
+  read six = 6
+memo result() = 14, deps: product(), six (changed at rev 1)
+memo table at revision 1 (7 entries)
+  two (input) = 2, changed at rev 1
+  three (input) = 3, changed at rev 1
+  four (input) = 4, changed at rev 1
+  six (input) = 6, changed at rev 1
+  sum() = 5, changed at rev 1, verified at rev 1, deps: two, three
+  product() = 20, changed at rev 1, verified at rev 1, deps: sum(), four
+  result() = 14, changed at rev 1, verified at rev 1, deps: product(), six
+read edges (6)
+  sum() -> two
+  sum() -> three
+  product() -> sum()
+  product() -> four
+  result() -> product()
+  result() -> six
+computed 3 queries, recorded 6 read edges
+== stage_edit: set four from 4 to 4 ==
+world revision 2
+input four changed at rev 2 (the setter records a write even when the value is equal)
+memos verified before this revision
+  sum() verified at rev 1
+  product() verified at rev 1
+  result() verified at rev 1
+== stage_recompute: demand the output at revision 2 ==
+demand result()
+verify result() after rev 1
+  check product(): maybe_changed_after(rev 1)
+    verify product() after rev 1
+      check sum(): maybe_changed_after(rev 1)
+        verify sum() after rev 1
+          check two: maybe_changed_after(rev 1) -> unchanged (input changed at rev 1)
+          check three: maybe_changed_after(rev 1) -> unchanged (input changed at rev 1)
+        memo sum(): verified green, body not run
+      -> unchanged (changed at rev 1)
+      check four: maybe_changed_after(rev 1) -> changed (input changed at rev 2)
+    execute product() at revision 2, forced by four
+      read sum()
+      read four = 4
+    memo product() = 20, deps: sum(), four (same value, backdated to rev 1, green)
+  -> unchanged (changed at rev 1)
+  check six: maybe_changed_after(rev 1) -> unchanged (input changed at rev 1)
+memo result(): verified green, body not run
+memo table at revision 2 (7 entries)
+  two (input) = 2, changed at rev 1
+  three (input) = 3, changed at rev 1
+  four (input) = 4, changed at rev 2
+  six (input) = 6, changed at rev 1
+  sum() = 5, changed at rev 1, verified at rev 2, deps: two, three (green)
+  product() = 20, changed at rev 1, verified at rev 2, deps: sum(), four (green)
+  result() = 14, changed at rev 1, verified at rev 2, deps: product(), six (green)
+read edges recorded during recomputation: 2
+verified green: 2, recomputed: 1 (0 red, 1 backdated), edges checked: 6
+== stage_run: output and counters ==
+output result() = 14
+queries computed: 3
+queries verified green (body not run): 2
+queries recomputed: 1 (0 red, 1 backdated)
+dependency edges checked: 6
+read edges recorded: 8

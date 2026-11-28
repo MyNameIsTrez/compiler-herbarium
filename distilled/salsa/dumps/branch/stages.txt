@@ -1,0 +1,66 @@
+== stage_queries: the query database of branch ==
+world revision 1
+input queries (2)
+  a: Int = 3 (changed at rev 1)
+  b: Int = 5 (changed at rev 1)
+derived queries (2)
+  less() = a < b
+    would read: a, b
+  result() = if less() { b } else { a }
+    would read: less(), b, a
+output query: result()
+memo table is empty at revision 1
+== stage_compute: demand the output at revision 1 ==
+demand result()
+execute result() at revision 1
+  read less()
+  execute less() at revision 1
+    read a = 3
+    read b = 5
+  memo less() = 1, deps: a, b (changed at rev 1)
+  read b = 5
+memo result() = 5, deps: less(), b (changed at rev 1)
+memo table at revision 1 (4 entries)
+  a (input) = 3, changed at rev 1
+  b (input) = 5, changed at rev 1
+  less() = 1, changed at rev 1, verified at rev 1, deps: a, b
+  result() = 5, changed at rev 1, verified at rev 1, deps: less(), b
+read edges (4)
+  less() -> a
+  less() -> b
+  result() -> less()
+  result() -> b
+computed 2 queries, recorded 4 read edges
+== stage_edit: set a from 3 to 3 ==
+world revision 2
+input a changed at rev 2 (the setter records a write even when the value is equal)
+memos verified before this revision
+  less() verified at rev 1
+  result() verified at rev 1
+== stage_recompute: demand the output at revision 2 ==
+demand result()
+verify result() after rev 1
+  check less(): maybe_changed_after(rev 1)
+    verify less() after rev 1
+      check a: maybe_changed_after(rev 1) -> changed (input changed at rev 2)
+    execute less() at revision 2, forced by a
+      read a = 3
+      read b = 5
+    memo less() = 1, deps: a, b (same value, backdated to rev 1, green)
+  -> unchanged (changed at rev 1)
+  check b: maybe_changed_after(rev 1) -> unchanged (input changed at rev 1)
+memo result(): verified green, body not run
+memo table at revision 2 (4 entries)
+  a (input) = 3, changed at rev 2
+  b (input) = 5, changed at rev 1
+  less() = 1, changed at rev 1, verified at rev 2, deps: a, b (green)
+  result() = 5, changed at rev 1, verified at rev 2, deps: less(), b (green)
+read edges recorded during recomputation: 2
+verified green: 1, recomputed: 1 (0 red, 1 backdated), edges checked: 3
+== stage_run: output and counters ==
+output result() = 5
+queries computed: 2
+queries verified green (body not run): 1
+queries recomputed: 1 (0 red, 1 backdated)
+dependency edges checked: 3
+read edges recorded: 6

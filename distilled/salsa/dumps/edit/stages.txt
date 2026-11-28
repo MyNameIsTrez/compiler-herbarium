@@ -1,0 +1,78 @@
+== stage_queries: the query database of edit ==
+world revision 1
+input queries (2)
+  x: Int = 2 (changed at rev 1)
+  y: Int = 10 (changed at rev 1)
+derived queries (3)
+  double() = x * 2
+    would read: x
+  square() = y * y
+    would read: y, y
+  total() = double() + square()
+    would read: double(), square()
+output query: total()
+memo table is empty at revision 1
+== stage_compute: demand the output at revision 1 ==
+demand total()
+execute total() at revision 1
+  read double()
+  execute double() at revision 1
+    read x = 2
+  memo double() = 4, deps: x (changed at rev 1)
+  read square()
+  execute square() at revision 1
+    read y = 10
+    read y = 10
+  memo square() = 100, deps: y (changed at rev 1)
+memo total() = 104, deps: double(), square() (changed at rev 1)
+memo table at revision 1 (5 entries)
+  x (input) = 2, changed at rev 1
+  y (input) = 10, changed at rev 1
+  double() = 4, changed at rev 1, verified at rev 1, deps: x
+  square() = 100, changed at rev 1, verified at rev 1, deps: y
+  total() = 104, changed at rev 1, verified at rev 1, deps: double(), square()
+read edges (4)
+  double() -> x
+  square() -> y
+  total() -> double()
+  total() -> square()
+computed 3 queries, recorded 4 read edges
+== stage_edit: set x from 2 to 7 ==
+world revision 2
+input x changed at rev 2
+memos verified before this revision
+  double() verified at rev 1
+  square() verified at rev 1
+  total() verified at rev 1
+== stage_recompute: demand the output at revision 2 ==
+demand total()
+verify total() after rev 1
+  check double(): maybe_changed_after(rev 1)
+    verify double() after rev 1
+      check x: maybe_changed_after(rev 1) -> changed (input changed at rev 2)
+    execute double() at revision 2, forced by x
+      read x = 7
+    memo double() = 14, deps: x (red, changed at rev 2)
+  -> changed (changed at rev 2)
+execute total() at revision 2, forced by double()
+  read double()
+  read square()
+  verify square() after rev 1
+    check y: maybe_changed_after(rev 1) -> unchanged (input changed at rev 1)
+  memo square(): verified green, body not run
+memo total() = 114, deps: double(), square() (red, changed at rev 2)
+memo table at revision 2 (5 entries)
+  x (input) = 7, changed at rev 2
+  y (input) = 10, changed at rev 1
+  double() = 14, changed at rev 2, verified at rev 2, deps: x (red)
+  square() = 100, changed at rev 1, verified at rev 2, deps: y (green)
+  total() = 114, changed at rev 2, verified at rev 2, deps: double(), square() (red)
+read edges recorded during recomputation: 3
+verified green: 1, recomputed: 2 (2 red, 0 backdated), edges checked: 3
+== stage_run: output and counters ==
+output total() = 114
+queries computed: 3
+queries verified green (body not run): 1
+queries recomputed: 2 (2 red, 0 backdated)
+dependency edges checked: 3
+read edges recorded: 7

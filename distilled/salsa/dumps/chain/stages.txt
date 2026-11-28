@@ -1,0 +1,129 @@
+== stage_queries: the query database of chain ==
+world revision 1
+input queries (2)
+  root: Int = 1 (changed at rev 1)
+  leaf: Int = 100 (changed at rev 1)
+derived queries (6)
+  step1() = root + 1
+    would read: root
+  step2() = (step1() + 1) * 2
+    would read: step1()
+  step3() = step2() + 3
+    would read: step2()
+  step4() = step3() - 4
+    would read: step3()
+  side() = leaf * 2 + step1()
+    would read: leaf, step1()
+  total() = step4() + side()
+    would read: step4(), side()
+output query: total()
+memo table is empty at revision 1
+== stage_compute: demand the output at revision 1 ==
+demand total()
+execute total() at revision 1
+  read step4()
+  execute step4() at revision 1
+    read step3()
+    execute step3() at revision 1
+      read step2()
+      execute step2() at revision 1
+        read step1()
+        execute step1() at revision 1
+          read root = 1
+        memo step1() = 2, deps: root (changed at rev 1)
+      memo step2() = 6, deps: step1() (changed at rev 1)
+    memo step3() = 9, deps: step2() (changed at rev 1)
+  memo step4() = 5, deps: step3() (changed at rev 1)
+  read side()
+  execute side() at revision 1
+    read leaf = 100
+    read step1()
+  memo side() = 202, deps: leaf, step1() (changed at rev 1)
+memo total() = 207, deps: step4(), side() (changed at rev 1)
+memo table at revision 1 (8 entries)
+  root (input) = 1, changed at rev 1
+  leaf (input) = 100, changed at rev 1
+  step1() = 2, changed at rev 1, verified at rev 1, deps: root
+  step2() = 6, changed at rev 1, verified at rev 1, deps: step1()
+  step3() = 9, changed at rev 1, verified at rev 1, deps: step2()
+  step4() = 5, changed at rev 1, verified at rev 1, deps: step3()
+  side() = 202, changed at rev 1, verified at rev 1, deps: leaf, step1()
+  total() = 207, changed at rev 1, verified at rev 1, deps: step4(), side()
+read edges (8)
+  step1() -> root
+  step2() -> step1()
+  step3() -> step2()
+  step4() -> step3()
+  side() -> leaf
+  side() -> step1()
+  total() -> step4()
+  total() -> side()
+computed 6 queries, recorded 8 read edges
+== stage_edit: set root from 1 to 5 ==
+world revision 2
+input root changed at rev 2
+memos verified before this revision
+  step1() verified at rev 1
+  step2() verified at rev 1
+  step3() verified at rev 1
+  step4() verified at rev 1
+  side() verified at rev 1
+  total() verified at rev 1
+== stage_recompute: demand the output at revision 2 ==
+demand total()
+verify total() after rev 1
+  check step4(): maybe_changed_after(rev 1)
+    verify step4() after rev 1
+      check step3(): maybe_changed_after(rev 1)
+        verify step3() after rev 1
+          check step2(): maybe_changed_after(rev 1)
+            verify step2() after rev 1
+              check step1(): maybe_changed_after(rev 1)
+                verify step1() after rev 1
+                  check root: maybe_changed_after(rev 1) -> changed (input changed at rev 2)
+                execute step1() at revision 2, forced by root
+                  read root = 5
+                memo step1() = 6, deps: root (red, changed at rev 2)
+              -> changed (changed at rev 2)
+            execute step2() at revision 2, forced by step1()
+              read step1()
+            memo step2() = 14, deps: step1() (red, changed at rev 2)
+          -> changed (changed at rev 2)
+        execute step3() at revision 2, forced by step2()
+          read step2()
+        memo step3() = 17, deps: step2() (red, changed at rev 2)
+      -> changed (changed at rev 2)
+    execute step4() at revision 2, forced by step3()
+      read step3()
+    memo step4() = 13, deps: step3() (red, changed at rev 2)
+  -> changed (changed at rev 2)
+execute total() at revision 2, forced by step4()
+  read step4()
+  read side()
+  verify side() after rev 1
+    check leaf: maybe_changed_after(rev 1) -> unchanged (input changed at rev 1)
+    check step1(): maybe_changed_after(rev 1)
+    -> changed (changed at rev 2)
+  execute side() at revision 2, forced by step1()
+    read leaf = 100
+    read step1()
+  memo side() = 206, deps: leaf, step1() (red, changed at rev 2)
+memo total() = 219, deps: step4(), side() (red, changed at rev 2)
+memo table at revision 2 (8 entries)
+  root (input) = 5, changed at rev 2
+  leaf (input) = 100, changed at rev 1
+  step1() = 6, changed at rev 2, verified at rev 2, deps: root (red)
+  step2() = 14, changed at rev 2, verified at rev 2, deps: step1() (red)
+  step3() = 17, changed at rev 2, verified at rev 2, deps: step2() (red)
+  step4() = 13, changed at rev 2, verified at rev 2, deps: step3() (red)
+  side() = 206, changed at rev 2, verified at rev 2, deps: leaf, step1() (red)
+  total() = 219, changed at rev 2, verified at rev 2, deps: step4(), side() (red)
+read edges recorded during recomputation: 8
+verified green: 0, recomputed: 6 (6 red, 0 backdated), edges checked: 7
+== stage_run: output and counters ==
+output total() = 219
+queries computed: 6
+queries verified green (body not run): 0
+queries recomputed: 6 (6 red, 0 backdated)
+dependency edges checked: 7
+read edges recorded: 16
