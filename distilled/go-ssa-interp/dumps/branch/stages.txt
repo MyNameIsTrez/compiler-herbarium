@@ -1,0 +1,44 @@
+== stage_cfg: the SSA CFG of each function ==
+func print_int: 0 blocks, 1 values, builtin
+func print_str: 0 blocks, 1 values, builtin
+func main: 4 blocks, 4 values, 0 result(s), params []
+  b0: preds [] succs [1 2]
+    v0 = const func print_int
+    v1 = const 3
+    v2 = const 5
+    v3 = cmp v1, v2
+    if v3 jump b1 else b2
+  b1: preds [0] succs [3]
+    call v0(v2)
+    jump b3
+  b2: preds [0] succs [3]
+    call v0(v1)
+    jump b3
+  b3: preds [1 2] succs []
+    return
+== stage_frame: one boxed cell per SSA value, plus the locals and the phitemps ==
+func print_int: 1 value cells, 1 params, 0 locals
+  v0: int zero 0
+  param 0 -> v0
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: none
+func print_str: 1 value cells, 1 params, 0 locals
+  v0: string zero ""
+  param 0 -> v0
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: none
+func main: 4 value cells, 0 params, 0 locals
+  v0: func zero nil
+  v1: int zero 0
+  v2: int zero 0
+  v3: int zero 0
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: none
+== stage_phis: the parallel copy at each block entry, by predecessor ==
+== stage_run: the block loop, calls with real frames ==
+call main
+  enter b0
+  enter b1 from b0
+  enter b3 from b1
+return from main
+counters: blocks 3, instructions 8, phis 0, edge copies 0

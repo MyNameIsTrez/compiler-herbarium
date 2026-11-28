@@ -1,0 +1,83 @@
+== stage_cfg: the SSA CFG of each function ==
+func print_int: 0 blocks, 1 values, builtin
+func print_str: 0 blocks, 1 values, builtin
+func fact: 3 blocks, 9 values, 1 result(s), params [v0:int]
+  b0: preds [] succs [1 2]
+    v1 = const 2
+    v2 = cmp v0, v1
+    if v2 jump b1 else b2
+  b1: preds [0] succs []
+    v3 = const 1
+    return v3
+  b2: preds [0] succs []
+    v4 = const 1
+    v5 = sub v0, v4
+    v6 = const func fact
+    v7 = call v6(v5)
+    v8 = mul v0, v7
+    return v8
+func main: 1 blocks, 4 values, 0 result(s), params []
+  b0: preds [] succs []
+    v0 = const 5
+    v1 = const func fact
+    v2 = call v1(v0)
+    v3 = const func print_int
+    call v3(v2)
+    return
+== stage_frame: one boxed cell per SSA value, plus the locals and the phitemps ==
+func print_int: 1 value cells, 1 params, 0 locals
+  v0: int zero 0
+  param 0 -> v0
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: none
+func print_str: 1 value cells, 1 params, 0 locals
+  v0: string zero ""
+  param 0 -> v0
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: none
+func fact: 9 value cells, 1 params, 0 locals
+  v0: int zero 0
+  v1: int zero 0
+  v2: int zero 0
+  v3: int zero 0
+  v4: int zero 0
+  v5: int zero 0
+  v6: func zero nil
+  v7: int zero 0
+  v8: int zero 0
+  param 0 -> v0
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: none
+func main: 4 value cells, 0 params, 0 locals
+  v0: int zero 0
+  v1: func zero nil
+  v2: int zero 0
+  v3: func zero nil
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: none
+== stage_phis: the parallel copy at each block entry, by predecessor ==
+== stage_run: the block loop, calls with real frames ==
+call main
+  enter b0
+  call fact
+    enter b0
+    enter b2 from b0
+    call fact
+      enter b0
+      enter b2 from b0
+      call fact
+        enter b0
+        enter b2 from b0
+        call fact
+          enter b0
+          enter b2 from b0
+          call fact
+            enter b0
+            enter b1 from b0
+          return from fact
+        return from fact
+      return from fact
+    return from fact
+  return from fact
+return from main
+counters: blocks 11, instructions 47, phis 0, edge copies 0

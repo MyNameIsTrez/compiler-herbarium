@@ -1,0 +1,69 @@
+== stage_cfg: the SSA CFG of each function ==
+func print_int: 0 blocks, 1 values, builtin
+func print_str: 0 blocks, 1 values, builtin
+func main: 4 blocks, 12 values, 0 result(s), params []
+  b0: preds [] succs [1 2]
+    v0 = const 3
+    v1 = const 3
+    v2 = div v0, v1
+    v3 = const 5
+    v4 = cmp v0, v3
+    if v4 jump b1 else b2
+  b1: preds [0] succs [3]
+    v5 = const 2
+    v6 = mul v0, v5
+    jump b3
+  b2: preds [0] succs [3]
+    v7 = const 1
+    v8 = add v2, v7
+    jump b3
+  b3: preds [1 2] succs []
+    v9 = phi [(v6, b1), (v8, b2)]
+    v10 = add v9, v2
+    v11 = const func print_int
+    call v11(v10)
+    return
+  phi edges into b3:
+    from b1: phi v9 <- v6
+    from b2: phi v9 <- v8
+== stage_frame: one boxed cell per SSA value, plus the locals and the phitemps ==
+func print_int: 1 value cells, 1 params, 0 locals
+  v0: int zero 0
+  param 0 -> v0
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: none
+func print_str: 1 value cells, 1 params, 0 locals
+  v0: string zero ""
+  param 0 -> v0
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: none
+func main: 12 value cells, 0 params, 0 locals
+  v0: int zero 0
+  v1: int zero 0
+  v2: int zero 0
+  v3: int zero 0
+  v4: int zero 0
+  v5: int zero 0
+  v6: int zero 0
+  v7: int zero 0
+  v8: int zero 0
+  v9: int zero 0
+  v10: int zero 0
+  v11: func zero nil
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: 1 cell
+== stage_phis: the parallel copy at each block entry, by predecessor ==
+func main, b3: 1 phi, 2 predecessors
+  b3 from b1:
+    phitemp[0] = v6  (for phi v9)
+    v9 = phitemp[0]
+  b3 from b2:
+    phitemp[0] = v8  (for phi v9)
+    v9 = phitemp[0]
+== stage_run: the block loop, calls with real frames ==
+call main
+  enter b0
+  enter b1 from b0
+  enter b3 from b1
+return from main
+counters: blocks 3, instructions 13, phis 1, edge copies 1

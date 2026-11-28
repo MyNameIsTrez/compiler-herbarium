@@ -59,6 +59,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="174" y="159">forth</text>
 <circle class="dn" cx="162" cy="455" r="6"/>
 <text class="n" x="174" y="459">winch</text>
+<circle class="dn" cx="582" cy="94" r="6"/>
+<text class="n" x="594" y="98">go-ssa-interp</text>
 <circle class="dn" cx="442" cy="94" r="6"/>
 <text class="n" x="454" y="98">puc-lua</text>
 <circle class="dn" cx="442" cy="112" r="6"/>
