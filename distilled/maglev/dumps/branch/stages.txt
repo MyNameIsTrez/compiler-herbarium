@@ -1,0 +1,48 @@
+FUNCTION main: 4 registers, 9 instructions, 2 constants
+  block 0: pc 0..3, 0 predecessor(s)
+  block 1: pc 4..5, 1 predecessor(s)
+  block 2: pc 6..6, 1 predecessor(s)
+  block 3: pc 7..8, 2 predecessor(s)
+      0: loadk   r0, 3
+      1: loadk   r1, 5
+      2: lt      r3, r0, r1
+      3: jmpifnot r3, 6
+      4: move    r2, r1
+      5: jmp     7
+      6: move    r2, r0
+      7: print   r2
+      8: halt
+  feedback slots:
+  branch targets:
+    pc 3 -> pc 6 (block 2)
+    pc 5 -> pc 7 (block 3)
+  loop headers:
+FUNCTION main: 10 nodes, phi types settle after 2 pass(es)
+  block 0:
+    v0 = const 3 : smi
+    v1 = const 5 : smi
+    v2 = lt v0, v1 : bool
+    v3 = jmpifnot v2, block 2
+  block 1:
+    v4 = move v1 : smi
+    v5 = jmp block 3
+  block 2:
+    v6 = move v0 : smi
+  block 3:
+    v7 = phi r2 (v4, v6) : smi
+    v8 = print v7
+    v9 = halt
+FUNCTION main: 4 registers
+  v0 = const 3 -> r0
+  v1 = const 5 -> r1
+  v2 = lt -> r2
+  free r2 (v2)
+  v4 = move -> r2
+  free r1 (v1)
+  v6 = move -> r1
+  free r0 (v0)
+  v7 = phi r2 -> r0
+  free r2 (v4)
+  free r1 (v6)
+  free r0 (v7)
+runtime: 9 nodes executed, 1 phis, 0 checks, 0 deopts, 0 spills

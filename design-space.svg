@@ -139,6 +139,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="594" y="459">pypy</text>
 <circle class="dn" cx="582" cy="483" r="6"/>
 <text class="n" x="594" y="487">julia</text>
+<circle class="dn" cx="582" cy="511" r="6"/>
+<text class="n" x="594" y="515">maglev</text>
 <circle class="dn" cx="442" cy="605" r="6"/>
 <text class="n" x="454" y="609">ebpf-verifier</text>
 <circle class="dn" cx="722" cy="605" r="6"/>

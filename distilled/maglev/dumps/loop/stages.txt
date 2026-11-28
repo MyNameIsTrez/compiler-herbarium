@@ -1,0 +1,62 @@
+FUNCTION main: 5 registers, 11 instructions, 3 constants
+  block 0: pc 0..3, 0 predecessor(s)
+  block 1: pc 4..5, 2 predecessor(s), loop header
+  block 2: pc 6..8, 1 predecessor(s)
+  block 3: pc 9..10, 1 predecessor(s)
+      0: loadk   r0, 0
+      1: loadk   r1, 1
+      2: loadk   r2, 11
+      3: loadk   r4, 1
+      4: lt      r3, r1, r2
+      5: jmpifnot r3, 9
+      6: add     r0, r0, r1
+      7: add     r1, r1, r4
+      8: jmp     4
+      9: print   r0
+     10: halt
+  feedback slots:
+    pc 6: binary -> smi
+    pc 7: binary -> smi
+  branch targets:
+    pc 5 -> pc 9 (block 3)
+    pc 8 -> pc 4 (block 1)
+  loop headers:
+    block 1 at pc 4: phis for r0 r1
+FUNCTION main: 15 nodes, phi types settle after 2 pass(es)
+  block 0:
+    v0 = const 0 : smi
+    v1 = const 1 : smi
+    v2 = const 11 : smi
+    v3 = const 1 : smi
+  block 1 (loop header):
+    v4 = phi r0 (v0, v9) : smi
+    v5 = phi r1 (v1, v11) : smi
+    v6 = lt v5, v2 : bool
+    v7 = jmpifnot v6, block 3
+  block 2:
+    v8 = check smi, v4, v5 : deopt pc 6 frame [r0=v4, r1=v5, r2=v2, r3=v6, r4=v3]
+    v9 = add.i32 v4, v5 : smi
+    v10 = check smi, v5, v3 : deopt pc 7 frame [r0=v9, r1=v5, r2=v2, r3=v6, r4=v3]
+    v11 = add.i32 v5, v3 : smi
+    v12 = jmp block 1
+  block 3:
+    v13 = print v4
+    v14 = halt
+FUNCTION main: 4 registers
+  v0 = const 0 -> r0
+  v1 = const 1 -> r1
+  v2 = const 11 -> r2
+  v3 = const 1 -> r3
+  spill v0 (value) r0 -> slot 0
+  v4 = phi r0 -> r0
+  spill v1 (value) r1 -> slot 1
+  v5 = phi r1 -> r1
+  spill v2 (value) r2 -> slot 2
+  v6 = lt -> r2
+  free r2 (v6)
+  v9 = add.i32 -> r2
+  spill v3 (value) r3 -> slot 3
+  v11 = add.i32 -> r3
+  free r1 (v5)
+  free r0 (v4)
+runtime: 100 nodes executed, 2 phis, 2 checks, 0 deopts, 4 spills

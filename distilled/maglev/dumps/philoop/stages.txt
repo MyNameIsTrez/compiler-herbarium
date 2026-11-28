@@ -1,0 +1,160 @@
+FUNCTION main: 10 registers, 22 instructions, 6 constants
+  block 0: pc 0..8, 0 predecessor(s)
+  block 1: pc 9..10, 2 predecessor(s), loop header
+  block 2: pc 11..16, 1 predecessor(s)
+  block 3: pc 17..21, 1 predecessor(s)
+      0: loadk   r8, func id
+      1: loadk   r9, 1
+      2: call    r0, id(r9)
+      3: loadk   r1, 2
+      4: loadk   r2, 3
+      5: loadk   r3, 4
+      6: loadk   r4, 0
+      7: loadk   r5, 1
+      8: loadk   r6, 4
+      9: lt      r7, r4, r6
+     10: jmpifnot r7, 17
+     11: add     r0, r0, r1
+     12: add     r1, r1, r2
+     13: add     r2, r2, r3
+     14: add     r3, r3, r5
+     15: add     r4, r4, r5
+     16: jmp     9
+     17: print   r0
+     18: print   r1
+     19: print   r2
+     20: print   r3
+     21: halt
+  feedback slots:
+    pc 2: call -> id
+    pc 11: binary -> smi
+    pc 12: binary -> smi
+    pc 13: binary -> smi
+    pc 14: binary -> smi
+  branch targets:
+    pc 10 -> pc 17 (block 3)
+    pc 16 -> pc 9 (block 1)
+  loop headers:
+    block 1 at pc 9: phis for r0 r1 r2 r3 r4
+FUNCTION id: 1 registers, 1 instructions, 0 constants
+  block 0: pc 0..0, 0 predecessor(s)
+      0: return  r0
+  feedback slots:
+  branch targets:
+  loop headers:
+FUNCTION main: 32 nodes, phi types settle after 3 pass(es)
+  block 0:
+    v0 = const func id : func
+    v1 = const 1 : smi
+    v2 = check func id, v0 : deopt pc 2 frame [r0=-, r1=-, r2=-, r3=-, r4=-, r5=-, r6=-, r7=-, r8=v0, r9=v1]
+    v3 = call id(v1) : unknown
+    v4 = const 2 : smi
+    v5 = const 3 : smi
+    v6 = const 4 : smi
+    v7 = const 0 : smi
+    v8 = const 1 : smi
+    v9 = const 4 : smi
+  block 1 (loop header):
+    v10 = phi r0 (v3, v18) : smi
+    v11 = phi r1 (v4, v20) : smi
+    v12 = phi r2 (v5, v22) : smi
+    v13 = phi r3 (v6, v24) : smi
+    v14 = phi r4 (v7, v25) : smi
+    v15 = lt v14, v9 : bool
+    v16 = jmpifnot v15, block 3
+  block 2:
+    v17 = check smi, v10, v11 : deopt pc 11 frame [r0=v10, r1=v11, r2=v12, r3=v13, r4=v14, r5=v8, r6=v9, r7=v15, r8=v0, r9=v1]
+    v18 = add.i32 v10, v11 : smi
+    v19 = check smi, v11, v12 : deopt pc 12 frame [r0=v18, r1=v11, r2=v12, r3=v13, r4=v14, r5=v8, r6=v9, r7=v15, r8=v0, r9=v1]
+    v20 = add.i32 v11, v12 : smi
+    v21 = check smi, v12, v13 : deopt pc 13 frame [r0=v18, r1=v20, r2=v12, r3=v13, r4=v14, r5=v8, r6=v9, r7=v15, r8=v0, r9=v1]
+    v22 = add.i32 v12, v13 : smi
+    v23 = check smi, v13, v8 : deopt pc 14 frame [r0=v18, r1=v20, r2=v22, r3=v13, r4=v14, r5=v8, r6=v9, r7=v15, r8=v0, r9=v1]
+    v24 = add.i32 v13, v8 : smi
+    v25 = add v14, v8 : unknown
+    v26 = jmp block 1
+  block 3:
+    v27 = print v10
+    v28 = print v11
+    v29 = print v12
+    v30 = print v13
+    v31 = halt
+FUNCTION id: 2 nodes, phi types settle after 1 pass(es)
+  block 0:
+    v0 = param r0 : unknown
+    v1 = return v0
+FUNCTION main: 4 registers
+  v0 = const func id -> r0
+  v1 = const 1 -> r1
+  v3 = call id -> r2
+  free r0 (v0)
+  free r1 (v1)
+  v4 = const 2 -> r1
+  v5 = const 3 -> r0
+  v6 = const 4 -> r3
+  spill v3 (value) r2 -> slot 0
+  v7 = const 0 -> r2
+  spill v4 (value) r1 -> slot 1
+  v8 = const 1 -> r1
+  spill v5 (value) r0 -> slot 2
+  v9 = const 4 -> r0
+  spill v6 (value) r3 -> slot 3
+  reload v3 -> r3
+  spill v7 (value) r2 -> slot 4
+  v10 = phi r0 -> r2
+  free r3 (v3)
+  reload v4 -> r3
+  spill v8 (value) r1 -> slot 5
+  v11 = phi r1 -> r1
+  free r3 (v4)
+  reload v5 -> r3
+  spill v9 (value) r0 -> slot 6
+  v12 = phi r2 -> r0
+  free r3 (v5)
+  reload v6 -> r3
+  spill v10 (phi) r2 -> slot 7
+  v13 = phi r3 -> r2
+  free r3 (v6)
+  reload v7 -> r3
+  spill v11 (phi) r1 -> slot 8
+  v14 = phi r4 -> r1
+  free r3 (v7)
+  reload v9 -> r3
+  spill v12 (phi) r0 -> slot 9
+  v15 = lt -> r0
+  free r3 (v9)
+  free r0 (v15)
+  reload v10 -> r0
+  reload v11 -> r3
+  spill v13 (phi) r2 -> slot 10
+  v18 = add.i32 -> r2
+  spill v14 (phi) r1 -> slot 11
+  reload v12 -> r1
+  spill v10 (phi) r0 -> slot 12
+  v20 = add.i32 -> r0
+  spill v11 (phi) r3 -> slot 13
+  reload v13 -> r3
+  spill v18 (value) r2 -> slot 14
+  v22 = add.i32 -> r2
+  spill v12 (phi) r1 -> slot 15
+  reload v8 -> r1
+  spill v20 (value) r0 -> slot 16
+  v24 = add.i32 -> r0
+  spill v13 (phi) r3 -> slot 17
+  reload v14 -> r3
+  spill v22 (value) r2 -> slot 18
+  v25 = add -> r2
+  free r3 (v14)
+  free r1 (v8)
+  reload v10 -> r1
+  free r1 (v10)
+  reload v11 -> r1
+  free r1 (v11)
+  reload v12 -> r1
+  free r1 (v12)
+  reload v13 -> r1
+  free r1 (v13)
+FUNCTION id: 4 registers
+  v0 = param r0 -> r0
+  free r0 (v0)
+runtime: 92 nodes executed, 5 phis, 5 checks, 0 deopts, 19 spills
