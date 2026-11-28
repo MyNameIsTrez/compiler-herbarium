@@ -1,0 +1,549 @@
+== stage_wasm: each function, validated with a stack of value types ==
+function main () -> void
+  local 0 a i32
+  local 1 n i32
+  local 2 k i32
+    0  i64.const    1000000          stack: [i64]
+    1  drop                  stack: []
+    2  i32.const    6          stack: [i32]
+    3  local.set    0 (a)          stack: []
+    4  i32.const    0          stack: [i32]
+    5  local.set    1 (n)          stack: []
+    6  i32.const    2          stack: [i32]
+    7  i32.const    3          stack: [i32 i32]
+    8  i32.mul               stack: [i32]
+    9  i32.const    4          stack: [i32 i32]
+   10  i32.add               stack: [i32]
+   11  i32.const    10          stack: [i32 i32]
+   12  i32.lt_s              stack: [i32]
+   13  if                    stack: []
+   14  local.get    1 (n)          stack: [i32]
+   15  i32.const    1          stack: [i32 i32]
+   16  i32.add               stack: [i32]
+   17  local.set    1 (n)          stack: []
+   18  else                  stack: []
+   19  local.get    1 (n)          stack: [i32]
+   20  i32.const    2          stack: [i32 i32]
+   21  i32.add               stack: [i32]
+   22  local.set    1 (n)          stack: []
+   23  end                   stack: []
+   24  i32.const    7          stack: [i32]
+   25  i32.const    3          stack: [i32 i32]
+   26  i32.sub               stack: [i32]
+   27  i32.const    4          stack: [i32 i32]
+   28  i32.eq                stack: [i32]
+   29  if                    stack: []
+   30  local.get    1 (n)          stack: [i32]
+   31  i32.const    10          stack: [i32 i32]
+   32  i32.add               stack: [i32]
+   33  local.set    1 (n)          stack: []
+   34  end                   stack: []
+   35  f32.const    bits 3fc00000          stack: [f32]
+   36  f32.const    bits 40800000          stack: [f32 f32]
+   37  f32.lt                stack: [i32]
+   38  if                    stack: []
+   39  local.get    1 (n)          stack: [i32]
+   40  i32.const    100          stack: [i32 i32]
+   41  i32.add               stack: [i32]
+   42  local.set    1 (n)          stack: []
+   43  end                   stack: []
+   44  f32.const    bits 3fc00000          stack: [f32]
+   45  f32.const    bits 40800000          stack: [f32 f32]
+   46  f32.eq                stack: [i32]
+   47  if                    stack: []
+   48  local.get    1 (n)          stack: [i32]
+   49  i32.const    7          stack: [i32 i32]
+   50  i32.add               stack: [i32]
+   51  local.set    1 (n)          stack: []
+   52  end                   stack: []
+   53  i32.const    2          stack: [i32]
+   54  local.get    0 (a)          stack: [i32 i32]
+   55  i32.mul               stack: [i32]
+   56  local.get    1 (n)          stack: [i32 i32]
+   57  i32.add               stack: [i32]
+   58  local.set    1 (n)          stack: []
+   59  i32.const    0          stack: [i32]
+   60  local.set    2 (k)          stack: []
+   61  block                 stack: []
+   62  loop                  stack: []
+   63  i32.const    1          stack: [i32]
+   64  i32.const    2          stack: [i32 i32]
+   65  i32.lt_s              stack: [i32]
+   66  i32.eqz               stack: [i32]
+   67  br_if        depth 1          stack: []
+   68  local.get    2 (k)          stack: [i32]
+   69  i32.const    1          stack: [i32 i32]
+   70  i32.add               stack: [i32]
+   71  local.set    2 (k)          stack: []
+   72  br           depth 1          stack: []
+   73  end                   stack: []
+   74  end                   stack: []
+   75  block                 stack: []
+   76  loop                  stack: []
+   77  i32.const    2          stack: [i32]
+   78  i32.const    1          stack: [i32 i32]
+   79  i32.lt_s              stack: [i32]
+   80  i32.eqz               stack: [i32]
+   81  br_if        depth 1          stack: []
+   82  local.get    2 (k)          stack: [i32]
+   83  i32.const    100          stack: [i32 i32]
+   84  i32.add               stack: [i32]
+   85  local.set    2 (k)          stack: []
+   86  br           depth 0          stack: []
+   87  end                   stack: []
+   88  end                   stack: []
+   89  local.get    0 (a)          stack: [i32]
+   90  local.get    1 (n)          stack: [i32 i32]
+   91  i32.add               stack: [i32]
+   92  local.get    2 (k)          stack: [i32 i32]
+   93  i32.add               stack: [i32]
+   94  print                 stack: []
+== stage_compile: the single forward pass, shadow stack and decisions ==
+function main
+    0  i64.const    1000000
+        before []
+        decision: stays a constant, no instruction
+        after  [#1000000/i64]
+    1  drop        
+        before [#1000000/i64]
+        decision: discard, no instruction
+        after  []
+    2  i32.const    6
+        before []
+        decision: stays a constant, no instruction
+        after  [#6/i32]
+    3  local.set    0 (a)
+        before [#6/i32]
+        decision: store from r0 into local 0
+        after  []
+    4  i32.const    0
+        before []
+        decision: stays a constant, no instruction
+        after  [#0/i32]
+    5  local.set    1 (n)
+        before [#0/i32]
+        decision: store from r0 into local 1
+        after  []
+    6  i32.const    2
+        before []
+        decision: stays a constant, no instruction
+        after  [#2/i32]
+    7  i32.const    3
+        before [#2/i32]
+        decision: stays a constant, no instruction
+        after  [#2/i32 #3/i32]
+    8  i32.mul     
+        before [#2/i32 #3/i32]
+        decision: the two constants fold to #6
+        after  [#6/i32]
+    9  i32.const    4
+        before [#6/i32]
+        decision: stays a constant, no instruction
+        after  [#6/i32 #4/i32]
+   10  i32.add     
+        before [#6/i32 #4/i32]
+        decision: the two constants fold to #10
+        after  [#10/i32]
+   11  i32.const    10
+        before [#10/i32]
+        decision: stays a constant, no instruction
+        after  [#10/i32 #10/i32]
+   12  i32.lt_s    
+        before [#10/i32 #10/i32]
+        decision: the two constants fold to #0
+        after  [#0/i32]
+   13  if          
+        before [#0/i32]
+        decision: branch folded to jmp L0, the condition is false
+        after  []
+   14  local.get    1 (n)
+        before []
+        decision: stays in its local slot, no instruction
+        after  [local1/i32]
+   15  i32.const    1
+        before [local1/i32]
+        decision: stays a constant, no instruction
+        after  [local1/i32 #1/i32]
+   16  i32.add     
+        before [local1/i32 #1/i32]
+        decision: r0 as dst, the immediate 1 as rhs
+        after  [r0/i32]
+   17  local.set    1 (n)
+        before [r0/i32]
+        decision: store from r0 into local 1
+        after  []
+   18  else        
+        before []
+        decision: jmp L1 over the else arm, bind L0
+        after  []
+   19  local.get    1 (n)
+        before []
+        decision: stays in its local slot, no instruction
+        after  [local1/i32]
+   20  i32.const    2
+        before [local1/i32]
+        decision: stays a constant, no instruction
+        after  [local1/i32 #2/i32]
+   21  i32.add     
+        before [local1/i32 #2/i32]
+        decision: r0 as dst, the immediate 2 as rhs
+        after  [r0/i32]
+   22  local.set    1 (n)
+        before [r0/i32]
+        decision: store from r0 into local 1
+        after  []
+   23  end         
+        before []
+        decision: bind L1
+        after  []
+   24  i32.const    7
+        before []
+        decision: stays a constant, no instruction
+        after  [#7/i32]
+   25  i32.const    3
+        before [#7/i32]
+        decision: stays a constant, no instruction
+        after  [#7/i32 #3/i32]
+   26  i32.sub     
+        before [#7/i32 #3/i32]
+        decision: the two constants fold to #4
+        after  [#4/i32]
+   27  i32.const    4
+        before [#4/i32]
+        decision: stays a constant, no instruction
+        after  [#4/i32 #4/i32]
+   28  i32.eq      
+        before [#4/i32 #4/i32]
+        decision: the two constants fold to #1
+        after  [#1/i32]
+   29  if          
+        before [#1/i32]
+        decision: branch folded away, the condition is true
+        after  []
+   30  local.get    1 (n)
+        before []
+        decision: stays in its local slot, no instruction
+        after  [local1/i32]
+   31  i32.const    10
+        before [local1/i32]
+        decision: stays a constant, no instruction
+        after  [local1/i32 #10/i32]
+   32  i32.add     
+        before [local1/i32 #10/i32]
+        decision: r0 as dst, the immediate 10 as rhs
+        after  [r0/i32]
+   33  local.set    1 (n)
+        before [r0/i32]
+        decision: store from r0 into local 1
+        after  []
+   34  end         
+        before []
+        decision: bind L3
+        after  []
+   35  f32.const    bits 3fc00000
+        before []
+        decision: stays a constant, no instruction
+        after  [#1.5/f32]
+   36  f32.const    bits 40800000
+        before [#1.5/f32]
+        decision: stays a constant, no instruction
+        after  [#1.5/f32 #4/f32]
+   37  f32.lt      
+        before [#1.5/f32 #4/f32]
+        decision: the two constants fold to #1
+        after  [#1/i32]
+   38  if          
+        before [#1/i32]
+        decision: branch folded away, the condition is true
+        after  []
+   39  local.get    1 (n)
+        before []
+        decision: stays in its local slot, no instruction
+        after  [local1/i32]
+   40  i32.const    100
+        before [local1/i32]
+        decision: stays a constant, no instruction
+        after  [local1/i32 #100/i32]
+   41  i32.add     
+        before [local1/i32 #100/i32]
+        decision: r0 as dst, the immediate 100 as rhs
+        after  [r0/i32]
+   42  local.set    1 (n)
+        before [r0/i32]
+        decision: store from r0 into local 1
+        after  []
+   43  end         
+        before []
+        decision: bind L5
+        after  []
+   44  f32.const    bits 3fc00000
+        before []
+        decision: stays a constant, no instruction
+        after  [#1.5/f32]
+   45  f32.const    bits 40800000
+        before [#1.5/f32]
+        decision: stays a constant, no instruction
+        after  [#1.5/f32 #4/f32]
+   46  f32.eq      
+        before [#1.5/f32 #4/f32]
+        decision: the two constants fold to #0
+        after  [#0/i32]
+   47  if          
+        before [#0/i32]
+        decision: branch folded to jmp L6, the condition is false
+        after  []
+   48  local.get    1 (n)
+        before []
+        decision: stays in its local slot, no instruction
+        after  [local1/i32]
+   49  i32.const    7
+        before [local1/i32]
+        decision: stays a constant, no instruction
+        after  [local1/i32 #7/i32]
+   50  i32.add     
+        before [local1/i32 #7/i32]
+        decision: r0 as dst, the immediate 7 as rhs
+        after  [r0/i32]
+   51  local.set    1 (n)
+        before [r0/i32]
+        decision: store from r0 into local 1
+        after  []
+   52  end         
+        before []
+        decision: bind L7
+        after  []
+   53  i32.const    2
+        before []
+        decision: stays a constant, no instruction
+        after  [#2/i32]
+   54  local.get    0 (a)
+        before [#2/i32]
+        decision: stays in its local slot, no instruction
+        after  [#2/i32 local0/i32]
+   55  i32.mul     
+        before [#2/i32 local0/i32]
+        decision: r0 as dst, r1 as rhs
+        after  [r0/i32]
+   56  local.get    1 (n)
+        before [r0/i32]
+        decision: stays in its local slot, no instruction
+        after  [r0/i32 local1/i32]
+   57  i32.add     
+        before [r0/i32 local1/i32]
+        decision: r0 as dst, r1 as rhs
+        after  [r0/i32]
+   58  local.set    1 (n)
+        before [r0/i32]
+        decision: store from r0 into local 1
+        after  []
+   59  i32.const    0
+        before []
+        decision: stays a constant, no instruction
+        after  [#0/i32]
+   60  local.set    2 (k)
+        before [#0/i32]
+        decision: store from r0 into local 2
+        after  []
+   61  block       
+        before []
+        decision: the block's exit is L8
+        after  []
+   62  loop        
+        before []
+        decision: the loop's head is L9, bound here
+        after  []
+   63  i32.const    1
+        before []
+        decision: stays a constant, no instruction
+        after  [#1/i32]
+   64  i32.const    2
+        before [#1/i32]
+        decision: stays a constant, no instruction
+        after  [#1/i32 #2/i32]
+   65  i32.lt_s    
+        before [#1/i32 #2/i32]
+        decision: the two constants fold to #1
+        after  [#1/i32]
+   66  i32.eqz     
+        before [#1/i32]
+        decision: the constant folds to #0
+        after  [#0/i32]
+   67  br_if        depth 1
+        before [#0/i32]
+        decision: branch folded away, the condition is false
+        after  []
+   68  local.get    2 (k)
+        before []
+        decision: stays in its local slot, no instruction
+        after  [local2/i32]
+   69  i32.const    1
+        before [local2/i32]
+        decision: stays a constant, no instruction
+        after  [local2/i32 #1/i32]
+   70  i32.add     
+        before [local2/i32 #1/i32]
+        decision: r0 as dst, the immediate 1 as rhs
+        after  [r0/i32]
+   71  local.set    2 (k)
+        before [r0/i32]
+        decision: store from r0 into local 2
+        after  []
+   72  br           depth 1
+        before []
+        decision: unconditional jmp L8
+        after  []
+   73  end         
+        before []
+        decision: a loop end binds nothing, L9 is at the head
+        after  []
+   74  end         
+        before []
+        decision: bind the exit L8
+        after  []
+   75  block       
+        before []
+        decision: the block's exit is L10
+        after  []
+   76  loop        
+        before []
+        decision: the loop's head is L11, bound here
+        after  []
+   77  i32.const    2
+        before []
+        decision: stays a constant, no instruction
+        after  [#2/i32]
+   78  i32.const    1
+        before [#2/i32]
+        decision: stays a constant, no instruction
+        after  [#2/i32 #1/i32]
+   79  i32.lt_s    
+        before [#2/i32 #1/i32]
+        decision: the two constants fold to #0
+        after  [#0/i32]
+   80  i32.eqz     
+        before [#0/i32]
+        decision: the constant folds to #1
+        after  [#1/i32]
+   81  br_if        depth 1
+        before [#1/i32]
+        decision: branch folded to jmp L10, the condition is true
+        after  []
+   82  local.get    2 (k)
+        before []
+        decision: stays in its local slot, no instruction
+        after  [local2/i32]
+   83  i32.const    100
+        before [local2/i32]
+        decision: stays a constant, no instruction
+        after  [local2/i32 #100/i32]
+   84  i32.add     
+        before [local2/i32 #100/i32]
+        decision: r0 as dst, the immediate 100 as rhs
+        after  [r0/i32]
+   85  local.set    2 (k)
+        before [r0/i32]
+        decision: store from r0 into local 2
+        after  []
+   86  br           depth 0
+        before []
+        decision: unconditional jmp L11
+        after  []
+   87  end         
+        before []
+        decision: a loop end binds nothing, L11 is at the head
+        after  []
+   88  end         
+        before []
+        decision: bind the exit L10
+        after  []
+   89  local.get    0 (a)
+        before []
+        decision: stays in its local slot, no instruction
+        after  [local0/i32]
+   90  local.get    1 (n)
+        before [local0/i32]
+        decision: stays in its local slot, no instruction
+        after  [local0/i32 local1/i32]
+   91  i32.add     
+        before [local0/i32 local1/i32]
+        decision: r0 as dst, r1 as rhs
+        after  [r0/i32]
+   92  local.get    2 (k)
+        before [r0/i32]
+        decision: stays in its local slot, no instruction
+        after  [r0/i32 local2/i32]
+   93  i32.add     
+        before [r0/i32 local2/i32]
+        decision: r0 as dst, r1 as rhs
+        after  [r0/i32]
+   94  print       
+        before [r0/i32]
+        decision: materialize into r0 and print
+        after  []
+== stage_emit: the instruction list handed to the macro assembler ==
+   (appended during the pass in stage_compile; nothing is read back from an IR)
+function main: 3 frame slots, 57 instructions
+    0  mov r0, 6
+    1  store [local 0], r0
+    2  mov r0, 0
+    3  store [local 1], r0
+    4  jmp L0
+    5  load r0, [local 1]
+    6  add r0, 1
+    7  store [local 1], r0
+    8  jmp L1
+    9  L0:
+   10  load r0, [local 1]
+   11  add r0, 2
+   12  store [local 1], r0
+   13  L1:
+   14  load r0, [local 1]
+   15  add r0, 10
+   16  store [local 1], r0
+   17  L2:
+   18  L3:
+   19  load r0, [local 1]
+   20  add r0, 100
+   21  store [local 1], r0
+   22  L4:
+   23  L5:
+   24  jmp L6
+   25  load r0, [local 1]
+   26  add r0, 7
+   27  store [local 1], r0
+   28  L6:
+   29  L7:
+   30  mov r0, 2
+   31  load r1, [local 0]
+   32  mul r0, r1
+   33  load r1, [local 1]
+   34  add r0, r1
+   35  store [local 1], r0
+   36  mov r0, 0
+   37  store [local 2], r0
+   38  L9:
+   39  load r0, [local 2]
+   40  add r0, 1
+   41  store [local 2], r0
+   42  jmp L8
+   43  L8:
+   44  L11:
+   45  jmp L10
+   46  load r0, [local 2]
+   47  add r0, 100
+   48  store [local 2], r0
+   49  jmp L11
+   50  L10:
+   51  load r0, [local 0]
+   52  load r1, [local 1]
+   53  add r0, r1
+   54  load r1, [local 2]
+   55  add r0, r1
+   56  print r0
+== stage_run: interpret the list, starting at main ==
+counters:
+  wasm instructions compiled: 95
+  constants folded: 11
+  branches folded: 6
+  values spilled: 0
+  values reloaded: 0
