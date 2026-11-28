@@ -1,0 +1,21 @@
+== stage_wasm: each function, validated with a stack of value types ==
+function main () -> void
+  locals: none
+    0  print_str    0          stack: []
+== stage_compile: the single forward pass, shadow stack and decisions ==
+function main
+    0  print_str    0
+        before []
+        decision: print string 0
+        after  []
+== stage_emit: the instruction list handed to the macro assembler ==
+   (appended during the pass in stage_compile; nothing is read back from an IR)
+function main: 0 frame slots, 1 instructions
+    0  print_str 0
+== stage_run: interpret the list, starting at main ==
+counters:
+  wasm instructions compiled: 1
+  constants folded: 0
+  branches folded: 0
+  values spilled: 0
+  values reloaded: 0

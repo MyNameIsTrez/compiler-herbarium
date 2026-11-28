@@ -1,0 +1,101 @@
+== stage_wasm: each function, validated with a stack of value types ==
+function main () -> void
+  local 0 a i32
+  local 1 b i32
+    0  i32.const    3          stack: [i32]
+    1  local.set    0 (a)          stack: []
+    2  i32.const    5          stack: [i32]
+    3  local.set    1 (b)          stack: []
+    4  local.get    0 (a)          stack: [i32]
+    5  local.get    1 (b)          stack: [i32 i32]
+    6  i32.lt_s              stack: [i32]
+    7  if                    stack: []
+    8  local.get    1 (b)          stack: [i32]
+    9  print                 stack: []
+   10  else                  stack: []
+   11  local.get    0 (a)          stack: [i32]
+   12  print                 stack: []
+   13  end                   stack: []
+== stage_compile: the single forward pass, shadow stack and decisions ==
+function main
+    0  i32.const    3
+        before []
+        decision: stays a constant, no instruction
+        after  [#3/i32]
+    1  local.set    0 (a)
+        before [#3/i32]
+        decision: store from r0 into local 0
+        after  []
+    2  i32.const    5
+        before []
+        decision: stays a constant, no instruction
+        after  [#5/i32]
+    3  local.set    1 (b)
+        before [#5/i32]
+        decision: store from r0 into local 1
+        after  []
+    4  local.get    0 (a)
+        before []
+        decision: stays in its local slot, no instruction
+        after  [local0/i32]
+    5  local.get    1 (b)
+        before [local0/i32]
+        decision: stays in its local slot, no instruction
+        after  [local0/i32 local1/i32]
+    6  i32.lt_s    
+        before [local0/i32 local1/i32]
+        decision: r0 as dst, r1 as rhs
+        after  [r0/i32]
+    7  if          
+        before [r0/i32]
+        decision: jz r0, L0 when the condition is zero
+        after  []
+    8  local.get    1 (b)
+        before []
+        decision: stays in its local slot, no instruction
+        after  [local1/i32]
+    9  print       
+        before [local1/i32]
+        decision: materialize into r0 and print
+        after  []
+   10  else        
+        before []
+        decision: jmp L1 over the else arm, bind L0
+        after  []
+   11  local.get    0 (a)
+        before []
+        decision: stays in its local slot, no instruction
+        after  [local0/i32]
+   12  print       
+        before [local0/i32]
+        decision: materialize into r0 and print
+        after  []
+   13  end         
+        before []
+        decision: bind L1
+        after  []
+== stage_emit: the instruction list handed to the macro assembler ==
+   (appended during the pass in stage_compile; nothing is read back from an IR)
+function main: 2 frame slots, 15 instructions
+    0  mov r0, 3
+    1  store [local 0], r0
+    2  mov r0, 5
+    3  store [local 1], r0
+    4  load r0, [local 0]
+    5  load r1, [local 1]
+    6  cmp.i32.lt r0, r1
+    7  jz r0, L0
+    8  load r0, [local 1]
+    9  print r0
+   10  jmp L1
+   11  L0:
+   12  load r0, [local 0]
+   13  print r0
+   14  L1:
+== stage_run: interpret the list, starting at main ==
+counters:
+  wasm instructions compiled: 14
+  constants folded: 0
+  branches folded: 0
+  values spilled: 0
+  values reloaded: 0
