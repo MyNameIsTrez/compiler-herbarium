@@ -1,0 +1,149 @@
+== pattern ==
+pattern "(a?){18}a{18}|x*"
+capture groups 1
+  9: alt (2) -> 6 8
+    6: concat (2) -> 3 5
+      3: repeat {18} -> 2
+        2: capture 1 -> 1
+          1: quest -> 0
+            0: literal 'a'
+      5: repeat {18} -> 4
+        4: literal 'a'
+    8: star -> 7
+      7: literal 'x'
+
+== program ==
+simplified tree (each node once, with child ids):
+    0  literal 'a'
+    4  literal 'a'
+    7  literal 'x'
+   10  quest -> 0
+   11  capture 1 -> 10
+   14  concat (36) -> 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4
+   15  star -> 7
+   16  alt (2) -> 14 15
+program: 96 instructions, start 90
+    0  save 2 -> 1
+    1  alt -> 2 | 3
+    2  byte [61-61] -> 3
+    3  save 3 -> 4
+    4  save 2 -> 5
+    5  alt -> 6 | 7
+    6  byte [61-61] -> 7
+    7  save 3 -> 8
+    8  save 2 -> 9
+    9  alt -> 10 | 11
+   10  byte [61-61] -> 11
+   11  save 3 -> 12
+   12  save 2 -> 13
+   13  alt -> 14 | 15
+   14  byte [61-61] -> 15
+   15  save 3 -> 16
+   16  save 2 -> 17
+   17  alt -> 18 | 19
+   18  byte [61-61] -> 19
+   19  save 3 -> 20
+   20  save 2 -> 21
+   21  alt -> 22 | 23
+   22  byte [61-61] -> 23
+   23  save 3 -> 24
+   24  save 2 -> 25
+   25  alt -> 26 | 27
+   26  byte [61-61] -> 27
+   27  save 3 -> 28
+   28  save 2 -> 29
+   29  alt -> 30 | 31
+   30  byte [61-61] -> 31
+   31  save 3 -> 32
+   32  save 2 -> 33
+   33  alt -> 34 | 35
+   34  byte [61-61] -> 35
+   35  save 3 -> 36
+   36  save 2 -> 37
+   37  alt -> 38 | 39
+   38  byte [61-61] -> 39
+   39  save 3 -> 40
+   40  save 2 -> 41
+   41  alt -> 42 | 43
+   42  byte [61-61] -> 43
+   43  save 3 -> 44
+   44  save 2 -> 45
+   45  alt -> 46 | 47
+   46  byte [61-61] -> 47
+   47  save 3 -> 48
+   48  save 2 -> 49
+   49  alt -> 50 | 51
+   50  byte [61-61] -> 51
+   51  save 3 -> 52
+   52  save 2 -> 53
+   53  alt -> 54 | 55
+   54  byte [61-61] -> 55
+   55  save 3 -> 56
+   56  save 2 -> 57
+   57  alt -> 58 | 59
+   58  byte [61-61] -> 59
+   59  save 3 -> 60
+   60  save 2 -> 61
+   61  alt -> 62 | 63
+   62  byte [61-61] -> 63
+   63  save 3 -> 64
+   64  save 2 -> 65
+   65  alt -> 66 | 67
+   66  byte [61-61] -> 67
+   67  save 3 -> 68
+   68  save 2 -> 69
+   69  alt -> 70 | 71
+   70  byte [61-61] -> 71
+   71  save 3 -> 72
+   72  byte [61-61] -> 73
+   73  byte [61-61] -> 74
+   74  byte [61-61] -> 75
+   75  byte [61-61] -> 76
+   76  byte [61-61] -> 77
+   77  byte [61-61] -> 78
+   78  byte [61-61] -> 79
+   79  byte [61-61] -> 80
+   80  byte [61-61] -> 81
+   81  byte [61-61] -> 82
+   82  byte [61-61] -> 83
+   83  byte [61-61] -> 84
+   84  byte [61-61] -> 85
+   85  byte [61-61] -> 86
+   86  byte [61-61] -> 87
+   87  byte [61-61] -> 88
+   88  byte [61-61] -> 89
+   89  byte [61-61] -> 91
+   90  alt -> 0 | 92
+   91  jmp -> 95
+   92  alt -> 93 | 95
+   93  byte [78-78] -> 94
+   94  jmp -> 92
+   95  match
+
+== pike ==
+haystack 0 "aaaaaaaaaaaaaaaaaa"
+  pos 0  threads 20: 2(start=0 g1=(0,?)) 6(start=0 g1=(0,0)) 10(start=0 g1=(0,0)) 14(start=0 g1=(0,0)) 18(start=0 g1=(0,0)) 22(start=0 g1=(0,0)) 26(start=0 g1=(0,0)) 30(start=0 g1=(0,0)) 34(start=0 g1=(0,0)) 38(start=0 g1=(0,0)) 42(start=0 g1=(0,0)) 46(start=0 g1=(0,0)) 50(start=0 g1=(0,0)) 54(start=0 g1=(0,0)) 58(start=0 g1=(0,0)) 62(start=0 g1=(0,0)) 66(start=0 g1=(0,0)) 70(start=0 g1=(0,0)) 72(start=0 g1=(0,0)) 93(start=0 g1=(?,?))
+  pos 0  match start=0 end=0 g1=(?,?)
+  pos 1  threads 19: 6(start=0 g1=(1,1)) 10(start=0 g1=(1,1)) 14(start=0 g1=(1,1)) 18(start=0 g1=(1,1)) 22(start=0 g1=(1,1)) 26(start=0 g1=(1,1)) 30(start=0 g1=(1,1)) 34(start=0 g1=(1,1)) 38(start=0 g1=(1,1)) 42(start=0 g1=(1,1)) 46(start=0 g1=(1,1)) 50(start=0 g1=(1,1)) 54(start=0 g1=(1,1)) 58(start=0 g1=(1,1)) 62(start=0 g1=(1,1)) 66(start=0 g1=(1,1)) 70(start=0 g1=(1,1)) 72(start=0 g1=(1,1)) 73(start=0 g1=(0,0))
+  pos 2  threads 19: 10(start=0 g1=(2,2)) 14(start=0 g1=(2,2)) 18(start=0 g1=(2,2)) 22(start=0 g1=(2,2)) 26(start=0 g1=(2,2)) 30(start=0 g1=(2,2)) 34(start=0 g1=(2,2)) 38(start=0 g1=(2,2)) 42(start=0 g1=(2,2)) 46(start=0 g1=(2,2)) 50(start=0 g1=(2,2)) 54(start=0 g1=(2,2)) 58(start=0 g1=(2,2)) 62(start=0 g1=(2,2)) 66(start=0 g1=(2,2)) 70(start=0 g1=(2,2)) 72(start=0 g1=(2,2)) 73(start=0 g1=(1,1)) 74(start=0 g1=(0,0))
+  pos 3  threads 19: 14(start=0 g1=(3,3)) 18(start=0 g1=(3,3)) 22(start=0 g1=(3,3)) 26(start=0 g1=(3,3)) 30(start=0 g1=(3,3)) 34(start=0 g1=(3,3)) 38(start=0 g1=(3,3)) 42(start=0 g1=(3,3)) 46(start=0 g1=(3,3)) 50(start=0 g1=(3,3)) 54(start=0 g1=(3,3)) 58(start=0 g1=(3,3)) 62(start=0 g1=(3,3)) 66(start=0 g1=(3,3)) 70(start=0 g1=(3,3)) 72(start=0 g1=(3,3)) 73(start=0 g1=(2,2)) 74(start=0 g1=(1,1)) 75(start=0 g1=(0,0))
+  pos 4  threads 19: 18(start=0 g1=(4,4)) 22(start=0 g1=(4,4)) 26(start=0 g1=(4,4)) 30(start=0 g1=(4,4)) 34(start=0 g1=(4,4)) 38(start=0 g1=(4,4)) 42(start=0 g1=(4,4)) 46(start=0 g1=(4,4)) 50(start=0 g1=(4,4)) 54(start=0 g1=(4,4)) 58(start=0 g1=(4,4)) 62(start=0 g1=(4,4)) 66(start=0 g1=(4,4)) 70(start=0 g1=(4,4)) 72(start=0 g1=(4,4)) 73(start=0 g1=(3,3)) 74(start=0 g1=(2,2)) 75(start=0 g1=(1,1)) 76(start=0 g1=(0,0))
+  pos 5  threads 19: 22(start=0 g1=(5,5)) 26(start=0 g1=(5,5)) 30(start=0 g1=(5,5)) 34(start=0 g1=(5,5)) 38(start=0 g1=(5,5)) 42(start=0 g1=(5,5)) 46(start=0 g1=(5,5)) 50(start=0 g1=(5,5)) 54(start=0 g1=(5,5)) 58(start=0 g1=(5,5)) 62(start=0 g1=(5,5)) 66(start=0 g1=(5,5)) 70(start=0 g1=(5,5)) 72(start=0 g1=(5,5)) 73(start=0 g1=(4,4)) 74(start=0 g1=(3,3)) 75(start=0 g1=(2,2)) 76(start=0 g1=(1,1)) 77(start=0 g1=(0,0))
+  pos 6  threads 19: 26(start=0 g1=(6,6)) 30(start=0 g1=(6,6)) 34(start=0 g1=(6,6)) 38(start=0 g1=(6,6)) 42(start=0 g1=(6,6)) 46(start=0 g1=(6,6)) 50(start=0 g1=(6,6)) 54(start=0 g1=(6,6)) 58(start=0 g1=(6,6)) 62(start=0 g1=(6,6)) 66(start=0 g1=(6,6)) 70(start=0 g1=(6,6)) 72(start=0 g1=(6,6)) 73(start=0 g1=(5,5)) 74(start=0 g1=(4,4)) 75(start=0 g1=(3,3)) 76(start=0 g1=(2,2)) 77(start=0 g1=(1,1)) 78(start=0 g1=(0,0))
+  pos 7  threads 19: 30(start=0 g1=(7,7)) 34(start=0 g1=(7,7)) 38(start=0 g1=(7,7)) 42(start=0 g1=(7,7)) 46(start=0 g1=(7,7)) 50(start=0 g1=(7,7)) 54(start=0 g1=(7,7)) 58(start=0 g1=(7,7)) 62(start=0 g1=(7,7)) 66(start=0 g1=(7,7)) 70(start=0 g1=(7,7)) 72(start=0 g1=(7,7)) 73(start=0 g1=(6,6)) 74(start=0 g1=(5,5)) 75(start=0 g1=(4,4)) 76(start=0 g1=(3,3)) 77(start=0 g1=(2,2)) 78(start=0 g1=(1,1)) 79(start=0 g1=(0,0))
+  pos 8  threads 19: 34(start=0 g1=(8,8)) 38(start=0 g1=(8,8)) 42(start=0 g1=(8,8)) 46(start=0 g1=(8,8)) 50(start=0 g1=(8,8)) 54(start=0 g1=(8,8)) 58(start=0 g1=(8,8)) 62(start=0 g1=(8,8)) 66(start=0 g1=(8,8)) 70(start=0 g1=(8,8)) 72(start=0 g1=(8,8)) 73(start=0 g1=(7,7)) 74(start=0 g1=(6,6)) 75(start=0 g1=(5,5)) 76(start=0 g1=(4,4)) 77(start=0 g1=(3,3)) 78(start=0 g1=(2,2)) 79(start=0 g1=(1,1)) 80(start=0 g1=(0,0))
+  pos 9  threads 19: 38(start=0 g1=(9,9)) 42(start=0 g1=(9,9)) 46(start=0 g1=(9,9)) 50(start=0 g1=(9,9)) 54(start=0 g1=(9,9)) 58(start=0 g1=(9,9)) 62(start=0 g1=(9,9)) 66(start=0 g1=(9,9)) 70(start=0 g1=(9,9)) 72(start=0 g1=(9,9)) 73(start=0 g1=(8,8)) 74(start=0 g1=(7,7)) 75(start=0 g1=(6,6)) 76(start=0 g1=(5,5)) 77(start=0 g1=(4,4)) 78(start=0 g1=(3,3)) 79(start=0 g1=(2,2)) 80(start=0 g1=(1,1)) 81(start=0 g1=(0,0))
+  pos 10  threads 19: 42(start=0 g1=(10,10)) 46(start=0 g1=(10,10)) 50(start=0 g1=(10,10)) 54(start=0 g1=(10,10)) 58(start=0 g1=(10,10)) 62(start=0 g1=(10,10)) 66(start=0 g1=(10,10)) 70(start=0 g1=(10,10)) 72(start=0 g1=(10,10)) 73(start=0 g1=(9,9)) 74(start=0 g1=(8,8)) 75(start=0 g1=(7,7)) 76(start=0 g1=(6,6)) 77(start=0 g1=(5,5)) 78(start=0 g1=(4,4)) 79(start=0 g1=(3,3)) 80(start=0 g1=(2,2)) 81(start=0 g1=(1,1)) 82(start=0 g1=(0,0))
+  pos 11  threads 19: 46(start=0 g1=(11,11)) 50(start=0 g1=(11,11)) 54(start=0 g1=(11,11)) 58(start=0 g1=(11,11)) 62(start=0 g1=(11,11)) 66(start=0 g1=(11,11)) 70(start=0 g1=(11,11)) 72(start=0 g1=(11,11)) 73(start=0 g1=(10,10)) 74(start=0 g1=(9,9)) 75(start=0 g1=(8,8)) 76(start=0 g1=(7,7)) 77(start=0 g1=(6,6)) 78(start=0 g1=(5,5)) 79(start=0 g1=(4,4)) 80(start=0 g1=(3,3)) 81(start=0 g1=(2,2)) 82(start=0 g1=(1,1)) 83(start=0 g1=(0,0))
+  pos 12  threads 19: 50(start=0 g1=(12,12)) 54(start=0 g1=(12,12)) 58(start=0 g1=(12,12)) 62(start=0 g1=(12,12)) 66(start=0 g1=(12,12)) 70(start=0 g1=(12,12)) 72(start=0 g1=(12,12)) 73(start=0 g1=(11,11)) 74(start=0 g1=(10,10)) 75(start=0 g1=(9,9)) 76(start=0 g1=(8,8)) 77(start=0 g1=(7,7)) 78(start=0 g1=(6,6)) 79(start=0 g1=(5,5)) 80(start=0 g1=(4,4)) 81(start=0 g1=(3,3)) 82(start=0 g1=(2,2)) 83(start=0 g1=(1,1)) 84(start=0 g1=(0,0))
+  pos 13  threads 19: 54(start=0 g1=(13,13)) 58(start=0 g1=(13,13)) 62(start=0 g1=(13,13)) 66(start=0 g1=(13,13)) 70(start=0 g1=(13,13)) 72(start=0 g1=(13,13)) 73(start=0 g1=(12,12)) 74(start=0 g1=(11,11)) 75(start=0 g1=(10,10)) 76(start=0 g1=(9,9)) 77(start=0 g1=(8,8)) 78(start=0 g1=(7,7)) 79(start=0 g1=(6,6)) 80(start=0 g1=(5,5)) 81(start=0 g1=(4,4)) 82(start=0 g1=(3,3)) 83(start=0 g1=(2,2)) 84(start=0 g1=(1,1)) 85(start=0 g1=(0,0))
+  pos 14  threads 19: 58(start=0 g1=(14,14)) 62(start=0 g1=(14,14)) 66(start=0 g1=(14,14)) 70(start=0 g1=(14,14)) 72(start=0 g1=(14,14)) 73(start=0 g1=(13,13)) 74(start=0 g1=(12,12)) 75(start=0 g1=(11,11)) 76(start=0 g1=(10,10)) 77(start=0 g1=(9,9)) 78(start=0 g1=(8,8)) 79(start=0 g1=(7,7)) 80(start=0 g1=(6,6)) 81(start=0 g1=(5,5)) 82(start=0 g1=(4,4)) 83(start=0 g1=(3,3)) 84(start=0 g1=(2,2)) 85(start=0 g1=(1,1)) 86(start=0 g1=(0,0))
+  pos 15  threads 19: 62(start=0 g1=(15,15)) 66(start=0 g1=(15,15)) 70(start=0 g1=(15,15)) 72(start=0 g1=(15,15)) 73(start=0 g1=(14,14)) 74(start=0 g1=(13,13)) 75(start=0 g1=(12,12)) 76(start=0 g1=(11,11)) 77(start=0 g1=(10,10)) 78(start=0 g1=(9,9)) 79(start=0 g1=(8,8)) 80(start=0 g1=(7,7)) 81(start=0 g1=(6,6)) 82(start=0 g1=(5,5)) 83(start=0 g1=(4,4)) 84(start=0 g1=(3,3)) 85(start=0 g1=(2,2)) 86(start=0 g1=(1,1)) 87(start=0 g1=(0,0))
+  pos 16  threads 19: 66(start=0 g1=(16,16)) 70(start=0 g1=(16,16)) 72(start=0 g1=(16,16)) 73(start=0 g1=(15,15)) 74(start=0 g1=(14,14)) 75(start=0 g1=(13,13)) 76(start=0 g1=(12,12)) 77(start=0 g1=(11,11)) 78(start=0 g1=(10,10)) 79(start=0 g1=(9,9)) 80(start=0 g1=(8,8)) 81(start=0 g1=(7,7)) 82(start=0 g1=(6,6)) 83(start=0 g1=(5,5)) 84(start=0 g1=(4,4)) 85(start=0 g1=(3,3)) 86(start=0 g1=(2,2)) 87(start=0 g1=(1,1)) 88(start=0 g1=(0,0))
+  pos 17  threads 19: 70(start=0 g1=(17,17)) 72(start=0 g1=(17,17)) 73(start=0 g1=(16,16)) 74(start=0 g1=(15,15)) 75(start=0 g1=(14,14)) 76(start=0 g1=(13,13)) 77(start=0 g1=(12,12)) 78(start=0 g1=(11,11)) 79(start=0 g1=(10,10)) 80(start=0 g1=(9,9)) 81(start=0 g1=(8,8)) 82(start=0 g1=(7,7)) 83(start=0 g1=(6,6)) 84(start=0 g1=(5,5)) 85(start=0 g1=(4,4)) 86(start=0 g1=(3,3)) 87(start=0 g1=(2,2)) 88(start=0 g1=(1,1)) 89(start=0 g1=(0,0))
+  pos 18  threads 18: 72(start=0 g1=(17,18)) 73(start=0 g1=(17,17)) 74(start=0 g1=(16,16)) 75(start=0 g1=(15,15)) 76(start=0 g1=(14,14)) 77(start=0 g1=(13,13)) 78(start=0 g1=(12,12)) 79(start=0 g1=(11,11)) 80(start=0 g1=(10,10)) 81(start=0 g1=(9,9)) 82(start=0 g1=(8,8)) 83(start=0 g1=(7,7)) 84(start=0 g1=(6,6)) 85(start=0 g1=(5,5)) 86(start=0 g1=(4,4)) 87(start=0 g1=(3,3)) 88(start=0 g1=(2,2)) 89(start=0 g1=(1,1))
+  pos 18  match start=0 end=18 g1=(0,0)
+pike: 1392 steps, match 0 18
+== backtrack ==
+backtrack: 3932160 steps, match 0 18
+compare: pike 1392 steps, backtrack 3932160 steps
