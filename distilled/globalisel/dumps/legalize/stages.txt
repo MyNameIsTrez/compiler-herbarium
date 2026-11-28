@@ -1,0 +1,734 @@
+=== stage_mir: generic machine IR ===
+fn main:
+  bb0:
+    %0:s8 = G_CONSTANT 100
+    %1:s8 = G_CONSTANT 20
+    %2:s8 = G_ADD %0, %1
+    %3:s8 = G_CONSTANT 7
+    %4:s8 = G_CONSTANT 10
+    %5:s8 = G_MUL %3, %4
+    %6:s8 = G_SUB %2, %5
+    %7:s8 = G_CONSTANT 2
+    %8:s8 = G_MUL %7, %6
+    %9:s32 = G_ANYEXT %6
+    %10:s32 = G_ANYEXT %8
+    %11:s16 = G_CONSTANT 300
+    %12:s16 = G_CONSTANT 200
+    %13:s16 = G_ADD %11, %12
+    %14:s32 = G_ANYEXT %13
+    %15:s8 = G_CONSTANT 40
+    %16:s8 = G_MUL %6, %15
+    %17:s8 = G_MUL %15, %6
+    %18:f64 = G_CONSTANT 10.0
+    %19:f64 = G_CONSTANT 4.0
+    %20:f64 = G_FDIV %18, %19
+    %21:s32 = G_FPTOSI %20
+    %22:ptr = G_CONSTANT 4096
+    %23:s32 = G_CONSTANT 8
+    %24:ptr = G_ADD %22, %23
+    %25:s64 = G_CONSTANT 1
+    G_STORE %25, %24
+    %26:s64 = G_LOAD %24
+    %27:s32 = G_TRUNC %26
+    %28:s32 = G_ADD %9, %21
+    %29:s32 = G_ADD %28, %27
+    %30:s32 = G_ADD %29, %10
+    %31:s32 = G_ADD %30, %14
+    G_CALL print_int(%31)
+    G_RET
+
+=== stage_legalize: the rule table ===
+  G_ADD, G_SUB   s32,s64 legal | s8,s16 WidenScalar s32 | ptr Lower
+  G_MUL          s64 legal | s8,s16,s32 Lower (shifts and adds, or __mul)
+  G_FPTOSI       Libcall __fixdfsi
+  everything else legal
+  order: from the bottom of each block up, restarting at the top after every
+  rewrite, so the rules compose
+
+legalize: fn main bb0 %24: G_ADD -> Lower
+fn main:
+  bb0:
+    %0:s8 = G_CONSTANT 100
+    %1:s8 = G_CONSTANT 20
+    %2:s8 = G_ADD %0, %1
+    %3:s8 = G_CONSTANT 7
+    %4:s8 = G_CONSTANT 10
+    %5:s8 = G_MUL %3, %4
+    %6:s8 = G_SUB %2, %5
+    %7:s8 = G_CONSTANT 2
+    %8:s8 = G_MUL %7, %6
+    %9:s32 = G_ANYEXT %6
+    %10:s32 = G_ANYEXT %8
+    %11:s16 = G_CONSTANT 300
+    %12:s16 = G_CONSTANT 200
+    %13:s16 = G_ADD %11, %12
+    %14:s32 = G_ANYEXT %13
+    %15:s8 = G_CONSTANT 40
+    %16:s8 = G_MUL %6, %15
+    %17:s8 = G_MUL %15, %6
+    %18:f64 = G_CONSTANT 10.0
+    %19:f64 = G_CONSTANT 4.0
+    %20:f64 = G_FDIV %18, %19
+    %21:s32 = G_FPTOSI %20
+    %22:ptr = G_CONSTANT 4096
+    %23:s32 = G_CONSTANT 8
+    %32:s64 = G_PTRTOINT %22
+    %33:s64 = G_ANYEXT %23
+    %34:s64 = G_ADD %32, %33
+    %24:ptr = G_INTTOPTR %34
+    %25:s64 = G_CONSTANT 1
+    G_STORE %25, %24
+    %26:s64 = G_LOAD %24
+    %27:s32 = G_TRUNC %26
+    %28:s32 = G_ADD %9, %21
+    %29:s32 = G_ADD %28, %27
+    %30:s32 = G_ADD %29, %10
+    %31:s32 = G_ADD %30, %14
+    G_CALL print_int(%31)
+    G_RET
+
+legalize: fn main bb0 %21: G_FPTOSI -> Libcall
+fn main:
+  bb0:
+    %0:s8 = G_CONSTANT 100
+    %1:s8 = G_CONSTANT 20
+    %2:s8 = G_ADD %0, %1
+    %3:s8 = G_CONSTANT 7
+    %4:s8 = G_CONSTANT 10
+    %5:s8 = G_MUL %3, %4
+    %6:s8 = G_SUB %2, %5
+    %7:s8 = G_CONSTANT 2
+    %8:s8 = G_MUL %7, %6
+    %9:s32 = G_ANYEXT %6
+    %10:s32 = G_ANYEXT %8
+    %11:s16 = G_CONSTANT 300
+    %12:s16 = G_CONSTANT 200
+    %13:s16 = G_ADD %11, %12
+    %14:s32 = G_ANYEXT %13
+    %15:s8 = G_CONSTANT 40
+    %16:s8 = G_MUL %6, %15
+    %17:s8 = G_MUL %15, %6
+    %18:f64 = G_CONSTANT 10.0
+    %19:f64 = G_CONSTANT 4.0
+    %20:f64 = G_FDIV %18, %19
+    %21:s32 = G_CALL __fixdfsi(%20)
+    %22:ptr = G_CONSTANT 4096
+    %23:s32 = G_CONSTANT 8
+    %32:s64 = G_PTRTOINT %22
+    %33:s64 = G_ANYEXT %23
+    %34:s64 = G_ADD %32, %33
+    %24:ptr = G_INTTOPTR %34
+    %25:s64 = G_CONSTANT 1
+    G_STORE %25, %24
+    %26:s64 = G_LOAD %24
+    %27:s32 = G_TRUNC %26
+    %28:s32 = G_ADD %9, %21
+    %29:s32 = G_ADD %28, %27
+    %30:s32 = G_ADD %29, %10
+    %31:s32 = G_ADD %30, %14
+    G_CALL print_int(%31)
+    G_RET
+
+legalize: fn main bb0 %17: G_MUL -> Lower
+fn main:
+  bb0:
+    %0:s8 = G_CONSTANT 100
+    %1:s8 = G_CONSTANT 20
+    %2:s8 = G_ADD %0, %1
+    %3:s8 = G_CONSTANT 7
+    %4:s8 = G_CONSTANT 10
+    %5:s8 = G_MUL %3, %4
+    %6:s8 = G_SUB %2, %5
+    %7:s8 = G_CONSTANT 2
+    %8:s8 = G_MUL %7, %6
+    %9:s32 = G_ANYEXT %6
+    %10:s32 = G_ANYEXT %8
+    %11:s16 = G_CONSTANT 300
+    %12:s16 = G_CONSTANT 200
+    %13:s16 = G_ADD %11, %12
+    %14:s32 = G_ANYEXT %13
+    %15:s8 = G_CONSTANT 40
+    %16:s8 = G_MUL %6, %15
+    %17:s8 = G_CALL __mul(%15, %6)
+    %18:f64 = G_CONSTANT 10.0
+    %19:f64 = G_CONSTANT 4.0
+    %20:f64 = G_FDIV %18, %19
+    %21:s32 = G_CALL __fixdfsi(%20)
+    %22:ptr = G_CONSTANT 4096
+    %23:s32 = G_CONSTANT 8
+    %32:s64 = G_PTRTOINT %22
+    %33:s64 = G_ANYEXT %23
+    %34:s64 = G_ADD %32, %33
+    %24:ptr = G_INTTOPTR %34
+    %25:s64 = G_CONSTANT 1
+    G_STORE %25, %24
+    %26:s64 = G_LOAD %24
+    %27:s32 = G_TRUNC %26
+    %28:s32 = G_ADD %9, %21
+    %29:s32 = G_ADD %28, %27
+    %30:s32 = G_ADD %29, %10
+    %31:s32 = G_ADD %30, %14
+    G_CALL print_int(%31)
+    G_RET
+
+legalize: fn main bb0 %16: G_MUL -> Lower
+fn main:
+  bb0:
+    %0:s8 = G_CONSTANT 100
+    %1:s8 = G_CONSTANT 20
+    %2:s8 = G_ADD %0, %1
+    %3:s8 = G_CONSTANT 7
+    %4:s8 = G_CONSTANT 10
+    %5:s8 = G_MUL %3, %4
+    %6:s8 = G_SUB %2, %5
+    %7:s8 = G_CONSTANT 2
+    %8:s8 = G_MUL %7, %6
+    %9:s32 = G_ANYEXT %6
+    %10:s32 = G_ANYEXT %8
+    %11:s16 = G_CONSTANT 300
+    %12:s16 = G_CONSTANT 200
+    %13:s16 = G_ADD %11, %12
+    %14:s32 = G_ANYEXT %13
+    %15:s8 = G_CONSTANT 40
+    %16:s8 = G_CALL __mul(%6, %15)
+    %17:s8 = G_CALL __mul(%15, %6)
+    %18:f64 = G_CONSTANT 10.0
+    %19:f64 = G_CONSTANT 4.0
+    %20:f64 = G_FDIV %18, %19
+    %21:s32 = G_CALL __fixdfsi(%20)
+    %22:ptr = G_CONSTANT 4096
+    %23:s32 = G_CONSTANT 8
+    %32:s64 = G_PTRTOINT %22
+    %33:s64 = G_ANYEXT %23
+    %34:s64 = G_ADD %32, %33
+    %24:ptr = G_INTTOPTR %34
+    %25:s64 = G_CONSTANT 1
+    G_STORE %25, %24
+    %26:s64 = G_LOAD %24
+    %27:s32 = G_TRUNC %26
+    %28:s32 = G_ADD %9, %21
+    %29:s32 = G_ADD %28, %27
+    %30:s32 = G_ADD %29, %10
+    %31:s32 = G_ADD %30, %14
+    G_CALL print_int(%31)
+    G_RET
+
+legalize: fn main bb0 %13: G_ADD -> WidenScalar
+fn main:
+  bb0:
+    %0:s8 = G_CONSTANT 100
+    %1:s8 = G_CONSTANT 20
+    %2:s8 = G_ADD %0, %1
+    %3:s8 = G_CONSTANT 7
+    %4:s8 = G_CONSTANT 10
+    %5:s8 = G_MUL %3, %4
+    %6:s8 = G_SUB %2, %5
+    %7:s8 = G_CONSTANT 2
+    %8:s8 = G_MUL %7, %6
+    %9:s32 = G_ANYEXT %6
+    %10:s32 = G_ANYEXT %8
+    %11:s16 = G_CONSTANT 300
+    %12:s16 = G_CONSTANT 200
+    %36:s32 = G_ANYEXT %11
+    %37:s32 = G_ANYEXT %12
+    %35:s32 = G_ADD %36, %37
+    %13:s16 = G_TRUNC %35
+    %14:s32 = G_ANYEXT %13
+    %15:s8 = G_CONSTANT 40
+    %16:s8 = G_CALL __mul(%6, %15)
+    %17:s8 = G_CALL __mul(%15, %6)
+    %18:f64 = G_CONSTANT 10.0
+    %19:f64 = G_CONSTANT 4.0
+    %20:f64 = G_FDIV %18, %19
+    %21:s32 = G_CALL __fixdfsi(%20)
+    %22:ptr = G_CONSTANT 4096
+    %23:s32 = G_CONSTANT 8
+    %32:s64 = G_PTRTOINT %22
+    %33:s64 = G_ANYEXT %23
+    %34:s64 = G_ADD %32, %33
+    %24:ptr = G_INTTOPTR %34
+    %25:s64 = G_CONSTANT 1
+    G_STORE %25, %24
+    %26:s64 = G_LOAD %24
+    %27:s32 = G_TRUNC %26
+    %28:s32 = G_ADD %9, %21
+    %29:s32 = G_ADD %28, %27
+    %30:s32 = G_ADD %29, %10
+    %31:s32 = G_ADD %30, %14
+    G_CALL print_int(%31)
+    G_RET
+
+legalize: fn main bb0 %8: G_MUL -> Lower
+fn main:
+  bb0:
+    %0:s8 = G_CONSTANT 100
+    %1:s8 = G_CONSTANT 20
+    %2:s8 = G_ADD %0, %1
+    %3:s8 = G_CONSTANT 7
+    %4:s8 = G_CONSTANT 10
+    %5:s8 = G_MUL %3, %4
+    %6:s8 = G_SUB %2, %5
+    %7:s8 = G_CONSTANT 2
+    %38:s32 = G_ANYEXT %6
+    %39:s32 = G_SHL %38
+    %8:s8 = G_TRUNC %39
+    %9:s32 = G_ANYEXT %6
+    %10:s32 = G_ANYEXT %8
+    %11:s16 = G_CONSTANT 300
+    %12:s16 = G_CONSTANT 200
+    %36:s32 = G_ANYEXT %11
+    %37:s32 = G_ANYEXT %12
+    %35:s32 = G_ADD %36, %37
+    %13:s16 = G_TRUNC %35
+    %14:s32 = G_ANYEXT %13
+    %15:s8 = G_CONSTANT 40
+    %16:s8 = G_CALL __mul(%6, %15)
+    %17:s8 = G_CALL __mul(%15, %6)
+    %18:f64 = G_CONSTANT 10.0
+    %19:f64 = G_CONSTANT 4.0
+    %20:f64 = G_FDIV %18, %19
+    %21:s32 = G_CALL __fixdfsi(%20)
+    %22:ptr = G_CONSTANT 4096
+    %23:s32 = G_CONSTANT 8
+    %32:s64 = G_PTRTOINT %22
+    %33:s64 = G_ANYEXT %23
+    %34:s64 = G_ADD %32, %33
+    %24:ptr = G_INTTOPTR %34
+    %25:s64 = G_CONSTANT 1
+    G_STORE %25, %24
+    %26:s64 = G_LOAD %24
+    %27:s32 = G_TRUNC %26
+    %28:s32 = G_ADD %9, %21
+    %29:s32 = G_ADD %28, %27
+    %30:s32 = G_ADD %29, %10
+    %31:s32 = G_ADD %30, %14
+    G_CALL print_int(%31)
+    G_RET
+
+legalize: fn main bb0 %6: G_SUB -> WidenScalar
+fn main:
+  bb0:
+    %0:s8 = G_CONSTANT 100
+    %1:s8 = G_CONSTANT 20
+    %2:s8 = G_ADD %0, %1
+    %3:s8 = G_CONSTANT 7
+    %4:s8 = G_CONSTANT 10
+    %5:s8 = G_MUL %3, %4
+    %41:s32 = G_ANYEXT %2
+    %42:s32 = G_ANYEXT %5
+    %40:s32 = G_SUB %41, %42
+    %6:s8 = G_TRUNC %40
+    %7:s8 = G_CONSTANT 2
+    %38:s32 = G_ANYEXT %6
+    %39:s32 = G_SHL %38
+    %8:s8 = G_TRUNC %39
+    %9:s32 = G_ANYEXT %6
+    %10:s32 = G_ANYEXT %8
+    %11:s16 = G_CONSTANT 300
+    %12:s16 = G_CONSTANT 200
+    %36:s32 = G_ANYEXT %11
+    %37:s32 = G_ANYEXT %12
+    %35:s32 = G_ADD %36, %37
+    %13:s16 = G_TRUNC %35
+    %14:s32 = G_ANYEXT %13
+    %15:s8 = G_CONSTANT 40
+    %16:s8 = G_CALL __mul(%6, %15)
+    %17:s8 = G_CALL __mul(%15, %6)
+    %18:f64 = G_CONSTANT 10.0
+    %19:f64 = G_CONSTANT 4.0
+    %20:f64 = G_FDIV %18, %19
+    %21:s32 = G_CALL __fixdfsi(%20)
+    %22:ptr = G_CONSTANT 4096
+    %23:s32 = G_CONSTANT 8
+    %32:s64 = G_PTRTOINT %22
+    %33:s64 = G_ANYEXT %23
+    %34:s64 = G_ADD %32, %33
+    %24:ptr = G_INTTOPTR %34
+    %25:s64 = G_CONSTANT 1
+    G_STORE %25, %24
+    %26:s64 = G_LOAD %24
+    %27:s32 = G_TRUNC %26
+    %28:s32 = G_ADD %9, %21
+    %29:s32 = G_ADD %28, %27
+    %30:s32 = G_ADD %29, %10
+    %31:s32 = G_ADD %30, %14
+    G_CALL print_int(%31)
+    G_RET
+
+legalize: fn main bb0 %5: G_MUL -> Lower
+fn main:
+  bb0:
+    %0:s8 = G_CONSTANT 100
+    %1:s8 = G_CONSTANT 20
+    %2:s8 = G_ADD %0, %1
+    %3:s8 = G_CONSTANT 7
+    %4:s8 = G_CONSTANT 10
+    %43:s32 = G_ANYEXT %3
+    %44:s32 = G_SHL %43
+    %45:s32 = G_SHL %43
+    %46:s32 = G_ADD %44, %45
+    %5:s8 = G_TRUNC %46
+    %41:s32 = G_ANYEXT %2
+    %42:s32 = G_ANYEXT %5
+    %40:s32 = G_SUB %41, %42
+    %6:s8 = G_TRUNC %40
+    %7:s8 = G_CONSTANT 2
+    %38:s32 = G_ANYEXT %6
+    %39:s32 = G_SHL %38
+    %8:s8 = G_TRUNC %39
+    %9:s32 = G_ANYEXT %6
+    %10:s32 = G_ANYEXT %8
+    %11:s16 = G_CONSTANT 300
+    %12:s16 = G_CONSTANT 200
+    %36:s32 = G_ANYEXT %11
+    %37:s32 = G_ANYEXT %12
+    %35:s32 = G_ADD %36, %37
+    %13:s16 = G_TRUNC %35
+    %14:s32 = G_ANYEXT %13
+    %15:s8 = G_CONSTANT 40
+    %16:s8 = G_CALL __mul(%6, %15)
+    %17:s8 = G_CALL __mul(%15, %6)
+    %18:f64 = G_CONSTANT 10.0
+    %19:f64 = G_CONSTANT 4.0
+    %20:f64 = G_FDIV %18, %19
+    %21:s32 = G_CALL __fixdfsi(%20)
+    %22:ptr = G_CONSTANT 4096
+    %23:s32 = G_CONSTANT 8
+    %32:s64 = G_PTRTOINT %22
+    %33:s64 = G_ANYEXT %23
+    %34:s64 = G_ADD %32, %33
+    %24:ptr = G_INTTOPTR %34
+    %25:s64 = G_CONSTANT 1
+    G_STORE %25, %24
+    %26:s64 = G_LOAD %24
+    %27:s32 = G_TRUNC %26
+    %28:s32 = G_ADD %9, %21
+    %29:s32 = G_ADD %28, %27
+    %30:s32 = G_ADD %29, %10
+    %31:s32 = G_ADD %30, %14
+    G_CALL print_int(%31)
+    G_RET
+
+legalize: fn main bb0 %2: G_ADD -> WidenScalar
+fn main:
+  bb0:
+    %0:s8 = G_CONSTANT 100
+    %1:s8 = G_CONSTANT 20
+    %48:s32 = G_ANYEXT %0
+    %49:s32 = G_ANYEXT %1
+    %47:s32 = G_ADD %48, %49
+    %2:s8 = G_TRUNC %47
+    %3:s8 = G_CONSTANT 7
+    %4:s8 = G_CONSTANT 10
+    %43:s32 = G_ANYEXT %3
+    %44:s32 = G_SHL %43
+    %45:s32 = G_SHL %43
+    %46:s32 = G_ADD %44, %45
+    %5:s8 = G_TRUNC %46
+    %41:s32 = G_ANYEXT %2
+    %42:s32 = G_ANYEXT %5
+    %40:s32 = G_SUB %41, %42
+    %6:s8 = G_TRUNC %40
+    %7:s8 = G_CONSTANT 2
+    %38:s32 = G_ANYEXT %6
+    %39:s32 = G_SHL %38
+    %8:s8 = G_TRUNC %39
+    %9:s32 = G_ANYEXT %6
+    %10:s32 = G_ANYEXT %8
+    %11:s16 = G_CONSTANT 300
+    %12:s16 = G_CONSTANT 200
+    %36:s32 = G_ANYEXT %11
+    %37:s32 = G_ANYEXT %12
+    %35:s32 = G_ADD %36, %37
+    %13:s16 = G_TRUNC %35
+    %14:s32 = G_ANYEXT %13
+    %15:s8 = G_CONSTANT 40
+    %16:s8 = G_CALL __mul(%6, %15)
+    %17:s8 = G_CALL __mul(%15, %6)
+    %18:f64 = G_CONSTANT 10.0
+    %19:f64 = G_CONSTANT 4.0
+    %20:f64 = G_FDIV %18, %19
+    %21:s32 = G_CALL __fixdfsi(%20)
+    %22:ptr = G_CONSTANT 4096
+    %23:s32 = G_CONSTANT 8
+    %32:s64 = G_PTRTOINT %22
+    %33:s64 = G_ANYEXT %23
+    %34:s64 = G_ADD %32, %33
+    %24:ptr = G_INTTOPTR %34
+    %25:s64 = G_CONSTANT 1
+    G_STORE %25, %24
+    %26:s64 = G_LOAD %24
+    %27:s32 = G_TRUNC %26
+    %28:s32 = G_ADD %9, %21
+    %29:s32 = G_ADD %28, %27
+    %30:s32 = G_ADD %29, %10
+    %31:s32 = G_ADD %30, %14
+    G_CALL print_int(%31)
+    G_RET
+
+legalize: widen=3 lower=5 libcall=1
+
+=== stage_banks: RegBankSelect, Fast mode ===
+  map %0: G_CONSTANT (sgpr, cost 0)
+  map %1: G_CONSTANT (sgpr, cost 0)
+  map %48: G_ANYEXT (sgpr, cost 1)
+  map %49: G_ANYEXT (sgpr, cost 1)
+  map %47: G_ADD (sgpr, cost 1)
+  map %2: G_TRUNC (sgpr, cost 1)
+  map %3: G_CONSTANT (sgpr, cost 0)
+  map %4: G_CONSTANT (sgpr, cost 0)
+  map %43: G_ANYEXT (sgpr, cost 1)
+  map %44: G_SHL (sgpr, cost 1)
+  map %45: G_SHL (sgpr, cost 1)
+  map %46: G_ADD (sgpr, cost 1)
+  map %5: G_TRUNC (sgpr, cost 1)
+  map %41: G_ANYEXT (sgpr, cost 1)
+  map %42: G_ANYEXT (sgpr, cost 1)
+  map %40: G_SUB (sgpr, cost 1)
+  map %6: G_TRUNC (sgpr, cost 1)
+  map %7: G_CONSTANT (sgpr, cost 0)
+  map %38: G_ANYEXT (sgpr, cost 1)
+  map %39: G_SHL (sgpr, cost 1)
+  map %8: G_TRUNC (sgpr, cost 1)
+  map %9: G_ANYEXT (sgpr, cost 1)
+  map %10: G_ANYEXT (sgpr, cost 1)
+  map %11: G_CONSTANT (sgpr, cost 0)
+  map %12: G_CONSTANT (sgpr, cost 0)
+  map %36: G_ANYEXT (sgpr, cost 1)
+  map %37: G_ANYEXT (sgpr, cost 1)
+  map %35: G_ADD (sgpr, cost 1)
+  map %13: G_TRUNC (sgpr, cost 1)
+  map %14: G_ANYEXT (sgpr, cost 1)
+  map %15: G_CONSTANT (sgpr, cost 0)
+  map %16: G_CALL (gpr, cost 0)
+  copy: %50:gpr = G_COPY %6:sgpr (into gpr)
+  copy: %51:gpr = G_COPY %15:sgpr (into gpr)
+  map %17: G_CALL (gpr, cost 0)
+  copy: %52:gpr = G_COPY %15:sgpr (into gpr)
+  copy: %53:gpr = G_COPY %6:sgpr (into gpr)
+  map %18: G_CONSTANT (fpr, cost 0)
+  map %19: G_CONSTANT (fpr, cost 0)
+  map %20: G_FDIV (fpr, cost 0)
+  map %21: G_CALL (gpr, cost 0)
+  map %22: G_CONSTANT (gpr, cost 0)
+  map %23: G_CONSTANT (sgpr, cost 0)
+  map %32: G_PTRTOINT (gpr, cost 0)
+  map %33: G_ANYEXT (sgpr, cost 1)
+  map %34: G_ADD (sgpr, cost 1)
+  copy: %54:sgpr = G_COPY %32:gpr (into sgpr)
+  map %24: G_INTTOPTR (gpr, cost 0)
+  copy: %55:gpr = G_COPY %34:sgpr (into gpr)
+  map %25: G_CONSTANT (sgpr, cost 0)
+  map G_STORE (sgpr)
+  map %26: G_LOAD (gpr, cost 0)
+  map %27: G_TRUNC (sgpr, cost 1)
+  copy: %56:sgpr = G_COPY %26:gpr (into sgpr)
+  map %28: G_ADD (sgpr, cost 1)
+  copy: %57:sgpr = G_COPY %21:gpr (into sgpr)
+  map %29: G_ADD (sgpr, cost 1)
+  map %30: G_ADD (sgpr, cost 1)
+  map %31: G_ADD (sgpr, cost 1)
+  map G_CALL (gpr)
+  copy: %58:gpr = G_COPY %31:sgpr (into gpr)
+  map G_RET (gpr)
+fast: 9 copies
+
+=== stage_banks: RegBankSelect, Greedy mode ===
+  map %0: G_CONSTANT (sgpr, cost 0)
+  map %1: G_CONSTANT (sgpr, cost 0)
+  map %48: G_ANYEXT (sgpr, cost 1)
+  map %49: G_ANYEXT (sgpr, cost 1)
+  map %47: G_ADD (sgpr, cost 1)
+  map %2: G_TRUNC (sgpr, cost 1)
+  map %3: G_CONSTANT (sgpr, cost 0)
+  map %4: G_CONSTANT (sgpr, cost 0)
+  map %43: G_ANYEXT (sgpr, cost 1)
+  map %44: G_SHL (sgpr, cost 1)
+  map %45: G_SHL (sgpr, cost 1)
+  map %46: G_ADD (sgpr, cost 1)
+  map %5: G_TRUNC (sgpr, cost 1)
+  map %41: G_ANYEXT (sgpr, cost 1)
+  map %42: G_ANYEXT (sgpr, cost 1)
+  map %40: G_SUB (sgpr, cost 1)
+  map %6: G_TRUNC (sgpr, cost 1)
+  map %7: G_CONSTANT (sgpr, cost 0)
+  map %38: G_ANYEXT (sgpr, cost 1)
+  map %39: G_SHL (sgpr, cost 1)
+  map %8: G_TRUNC (sgpr, cost 1)
+  map %9: G_ANYEXT (sgpr, cost 1)
+  map %10: G_ANYEXT (sgpr, cost 1)
+  map %11: G_CONSTANT (sgpr, cost 0)
+  map %12: G_CONSTANT (sgpr, cost 0)
+  map %36: G_ANYEXT (sgpr, cost 1)
+  map %37: G_ANYEXT (sgpr, cost 1)
+  map %35: G_ADD (sgpr, cost 1)
+  map %13: G_TRUNC (sgpr, cost 1)
+  map %14: G_ANYEXT (sgpr, cost 1)
+  map %15: G_CONSTANT (sgpr, cost 0)
+  map %16: G_CALL (gpr, cost 0)
+  copy: %50:gpr = G_COPY %6:sgpr (into gpr)
+  copy: %51:gpr = G_COPY %15:sgpr (into gpr)
+  map %17: G_CALL (gpr, cost 0)
+  copy: %52:gpr = G_COPY %15:sgpr (into gpr)
+  copy: %53:gpr = G_COPY %6:sgpr (into gpr)
+  map %18: G_CONSTANT (fpr, cost 0)
+  map %19: G_CONSTANT (fpr, cost 0)
+  map %20: G_FDIV (fpr, cost 0)
+  map %21: G_CALL (gpr, cost 0)
+  map %22: G_CONSTANT (gpr, cost 0)
+  map %23: G_CONSTANT (sgpr, cost 0)
+  map %32: G_PTRTOINT (gpr, cost 0)
+  map %33: G_ANYEXT (sgpr, cost 1)
+  map %34: G_ADD (gpr, cost 0)
+  copy: %54:gpr = G_COPY %33:sgpr (into gpr)
+  map %24: G_INTTOPTR (gpr, cost 0)
+  map %25: G_CONSTANT (sgpr, cost 0)
+  map G_STORE (sgpr)
+  map %26: G_LOAD (gpr, cost 0)
+  map %27: G_TRUNC (gpr, cost 0)
+  map %28: G_ADD (gpr, cost 0)
+  copy: %55:gpr = G_COPY %9:sgpr (into gpr)
+  map %29: G_ADD (gpr, cost 0)
+  map %30: G_ADD (gpr, cost 0)
+  copy: %56:gpr = G_COPY %10:sgpr (into gpr)
+  map %31: G_ADD (gpr, cost 0)
+  copy: %57:gpr = G_COPY %14:sgpr (into gpr)
+  map G_CALL (gpr)
+  map G_RET (gpr)
+greedy: 8 copies
+
+=== stage_banks: after register bank selection ===
+fn main:
+  bb0:
+    %0:s8 = G_CONSTANT 100
+    %1:s8 = G_CONSTANT 20
+    %48:s32 = G_ANYEXT %0
+    %49:s32 = G_ANYEXT %1
+    %47:s32 = G_ADD %48, %49
+    %2:s8 = G_TRUNC %47
+    %3:s8 = G_CONSTANT 7
+    %4:s8 = G_CONSTANT 10
+    %43:s32 = G_ANYEXT %3
+    %44:s32 = G_SHL %43
+    %45:s32 = G_SHL %43
+    %46:s32 = G_ADD %44, %45
+    %5:s8 = G_TRUNC %46
+    %41:s32 = G_ANYEXT %2
+    %42:s32 = G_ANYEXT %5
+    %40:s32 = G_SUB %41, %42
+    %6:s8 = G_TRUNC %40
+    %7:s8 = G_CONSTANT 2
+    %38:s32 = G_ANYEXT %6
+    %39:s32 = G_SHL %38
+    %8:s8 = G_TRUNC %39
+    %9:s32 = G_ANYEXT %6
+    %10:s32 = G_ANYEXT %8
+    %11:s16 = G_CONSTANT 300
+    %12:s16 = G_CONSTANT 200
+    %36:s32 = G_ANYEXT %11
+    %37:s32 = G_ANYEXT %12
+    %35:s32 = G_ADD %36, %37
+    %13:s16 = G_TRUNC %35
+    %14:s32 = G_ANYEXT %13
+    %15:s8 = G_CONSTANT 40
+    %50:s8 = G_COPY %6
+    %51:s8 = G_COPY %15
+    %16:s8 = G_CALL __mul(%50, %51)
+    %52:s8 = G_COPY %15
+    %53:s8 = G_COPY %6
+    %17:s8 = G_CALL __mul(%52, %53)
+    %18:f64 = G_CONSTANT 10.0
+    %19:f64 = G_CONSTANT 4.0
+    %20:f64 = G_FDIV %18, %19
+    %21:s32 = G_CALL __fixdfsi(%20)
+    %22:ptr = G_CONSTANT 4096
+    %23:s32 = G_CONSTANT 8
+    %32:s64 = G_PTRTOINT %22
+    %33:s64 = G_ANYEXT %23
+    %54:s64 = G_COPY %33
+    %34:s64 = G_ADD %32, %54
+    %24:ptr = G_INTTOPTR %34
+    %25:s64 = G_CONSTANT 1
+    G_STORE %25, %24
+    %26:s64 = G_LOAD %24
+    %27:s32 = G_TRUNC %26
+    %55:s32 = G_COPY %9
+    %28:s32 = G_ADD %55, %21
+    %29:s32 = G_ADD %28, %27
+    %56:s32 = G_COPY %10
+    %30:s32 = G_ADD %29, %56
+    %57:s32 = G_COPY %14
+    %31:s32 = G_ADD %30, %57
+    G_CALL print_int(%31)
+    G_RET
+
+=== stage_select: selected target code ===
+fn main:
+  bb0:
+    MOVI  s0, 100
+    MOVI  s1, 20
+    MOV   s48, s0
+    MOV   s49, s1
+    ADD   s47, s48, s49
+    ANDI  s2, s47, 255
+    MOVI  s3, 7
+    MOVI  s4, 10
+    MOV   s43, s3
+    SHL   s44, s43, -
+    SHL   s45, s43, -
+    ADD   s46, s44, s45
+    ANDI  s5, s46, 255
+    MOV   s41, s2
+    MOV   s42, s5
+    SUB   s40, s41, s42
+    ANDI  s6, s40, 255
+    MOVI  s7, 2
+    MOV   s38, s6
+    SHL   s39, s38, -
+    ANDI  s8, s39, 255
+    MOV   s9, s6
+    MOV   s10, s8
+    MOVI  s11, 300
+    MOVI  s12, 200
+    MOV   s36, s11
+    MOV   s37, s12
+    ADD   s35, s36, s37
+    ANDI  s13, s35, 65535
+    MOV   s14, s13
+    MOVI  s15, 40
+    MOV   g50, s6
+    MOV   g51, s15
+    CALL  __mul, g50, g51 -> g16
+    MOV   g52, s15
+    MOV   g53, s6
+    CALL  __mul, g52, g53 -> g17
+    MOVF  f18, 10.0
+    MOVF  f19, 4.0
+    DIVF  f20, f18, f19
+    CALL  __fixdfsi, f20 -> g21
+    MOVI  g22, 4096
+    MOVI  s23, 8
+    MOV   g32, g22
+    MOV   s33, s23
+    MOV   g54, s33
+    ADD   g34, g32, g54
+    MOV   g24, g34
+    MOVI  s25, 1
+    ST    s25, [g24]
+    LD    g26, [g24]
+    MOV   g27, g26
+    MOV   g55, s9
+    ADD   g28, g55, g21
+    ADD   g29, g28, g27
+    MOV   g56, s10
+    ADD   g30, g29, g56
+    MOV   g57, s14
+    ADD   g31, g30, g57
+    CALL  print_int, g31
+    RET   
+
+=== stage_run ===
+  executed 61 target instructions
+  legalize: widen=3 lower=5 libcall=1
+  bank copies: 8
+  instructions selected: 61
