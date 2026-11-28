@@ -1,0 +1,153 @@
+== stage_ir ==
+generic function @print
+  method print#1 sig(Any) builtin, no body
+generic function @area
+  method area#2 sig(Any)
+    param %0 : Any
+    block 0
+      %1 = const 10 : Const(10)
+      ret %1
+  method area#3 sig(Int)
+    param %0 : Int
+    block 0
+      %1 = const 100 : Const(100)
+      ret %1
+generic function @main
+  method main#4 sig()
+    block 0
+      %0 = const 3 : Const(3)
+      %1 = const 2.5 : Const(2.5)
+      %2 = call @area(%0) : Any
+      %3 = call @print(%2) : Any
+      %4 = call @area(%1) : Any
+      %5 = define @area#3 : Int
+      %6 = call @area(%0) : Any
+      %7 = call @print(%6) : Any
+      %8 = call @area(%1) : Any
+      %9 = call @print(%8) : Any
+      ret %9
+== stage_lattice ==
+the lattice, from the bottom up:
+  Bottom                  the empty type, the identity of the join
+  Int Float Bool String   pairwise disjoint concrete types
+  Union{A, B}             the join of two concrete types
+  Const(v)                a value known exactly, of the singleton type of v
+  Conditional(x, T, F)    a Bool that also narrows x to T on the true arm
+                          and to F on the false arm
+  Any                     the top, the join of every concrete type
+the subtype relation, from the join:
+  Int = Int
+  Float = Float
+  Bool = Bool
+  String = String
+the joins the program can form:
+  tmerge(Int, Float) = Union{Int, Float}
+  tmerge(Int, Bool) = Union{Int, Bool}
+  tmerge(Int, String) = Union{Int, String}
+  tmerge(Float, Bool) = Union{Float, Bool}
+  tmerge(Float, String) = Union{Float, String}
+  tmerge(Bool, String) = Union{Bool, String}
+  tmerge(Const(3), Const(4)) = Int
+  tmerge(Const(3), Const(4.5)) = Union{Int, Float}
+  tmerge(Bottom, Int) = Int
+  tmerge(Int, Bottom) = Int
+  widenconst(Const(3)) = Int
+  widenconst(Conditional(%0, Int, Float)) = Bool
+the method table, by world age:
+  world 1:
+    print#1 sig(Any)
+    area#2 sig(Any)
+    main#4 sig()
+  not installed yet, at world 2: area#3
+== stage_infer ==
+  lookup @main() at world 1: miss, dispatch to main#4
+round 1 of @main() (instance #1)
+  block 0 entry:
+  %0 = const 3 : Const(3)
+  %1 = const 2.5 : Const(2.5)
+  lookup @area(Int) at world 1: miss, dispatch to area#2
+round 1 of @area(Int) (instance #2)
+  block 0 entry: %0=Int
+  %1 = const 10 : Const(10)
+  return is now Const(10)
+round 2 of @area(Int) (instance #2)
+  block 0 entry: %0=Int
+converged @area(Int) -> Const(10) (instance #2, 2 rounds)
+  cache misses @area(Int) at world 1 -> instance #2
+  call @area(Int) -> instance #2 : Const(10)
+  %2 = call @area(%0) : Const(10)
+  lookup @print(Int) at world 1: miss, dispatch to print#1
+  cache misses @print(Int) at world 1 -> instance #3
+  call @print(Int) -> instance #3 : Int
+  %3 = call @print(%2) : Int
+  lookup @area(Float) at world 1: miss, dispatch to area#2
+round 1 of @area(Float) (instance #4)
+  block 0 entry: %0=Float
+  %1 = const 10 : Const(10)
+  return is now Const(10)
+round 2 of @area(Float) (instance #4)
+  block 0 entry: %0=Float
+converged @area(Float) -> Const(10) (instance #4, 2 rounds)
+  cache misses @area(Float) at world 1 -> instance #4
+  call @area(Float) -> instance #4 : Const(10)
+  %4 = call @area(%1) : Const(10)
+  %5 = define @area#3 : Int
+  lookup @area(Int) at world 2: miss, dispatch to area#3
+round 1 of @area(Int) (instance #5)
+  block 0 entry: %0=Int
+  %1 = const 100 : Const(100)
+  return is now Const(100)
+round 2 of @area(Int) (instance #5)
+  block 0 entry: %0=Int
+converged @area(Int) -> Const(100) (instance #5, 2 rounds)
+  cache misses @area(Int) at world 2 -> instance #5
+  call @area(Int) -> instance #5 : Const(100)
+  %6 = call @area(%0) : Const(100)
+  lookup @print(Int) at world 1: hit instance #3
+  call @print(Int) -> instance #3 : Int
+  %7 = call @print(%6) : Int
+  lookup @area(Float) at world 1: hit instance #4
+  call @area(Float) -> instance #4 : Const(10)
+  %8 = call @area(%1) : Const(10)
+  lookup @print(Int) at world 1: hit instance #3
+  call @print(Int) -> instance #3 : Int
+  %9 = call @print(%8) : Int
+  return is now Int
+round 2 of @main() (instance #1)
+  block 0 entry:
+  lookup @area(Int) at world 1: hit instance #2
+  call @area(Int) -> instance #2 : Const(10)
+  lookup @print(Int) at world 1: hit instance #3
+  call @print(Int) -> instance #3 : Int
+  lookup @area(Float) at world 1: hit instance #4
+  call @area(Float) -> instance #4 : Const(10)
+  lookup @area(Int) at world 2: hit instance #5
+  call @area(Int) -> instance #5 : Const(100)
+  lookup @print(Int) at world 2: hit instance #3
+  call @print(Int) -> instance #3 : Int
+  lookup @area(Float) at world 2: hit instance #4
+  call @area(Float) -> instance #4 : Const(10)
+  lookup @print(Int) at world 2: hit instance #3
+  call @print(Int) -> instance #3 : Int
+converged @main() -> Int (instance #1, 2 rounds)
+  cache misses @main() at world 1 -> instance #1
+== stage_cache ==
+instances, keyed by generic function and the widened argument types:
+  instance #1 @main() -> Int, from main#4, valid at world 1 to end
+  instance #2 @area(Int) -> Const(10), from area#2, valid at world 1 to world 1
+  instance #3 @print(Int) -> Int, from print#1, valid at world 1 to end
+  instance #4 @area(Float) -> Const(10), from area#2, valid at world 1 to end
+  instance #5 @area(Int) -> Const(100), from area#3, valid at world 2 to end
+  world 2: define @area#3, invalidate instance #2 @area(Int)
+5 instances, 10 cache hits, 5 misses
+== stage_run ==
+running instance #1 @main()
+  lookup @area(Int) at world 1: hit instance #2
+  lookup @print(Int) at world 1: hit instance #3
+  lookup @area(Float) at world 1: hit instance #4
+  run: @area#3 takes effect at world 2
+  lookup @area(Int) at world 2: hit instance #5
+  lookup @print(Int) at world 2: hit instance #3
+  lookup @area(Float) at world 2: hit instance #4
+  lookup @print(Int) at world 2: hit instance #3
+5 instances, 8 inference rounds, 17 cache hits, 5 misses

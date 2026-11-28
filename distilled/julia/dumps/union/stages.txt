@@ -1,0 +1,461 @@
+== stage_ir ==
+generic function @print
+  method print#1 sig(Any) builtin, no body
+generic function @value
+  method value#2 sig(Bool)
+    param %0 : Bool
+    block 0
+      br %0, block 1, block 2
+    block 1
+      %1 = const 2 : Const(2)
+      ret %1
+    block 2
+      %2 = const 1 : Const(1)
+      %3 = const 0.25 : Const(0.25)
+      %4 = add %2, %3 : Any
+      %5 = mul %2, %3 : Any
+      %6 = sub %4, %5 : Any
+      %7 = sub %2, %3 : Any
+      %8 = const 4 : Const(4)
+      %9 = mul %5, %8 : Any
+      %10 = add %6, %9 : Any
+      %11 = add %10, %7 : Any
+      ret %11
+generic function @bump
+  method bump#3 sig(Int)
+    param %0 : Int
+    block 0
+      %1 = const 1 : Const(1)
+      %2 = add %0, %1 : Any
+      ret %2
+  method bump#4 sig(Float)
+    param %0 : Float
+    block 0
+      %1 = const 1 : Const(1)
+      %2 = add %0, %1 : Any
+      ret %2
+generic function @main
+  method main#5 sig()
+    block 0
+      %0 = const 0 : Const(0)
+      %1 = const 1 : Const(1)
+      %2 = const 5 : Const(5)
+      %3 = const 3 : Const(3)
+      %4 = const 1 : Const(1)
+      goto block 1
+    block 1
+      %5 = phi[ %0 from block 0 ],[ %15 from block 5 ] : Bottom
+      %6 = phi[ %1 from block 0 ],[ %12 from block 5 ] : Bottom
+      %8 = lt %6, %2 : Bool
+      br %8, block 2, block 6
+    block 2
+      %9 = lt %6, %3 : Bool
+      %10 = call @value(%9) : Any
+      %11 = isint %10 : Bool
+      %12 = add %6, %4 : Any
+      br %11, block 3, block 4
+    block 3
+      %13 = call @bump(%10) : Any
+      goto block 5
+    block 4
+      %14 = call @bump(%10) : Any
+      goto block 5
+    block 5
+      %7 = phi[ %13 from block 3 ],[ %14 from block 4 ] : Bottom
+      %15 = add %5, %7 : Any
+      goto block 1
+    block 6
+      %16 = const 2.5 : Const(2.5)
+      %17 = isint %16 : Bool
+      br %17, block 7, block 8
+    block 7
+      %18 = call @bump(%16) : Any
+      goto block 8
+    block 8
+      %19 = call @print(%5) : Any
+      ret %19
+== stage_lattice ==
+the lattice, from the bottom up:
+  Bottom                  the empty type, the identity of the join
+  Int Float Bool String   pairwise disjoint concrete types
+  Union{A, B}             the join of two concrete types
+  Const(v)                a value known exactly, of the singleton type of v
+  Conditional(x, T, F)    a Bool that also narrows x to T on the true arm
+                          and to F on the false arm
+  Any                     the top, the join of every concrete type
+the subtype relation, from the join:
+  Int = Int
+  Float = Float
+  Bool = Bool
+  String = String
+the joins the program can form:
+  tmerge(Int, Float) = Union{Int, Float}
+  tmerge(Int, Bool) = Union{Int, Bool}
+  tmerge(Int, String) = Union{Int, String}
+  tmerge(Float, Bool) = Union{Float, Bool}
+  tmerge(Float, String) = Union{Float, String}
+  tmerge(Bool, String) = Union{Bool, String}
+  tmerge(Const(3), Const(4)) = Int
+  tmerge(Const(3), Const(4.5)) = Union{Int, Float}
+  tmerge(Bottom, Int) = Int
+  tmerge(Int, Bottom) = Int
+  widenconst(Const(3)) = Int
+  widenconst(Conditional(%0, Int, Float)) = Bool
+the method table, by world age:
+  world 1:
+    print#1 sig(Any)
+    value#2 sig(Bool)
+    bump#3 sig(Int)
+    bump#4 sig(Float)
+    main#5 sig()
+== stage_infer ==
+  lookup @main() at world 1: miss, dispatch to main#5
+round 1 of @main() (instance #1)
+  block 0 entry:
+  %0 = const 0 : Const(0)
+  %1 = const 1 : Const(1)
+  %2 = const 5 : Const(5)
+  %3 = const 3 : Const(3)
+  %4 = const 1 : Const(1)
+  tmerge into block 1: %0 is now Const(0)
+  tmerge into block 1: %1 is now Const(1)
+  tmerge into block 1: %2 is now Const(5)
+  tmerge into block 1: %3 is now Const(3)
+  tmerge into block 1: %4 is now Const(1)
+  tmerge into block 1: %5 is now Const(0)
+  tmerge into block 1: %6 is now Const(1)
+  block 1 entry: %5=Const(0) %6=Const(1)
+  %5 = phi[ %0 from block 0 ],[ %15 from block 5 ] : Const(0)
+  %6 = phi[ %1 from block 0 ],[ %12 from block 5 ] : Const(1)
+  %8 = lt %6, %2 : Const(true)
+  the condition is Const(true): only block 2 follows
+  tmerge into block 2: %0 is now Const(0)
+  tmerge into block 2: %1 is now Const(1)
+  tmerge into block 2: %2 is now Const(5)
+  tmerge into block 2: %3 is now Const(3)
+  tmerge into block 2: %4 is now Const(1)
+  tmerge into block 2: %5 is now Const(0)
+  tmerge into block 2: %6 is now Const(1)
+  tmerge into block 2: %8 is now Const(true)
+  block 2 entry:
+  %9 = lt %6, %3 : Const(true)
+  lookup @value(Bool) at world 1: miss, dispatch to value#2
+round 1 of @value(Bool) (instance #2)
+  block 0 entry: %0=Bool
+  tmerge into block 1: %0 is now Bool
+  tmerge into block 2: %0 is now Bool
+  block 1 entry:
+  %1 = const 2 : Const(2)
+  return is now Const(2)
+  block 2 entry:
+  %2 = const 1 : Const(1)
+  %3 = const 0.25 : Const(0.25)
+  %4 = add %2, %3 : Const(1.25)
+  %5 = mul %2, %3 : Const(0.25)
+  %6 = sub %4, %5 : Const(1)
+  %7 = sub %2, %3 : Const(0.75)
+  %8 = const 4 : Const(4)
+  %9 = mul %5, %8 : Const(1)
+  %10 = add %6, %9 : Const(2)
+  %11 = add %10, %7 : Const(2.75)
+  return is now Union{Int, Float}
+round 2 of @value(Bool) (instance #2)
+  block 0 entry: %0=Bool
+  block 1 entry:
+  block 2 entry:
+converged @value(Bool) -> Union{Int, Float} (instance #2, 2 rounds)
+  cache misses @value(Bool) at world 1 -> instance #2
+  call @value(Bool) -> instance #2 : Union{Int, Float}
+  %10 = call @value(%9) : Union{Int, Float}
+  %11 = isint %10 : Conditional(%10, Int, Float)
+  %12 = add %6, %4 : Const(2)
+  narrow %10 to Int on block 3 and to Float on block 4
+  tmerge into block 3: %0 is now Const(0)
+  tmerge into block 3: %1 is now Const(1)
+  tmerge into block 3: %2 is now Const(5)
+  tmerge into block 3: %3 is now Const(3)
+  tmerge into block 3: %4 is now Const(1)
+  tmerge into block 3: %5 is now Const(0)
+  tmerge into block 3: %6 is now Const(1)
+  tmerge into block 3: %8 is now Const(true)
+  tmerge into block 3: %9 is now Const(true)
+  tmerge into block 3: %10 is now Int
+  tmerge into block 3: %11 is now Conditional(%10, Int, Float)
+  tmerge into block 3: %12 is now Const(2)
+  tmerge into block 4: %0 is now Const(0)
+  tmerge into block 4: %1 is now Const(1)
+  tmerge into block 4: %2 is now Const(5)
+  tmerge into block 4: %3 is now Const(3)
+  tmerge into block 4: %4 is now Const(1)
+  tmerge into block 4: %5 is now Const(0)
+  tmerge into block 4: %6 is now Const(1)
+  tmerge into block 4: %8 is now Const(true)
+  tmerge into block 4: %9 is now Const(true)
+  tmerge into block 4: %10 is now Float
+  tmerge into block 4: %11 is now Conditional(%10, Int, Float)
+  tmerge into block 4: %12 is now Const(2)
+  block 3 entry:
+  lookup @bump(Int) at world 1: miss, dispatch to bump#3
+round 1 of @bump(Int) (instance #3)
+  block 0 entry: %0=Int
+  %1 = const 1 : Const(1)
+  %2 = add %0, %1 : Int
+  return is now Int
+round 2 of @bump(Int) (instance #3)
+  block 0 entry: %0=Int
+converged @bump(Int) -> Int (instance #3, 2 rounds)
+  cache misses @bump(Int) at world 1 -> instance #3
+  call @bump(Int) -> instance #3 : Int
+  %13 = call @bump(%10) : Int
+  tmerge into block 5: %0 is now Const(0)
+  tmerge into block 5: %1 is now Const(1)
+  tmerge into block 5: %2 is now Const(5)
+  tmerge into block 5: %3 is now Const(3)
+  tmerge into block 5: %4 is now Const(1)
+  tmerge into block 5: %5 is now Const(0)
+  tmerge into block 5: %6 is now Const(1)
+  tmerge into block 5: %8 is now Const(true)
+  tmerge into block 5: %9 is now Const(true)
+  tmerge into block 5: %10 is now Int
+  tmerge into block 5: %11 is now Conditional(%10, Int, Float)
+  tmerge into block 5: %12 is now Const(2)
+  tmerge into block 5: %13 is now Int
+  tmerge into block 5: %7 is now Int
+  block 4 entry:
+  lookup @bump(Float) at world 1: miss, dispatch to bump#4
+round 1 of @bump(Float) (instance #4)
+  block 0 entry: %0=Float
+  %1 = const 1 : Const(1)
+  %2 = add %0, %1 : Float
+  return is now Float
+round 2 of @bump(Float) (instance #4)
+  block 0 entry: %0=Float
+converged @bump(Float) -> Float (instance #4, 2 rounds)
+  cache misses @bump(Float) at world 1 -> instance #4
+  call @bump(Float) -> instance #4 : Float
+  %14 = call @bump(%10) : Float
+  tmerge into block 5: %10 is now Union{Int, Float}
+  tmerge into block 5: %14 is now Float
+  tmerge into block 5: %7 is now Union{Int, Float}
+  block 5 entry: %7=Union{Int, Float}
+  %7 = phi[ %13 from block 3 ],[ %14 from block 4 ] : Union{Int, Float}
+  %15 = add %5, %7 : Union{Int, Float}
+  tmerge into block 1: %7 is now Union{Int, Float}
+  tmerge into block 1: %8 is now Const(true)
+  tmerge into block 1: %9 is now Const(true)
+  tmerge into block 1: %10 is now Union{Int, Float}
+  tmerge into block 1: %11 is now Conditional(%10, Int, Float)
+  tmerge into block 1: %12 is now Const(2)
+  tmerge into block 1: %13 is now Int
+  tmerge into block 1: %14 is now Float
+  tmerge into block 1: %15 is now Union{Int, Float}
+  tmerge into block 1: %5 is now Union{Int, Float}
+  tmerge into block 1: %6 is now Int
+round 2 of @main() (instance #1)
+  block 0 entry:
+  block 1 entry: %5=Union{Int, Float} %6=Int
+  %5 = phi[ %0 from block 0 ],[ %15 from block 5 ] : Union{Int, Float}
+  %6 = phi[ %1 from block 0 ],[ %12 from block 5 ] : Int
+  %8 = lt %6, %2 : Bool
+  tmerge into block 2: %5 is now Union{Int, Float}
+  tmerge into block 2: %6 is now Int
+  tmerge into block 2: %7 is now Union{Int, Float}
+  tmerge into block 2: %8 is now Bool
+  tmerge into block 2: %9 is now Const(true)
+  tmerge into block 2: %10 is now Union{Int, Float}
+  tmerge into block 2: %11 is now Conditional(%10, Int, Float)
+  tmerge into block 2: %12 is now Const(2)
+  tmerge into block 2: %13 is now Int
+  tmerge into block 2: %14 is now Float
+  tmerge into block 2: %15 is now Union{Int, Float}
+  tmerge into block 6: %0 is now Const(0)
+  tmerge into block 6: %1 is now Const(1)
+  tmerge into block 6: %2 is now Const(5)
+  tmerge into block 6: %3 is now Const(3)
+  tmerge into block 6: %4 is now Const(1)
+  tmerge into block 6: %5 is now Union{Int, Float}
+  tmerge into block 6: %6 is now Int
+  tmerge into block 6: %7 is now Union{Int, Float}
+  tmerge into block 6: %8 is now Bool
+  tmerge into block 6: %9 is now Const(true)
+  tmerge into block 6: %10 is now Union{Int, Float}
+  tmerge into block 6: %11 is now Conditional(%10, Int, Float)
+  tmerge into block 6: %12 is now Const(2)
+  tmerge into block 6: %13 is now Int
+  tmerge into block 6: %14 is now Float
+  tmerge into block 6: %15 is now Union{Int, Float}
+  block 2 entry:
+  %9 = lt %6, %3 : Bool
+  lookup @value(Bool) at world 1: hit instance #2
+  call @value(Bool) -> instance #2 : Union{Int, Float}
+  %12 = add %6, %4 : Int
+  narrow %10 to Int on block 3 and to Float on block 4
+  tmerge into block 3: %5 is now Union{Int, Float}
+  tmerge into block 3: %6 is now Int
+  tmerge into block 3: %7 is now Union{Int, Float}
+  tmerge into block 3: %8 is now Bool
+  tmerge into block 3: %9 is now Bool
+  tmerge into block 3: %12 is now Int
+  tmerge into block 3: %13 is now Int
+  tmerge into block 3: %14 is now Float
+  tmerge into block 3: %15 is now Union{Int, Float}
+  tmerge into block 4: %5 is now Union{Int, Float}
+  tmerge into block 4: %6 is now Int
+  tmerge into block 4: %7 is now Union{Int, Float}
+  tmerge into block 4: %8 is now Bool
+  tmerge into block 4: %9 is now Bool
+  tmerge into block 4: %12 is now Int
+  tmerge into block 4: %13 is now Int
+  tmerge into block 4: %14 is now Float
+  tmerge into block 4: %15 is now Union{Int, Float}
+  block 3 entry:
+  lookup @bump(Int) at world 1: hit instance #3
+  call @bump(Int) -> instance #3 : Int
+  tmerge into block 5: %5 is now Union{Int, Float}
+  tmerge into block 5: %6 is now Int
+  tmerge into block 5: %8 is now Bool
+  tmerge into block 5: %9 is now Bool
+  tmerge into block 5: %12 is now Int
+  tmerge into block 5: %15 is now Union{Int, Float}
+  block 4 entry:
+  lookup @bump(Float) at world 1: hit instance #4
+  call @bump(Float) -> instance #4 : Float
+  block 5 entry: %7=Union{Int, Float}
+  tmerge into block 1: %8 is now Bool
+  tmerge into block 1: %9 is now Bool
+  tmerge into block 1: %12 is now Int
+  block 6 entry:
+  %16 = const 2.5 : Const(2.5)
+  %17 = isint %16 : Conditional(%16, Bottom, Float)
+  narrow %16 to Bottom on block 7 and to Float on block 8
+  tmerge into block 7: %0 is now Const(0)
+  tmerge into block 7: %1 is now Const(1)
+  tmerge into block 7: %2 is now Const(5)
+  tmerge into block 7: %3 is now Const(3)
+  tmerge into block 7: %4 is now Const(1)
+  tmerge into block 7: %5 is now Union{Int, Float}
+  tmerge into block 7: %6 is now Int
+  tmerge into block 7: %7 is now Union{Int, Float}
+  tmerge into block 7: %8 is now Bool
+  tmerge into block 7: %9 is now Const(true)
+  tmerge into block 7: %10 is now Union{Int, Float}
+  tmerge into block 7: %11 is now Conditional(%10, Int, Float)
+  tmerge into block 7: %12 is now Const(2)
+  tmerge into block 7: %13 is now Int
+  tmerge into block 7: %14 is now Float
+  tmerge into block 7: %15 is now Union{Int, Float}
+  tmerge into block 7: %17 is now Conditional(%16, Bottom, Float)
+  tmerge into block 8: %0 is now Const(0)
+  tmerge into block 8: %1 is now Const(1)
+  tmerge into block 8: %2 is now Const(5)
+  tmerge into block 8: %3 is now Const(3)
+  tmerge into block 8: %4 is now Const(1)
+  tmerge into block 8: %5 is now Union{Int, Float}
+  tmerge into block 8: %6 is now Int
+  tmerge into block 8: %7 is now Union{Int, Float}
+  tmerge into block 8: %8 is now Bool
+  tmerge into block 8: %9 is now Const(true)
+  tmerge into block 8: %10 is now Union{Int, Float}
+  tmerge into block 8: %11 is now Conditional(%10, Int, Float)
+  tmerge into block 8: %12 is now Const(2)
+  tmerge into block 8: %13 is now Int
+  tmerge into block 8: %14 is now Float
+  tmerge into block 8: %15 is now Union{Int, Float}
+  tmerge into block 8: %16 is now Float
+  tmerge into block 8: %17 is now Conditional(%16, Bottom, Float)
+  block 7 entry:
+  lookup @bump(Bottom) at world 1: miss, dispatch to bump#3
+round 1 of @bump(Bottom) (instance #5)
+  block 0 entry: %0=Bottom
+  %1 = const 1 : Const(1)
+  %2 = add %0, %1 : Int
+  return is now Int
+round 2 of @bump(Bottom) (instance #5)
+  block 0 entry: %0=Bottom
+converged @bump(Bottom) -> Int (instance #5, 2 rounds)
+  cache misses @bump(Bottom) at world 1 -> instance #5
+  call @bump(Bottom) -> instance #5 : Int
+  %18 = call @bump(%16) : Int
+  tmerge into block 8: %18 is now Int
+  block 8 entry:
+  lookup @print(Union{Int, Float}) at world 1: miss, dispatch to print#1
+  cache misses @print(Union{Int, Float}) at world 1 -> instance #6
+  call @print(Union{Int, Float}) -> instance #6 : Int
+  %19 = call @print(%5) : Int
+  return is now Int
+round 3 of @main() (instance #1)
+  block 0 entry:
+  block 1 entry: %5=Union{Int, Float} %6=Int
+  tmerge into block 2: %9 is now Bool
+  tmerge into block 2: %12 is now Int
+  tmerge into block 6: %9 is now Bool
+  tmerge into block 6: %12 is now Int
+  block 2 entry:
+  lookup @value(Bool) at world 1: hit instance #2
+  call @value(Bool) -> instance #2 : Union{Int, Float}
+  narrow %10 to Int on block 3 and to Float on block 4
+  block 3 entry:
+  lookup @bump(Int) at world 1: hit instance #3
+  call @bump(Int) -> instance #3 : Int
+  block 4 entry:
+  lookup @bump(Float) at world 1: hit instance #4
+  call @bump(Float) -> instance #4 : Float
+  block 5 entry: %7=Union{Int, Float}
+  block 6 entry:
+  narrow %16 to Bottom on block 7 and to Float on block 8
+  tmerge into block 7: %9 is now Bool
+  tmerge into block 7: %12 is now Int
+  tmerge into block 8: %9 is now Bool
+  tmerge into block 8: %12 is now Int
+  block 7 entry:
+  lookup @bump(Bottom) at world 1: hit instance #5
+  call @bump(Bottom) -> instance #5 : Int
+  block 8 entry:
+  lookup @print(Union{Int, Float}) at world 1: hit instance #6
+  call @print(Union{Int, Float}) -> instance #6 : Int
+round 4 of @main() (instance #1)
+  block 0 entry:
+  block 1 entry: %5=Union{Int, Float} %6=Int
+  block 2 entry:
+  lookup @value(Bool) at world 1: hit instance #2
+  call @value(Bool) -> instance #2 : Union{Int, Float}
+  narrow %10 to Int on block 3 and to Float on block 4
+  block 3 entry:
+  lookup @bump(Int) at world 1: hit instance #3
+  call @bump(Int) -> instance #3 : Int
+  block 4 entry:
+  lookup @bump(Float) at world 1: hit instance #4
+  call @bump(Float) -> instance #4 : Float
+  block 5 entry: %7=Union{Int, Float}
+  block 6 entry:
+  narrow %16 to Bottom on block 7 and to Float on block 8
+  block 7 entry:
+  lookup @bump(Bottom) at world 1: hit instance #5
+  call @bump(Bottom) -> instance #5 : Int
+  block 8 entry:
+  lookup @print(Union{Int, Float}) at world 1: hit instance #6
+  call @print(Union{Int, Float}) -> instance #6 : Int
+converged @main() -> Int (instance #1, 4 rounds)
+  cache misses @main() at world 1 -> instance #1
+== stage_cache ==
+instances, keyed by generic function and the widened argument types:
+  instance #1 @main() -> Int, from main#5, valid at world 1 to end
+  instance #2 @value(Bool) -> Union{Int, Float}, from value#2, valid at world 1 to end
+  instance #3 @bump(Int) -> Int, from bump#3, valid at world 1 to end
+  instance #4 @bump(Float) -> Float, from bump#4, valid at world 1 to end
+  instance #5 @bump(Bottom) -> Int, from bump#3, valid at world 1 to end
+  instance #6 @print(Union{Int, Float}) -> Int, from print#1, valid at world 1 to end
+6 instances, 13 cache hits, 6 misses
+== stage_run ==
+running instance #1 @main()
+  lookup @value(Bool) at world 1: hit instance #2
+  lookup @bump(Int) at world 1: hit instance #3
+  lookup @value(Bool) at world 1: hit instance #2
+  lookup @bump(Int) at world 1: hit instance #3
+  lookup @value(Bool) at world 1: hit instance #2
+  lookup @bump(Float) at world 1: hit instance #4
+  lookup @value(Bool) at world 1: hit instance #2
+  lookup @bump(Float) at world 1: hit instance #4
+  lookup @print(Float) at world 1: miss, dispatch to print#1
+  cache misses @print(Float) at world 1 -> instance #7
+7 instances, 12 inference rounds, 21 cache hits, 7 misses
