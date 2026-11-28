@@ -162,7 +162,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <circle class="dn" cx="1002" cy="155" r="6"/>
 <text class="n" x="1014" y="159">kanren</text>
 <circle class="dn" cx="30" cy="718" r="6"/><text class="n" x="42" y="722">finished distilled entry</text>
-<circle class="pl" cx="170" cy="718" r="6"/><text class="n p" x="182" y="722">planned distilled entry (a lead in RESEARCH.md)</text>
+<circle class="pl" cx="170" cy="718" r="6"/><text class="n p" x="182" y="722">planned distilled entry</text>
 <polygon class="or" points="470,710 478,718 470,726 462,718"/><text class="n" x="486" y="722">original entry (not one existing design)</text>
 <rect class="rb" x="960" y="710" width="16" height="16"/><line class="x" x1="963" y1="713" x2="973" y2="723"/><line class="x" x1="973" y1="713" x2="963" y2="723"/><text class="n" x="984" y="722">will stay empty</text>
 </svg>

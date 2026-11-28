@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check that the rows of every "Entry" and "Lead" table in README.md and RESEARCH.md are sorted
+# Check that the rows of every "Entry" and "Lead" table in README.md and DECLINED.md are sorted
 # alphabetically by their first column (case-insensitive, link and code markup ignored).
 # Usage: scripts/check-sorted.sh [--print]   (--print shows each table's keys in sorted order)
 set -euo pipefail
@@ -24,7 +24,7 @@ check_table() {
     fi
 }
 
-for file in README.md RESEARCH.md; do
+for file in README.md DECLINED.md; do
     in_table=0 keys=() start=0 lineno=0
     while IFS= read -r line || [[ -n "$line" ]]; do
         lineno=$((lineno + 1))

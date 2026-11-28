@@ -6,7 +6,7 @@ The repo is meant as a learning resource for people, and as a reference that LLM
 
 ![The design space of the entries: what sits between the source and execution, against how the program is run (interpreted, compiled ahead of time, compiled while running, or only analyzed). Filled dots are finished entries, dashed dots are planned ones.](design-space.svg)
 
-The map shows where each design sits, and where nothing sits yet. Finished entries are filled dots. Planned entries, which are leads in [RESEARCH.md](RESEARCH.md) that look worth an entry, are dashed dots, and they are not in the tables below until they pass every example. The placement is a judgement call, and `scripts/check-map.sh` checks only that every entry is on it. A crossed cell is one this repo has ruled out for good.
+The map shows where each design sits, and where nothing sits yet. Finished entries are filled dots. A dashed dot would mark an entry that is still being built. The placement is a judgement call, and `scripts/check-map.sh` checks only that every entry is on it. A crossed cell is one this repo has ruled out for good: analysis only with nothing in between, since there is no representation to analyze, and analysis only over a tree, since type checkers, linters and similar source checks are front-end work that this repo leaves out (the same reason Idris 2 is declined).
 
 **What the map does not show.** It places a design by its pipeline, so some properties are invisible on it:
 
@@ -14,10 +14,9 @@ The map shows where each design sits, and where nothing sits yet. Finished entri
 - *Memory management.* The reference counting of Lean 4 is part of its IR, but no axis shows it.
 - *Specialization and compile-time execution.* Julia's type specialization and Zig's comptime are not a point on the when-is-machine-code-made axis.
 - *Several IRs at once.* `gcc` and MLIR pass through more than one IR, and sit where their middle IR does. So does CIR, which is a nested-region IR before it is a CFG.
-- *Leads without a dot.* Salsa is about one property, incremental recomputation, rather than a whole pipeline, so it is in [RESEARCH.md](RESEARCH.md) but has no dot until an entry decides where it sits.
-- *Tools about compilers.* Verifiers and superoptimizers of rewrite rules analyze the compiler, not a program, so they have no cell (see the declined table in [RESEARCH.md](RESEARCH.md)). A superoptimizer that is given a function and emits code for it is a compiler, but its input is not a program, so it has its own column, "search over candidate programs", and its examples are functions (kernels) instead of programs. What sits between the source and the code is a proposer of candidate programs and an oracle that judges them.
+- *Tools about compilers.* Verifiers and superoptimizers of rewrite rules analyze the compiler, not a program, so they have no cell (see [DECLINED.md](DECLINED.md)). A superoptimizer that is given a function and emits code for it is a compiler, but its input is not a program, so it has its own column, "search over candidate programs", and its examples are functions (kernels) instead of programs. What sits between the source and the code is a proposer of candidate programs and an oracle that judges them.
 
-**One goal of this repository is to fill out this map.** Think of it as a bingo board: each cell is a combination of what sits between the source and execution and how the program is run (interpreted, compiled ahead of time, compiled while running, or only analyzed), and the aim is for every cell that a real compiler occupies to hold a distilled entry. A distilled entry comes first, because it is checked against real source. Where a cell is empty and a search finds no open-source compiler or interpreter that sits there, the repo adds an `original/` entry instead, shown as an amber diamond, so the board is covered by designs that are at least tried out. A few cells will stay empty because the cell cannot hold a design or holds only front-end work. They are crossed out on the map, and [RESEARCH.md](RESEARCH.md) gives the one-line reason for each.
+**One goal of this repository is to fill out this map.** Think of it as a bingo board: each cell is a combination of what sits between the source and execution and how the program is run (interpreted, compiled ahead of time, compiled while running, or only analyzed), and the aim is for every cell that a real compiler occupies to hold a distilled entry. A distilled entry comes first, because it is checked against real source. Where a cell is empty and a search finds no open-source compiler or interpreter that sits there, the repo adds an `original/` entry instead, shown as an amber diamond, so the board is covered by designs that are at least tried out. A few cells will stay empty because the cell cannot hold a design or holds only front-end work. They are crossed out on the map, and the paragraph above the map gives the one-line reason for each.
 
 It holds two kinds of entries, kept in separate directories:
 
@@ -40,7 +39,7 @@ That is useful in a few ways:
 
 The repo is a set of specimens and a workbench, not a benchmark and not a production toolchain.
 
-[`RESEARCH.md`](RESEARCH.md) is the running list of links behind it: the leads that still need investigating, and the ones that were declined.
+[`DECLINED.md`](DECLINED.md) is the list of designs this repo read and turned down, with the source that was read and the reason, so the same idea is not researched twice.
 
 ## The idea
 
@@ -77,7 +76,7 @@ An entry is a compiler design, not a language. The test behind every rule below 
 - a distinct execution model (a trace JIT, copy-and-patch, a stack machine with no register allocator), or
 - semantic machinery that the compiler itself carries out (compile-time evaluation, borrow checking, lazy evaluation).
 
-A language that only differs in surface syntax does not qualify, such as brainfuck, whose compiler is a table. Nor does a compiler that is a thin layer over an existing back end: its back end would repeat `distilled/clang`, and its front end is the part this repo leaves out. A design whose middle IR is the interesting part does qualify, even if LLVM comes last. Declined leads are recorded in [RESEARCH.md](RESEARCH.md).
+A language that only differs in surface syntax does not qualify, such as brainfuck, whose compiler is a table. Nor does a compiler that is a thin layer over an existing back end: its back end would repeat `distilled/clang`, and its front end is the part this repo leaves out. A design whose middle IR is the interesting part does qualify, even if LLVM comes last. Declined candidates are recorded in [DECLINED.md](DECLINED.md).
 
 ## Real compilers
 
@@ -145,7 +144,7 @@ The JIT column says whether the real design compiles code to machine code while 
 | [`distilled/wren`](distilled/wren/) | 736 | The Wren virtual machine | Interpreter | ❌ | Every operator is a method call: names with their arity are interned in one symbol table, and a class finds a method by indexing an array with the symbol. Calling a function pushes a frame in the one loop |
 | [`distilled/zig`](distilled/zig/) | 2116 | Zig | Compiler | ❌ | Untyped ZIR type-checked and lowered to typed AIR by a Sema that evaluates comptime blocks, skips the dead side of a comptime branch, memoizes a comptime call by its arguments, and instantiates a generic function once per type |
 
-Every row is a finished entry. Designs that are planned or still being investigated are leads in [RESEARCH.md](RESEARCH.md), and a lead gets a row here only when its entry passes every example.
+Every row is a finished entry. A design that this repo read but did not distill is a row in [DECLINED.md](DECLINED.md).
 
 Only open-source compilers and interpreters get an entry. The real source code is required to distill a design down to its essence, and it is what each entry's `FIDELITY.md` and review pass are checked against. A design that is only documented, or whose source is closed (like MSVC), is out of scope.
 

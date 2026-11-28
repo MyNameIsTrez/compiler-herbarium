@@ -27,9 +27,9 @@ It does not need to be polished. A link and a sentence is enough.
 
 Bug reports are welcome as issues too. Please include the entry, the example and the command you ran.
 
-## Where leads go
+## Where candidates go
 
-Leads are recorded in [RESEARCH.md](RESEARCH.md). They then end up in `original/` as new experiments, or in `distilled/` as new toy versions of real compilers. See the [README](README.md) for what each directory holds and when an entry counts as done.
+A candidate design is researched as soon as it is proposed: open its source at a pinned commit, read the part that makes the design, and then either distill it into `distilled/` or record it, with the reason, in [DECLINED.md](DECLINED.md). There is no holding table. See the [README](README.md) for what each directory holds and when an entry counts as done.
 
 ## The usual starting examples
 

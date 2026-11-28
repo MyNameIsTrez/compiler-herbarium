@@ -11,7 +11,7 @@ This repo holds heavily cut-down compilers and interpreters. Read `README.md` fi
 - Only include what makes the design interesting. Leave out the tokenizer and parser, and leave out optimizations that all compilers share, such as generic constant folding, dead code elimination and common subexpression elimination, unless the design is built around them. Ask of each piece whether someone designing a new compiler would learn something from it that they would not from any other entry.
 - Keep the full pipeline and simplify each stage. Do not drop a stage that defines the real design, and do not replace it with something trivial. A stage that is not distinctive (see the previous rule) can go. Leave out the advanced parts of a stage instead, such as live-range splitting and coalescing in a graph-coloring register allocator, and list them in `FIDELITY.md`.
 - Only open-source designs get a `distilled/` entry. Read the real source before claiming that an entry matches it, and do not rely on memory of how the real compiler works.
-- Only add an entry for a design that passes "What earns an entry" in `README.md`. A language with trivial semantics, or a front end over an existing back end, does not. Record such a lead as declined in `RESEARCH.md` instead.
+- Only add an entry for a design that passes "What earns an entry" in `README.md`. A language with trivial semantics, or a front end over an existing back end, does not. Record such a candidate as declined in `DECLINED.md` instead.
 
 ## FIDELITY.md
 
@@ -34,13 +34,13 @@ Do not update it for edits that leave all of that alone, such as fixing a commen
 3. For a distilled entry, run `scripts/check-fidelity.sh <entry-dir>`.
 4. Run `scripts/check-cloc.sh --update` and commit the README if the Lines of C column changed.
 5. Run `scripts/check-sorted.sh` after adding or moving a table row.
-6. When an entry is added, or a lead is promoted to planned or dropped, update `design-space.svg` and run `scripts/check-map.sh`. Planned distilled entries are dashed dots, finished distilled ones are filled dots, and `original/` entries are amber diamonds. Cross out a cell only after adding its reason to the "Cells of the design space map that will stay empty" table in `RESEARCH.md`.
+6. When an entry is added, update `design-space.svg` and run `scripts/check-map.sh`. Finished distilled entries are filled dots, and `original/` entries are amber diamonds. Cross out a cell only after adding its reason to the note under the map in `README.md`.
 
-## RESEARCH.md
+## DECLINED.md
 
-`RESEARCH.md` lists leads in two tables: leads that do not have an entry yet, and leads that were considered and declined. When you add an entry that comes from a lead, delete that lead's row, since the entry's `FIDELITY.md` records what was read. Mark a lead as read only if you actually read it, not if you only listed it.
+`DECLINED.md` lists the designs this repo read and turned down, with the source that was read and the reason. A new candidate is read as soon as it is proposed and then either distilled into an entry or added to this table; there is no table of leads waiting to be researched.
 
-Keep the rows of every table in `README.md` and `RESEARCH.md` sorted alphabetically by their first column (the "Examples" table is exempt, since it lists examples in order of difficulty). `scripts/check-sorted.sh` checks this in CI.
+Keep the rows of every table in `README.md` and `DECLINED.md` sorted alphabetically by their first column (the "Examples" table is exempt, since it lists examples in order of difficulty). `scripts/check-sorted.sh` checks this in CI.
 
 ## Coverage
 
