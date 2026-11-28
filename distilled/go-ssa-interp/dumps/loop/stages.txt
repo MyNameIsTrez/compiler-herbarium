@@ -1,0 +1,89 @@
+== stage_cfg: the SSA CFG of each function ==
+func print_int: 0 blocks, 1 values, builtin
+func print_str: 0 blocks, 1 values, builtin
+func main: 4 blocks, 10 values, 0 result(s), params []
+  b0: preds [] succs [1]
+    v0 = const 0
+    v1 = const 1
+    jump b1
+  b1: preds [0 2] succs [2 3]
+    v2 = phi [(v0, b0), (v6, b2)]
+    v3 = phi [(v1, b0), (v8, b2)]
+    v4 = const 11
+    v5 = cmp v3, v4
+    if v5 jump b2 else b3
+  b2: preds [1] succs [1]
+    v6 = add v2, v3
+    v7 = const 1
+    v8 = add v3, v7
+    jump b1
+  b3: preds [1] succs []
+    v9 = const func print_int
+    call v9(v2)
+    return
+  phi edges into b1:
+    from b0: phi v2 <- v0 phi v3 <- v1
+    from b2: phi v2 <- v6 phi v3 <- v8
+== stage_frame: one boxed cell per SSA value, plus the locals and the phitemps ==
+func print_int: 1 value cells, 1 params, 0 locals
+  v0: int zero 0
+  param 0 -> v0
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: none
+func print_str: 1 value cells, 1 params, 0 locals
+  v0: string zero ""
+  param 0 -> v0
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: none
+func main: 10 value cells, 0 params, 0 locals
+  v0: int zero 0
+  v1: int zero 0
+  v2: int zero 0
+  v3: int zero 0
+  v4: int zero 0
+  v5: int zero 0
+  v6: int zero 0
+  v7: int zero 0
+  v8: int zero 0
+  v9: func zero nil
+  locals: 0 cells (no Alloc, every local is an SSA value)
+  phitemps: 2 cells
+== stage_phis: the parallel copy at each block entry, by predecessor ==
+func main, b1: 2 phis, 2 predecessors
+  b1 from b0:
+    phitemp[0] = v0  (for phi v2)
+    phitemp[1] = v1  (for phi v3)
+    v2 = phitemp[0]
+    v3 = phitemp[1]
+  b1 from b2:
+    phitemp[0] = v6  (for phi v2)
+    phitemp[1] = v8  (for phi v3)
+    v2 = phitemp[0]
+    v3 = phitemp[1]
+== stage_run: the block loop, calls with real frames ==
+call main
+  enter b0
+  enter b1 from b0
+  enter b2 from b1
+  enter b1 from b2
+  enter b2 from b1
+  enter b1 from b2
+  enter b2 from b1
+  enter b1 from b2
+  enter b2 from b1
+  enter b1 from b2
+  enter b2 from b1
+  enter b1 from b2
+  enter b2 from b1
+  enter b1 from b2
+  enter b2 from b1
+  enter b1 from b2
+  enter b2 from b1
+  enter b1 from b2
+  enter b2 from b1
+  enter b1 from b2
+  enter b2 from b1
+  enter b1 from b2
+  enter b3 from b1
+return from main
+counters: blocks 23, instructions 79, phis 22, edge copies 11
