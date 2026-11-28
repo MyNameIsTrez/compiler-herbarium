@@ -1,0 +1,18 @@
+== stage_interp ==
+proto main: 8 instructions, no backward jump
+   0  LOADI   a, 3
+   1  LOADI   b, 5
+   2  LT      a_lt_b, a, b
+   3  JF      pc 6
+   4  PRINT   b
+   5  JMP     pc 7
+   6  PRINT   a
+   7  RET     a
+  no backward jump: jit_merge_point is never reached in main
+== stage_trace ==
+no trace: no loop became hot
+no bridge: no guard failed
+== stage_optimize ==
+no trace to optimize
+== stage_run ==
+trace entries: 0, bridge entries: 0, guard exits: 0, bridges: 0

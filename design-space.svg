@@ -125,8 +125,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="454" y="473">luajit-remake</text>
 <circle class="dn" cx="582" cy="427" r="6"/>
 <text class="n" x="594" y="431">luajit</text>
-<circle class="pl" cx="582" cy="455" r="6"/>
-<text class="n p" x="594" y="459">PyPy</text>
+<circle class="dn" cx="582" cy="455" r="6"/>
+<text class="n" x="594" y="459">pypy</text>
 <circle class="pl" cx="582" cy="483" r="6"/>
 <text class="n p" x="594" y="487">Julia</text>
 <circle class="dn" cx="442" cy="605" r="6"/>
