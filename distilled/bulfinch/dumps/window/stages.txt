@@ -1,0 +1,146 @@
+== stage_ast: the hardcoded expression tree ==
+fn inc
+  param n
+  call
+    name add
+    name n
+    num 1
+fn emit
+  param v
+  call
+    name print
+    name v
+fn main
+  call
+    name emit
+    call
+      name add
+      call
+        name inc
+        num 2
+      var a
+        num 3
+== stage_resolve: locals in declaration order, upvar chains flattened ==
+functions:
+fn inc
+  params: n
+  locals:
+  upvars:
+fn emit
+  params: v
+  locals:
+  upvars:
+fn main
+  params:
+  locals: 0:a
+  upvars:
+tree:
+fn inc
+  param n
+  call
+    name add : global
+    name n : local r0
+    num 1
+fn emit
+  param v
+  call
+    name print : global
+    name v : local r0
+fn main
+  call
+    name emit : global
+    call
+      name add : global
+      call
+        name inc : global
+        num 2
+      var a : local r0
+        num 3
+== stage_frame: [params][locals][temporaries], locals reserved first ==
+fn inc  params 1  locals 1  registers 5
+  r0  n          param
+  r1  <temp>
+  r2  <temp>
+  r3  <temp>
+  r4  <temp>
+fn emit  params 1  locals 1  registers 4
+  r0  v          param
+  r1  <temp>
+  r2  <temp>
+  r3  <temp>
+fn main  params 0  locals 1  registers 8
+  r0  a          local
+  r1  <temp>
+  r2  <temp>
+  r3  <temp>
+  r4  <temp>
+  r5  <temp>
+  r6  <temp>
+  r7  <temp>
+== stage_codegen: every expression has the destination its parent chose ==
+function inc (5 registers, 0 upvars)
+constants
+  0   : "add"
+  1   : 1
+code
+   0  LOAD_GLOBAL    0 ("add") -> r2
+   1  MOVE           r0 (n) -> r3
+   2  CONSTANT       1 (1) -> r4
+   3  CALL           r1 <- r2, 2 args  [window r3]
+   4  RETURN         r1
+function emit (4 registers, 0 upvars)
+constants
+  0   : "print"
+code
+   0  LOAD_GLOBAL    0 ("print") -> r2
+   1  MOVE           r0 (v) -> r3
+   2  CALL           r1 <- r2, 1 arg  [window r3]
+   3  RETURN         r1
+function main (8 registers, 0 upvars)
+constants
+  0   : "emit"
+  1   : "add"
+  2   : "inc"
+  3   : 2
+  4   : 3
+code
+   0  LOAD_GLOBAL    0 ("emit") -> r2
+   1  LOAD_GLOBAL    1 ("add") -> r4
+   2  LOAD_GLOBAL    2 ("inc") -> r6
+   3  CONSTANT       3 (2) -> r7
+   4  CALL           r5 <- r6, 1 arg  [window r7]
+   5  CONSTANT       4 (3) -> r0 (a)
+   6  MOVE           r0 (a) -> r6
+   7  CALL           r3 <- r4, 2 args  [window r5]
+   8  CALL           r1 <- r2, 1 arg  [window r3]
+   9  RETURN         r1
+== stage_run: executed instructions, indented by call depth ==
+main      0  LOAD_GLOBAL    0 ("emit") -> r2
+main      1  LOAD_GLOBAL    1 ("add") -> r4
+main      2  LOAD_GLOBAL    2 ("inc") -> r6
+main      3  CONSTANT       3 (2) -> r7
+main      4  CALL           r5 <- r6, 1 arg  [window r7]
+  -> enter inc: frame r7..r11
+  inc       0  LOAD_GLOBAL    0 ("add") -> r2
+  inc       1  MOVE           r0 (n) -> r3
+  inc       2  CONSTANT       1 (1) -> r4
+  inc       3  CALL           r1 <- r2, 2 args  [window r3]
+  inc       4  RETURN         r1
+           -> caller CALL destination r5
+main      5  CONSTANT       4 (3) -> r0 (a)
+main      6  MOVE           r0 (a) -> r6
+main      7  CALL           r3 <- r4, 2 args  [window r5]
+main      8  CALL           r1 <- r2, 1 arg  [window r3]
+  -> enter emit: frame r3..r6
+  emit      0  LOAD_GLOBAL    0 ("print") -> r2
+  emit      1  MOVE           r0 (v) -> r3
+  emit      2  CALL           r1 <- r2, 1 arg  [window r3]
+  emit      3  RETURN         r1
+           -> caller CALL destination r1
+main      9  RETURN         r1
+           -> program result
+== stage_run: counters ==
+instructions 19
+calls 5
+deepest frame 2
+registers per frame: inc 5 emit 4 main 8

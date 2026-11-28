@@ -1,0 +1,552 @@
+== stage_ast: the hardcoded expression tree ==
+fn main
+  seq
+    var i
+      num 1
+    var sum
+      num 0
+    var check
+      fn check
+        call
+          name lt
+          name i
+          num 11
+    var sum_from
+      fn sum_from
+        seq
+          var advance
+            fn advance
+              assign i
+                call
+                  name add
+                  name i
+                  num 1
+          if
+            call
+              name check
+            seq
+              assign sum
+                call
+                  name add
+                  name sum
+                  name i
+              call
+                name advance
+              call
+                name sum_from
+            name sum
+    call
+      name sum_from
+    call
+      name print
+      name sum
+== stage_resolve: locals in declaration order, upvar chains flattened ==
+functions:
+fn main
+  params:
+  locals: 0:i 1:sum 2:check 3:sum_from
+  upvars:
+fn main:0
+  params:
+  locals:
+  upvars: u0:i<-r0
+fn main:1
+  params:
+  locals: 0:advance
+  upvars: u0:i<-r0 u1:i<-r0 u2:check<-r2 u3:sum<-r1 u4:sum<-r1 u5:i<-r0 u6:sum_from<-r3 u7:sum<-r1
+fn main:1:0
+  params:
+  locals:
+  upvars: u0:i<-u0 u1:i<-u1
+tree:
+fn main
+  seq
+    var i : local r0
+      num 1
+    var sum : local r1
+      num 0
+    var check : local r2
+      fn main:0
+        call
+          name lt : global
+          name i : upvar u0
+          num 11
+    var sum_from : local r3
+      fn main:1
+        seq
+          var advance : local r0
+            fn main:1:0
+              assign i : upvar u0
+                call
+                  name add : global
+                  name i : upvar u1
+                  num 1
+          if
+            call
+              name check : upvar u2
+            seq
+              assign sum : upvar u3
+                call
+                  name add : global
+                  name sum : upvar u4
+                  name i : upvar u5
+              call
+                name advance : local r0
+              call
+                name sum_from : upvar u6
+            name sum : upvar u7
+    call
+      name sum_from : local r3
+    call
+      name print : global
+      name sum : local r1
+== stage_frame: [params][locals][temporaries], locals reserved first ==
+fn main  params 0  locals 4  registers 7
+  r0  i          local
+  r1  sum        local
+  r2  check      local
+  r3  sum_from   local
+  r4  <temp>
+  r5  <temp>
+  r6  <temp>
+fn main:0  params 0  locals 0  registers 4
+  r0  <temp>
+  r1  <temp>
+  r2  <temp>
+  r3  <temp>
+fn main:1  params 0  locals 1  registers 6
+  r0  advance    local
+  r1  <temp>
+  r2  <temp>
+  r3  <temp>
+  r4  <temp>
+  r5  <temp>
+fn main:1:0  params 0  locals 0  registers 4
+  r0  <temp>
+  r1  <temp>
+  r2  <temp>
+  r3  <temp>
+== stage_codegen: every expression has the destination its parent chose ==
+function main (7 registers, 0 upvars)
+constants
+  0   : 1
+  1   : 0
+  2   : <fn main:0>
+  3   : <fn main:1>
+  4   : "print"
+code
+   0  CONSTANT       0 (1) -> r0 (i)
+   1  CONSTANT       1 (0) -> r1 (sum)
+   2  CLOSURE        2 (<fn main:0>) -> r2 (check)
+   3    ADD_UPVAR    r0 (i)
+   4  CLOSURE        3 (<fn main:1>) -> r3 (sum_from)
+   5    ADD_UPVAR    r0 (i)
+   6    ADD_UPVAR    r0 (i)
+   7    ADD_UPVAR    r2 (check)
+   8    ADD_UPVAR    r1 (sum)
+   9    ADD_UPVAR    r1 (sum)
+  10    ADD_UPVAR    r0 (i)
+  11    ADD_UPVAR    r3 (sum_from)
+  12    ADD_UPVAR    r1 (sum)
+  13  MOVE           r3 (sum_from) -> r6
+  14  CALL           r5 <- r6, 0 args  [DISCARD: slot r5 still reserved]  [window r7]
+  15  LOAD_GLOBAL    4 ("print") -> r5
+  16  MOVE           r1 (sum) -> r6
+  17  CALL           r4 <- r5, 1 arg  [window r6]
+  18  RETURN         r4
+function main:0 (4 registers, 1 upvars)
+constants
+  0   : "lt"
+  1   : 11
+code
+   0  LOAD_GLOBAL    0 ("lt") -> r1
+   1  LOAD_UPVAR     u0 (i) -> r2
+   2  CONSTANT       1 (11) -> r3
+   3  CALL           r0 <- r1, 2 args  [window r2]
+   4  RETURN         r0
+function main:1 (6 registers, 8 upvars)
+constants
+  0   : <fn main:1:0>
+  1   : "add"
+code
+   0  CLOSURE        0 (<fn main:1:0>) -> r0 (advance)
+   1    ADD_OUTER_UPVAR u0 (i)
+   2    ADD_OUTER_UPVAR u1 (i)
+   3  LOAD_UPVAR     u2 (check) -> r2
+   4  CALL           r1 <- r2, 0 args  [window r3]
+   5  JUMP_IF_FALSE  r1, +10 -> 16
+   6  LOAD_GLOBAL    1 ("add") -> r3
+   7  LOAD_UPVAR     u4 (sum) -> r4
+   8  LOAD_UPVAR     u5 (i) -> r5
+   9  CALL           r2 <- r3, 2 args  [window r4]
+  10  STORE_UPVAR    u3 (sum) <- r2
+  11  MOVE           r0 (advance) -> r3
+  12  CALL           r2 <- r3, 0 args  [DISCARD: slot r2 still reserved]  [window r4]
+  13  LOAD_UPVAR     u6 (sum_from) -> r2
+  14  CALL           r1 <- r2, 0 args  [window r3]
+  15  JUMP           +1 -> 17
+  16  LOAD_UPVAR     u7 (sum) -> r1
+  17  RETURN         r1
+function main:1:0 (4 registers, 2 upvars)
+constants
+  0   : "add"
+  1   : 1
+code
+   0  LOAD_GLOBAL    0 ("add") -> r1
+   1  LOAD_UPVAR     u1 (i) -> r2
+   2  CONSTANT       1 (1) -> r3
+   3  CALL           r0 <- r1, 2 args  [window r2]
+   4  STORE_UPVAR    u0 (i) <- r0
+   5  RETURN         r0
+== stage_run: executed instructions, indented by call depth ==
+main      0  CONSTANT       0 (1) -> r0 (i)
+main      1  CONSTANT       1 (0) -> r1 (sum)
+main      2  CLOSURE        2 (<fn main:0>) -> r2 (check)
+main      4  CLOSURE        3 (<fn main:1>) -> r3 (sum_from)
+main     13  MOVE           r3 (sum_from) -> r6
+main     14  CALL           r5 <- r6, 0 args  [DISCARD: slot r5 still reserved]  [window r7]
+  -> enter main:1: frame r7..r12
+  main:1    0  CLOSURE        0 (<fn main:1:0>) -> r0 (advance)
+  main:1    3  LOAD_UPVAR     u2 (check) -> r2
+  main:1    4  CALL           r1 <- r2, 0 args  [window r3]
+    -> enter main:0: frame r10..r13
+    main:0    0  LOAD_GLOBAL    0 ("lt") -> r1
+    main:0    1  LOAD_UPVAR     u0 (i) -> r2
+    main:0    2  CONSTANT       1 (11) -> r3
+    main:0    3  CALL           r0 <- r1, 2 args  [window r2]
+    main:0    4  RETURN         r0
+           -> caller CALL destination r1
+  main:1    5  JUMP_IF_FALSE  r1, +10 -> 16
+  main:1    6  LOAD_GLOBAL    1 ("add") -> r3
+  main:1    7  LOAD_UPVAR     u4 (sum) -> r4
+  main:1    8  LOAD_UPVAR     u5 (i) -> r5
+  main:1    9  CALL           r2 <- r3, 2 args  [window r4]
+  main:1   10  STORE_UPVAR    u3 (sum) <- r2
+  main:1   11  MOVE           r0 (advance) -> r3
+  main:1   12  CALL           r2 <- r3, 0 args  [DISCARD: slot r2 still reserved]  [window r4]
+    -> enter main:1:0: frame r11..r14
+    main:1:0  0  LOAD_GLOBAL    0 ("add") -> r1
+    main:1:0  1  LOAD_UPVAR     u1 (i) -> r2
+    main:1:0  2  CONSTANT       1 (1) -> r3
+    main:1:0  3  CALL           r0 <- r1, 2 args  [window r2]
+    main:1:0  4  STORE_UPVAR    u0 (i) <- r0
+    main:1:0  5  RETURN         r0
+           -> caller CALL destination r2
+  main:1   13  LOAD_UPVAR     u6 (sum_from) -> r2
+  main:1   14  CALL           r1 <- r2, 0 args  [window r3]
+    -> enter main:1: frame r10..r15
+    main:1    0  CLOSURE        0 (<fn main:1:0>) -> r0 (advance)
+    main:1    3  LOAD_UPVAR     u2 (check) -> r2
+    main:1    4  CALL           r1 <- r2, 0 args  [window r3]
+      -> enter main:0: frame r13..r16
+      main:0    0  LOAD_GLOBAL    0 ("lt") -> r1
+      main:0    1  LOAD_UPVAR     u0 (i) -> r2
+      main:0    2  CONSTANT       1 (11) -> r3
+      main:0    3  CALL           r0 <- r1, 2 args  [window r2]
+      main:0    4  RETURN         r0
+           -> caller CALL destination r1
+    main:1    5  JUMP_IF_FALSE  r1, +10 -> 16
+    main:1    6  LOAD_GLOBAL    1 ("add") -> r3
+    main:1    7  LOAD_UPVAR     u4 (sum) -> r4
+    main:1    8  LOAD_UPVAR     u5 (i) -> r5
+    main:1    9  CALL           r2 <- r3, 2 args  [window r4]
+    main:1   10  STORE_UPVAR    u3 (sum) <- r2
+    main:1   11  MOVE           r0 (advance) -> r3
+    main:1   12  CALL           r2 <- r3, 0 args  [DISCARD: slot r2 still reserved]  [window r4]
+      -> enter main:1:0: frame r14..r17
+      main:1:0  0  LOAD_GLOBAL    0 ("add") -> r1
+      main:1:0  1  LOAD_UPVAR     u1 (i) -> r2
+      main:1:0  2  CONSTANT       1 (1) -> r3
+      main:1:0  3  CALL           r0 <- r1, 2 args  [window r2]
+      main:1:0  4  STORE_UPVAR    u0 (i) <- r0
+      main:1:0  5  RETURN         r0
+           -> caller CALL destination r2
+    main:1   13  LOAD_UPVAR     u6 (sum_from) -> r2
+    main:1   14  CALL           r1 <- r2, 0 args  [window r3]
+      -> enter main:1: frame r13..r18
+      main:1    0  CLOSURE        0 (<fn main:1:0>) -> r0 (advance)
+      main:1    3  LOAD_UPVAR     u2 (check) -> r2
+      main:1    4  CALL           r1 <- r2, 0 args  [window r3]
+        -> enter main:0: frame r16..r19
+        main:0    0  LOAD_GLOBAL    0 ("lt") -> r1
+        main:0    1  LOAD_UPVAR     u0 (i) -> r2
+        main:0    2  CONSTANT       1 (11) -> r3
+        main:0    3  CALL           r0 <- r1, 2 args  [window r2]
+        main:0    4  RETURN         r0
+           -> caller CALL destination r1
+      main:1    5  JUMP_IF_FALSE  r1, +10 -> 16
+      main:1    6  LOAD_GLOBAL    1 ("add") -> r3
+      main:1    7  LOAD_UPVAR     u4 (sum) -> r4
+      main:1    8  LOAD_UPVAR     u5 (i) -> r5
+      main:1    9  CALL           r2 <- r3, 2 args  [window r4]
+      main:1   10  STORE_UPVAR    u3 (sum) <- r2
+      main:1   11  MOVE           r0 (advance) -> r3
+      main:1   12  CALL           r2 <- r3, 0 args  [DISCARD: slot r2 still reserved]  [window r4]
+        -> enter main:1:0: frame r17..r20
+        main:1:0  0  LOAD_GLOBAL    0 ("add") -> r1
+        main:1:0  1  LOAD_UPVAR     u1 (i) -> r2
+        main:1:0  2  CONSTANT       1 (1) -> r3
+        main:1:0  3  CALL           r0 <- r1, 2 args  [window r2]
+        main:1:0  4  STORE_UPVAR    u0 (i) <- r0
+        main:1:0  5  RETURN         r0
+           -> caller CALL destination r2
+      main:1   13  LOAD_UPVAR     u6 (sum_from) -> r2
+      main:1   14  CALL           r1 <- r2, 0 args  [window r3]
+        -> enter main:1: frame r16..r21
+        main:1    0  CLOSURE        0 (<fn main:1:0>) -> r0 (advance)
+        main:1    3  LOAD_UPVAR     u2 (check) -> r2
+        main:1    4  CALL           r1 <- r2, 0 args  [window r3]
+          -> enter main:0: frame r19..r22
+          main:0    0  LOAD_GLOBAL    0 ("lt") -> r1
+          main:0    1  LOAD_UPVAR     u0 (i) -> r2
+          main:0    2  CONSTANT       1 (11) -> r3
+          main:0    3  CALL           r0 <- r1, 2 args  [window r2]
+          main:0    4  RETURN         r0
+           -> caller CALL destination r1
+        main:1    5  JUMP_IF_FALSE  r1, +10 -> 16
+        main:1    6  LOAD_GLOBAL    1 ("add") -> r3
+        main:1    7  LOAD_UPVAR     u4 (sum) -> r4
+        main:1    8  LOAD_UPVAR     u5 (i) -> r5
+        main:1    9  CALL           r2 <- r3, 2 args  [window r4]
+        main:1   10  STORE_UPVAR    u3 (sum) <- r2
+        main:1   11  MOVE           r0 (advance) -> r3
+        main:1   12  CALL           r2 <- r3, 0 args  [DISCARD: slot r2 still reserved]  [window r4]
+          -> enter main:1:0: frame r20..r23
+          main:1:0  0  LOAD_GLOBAL    0 ("add") -> r1
+          main:1:0  1  LOAD_UPVAR     u1 (i) -> r2
+          main:1:0  2  CONSTANT       1 (1) -> r3
+          main:1:0  3  CALL           r0 <- r1, 2 args  [window r2]
+          main:1:0  4  STORE_UPVAR    u0 (i) <- r0
+          main:1:0  5  RETURN         r0
+           -> caller CALL destination r2
+        main:1   13  LOAD_UPVAR     u6 (sum_from) -> r2
+        main:1   14  CALL           r1 <- r2, 0 args  [window r3]
+          -> enter main:1: frame r19..r24
+          main:1    0  CLOSURE        0 (<fn main:1:0>) -> r0 (advance)
+          main:1    3  LOAD_UPVAR     u2 (check) -> r2
+          main:1    4  CALL           r1 <- r2, 0 args  [window r3]
+            -> enter main:0: frame r22..r25
+            main:0    0  LOAD_GLOBAL    0 ("lt") -> r1
+            main:0    1  LOAD_UPVAR     u0 (i) -> r2
+            main:0    2  CONSTANT       1 (11) -> r3
+            main:0    3  CALL           r0 <- r1, 2 args  [window r2]
+            main:0    4  RETURN         r0
+           -> caller CALL destination r1
+          main:1    5  JUMP_IF_FALSE  r1, +10 -> 16
+          main:1    6  LOAD_GLOBAL    1 ("add") -> r3
+          main:1    7  LOAD_UPVAR     u4 (sum) -> r4
+          main:1    8  LOAD_UPVAR     u5 (i) -> r5
+          main:1    9  CALL           r2 <- r3, 2 args  [window r4]
+          main:1   10  STORE_UPVAR    u3 (sum) <- r2
+          main:1   11  MOVE           r0 (advance) -> r3
+          main:1   12  CALL           r2 <- r3, 0 args  [DISCARD: slot r2 still reserved]  [window r4]
+            -> enter main:1:0: frame r23..r26
+            main:1:0  0  LOAD_GLOBAL    0 ("add") -> r1
+            main:1:0  1  LOAD_UPVAR     u1 (i) -> r2
+            main:1:0  2  CONSTANT       1 (1) -> r3
+            main:1:0  3  CALL           r0 <- r1, 2 args  [window r2]
+            main:1:0  4  STORE_UPVAR    u0 (i) <- r0
+            main:1:0  5  RETURN         r0
+           -> caller CALL destination r2
+          main:1   13  LOAD_UPVAR     u6 (sum_from) -> r2
+          main:1   14  CALL           r1 <- r2, 0 args  [window r3]
+            -> enter main:1: frame r22..r27
+            main:1    0  CLOSURE        0 (<fn main:1:0>) -> r0 (advance)
+            main:1    3  LOAD_UPVAR     u2 (check) -> r2
+            main:1    4  CALL           r1 <- r2, 0 args  [window r3]
+              -> enter main:0: frame r25..r28
+              main:0    0  LOAD_GLOBAL    0 ("lt") -> r1
+              main:0    1  LOAD_UPVAR     u0 (i) -> r2
+              main:0    2  CONSTANT       1 (11) -> r3
+              main:0    3  CALL           r0 <- r1, 2 args  [window r2]
+              main:0    4  RETURN         r0
+           -> caller CALL destination r1
+            main:1    5  JUMP_IF_FALSE  r1, +10 -> 16
+            main:1    6  LOAD_GLOBAL    1 ("add") -> r3
+            main:1    7  LOAD_UPVAR     u4 (sum) -> r4
+            main:1    8  LOAD_UPVAR     u5 (i) -> r5
+            main:1    9  CALL           r2 <- r3, 2 args  [window r4]
+            main:1   10  STORE_UPVAR    u3 (sum) <- r2
+            main:1   11  MOVE           r0 (advance) -> r3
+            main:1   12  CALL           r2 <- r3, 0 args  [DISCARD: slot r2 still reserved]  [window r4]
+              -> enter main:1:0: frame r26..r29
+              main:1:0  0  LOAD_GLOBAL    0 ("add") -> r1
+              main:1:0  1  LOAD_UPVAR     u1 (i) -> r2
+              main:1:0  2  CONSTANT       1 (1) -> r3
+              main:1:0  3  CALL           r0 <- r1, 2 args  [window r2]
+              main:1:0  4  STORE_UPVAR    u0 (i) <- r0
+              main:1:0  5  RETURN         r0
+           -> caller CALL destination r2
+            main:1   13  LOAD_UPVAR     u6 (sum_from) -> r2
+            main:1   14  CALL           r1 <- r2, 0 args  [window r3]
+              -> enter main:1: frame r25..r30
+              main:1    0  CLOSURE        0 (<fn main:1:0>) -> r0 (advance)
+              main:1    3  LOAD_UPVAR     u2 (check) -> r2
+              main:1    4  CALL           r1 <- r2, 0 args  [window r3]
+                -> enter main:0: frame r28..r31
+                main:0    0  LOAD_GLOBAL    0 ("lt") -> r1
+                main:0    1  LOAD_UPVAR     u0 (i) -> r2
+                main:0    2  CONSTANT       1 (11) -> r3
+                main:0    3  CALL           r0 <- r1, 2 args  [window r2]
+                main:0    4  RETURN         r0
+           -> caller CALL destination r1
+              main:1    5  JUMP_IF_FALSE  r1, +10 -> 16
+              main:1    6  LOAD_GLOBAL    1 ("add") -> r3
+              main:1    7  LOAD_UPVAR     u4 (sum) -> r4
+              main:1    8  LOAD_UPVAR     u5 (i) -> r5
+              main:1    9  CALL           r2 <- r3, 2 args  [window r4]
+              main:1   10  STORE_UPVAR    u3 (sum) <- r2
+              main:1   11  MOVE           r0 (advance) -> r3
+              main:1   12  CALL           r2 <- r3, 0 args  [DISCARD: slot r2 still reserved]  [window r4]
+                -> enter main:1:0: frame r29..r32
+                main:1:0  0  LOAD_GLOBAL    0 ("add") -> r1
+                main:1:0  1  LOAD_UPVAR     u1 (i) -> r2
+                main:1:0  2  CONSTANT       1 (1) -> r3
+                main:1:0  3  CALL           r0 <- r1, 2 args  [window r2]
+                main:1:0  4  STORE_UPVAR    u0 (i) <- r0
+                main:1:0  5  RETURN         r0
+           -> caller CALL destination r2
+              main:1   13  LOAD_UPVAR     u6 (sum_from) -> r2
+              main:1   14  CALL           r1 <- r2, 0 args  [window r3]
+                -> enter main:1: frame r28..r33
+                main:1    0  CLOSURE        0 (<fn main:1:0>) -> r0 (advance)
+                main:1    3  LOAD_UPVAR     u2 (check) -> r2
+                main:1    4  CALL           r1 <- r2, 0 args  [window r3]
+                  -> enter main:0: frame r31..r34
+                  main:0    0  LOAD_GLOBAL    0 ("lt") -> r1
+                  main:0    1  LOAD_UPVAR     u0 (i) -> r2
+                  main:0    2  CONSTANT       1 (11) -> r3
+                  main:0    3  CALL           r0 <- r1, 2 args  [window r2]
+                  main:0    4  RETURN         r0
+           -> caller CALL destination r1
+                main:1    5  JUMP_IF_FALSE  r1, +10 -> 16
+                main:1    6  LOAD_GLOBAL    1 ("add") -> r3
+                main:1    7  LOAD_UPVAR     u4 (sum) -> r4
+                main:1    8  LOAD_UPVAR     u5 (i) -> r5
+                main:1    9  CALL           r2 <- r3, 2 args  [window r4]
+                main:1   10  STORE_UPVAR    u3 (sum) <- r2
+                main:1   11  MOVE           r0 (advance) -> r3
+                main:1   12  CALL           r2 <- r3, 0 args  [DISCARD: slot r2 still reserved]  [window r4]
+                  -> enter main:1:0: frame r32..r35
+                  main:1:0  0  LOAD_GLOBAL    0 ("add") -> r1
+                  main:1:0  1  LOAD_UPVAR     u1 (i) -> r2
+                  main:1:0  2  CONSTANT       1 (1) -> r3
+                  main:1:0  3  CALL           r0 <- r1, 2 args  [window r2]
+                  main:1:0  4  STORE_UPVAR    u0 (i) <- r0
+                  main:1:0  5  RETURN         r0
+           -> caller CALL destination r2
+                main:1   13  LOAD_UPVAR     u6 (sum_from) -> r2
+                main:1   14  CALL           r1 <- r2, 0 args  [window r3]
+                  -> enter main:1: frame r31..r36
+                  main:1    0  CLOSURE        0 (<fn main:1:0>) -> r0 (advance)
+                  main:1    3  LOAD_UPVAR     u2 (check) -> r2
+                  main:1    4  CALL           r1 <- r2, 0 args  [window r3]
+                    -> enter main:0: frame r34..r37
+                    main:0    0  LOAD_GLOBAL    0 ("lt") -> r1
+                    main:0    1  LOAD_UPVAR     u0 (i) -> r2
+                    main:0    2  CONSTANT       1 (11) -> r3
+                    main:0    3  CALL           r0 <- r1, 2 args  [window r2]
+                    main:0    4  RETURN         r0
+           -> caller CALL destination r1
+                  main:1    5  JUMP_IF_FALSE  r1, +10 -> 16
+                  main:1    6  LOAD_GLOBAL    1 ("add") -> r3
+                  main:1    7  LOAD_UPVAR     u4 (sum) -> r4
+                  main:1    8  LOAD_UPVAR     u5 (i) -> r5
+                  main:1    9  CALL           r2 <- r3, 2 args  [window r4]
+                  main:1   10  STORE_UPVAR    u3 (sum) <- r2
+                  main:1   11  MOVE           r0 (advance) -> r3
+                  main:1   12  CALL           r2 <- r3, 0 args  [DISCARD: slot r2 still reserved]  [window r4]
+                    -> enter main:1:0: frame r35..r38
+                    main:1:0  0  LOAD_GLOBAL    0 ("add") -> r1
+                    main:1:0  1  LOAD_UPVAR     u1 (i) -> r2
+                    main:1:0  2  CONSTANT       1 (1) -> r3
+                    main:1:0  3  CALL           r0 <- r1, 2 args  [window r2]
+                    main:1:0  4  STORE_UPVAR    u0 (i) <- r0
+                    main:1:0  5  RETURN         r0
+           -> caller CALL destination r2
+                  main:1   13  LOAD_UPVAR     u6 (sum_from) -> r2
+                  main:1   14  CALL           r1 <- r2, 0 args  [window r3]
+                    -> enter main:1: frame r34..r39
+                    main:1    0  CLOSURE        0 (<fn main:1:0>) -> r0 (advance)
+                    main:1    3  LOAD_UPVAR     u2 (check) -> r2
+                    main:1    4  CALL           r1 <- r2, 0 args  [window r3]
+                      -> enter main:0: frame r37..r40
+                      main:0    0  LOAD_GLOBAL    0 ("lt") -> r1
+                      main:0    1  LOAD_UPVAR     u0 (i) -> r2
+                      main:0    2  CONSTANT       1 (11) -> r3
+                      main:0    3  CALL           r0 <- r1, 2 args  [window r2]
+                      main:0    4  RETURN         r0
+           -> caller CALL destination r1
+                    main:1    5  JUMP_IF_FALSE  r1, +10 -> 16
+                    main:1    6  LOAD_GLOBAL    1 ("add") -> r3
+                    main:1    7  LOAD_UPVAR     u4 (sum) -> r4
+                    main:1    8  LOAD_UPVAR     u5 (i) -> r5
+                    main:1    9  CALL           r2 <- r3, 2 args  [window r4]
+                    main:1   10  STORE_UPVAR    u3 (sum) <- r2
+                    main:1   11  MOVE           r0 (advance) -> r3
+                    main:1   12  CALL           r2 <- r3, 0 args  [DISCARD: slot r2 still reserved]  [window r4]
+                      -> enter main:1:0: frame r38..r41
+                      main:1:0  0  LOAD_GLOBAL    0 ("add") -> r1
+                      main:1:0  1  LOAD_UPVAR     u1 (i) -> r2
+                      main:1:0  2  CONSTANT       1 (1) -> r3
+                      main:1:0  3  CALL           r0 <- r1, 2 args  [window r2]
+                      main:1:0  4  STORE_UPVAR    u0 (i) <- r0
+                      main:1:0  5  RETURN         r0
+           -> caller CALL destination r2
+                    main:1   13  LOAD_UPVAR     u6 (sum_from) -> r2
+                    main:1   14  CALL           r1 <- r2, 0 args  [window r3]
+                      -> enter main:1: frame r37..r42
+                      main:1    0  CLOSURE        0 (<fn main:1:0>) -> r0 (advance)
+                      main:1    3  LOAD_UPVAR     u2 (check) -> r2
+                      main:1    4  CALL           r1 <- r2, 0 args  [window r3]
+                        -> enter main:0: frame r40..r43
+                        main:0    0  LOAD_GLOBAL    0 ("lt") -> r1
+                        main:0    1  LOAD_UPVAR     u0 (i) -> r2
+                        main:0    2  CONSTANT       1 (11) -> r3
+                        main:0    3  CALL           r0 <- r1, 2 args  [window r2]
+                        main:0    4  RETURN         r0
+           -> caller CALL destination r1
+                      main:1    5  JUMP_IF_FALSE  r1, +10 -> 16
+                      main:1   16  LOAD_UPVAR     u7 (sum) -> r1
+                      main:1   17  RETURN         r1
+           -> caller CALL destination r1
+                    main:1   15  JUMP           +1 -> 17
+                    main:1   17  RETURN         r1
+           -> caller CALL destination r1
+                  main:1   15  JUMP           +1 -> 17
+                  main:1   17  RETURN         r1
+           -> caller CALL destination r1
+                main:1   15  JUMP           +1 -> 17
+                main:1   17  RETURN         r1
+           -> caller CALL destination r1
+              main:1   15  JUMP           +1 -> 17
+              main:1   17  RETURN         r1
+           -> caller CALL destination r1
+            main:1   15  JUMP           +1 -> 17
+            main:1   17  RETURN         r1
+           -> caller CALL destination r1
+          main:1   15  JUMP           +1 -> 17
+          main:1   17  RETURN         r1
+           -> caller CALL destination r1
+        main:1   15  JUMP           +1 -> 17
+        main:1   17  RETURN         r1
+           -> caller CALL destination r1
+      main:1   15  JUMP           +1 -> 17
+      main:1   17  RETURN         r1
+           -> caller CALL destination r1
+    main:1   15  JUMP           +1 -> 17
+    main:1   17  RETURN         r1
+           -> caller CALL destination r1
+  main:1   15  JUMP           +1 -> 17
+  main:1   17  RETURN         r1
+           -> caller CALL destination r5
+main     15  LOAD_GLOBAL    4 ("print") -> r5
+main     16  MOVE           r1 (sum) -> r6
+main     17  CALL           r4 <- r5, 1 arg  [window r6]
+main     18  RETURN         r4
+           -> program result
+== stage_run: counters ==
+instructions 281
+calls 64
+deepest frame 13
+registers per frame: main 7

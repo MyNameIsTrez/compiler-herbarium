@@ -1,0 +1,140 @@
+== stage_ast: the hardcoded expression tree ==
+fn main
+  seq
+    var a
+      num 1
+    fn never
+      call
+        name print
+        str "never"
+    call
+      name print
+      str "a"
+    str "ignored"
+    num 7
+    name a
+    assign unused
+      str "ignored"
+    if
+      call
+        name lt
+        num 1
+        num 2
+      call
+        name print
+        str "taken"
+      call
+        name print
+        str "not taken"
+    call
+      name print
+      str "b"
+== stage_resolve: locals in declaration order, upvar chains flattened ==
+functions:
+fn main
+  params:
+  locals: 0:a
+  upvars:
+fn main:0
+  params:
+  locals:
+  upvars:
+tree:
+fn main
+  seq
+    var a : local r0
+      num 1
+    fn main:0
+      call
+        name print : global
+        str "never"
+    call
+      name print : global
+      str "a"
+    str "ignored"
+    num 7
+    name a : local r0
+    assign unused : global
+      str "ignored"
+    if
+      call
+        name lt : global
+        num 1
+        num 2
+      call
+        name print : global
+        str "taken"
+      call
+        name print : global
+        str "not taken"
+    call
+      name print : global
+      str "b"
+== stage_frame: [params][locals][temporaries], locals reserved first ==
+fn main  params 0  locals 1  registers 6
+  r0  a          local
+  r1  <temp>
+  r2  <temp>
+  r3  <temp>
+  r4  <temp>
+  r5  <temp>
+== stage_codegen: every expression has the destination its parent chose ==
+function main (6 registers, 0 upvars)
+constants
+  0   : 1
+  1   : "print"
+  2   : "a"
+  3   : "lt"
+  4   : 1
+  5   : 2
+  6   : "print"
+  7   : "taken"
+  8   : "print"
+  9   : "not taken"
+  10  : "print"
+  11  : "b"
+code
+   0  CONSTANT       0 (1) -> r0 (a)
+   1  LOAD_GLOBAL    1 ("print") -> r3
+   2  CONSTANT       2 ("a") -> r4
+   3  CALL           r2 <- r3, 1 arg  [DISCARD: slot r2 still reserved]  [window r4]
+   4  LOAD_GLOBAL    3 ("lt") -> r3
+   5  CONSTANT       4 (1) -> r4
+   6  CONSTANT       5 (2) -> r5
+   7  CALL           r2 <- r3, 2 args  [window r4]
+   8  JUMP_IF_FALSE  r2, +4 -> 13
+   9  LOAD_GLOBAL    6 ("print") -> r4
+  10  CONSTANT       7 ("taken") -> r5
+  11  CALL           r3 <- r4, 1 arg  [DISCARD: slot r3 still reserved]  [window r5]
+  12  JUMP           +3 -> 16
+  13  LOAD_GLOBAL    8 ("print") -> r4
+  14  CONSTANT       9 ("not taken") -> r5
+  15  CALL           r3 <- r4, 1 arg  [DISCARD: slot r3 still reserved]  [window r5]
+  16  LOAD_GLOBAL    10 ("print") -> r2
+  17  CONSTANT       11 ("b") -> r3
+  18  CALL           r1 <- r2, 1 arg  [window r3]
+  19  RETURN         r1
+== stage_run: executed instructions, indented by call depth ==
+main      0  CONSTANT       0 (1) -> r0 (a)
+main      1  LOAD_GLOBAL    1 ("print") -> r3
+main      2  CONSTANT       2 ("a") -> r4
+main      3  CALL           r2 <- r3, 1 arg  [DISCARD: slot r2 still reserved]  [window r4]
+main      4  LOAD_GLOBAL    3 ("lt") -> r3
+main      5  CONSTANT       4 (1) -> r4
+main      6  CONSTANT       5 (2) -> r5
+main      7  CALL           r2 <- r3, 2 args  [window r4]
+main      8  JUMP_IF_FALSE  r2, +4 -> 13
+main      9  LOAD_GLOBAL    6 ("print") -> r4
+main     10  CONSTANT       7 ("taken") -> r5
+main     11  CALL           r3 <- r4, 1 arg  [DISCARD: slot r3 still reserved]  [window r5]
+main     12  JUMP           +3 -> 16
+main     16  LOAD_GLOBAL    10 ("print") -> r2
+main     17  CONSTANT       11 ("b") -> r3
+main     18  CALL           r1 <- r2, 1 arg  [window r3]
+main     19  RETURN         r1
+           -> program result
+== stage_run: counters ==
+instructions 17
+calls 4
+deepest frame 1
+registers per frame: main 6

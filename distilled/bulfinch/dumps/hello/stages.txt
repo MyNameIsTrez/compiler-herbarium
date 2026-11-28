@@ -1,0 +1,42 @@
+== stage_ast: the hardcoded expression tree ==
+fn main
+  call
+    name print
+    str "Hello, world!"
+== stage_resolve: locals in declaration order, upvar chains flattened ==
+functions:
+fn main
+  params:
+  locals:
+  upvars:
+tree:
+fn main
+  call
+    name print : global
+    str "Hello, world!"
+== stage_frame: [params][locals][temporaries], locals reserved first ==
+fn main  params 0  locals 0  registers 3
+  r0  <temp>
+  r1  <temp>
+  r2  <temp>
+== stage_codegen: every expression has the destination its parent chose ==
+function main (3 registers, 0 upvars)
+constants
+  0   : "print"
+  1   : "Hello, world!"
+code
+   0  LOAD_GLOBAL    0 ("print") -> r1
+   1  CONSTANT       1 ("Hello, world!") -> r2
+   2  CALL           r0 <- r1, 1 arg  [window r2]
+   3  RETURN         r0
+== stage_run: executed instructions, indented by call depth ==
+main      0  LOAD_GLOBAL    0 ("print") -> r1
+main      1  CONSTANT       1 ("Hello, world!") -> r2
+main      2  CALL           r0 <- r1, 1 arg  [window r2]
+main      3  RETURN         r0
+           -> program result
+== stage_run: counters ==
+instructions 4
+calls 1
+deepest frame 1
+registers per frame: main 3

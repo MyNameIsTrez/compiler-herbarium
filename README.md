@@ -90,6 +90,7 @@ The JIT column says whether the real design compiles code to machine code while 
 
 | Entry | Lines of C | Mimics | Kind | JIT | What it shows |
 |-------|-----------:|--------|------|:---:|---------------------|
+| [`distilled/bulfinch`](distilled/bulfinch/) | 1362 | Bulfinch | Compiler | ❌ | Destination-passing code generation: each expression writes to a register its parent chose, `DISCARD` drops subtrees, every local is reserved before temporaries so an argument may declare one, and a call's callee and arguments share one frame window |
 | [`distilled/c--`](distilled/c--/) | 1721 | C--, the portable assembly language | Compiler | ❌ | Stack maps as the run-time interface: typed locals placed in registers or frame slots, frame data at every stopping point, a runtime that walks the activations at a collection, and `cut to` destroying the younger ones |
 | [`distilled/chibicc`](distilled/chibicc/) | 987 | chibicc, a small C compiler | Compiler | ❌ | An AST walked by a code generator that emits assembly per node with a stack machine, the opposite end of the design space from the IR-based entries |
 | [`distilled/cir`](distilled/cir/) | 2524 | ClangIR (CIR) | Compiler | ❌ | A typed structured IR with nested if, loop, switch and cleanup regions, flattened to a CFG with one shared cleanup destination, after a late x86-64 SysV eightbyte ABI pass |

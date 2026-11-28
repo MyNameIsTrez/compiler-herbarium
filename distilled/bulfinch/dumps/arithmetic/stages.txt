@@ -1,0 +1,91 @@
+== stage_ast: the hardcoded expression tree ==
+fn main
+  call
+    name print
+    call
+      name sub
+      call
+        name mul
+        call
+          name add
+          num 2
+          num 3
+        num 4
+      num 6
+== stage_resolve: locals in declaration order, upvar chains flattened ==
+functions:
+fn main
+  params:
+  locals:
+  upvars:
+tree:
+fn main
+  call
+    name print : global
+    call
+      name sub : global
+      call
+        name mul : global
+        call
+          name add : global
+          num 2
+          num 3
+        num 4
+      num 6
+== stage_frame: [params][locals][temporaries], locals reserved first ==
+fn main  params 0  locals 0  registers 10
+  r0  <temp>
+  r1  <temp>
+  r2  <temp>
+  r3  <temp>
+  r4  <temp>
+  r5  <temp>
+  r6  <temp>
+  r7  <temp>
+  r8  <temp>
+  r9  <temp>
+== stage_codegen: every expression has the destination its parent chose ==
+function main (10 registers, 0 upvars)
+constants
+  0   : "print"
+  1   : "sub"
+  2   : "mul"
+  3   : "add"
+  4   : 2
+  5   : 3
+  6   : 4
+  7   : 6
+code
+   0  LOAD_GLOBAL    0 ("print") -> r1
+   1  LOAD_GLOBAL    1 ("sub") -> r3
+   2  LOAD_GLOBAL    2 ("mul") -> r5
+   3  LOAD_GLOBAL    3 ("add") -> r7
+   4  CONSTANT       4 (2) -> r8
+   5  CONSTANT       5 (3) -> r9
+   6  CALL           r6 <- r7, 2 args  [window r8]
+   7  CONSTANT       6 (4) -> r7
+   8  CALL           r4 <- r5, 2 args  [window r6]
+   9  CONSTANT       7 (6) -> r5
+  10  CALL           r2 <- r3, 2 args  [window r4]
+  11  CALL           r0 <- r1, 1 arg  [window r2]
+  12  RETURN         r0
+== stage_run: executed instructions, indented by call depth ==
+main      0  LOAD_GLOBAL    0 ("print") -> r1
+main      1  LOAD_GLOBAL    1 ("sub") -> r3
+main      2  LOAD_GLOBAL    2 ("mul") -> r5
+main      3  LOAD_GLOBAL    3 ("add") -> r7
+main      4  CONSTANT       4 (2) -> r8
+main      5  CONSTANT       5 (3) -> r9
+main      6  CALL           r6 <- r7, 2 args  [window r8]
+main      7  CONSTANT       6 (4) -> r7
+main      8  CALL           r4 <- r5, 2 args  [window r6]
+main      9  CONSTANT       7 (6) -> r5
+main     10  CALL           r2 <- r3, 2 args  [window r4]
+main     11  CALL           r0 <- r1, 1 arg  [window r2]
+main     12  RETURN         r0
+           -> program result
+== stage_run: counters ==
+instructions 13
+calls 4
+deepest frame 1
+registers per frame: main 10
