@@ -1,0 +1,45 @@
+== stage_ast: the typed tree of branch ==
+function main()
+  local a: integer = 3
+  local b: integer = 5
+  if (a < b) then
+    print(b)
+  else
+    print(a)
+  end
+end
+== stage_typemap: a mask for every local and expression, bottom up ==
+function main
+  local a : integer
+    3 : integer
+  local b : integer
+    5 : integer
+  if ...
+    (<) : boolean
+      a : integer
+      b : integer
+then
+    call ...
+      call print : nil
+        b : integer
+  else
+    call ...
+      call print : nil
+        a : integer
+== stage_check: stores and widening conversions ==
+== stage_bytecode: typed (T) and generic (G) opcodes ==
+function main: 2 locals, 3 registers
+    0  G  LOADI         2   0   0     0
+    1  T  MOVEI         0   2   0     0
+    2  G  LOADI         2   0   0     1
+    3  T  MOVEI         1   2   0     0
+    4  T  LT_II         2   0   1     0
+    5  G  JMPIFNOT      2   0   0     8
+    6  G  CALL          1   1   2    -1
+    7  G  JMP           0   0   0     9
+    8  G  CALL          0   1   2    -1
+    9  G  RETURN0       0   0   0     0
+    int const 0 = 3
+    int const 1 = 5
+== stage_run: typed and generic opcodes in one dispatch loop ==
+   executed: 3 typed, 6 generic, 0 conversions, 0 generic numeric operations

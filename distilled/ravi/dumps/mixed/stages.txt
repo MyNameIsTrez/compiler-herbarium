@@ -1,0 +1,423 @@
+== stage_ast: the typed tree of mixed ==
+function f(n): integer
+  local nn = nil
+  local a: integer = (n + 1)
+  local b: integer = (a + 2)
+  local h: number = (n / 2)
+  local g: number = (h + 1.0)
+  local z: number = 0.0
+  local j: number = (a / 2)
+  local k: number = (h * 2.0)
+  local m: number = (k - 1.0)
+  local p = (h + n)
+  local c = (n * 2)
+  local r = (n - 1)
+  local t = (h * n)
+  local ss = (h - 1)
+  local w: integer = p
+  local d: integer|number = ss
+  if nn then
+  end
+  if n then
+  end
+  if (n < 0) then
+    print(1)
+  end
+  if (n < 3) then
+    b = (b + 1)
+  end
+  if (m < 4.0) then
+    b = (b + 1)
+  end
+  for x = 1.0, 3.0 do
+    b = (b + 1)
+  end
+  for y = 1, 2.5 do
+    b = (b + 1)
+  end
+  print(a)
+  print(m)
+  print(p)
+  print(r)
+  print(t)
+  print(z)
+  print(j)
+  print(c)
+  print((n < 3))
+  print((n < 0))
+  print((n < 6))
+  print((n + 1.0))
+  print(nn)
+  print((t + a))
+  print((a - 1))
+  print((a * 3))
+  print((h / 2.0))
+  print(ss)
+  return b
+end
+function nop(): nil
+  return
+end
+function main()
+  print(f(5))
+  nop()
+  print("a")
+  print("a")
+  print("b")
+  print()
+end
+== stage_typemap: a mask for every local and expression, bottom up ==
+function f
+  param n : any
+  local nn : any
+    nil : nil
+  local a : integer
+    (+) : any
+      n : any
+      1 : integer
+  local b : integer
+    (+) : integer
+      a : integer
+      2 : integer
+  local h : number
+    (/) : any
+      n : any
+      2 : integer
+  local g : number
+    (+) : number
+      h : number
+      1.0 : number
+  local z : number
+    0.0 : number
+  local j : number
+    (/) : number
+      a : integer
+      2 : integer
+  local k : number
+    (*) : number
+      h : number
+      2.0 : number
+  local m : number
+    (-) : number
+      k : number
+      1.0 : number
+  local p : any
+    (+) : any
+      h : number
+      n : any
+  local c : any
+    (*) : any
+      n : any
+      2 : integer
+  local r : any
+    (-) : any
+      n : any
+      1 : integer
+  local t : any
+    (*) : any
+      h : number
+      n : any
+  local ss : any
+    (-) : any
+      h : number
+      1 : integer
+  local w : integer
+    p : any
+  local d : integer|number
+    ss : any
+  if ...
+    nn : any
+then
+  if ...
+    n : any
+then
+  if ...
+    (<) : boolean
+      n : any
+      0 : integer
+then
+    call ...
+      call print : nil
+        1 : integer
+  if ...
+    (<) : boolean
+      n : any
+      3 : integer
+then
+    b = ...
+      (+) : integer
+        b : integer
+        1 : integer
+  if ...
+    (<) : boolean
+      m : number
+      4.0 : number
+then
+    b = ...
+      (+) : integer
+        b : integer
+        1 : integer
+  for x : number (from the bounds)
+    1.0 : number
+    3.0 : number
+body
+    b = ...
+      (+) : integer
+        b : integer
+        1 : integer
+  for y : any (from the bounds)
+    1 : integer
+    2.5 : number
+body
+    b = ...
+      (+) : integer
+        b : integer
+        1 : integer
+  call ...
+    call print : nil
+      a : integer
+  call ...
+    call print : nil
+      m : number
+  call ...
+    call print : nil
+      p : any
+  call ...
+    call print : nil
+      r : any
+  call ...
+    call print : nil
+      t : any
+  call ...
+    call print : nil
+      z : number
+  call ...
+    call print : nil
+      j : number
+  call ...
+    call print : nil
+      c : any
+  call ...
+    call print : nil
+      (<) : boolean
+        n : any
+        3 : integer
+  call ...
+    call print : nil
+      (<) : boolean
+        n : any
+        0 : integer
+  call ...
+    call print : nil
+      (<) : boolean
+        n : any
+        6 : integer
+  call ...
+    call print : nil
+      (+) : any
+        n : any
+        1.0 : number
+  call ...
+    call print : nil
+      nn : any
+  call ...
+    call print : nil
+      (+) : any
+        t : any
+        a : integer
+  call ...
+    call print : nil
+      (-) : integer
+        a : integer
+        1 : integer
+  call ...
+    call print : nil
+      (*) : integer
+        a : integer
+        3 : integer
+  call ...
+    call print : nil
+      (/) : any
+        h : number
+        2.0 : number
+  call ...
+    call print : nil
+      ss : any
+  return ...
+    b : integer
+function nop
+  return ...
+function main
+  call ...
+    call print : nil
+      call f : any
+        5 : integer
+  call ...
+    call nop : any
+  call ...
+    call print : nil
+      "a" : string
+  call ...
+    call print : nil
+      "a" : string
+  call ...
+    call print : nil
+      "b" : string
+  call ...
+    call print : nil
+== stage_check: stores and widening conversions ==
+  f: local a: insert TOINT
+  f: local h: insert TOFLT
+  f: local w: insert TOINT
+  f: local d: insert TOFLT
+== stage_check: a program this checker rejects ==
+  rejected: arithmetic on a string operand is rejected
+  rejected: arithmetic on a string operand is rejected
+  rejected: local n: rejected, string cannot be stored in integer
+  rejected stores: 3, so no bytecode is emitted for this program
+== stage_bytecode: typed (T) and generic (G) opcodes ==
+function f: 19 locals, 22 registers
+    0  G  LOADNIL      19   0   0     0
+    1  G  MOVE         17  19   0     0
+    2  G  LOADI        19   0   0     0
+    3  G  ADD          20   0  19     0
+    4  T  TOINT        21  20   0     0
+    5  T  MOVEI         1  21   0     0
+    6  G  LOADI        19   0   0     1
+    7  T  ADDII        20   1  19     0
+    8  T  MOVEI         2  20   0     0
+    9  G  LOADI        19   0   0     1
+   10  G  DIV          20   0  19     0
+   11  T  TOFLT        21  20   0     0
+   12  T  MOVEF         3  21   0     0
+   13  G  LOADF        19   0   0     0
+   14  T  ADDFF        20   3  19     0
+   15  T  MOVEF         4  20   0     0
+   16  T  LOADFZ       19   0   0     0
+   17  T  MOVEF         5  19   0     0
+   18  G  LOADI        19   0   0     1
+   19  T  DIVII        20   1  19     0
+   20  T  MOVEF         6  20   0     0
+   21  G  LOADF        19   0   0     1
+   22  T  MULFF        20   3  19     0
+   23  T  MOVEF         7  20   0     0
+   24  G  LOADF        19   0   0     0
+   25  T  SUBFF        20   7  19     0
+   26  T  MOVEF         8  20   0     0
+   27  G  ADD          19   3   0     0
+   28  G  MOVE          9  19   0     0
+   29  G  LOADI        19   0   0     1
+   30  G  MUL          20   0  19     0
+   31  G  MOVE         10  20   0     0
+   32  G  LOADI        19   0   0     0
+   33  G  SUB          20   0  19     0
+   34  G  MOVE         11  20   0     0
+   35  G  MUL          19   3   0     0
+   36  G  MOVE         12  19   0     0
+   37  G  LOADI        19   0   0     0
+   38  G  SUB          20   3  19     0
+   39  G  MOVE         18  20   0     0
+   40  T  TOINT        19   9   0     0
+   41  T  MOVEI        13  19   0     0
+   42  T  TOFLT        19  18   0     0
+   43  G  MOVE         14  19   0     0
+   44  G  JMPIFNOT     17   0   0    45
+   45  G  JMPIFNOT      0   0   0    46
+   46  T  LOADIZ       19   0   0     0
+   47  G  LT           20   0  19     0
+   48  G  JMPIFNOT     20   0   0    51
+   49  G  LOADI        19   0   0     0
+   50  G  CALL         19   1  20    -1
+   51  G  LOADI        19   0   0     2
+   52  G  LT           20   0  19     0
+   53  G  JMPIFNOT     20   0   0    57
+   54  G  LOADI        19   0   0     0
+   55  T  ADDII        20   2  19     0
+   56  T  MOVEI         2  20   0     0
+   57  G  LOADF        19   0   0     2
+   58  T  LT_FF        20   8  19     0
+   59  G  JMPIFNOT     20   0   0    63
+   60  G  LOADI        19   0   0     0
+   61  T  ADDII        20   2  19     0
+   62  T  MOVEI         2  20   0     0
+   63  G  LOADF        19   0   0     3
+   64  G  LOADF        20   0   0     0
+   65  T  MOVEF        15  20   0     0
+   66  G  FORPREP      15  19   0    70
+   67  G  LOADI        20   0   0     0
+   68  T  ADDII        21   2  20     0
+   69  T  MOVEI         2  21   0     0
+   70  G  FORLOOP      15  19   0    67
+   71  G  LOADF        19   0   0     4
+   72  G  LOADI        20   0   0     0
+   73  G  MOVE         16  20   0     0
+   74  G  FORPREP      16  19   0    78
+   75  G  LOADI        20   0   0     0
+   76  T  ADDII        21   2  20     0
+   77  T  MOVEI         2  21   0     0
+   78  G  FORLOOP      16  19   0    75
+   79  G  CALL          1   1  19    -1
+   80  G  CALL          8   1  19    -1
+   81  G  CALL          9   1  19    -1
+   82  G  CALL         11   1  19    -1
+   83  G  CALL         12   1  19    -1
+   84  G  CALL          5   1  19    -1
+   85  G  CALL          6   1  19    -1
+   86  G  CALL         10   1  19    -1
+   87  G  LOADI        19   0   0     2
+   88  G  LT           20   0  19     0
+   89  G  CALL         20   1  21    -1
+   90  T  LOADIZ       19   0   0     0
+   91  G  LT           20   0  19     0
+   92  G  CALL         20   1  21    -1
+   93  G  LOADI        19   0   0     3
+   94  G  LT           20   0  19     0
+   95  G  CALL         20   1  21    -1
+   96  G  LOADF        19   0   0     0
+   97  G  ADD          20   0  19     0
+   98  G  CALL         20   1  21    -1
+   99  G  CALL         17   1  19    -1
+  100  G  ADD          19  12   1     0
+  101  G  CALL         19   1  20    -1
+  102  G  LOADI        19   0   0     0
+  103  T  SUBII        20   1  19     0
+  104  G  CALL         20   1  21    -1
+  105  G  LOADI        19   0   0     2
+  106  T  MULII        20   1  19     0
+  107  G  CALL         20   1  21    -1
+  108  G  LOADF        19   0   0     1
+  109  T  DIVFF        20   3  19     0
+  110  G  CALL         20   1  21    -1
+  111  G  CALL         18   1  19    -1
+  112  G  RETURN        2   1   0     0
+  113  G  RETURN0       0   0   0     0
+    int const 0 = 1
+    int const 1 = 2
+    int const 2 = 3
+    int const 3 = 6
+    number const 0 = 1.0
+    number const 1 = 2.0
+    number const 2 = 4.0
+    number const 3 = 3.0
+    number const 4 = 2.5
+function nop: 0 locals, 0 registers
+    0  G  RETURN0       0   0   0     0
+    1  G  RETURN0       0   0   0     0
+function main: 0 locals, 3 registers
+    0  G  LOADI         0   0   0     0
+    1  G  CALL          0   1   1     0
+    2  G  CALL          1   1   2    -1
+    3  G  CALL          0   0   0     1
+    4  G  LOADS         0   0   0     0
+    5  G  CALL          0   1   1    -1
+    6  G  LOADS         0   0   0     0
+    7  G  CALL          0   1   1    -1
+    8  G  LOADS         0   0   0     1
+    9  G  CALL          0   1   1    -1
+   10  G  CALL          0   0   0    -1
+   11  G  RETURN0       0   0   0     0
+    int const 0 = 5
+    string const 0 = "a"
+    string const 1 = "b"
+== stage_run: typed and generic opcodes in one dispatch loop ==
+   executed: 36 typed, 96 generic, 4 conversions, 23 generic numeric operations

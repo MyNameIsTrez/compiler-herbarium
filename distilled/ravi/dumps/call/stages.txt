@@ -1,0 +1,56 @@
+== stage_ast: the typed tree of call ==
+function fact(n: integer): integer
+  if (n < 2) then
+    return 1
+  end
+  return (n * fact((n - 1)))
+end
+function main()
+  print(fact(5))
+end
+== stage_typemap: a mask for every local and expression, bottom up ==
+function fact
+  param n : integer
+  if ...
+    (<) : boolean
+      n : integer
+      2 : integer
+then
+    return ...
+      1 : integer
+  return ...
+    (*) : any
+      n : integer
+      call fact : any
+        (-) : integer
+          n : integer
+          1 : integer
+function main
+  call ...
+    call print : nil
+      call fact : any
+        5 : integer
+== stage_check: stores and widening conversions ==
+== stage_bytecode: typed (T) and generic (G) opcodes ==
+function fact: 1 locals, 5 registers
+    0  G  LOADI         1   0   0     0
+    1  T  LT_II         2   0   1     0
+    2  G  JMPIFNOT      2   0   0     5
+    3  G  LOADI         1   0   0     1
+    4  G  RETURN        1   1   0     0
+    5  G  LOADI         1   0   0     1
+    6  T  SUBII         2   0   1     0
+    7  G  CALL          2   1   3     0
+    8  G  MUL           4   0   3     0
+    9  G  RETURN        4   1   0     0
+   10  G  RETURN0       0   0   0     0
+    int const 0 = 2
+    int const 1 = 1
+function main: 0 locals, 3 registers
+    0  G  LOADI         0   0   0     0
+    1  G  CALL          0   1   1     0
+    2  G  CALL          1   1   2    -1
+    3  G  RETURN0       0   0   0     0
+    int const 0 = 5
+== stage_run: typed and generic opcodes in one dispatch loop ==
+   executed: 9 typed, 32 generic, 0 conversions, 4 generic numeric operations

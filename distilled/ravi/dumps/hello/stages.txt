@@ -1,0 +1,18 @@
+== stage_ast: the typed tree of hello ==
+function main()
+  print("Hello, world!")
+end
+== stage_typemap: a mask for every local and expression, bottom up ==
+function main
+  call ...
+    call print : nil
+      "Hello, world!" : string
+== stage_check: stores and widening conversions ==
+== stage_bytecode: typed (T) and generic (G) opcodes ==
+function main: 0 locals, 2 registers
+    0  G  LOADS         0   0   0     0
+    1  G  CALL          0   1   1    -1
+    2  G  RETURN0       0   0   0     0
+    string const 0 = "Hello, world!"
+== stage_run: typed and generic opcodes in one dispatch loop ==
+   executed: 0 typed, 3 generic, 0 conversions, 0 generic numeric operations
