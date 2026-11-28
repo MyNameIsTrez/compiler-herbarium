@@ -1,0 +1,23 @@
+== stage_datalog: the program of hello ==
+.decl message(x: symbol/number)
+message("Hello, world!").
+.output message
+== stage_ram: lowering of hello ==
+relation message
+SEQUENCE
+  ; stratum message
+    QUERY
+      INSERT (STRING("Hello, world!")) INTO message
+    END QUERY
+END SEQUENCE
+== stage_index: index selection for hello ==
+relation message
+SEQUENCE
+  ; stratum message
+    QUERY
+      INSERT (STRING("Hello, world!")) INTO message
+    END QUERY
+END SEQUENCE
+== stage_run: semi-naive evaluation of hello ==
+  scc message: 1 tuples
+  output message (1 tuples)

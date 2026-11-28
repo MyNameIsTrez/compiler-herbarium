@@ -1,0 +1,287 @@
+== stage_datalog: the program of index ==
+.decl edge(x: symbol/number, y: symbol/number)
+.decl path(x: symbol/number, y: symbol/number)
+.decl step(x: symbol/number, y: symbol/number)
+.decl pair(x: symbol/number, y: symbol/number)
+.decl direct(x: symbol/number, y: symbol/number)
+.decl back(x: symbol/number, y: symbol/number)
+.decl hop(x: symbol/number)
+.decl self(x: symbol/number)
+.decl pick(x: symbol/number)
+edge(0, 1).
+edge(1, 2).
+edge(0, 2).
+edge(2, 3).
+pair(1, 2).
+path(x, y) :- edge(x, y).
+path(x, z) :- path(x, y), path(y, z).
+path(x, y) :- step(x, y).
+step(x, y) :- path(x, z), edge(z, y), z != y.
+direct(x, y) :- pair(x, y), edge(x, y).
+back(x, z) :- path(x, y), edge(z, w), x = w.
+hop(y) :- pair(x, y), edge(x, z), edge(z, y).
+self(x) :- pair(x, y), x = y.
+pick(x) :- edge(x, y), x = 1, x = 2, y = 0, (x + 1) = y, 1 = 2.
+.output path
+== stage_ram: lowering of index ==
+relation edge
+relation path
+relation step
+relation pair
+relation direct
+relation back
+relation hop
+relation self
+relation pick
+relation @delta_path
+relation @new_path
+relation @delta_step
+relation @new_step
+SEQUENCE
+  ; stratum edge
+    QUERY
+      INSERT (NUMBER(0), NUMBER(1)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(1), NUMBER(2)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(0), NUMBER(2)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(2), NUMBER(3)) INTO edge
+    END QUERY
+  ; stratum path
+    QUERY
+      FOR t0 IN edge
+        INSERT (t0.0, t0.1) INTO path
+    END QUERY
+    QUERY
+      FOR t0 IN path
+        INSERT (t0.0, t0.1) INTO @delta_path
+    END QUERY
+    QUERY
+      FOR t0 IN step
+        INSERT (t0.0, t0.1) INTO @delta_step
+    END QUERY
+    LOOP
+      SEQUENCE
+        QUERY
+          FOR t0 IN @delta_path
+            FOR t1 IN path
+              IF (((NOT (t0.0,t1.1) IN path) AND (NOT (t0.1,t1.1) IN @delta_path)) AND (t1.0 = t0.1))
+                INSERT (t0.0, t1.1) INTO @new_path
+        END QUERY
+        QUERY
+          FOR t0 IN path
+            FOR t1 IN @delta_path
+              IF ((NOT (t0.0,t1.1) IN path) AND (t1.0 = t0.1))
+                INSERT (t0.0, t1.1) INTO @new_path
+        END QUERY
+        QUERY
+          FOR t0 IN @delta_step
+            IF (NOT (t0.0,t0.1) IN path)
+              INSERT (t0.0, t0.1) INTO @new_path
+        END QUERY
+        QUERY
+          FOR t0 IN @delta_path
+            FOR t1 IN edge
+              IF (((t0.1 != t1.1) AND (NOT (t0.0,t1.1) IN step)) AND (t1.0 = t0.1))
+                INSERT (t0.0, t1.1) INTO @new_step
+        END QUERY
+        EXIT ISEMPTY(@new_path) AND ISEMPTY(@new_step)
+        QUERY
+          FOR t0 IN @new_path
+            INSERT (t0.0, t0.1) INTO path
+        END QUERY
+        SWAP @delta_path WITH @new_path
+        CLEAR @new_path
+        QUERY
+          FOR t0 IN @new_step
+            INSERT (t0.0, t0.1) INTO step
+        END QUERY
+        SWAP @delta_step WITH @new_step
+        CLEAR @new_step
+      END SEQUENCE
+    END LOOP
+    CLEAR @delta_path
+    CLEAR @delta_step
+  ; stratum pair
+    QUERY
+      INSERT (NUMBER(1), NUMBER(2)) INTO pair
+    END QUERY
+  ; stratum direct
+    QUERY
+      FOR t0 IN pair
+        FOR t1 IN edge
+          IF ((t1.0 = t0.0) AND (t1.1 = t0.1))
+            INSERT (t0.0, t0.1) INTO direct
+    END QUERY
+  ; stratum back
+    QUERY
+      FOR t0 IN path
+        FOR t1 IN edge
+          IF (t0.0 = t1.1)
+            INSERT (t0.0, t1.0) INTO back
+    END QUERY
+  ; stratum hop
+    QUERY
+      FOR t0 IN pair
+        FOR t1 IN edge
+          IF (t1.0 = t0.0)
+            FOR t2 IN edge
+              IF ((t2.0 = t1.1) AND (t2.1 = t0.1))
+                INSERT (t0.1) INTO hop
+    END QUERY
+  ; stratum self
+    QUERY
+      FOR t0 IN pair
+        IF (t0.0 = t0.1)
+          INSERT (t0.0) INTO self
+    END QUERY
+  ; stratum pick
+    QUERY
+      FOR t0 IN edge
+        IF (((((t0.0 = NUMBER(1)) AND (t0.0 = NUMBER(2))) AND (t0.1 = NUMBER(0))) AND ((t0.0 + NUMBER(1)) = t0.1)) AND (NUMBER(1) = NUMBER(2)))
+          INSERT (t0.0) INTO pick
+    END QUERY
+END SEQUENCE
+== stage_index: index selection for index ==
+edge searches: {0} {1} {0,1}
+edge indexes: [0,1] [1]
+path searches: {0} {0,1}
+path indexes: [0,1]
+step searches: {0,1}
+step indexes: [0,1]
+@delta_path searches: {0} {0,1}
+@delta_path indexes: [0,1]
+relation edge
+relation path
+relation step
+relation pair
+relation direct
+relation back
+relation hop
+relation self
+relation pick
+relation @delta_path
+relation @new_path
+relation @delta_step
+relation @new_step
+SEQUENCE
+  ; stratum edge
+    QUERY
+      INSERT (NUMBER(0), NUMBER(1)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(1), NUMBER(2)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(0), NUMBER(2)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(2), NUMBER(3)) INTO edge
+    END QUERY
+  ; stratum path
+    QUERY
+      FOR t0 IN edge
+        INSERT (t0.0, t0.1) INTO path
+    END QUERY
+    QUERY
+      FOR t0 IN path
+        INSERT (t0.0, t0.1) INTO @delta_path
+    END QUERY
+    QUERY
+      FOR t0 IN step
+        INSERT (t0.0, t0.1) INTO @delta_step
+    END QUERY
+    LOOP
+      SEQUENCE
+        QUERY
+          FOR t0 IN @delta_path
+            FOR t1 IN path ON INDEX t1.0 = t0.1
+              IF ((NOT (t0.0,t1.1) IN path) AND (NOT (t0.1,t1.1) IN @delta_path))
+                INSERT (t0.0, t1.1) INTO @new_path
+        END QUERY
+        QUERY
+          FOR t0 IN path
+            FOR t1 IN @delta_path ON INDEX t1.0 = t0.1
+              IF (NOT (t0.0,t1.1) IN path)
+                INSERT (t0.0, t1.1) INTO @new_path
+        END QUERY
+        QUERY
+          FOR t0 IN @delta_step
+            IF (NOT (t0.0,t0.1) IN path)
+              INSERT (t0.0, t0.1) INTO @new_path
+        END QUERY
+        QUERY
+          FOR t0 IN @delta_path
+            FOR t1 IN edge ON INDEX t1.0 = t0.1
+              IF ((t0.1 != t1.1) AND (NOT (t0.0,t1.1) IN step))
+                INSERT (t0.0, t1.1) INTO @new_step
+        END QUERY
+        EXIT ISEMPTY(@new_path) AND ISEMPTY(@new_step)
+        QUERY
+          FOR t0 IN @new_path
+            INSERT (t0.0, t0.1) INTO path
+        END QUERY
+        SWAP @delta_path WITH @new_path
+        CLEAR @new_path
+        QUERY
+          FOR t0 IN @new_step
+            INSERT (t0.0, t0.1) INTO step
+        END QUERY
+        SWAP @delta_step WITH @new_step
+        CLEAR @new_step
+      END SEQUENCE
+    END LOOP
+    CLEAR @delta_path
+    CLEAR @delta_step
+  ; stratum pair
+    QUERY
+      INSERT (NUMBER(1), NUMBER(2)) INTO pair
+    END QUERY
+  ; stratum direct
+    QUERY
+      FOR t0 IN pair
+        FOR t1 IN edge ON INDEX t1.0 = t0.0 AND t1.1 = t0.1
+          INSERT (t0.0, t0.1) INTO direct
+    END QUERY
+  ; stratum back
+    QUERY
+      FOR t0 IN path
+        FOR t1 IN edge ON INDEX t1.1 = t0.0
+          INSERT (t0.0, t1.0) INTO back
+    END QUERY
+  ; stratum hop
+    QUERY
+      FOR t0 IN pair
+        FOR t1 IN edge ON INDEX t1.0 = t0.0
+          FOR t2 IN edge ON INDEX t2.0 = t1.1 AND t2.1 = t0.1
+            INSERT (t0.1) INTO hop
+    END QUERY
+  ; stratum self
+    QUERY
+      FOR t0 IN pair
+        IF (t0.0 = t0.1)
+          INSERT (t0.0) INTO self
+    END QUERY
+  ; stratum pick
+    QUERY
+      FOR t0 IN edge ON INDEX t0.0 = NUMBER(1) AND t0.1 = NUMBER(0)
+        IF (((t0.0 = NUMBER(2)) AND ((t0.0 + NUMBER(1)) = t0.1)) AND (NUMBER(1) = NUMBER(2)))
+          INSERT (t0.0) INTO pick
+    END QUERY
+END SEQUENCE
+== stage_run: semi-naive evaluation of index ==
+  scc edge: 4 tuples
+  scc path: 9 tuples
+    round 1: +5
+    round 2: nothing new
+  scc pair: 1 tuples
+  scc direct: 1 tuples
+  scc back: 3 tuples
+  scc hop: 0 tuples
+  scc self: 0 tuples
+  scc pick: 0 tuples
+  output path (6 tuples)

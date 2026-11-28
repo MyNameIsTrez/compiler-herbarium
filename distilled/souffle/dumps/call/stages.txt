@@ -1,0 +1,94 @@
+== stage_datalog: the program of call ==
+.decl fact(x: symbol/number, y: symbol/number)
+.decl result(x: symbol/number)
+fact(0, 1).
+fact((m + 1), (f * (m + 1))) :- fact(m, f), m <= 4.
+result(f) :- fact(5, f).
+.output result
+== stage_ram: lowering of call ==
+relation fact
+relation result
+relation @delta_fact
+relation @new_fact
+SEQUENCE
+  ; stratum fact
+    QUERY
+      INSERT (NUMBER(0), NUMBER(1)) INTO fact
+    END QUERY
+    QUERY
+      FOR t0 IN fact
+        INSERT (t0.0, t0.1) INTO @delta_fact
+    END QUERY
+    LOOP
+      SEQUENCE
+        QUERY
+          FOR t0 IN @delta_fact
+            IF ((t0.0 <= NUMBER(4)) AND (NOT ((t0.0 + NUMBER(1)),(t0.1 * (t0.0 + NUMBER(1)))) IN fact))
+              INSERT ((t0.0 + NUMBER(1)), (t0.1 * (t0.0 + NUMBER(1)))) INTO @new_fact
+        END QUERY
+        EXIT ISEMPTY(@new_fact)
+        QUERY
+          FOR t0 IN @new_fact
+            INSERT (t0.0, t0.1) INTO fact
+        END QUERY
+        SWAP @delta_fact WITH @new_fact
+        CLEAR @new_fact
+      END SEQUENCE
+    END LOOP
+    CLEAR @delta_fact
+  ; stratum result
+    QUERY
+      FOR t0 IN fact
+        IF (t0.0 = NUMBER(5))
+          INSERT (t0.1) INTO result
+    END QUERY
+END SEQUENCE
+== stage_index: index selection for call ==
+fact searches: {0} {0,1}
+fact indexes: [0,1]
+relation fact
+relation result
+relation @delta_fact
+relation @new_fact
+SEQUENCE
+  ; stratum fact
+    QUERY
+      INSERT (NUMBER(0), NUMBER(1)) INTO fact
+    END QUERY
+    QUERY
+      FOR t0 IN fact
+        INSERT (t0.0, t0.1) INTO @delta_fact
+    END QUERY
+    LOOP
+      SEQUENCE
+        QUERY
+          FOR t0 IN @delta_fact
+            IF ((t0.0 <= NUMBER(4)) AND (NOT ((t0.0 + NUMBER(1)),(t0.1 * (t0.0 + NUMBER(1)))) IN fact))
+              INSERT ((t0.0 + NUMBER(1)), (t0.1 * (t0.0 + NUMBER(1)))) INTO @new_fact
+        END QUERY
+        EXIT ISEMPTY(@new_fact)
+        QUERY
+          FOR t0 IN @new_fact
+            INSERT (t0.0, t0.1) INTO fact
+        END QUERY
+        SWAP @delta_fact WITH @new_fact
+        CLEAR @new_fact
+      END SEQUENCE
+    END LOOP
+    CLEAR @delta_fact
+  ; stratum result
+    QUERY
+      FOR t0 IN fact ON INDEX t0.0 = NUMBER(5)
+        INSERT (t0.1) INTO result
+    END QUERY
+END SEQUENCE
+== stage_run: semi-naive evaluation of call ==
+  scc fact: 6 tuples
+    round 1: +1
+    round 2: +1
+    round 3: +1
+    round 4: +1
+    round 5: +1
+    round 6: nothing new
+  scc result: 1 tuples
+  output result (1 tuples)
