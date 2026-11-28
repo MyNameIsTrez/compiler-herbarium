@@ -1,0 +1,68 @@
+== stage_datalog: the program of branch ==
+.decl a(x: symbol/number)
+.decl b(x: symbol/number)
+.decl result(x: symbol/number)
+a(3).
+b(5).
+result(y) :- a(x), b(y), x < y.
+result(x) :- a(x), b(y), x >= y.
+.output result
+== stage_ram: lowering of branch ==
+relation a
+relation b
+relation result
+SEQUENCE
+  ; stratum a
+    QUERY
+      INSERT (NUMBER(3)) INTO a
+    END QUERY
+  ; stratum b
+    QUERY
+      INSERT (NUMBER(5)) INTO b
+    END QUERY
+  ; stratum result
+    QUERY
+      FOR t0 IN a
+        FOR t1 IN b
+          IF (t0.0 < t1.0)
+            INSERT (t1.0) INTO result
+    END QUERY
+    QUERY
+      FOR t0 IN a
+        FOR t1 IN b
+          IF (t0.0 >= t1.0)
+            INSERT (t0.0) INTO result
+    END QUERY
+END SEQUENCE
+== stage_index: index selection for branch ==
+relation a
+relation b
+relation result
+SEQUENCE
+  ; stratum a
+    QUERY
+      INSERT (NUMBER(3)) INTO a
+    END QUERY
+  ; stratum b
+    QUERY
+      INSERT (NUMBER(5)) INTO b
+    END QUERY
+  ; stratum result
+    QUERY
+      FOR t0 IN a
+        FOR t1 IN b
+          IF (t0.0 < t1.0)
+            INSERT (t1.0) INTO result
+    END QUERY
+    QUERY
+      FOR t0 IN a
+        FOR t1 IN b
+          IF (t0.0 >= t1.0)
+            INSERT (t0.0) INTO result
+    END QUERY
+END SEQUENCE
+== stage_run: semi-naive evaluation of branch ==
+  scc a: 1 tuples
+  scc b: 1 tuples
+  scc result: 1 tuples
+  output result (1 tuples)

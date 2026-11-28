@@ -1,0 +1,41 @@
+== stage_datalog: the program of arithmetic ==
+.decl unit(x: symbol/number)
+.decl result(x: symbol/number)
+unit(0).
+result((((2 + 3) * 4) - 6)) :- unit(k), k = 0.
+.output result
+== stage_ram: lowering of arithmetic ==
+relation unit
+relation result
+SEQUENCE
+  ; stratum unit
+    QUERY
+      INSERT (NUMBER(0)) INTO unit
+    END QUERY
+  ; stratum result
+    QUERY
+      FOR t0 IN unit
+        IF (t0.0 = NUMBER(0))
+          INSERT ((((NUMBER(2) + NUMBER(3)) * NUMBER(4)) - NUMBER(6))) INTO result
+    END QUERY
+END SEQUENCE
+== stage_index: index selection for arithmetic ==
+unit searches: {0}
+unit indexes: [0]
+relation unit
+relation result
+SEQUENCE
+  ; stratum unit
+    QUERY
+      INSERT (NUMBER(0)) INTO unit
+    END QUERY
+  ; stratum result
+    QUERY
+      FOR t0 IN unit ON INDEX t0.0 = NUMBER(0)
+        INSERT ((((NUMBER(2) + NUMBER(3)) * NUMBER(4)) - NUMBER(6))) INTO result
+    END QUERY
+END SEQUENCE
+== stage_run: semi-naive evaluation of arithmetic ==
+  scc unit: 1 tuples
+  scc result: 1 tuples
+  output result (1 tuples)

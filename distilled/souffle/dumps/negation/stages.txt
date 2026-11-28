@@ -1,0 +1,171 @@
+== stage_datalog: the program of negation ==
+.decl node(x: symbol/number)
+.decl edge(x: symbol/number, y: symbol/number)
+.decl reach(x: symbol/number)
+.decl unreachable(x: symbol/number)
+node("e").
+node("d").
+node("f").
+node("a").
+node("b").
+node("c").
+edge("a", "b").
+edge("b", "c").
+edge("d", "e").
+reach("a") :- .
+reach(y) :- reach(x), edge(x, y).
+unreachable(x) :- node(x), !reach(x).
+.output unreachable
+== stage_ram: lowering of negation ==
+relation node
+relation edge
+relation reach
+relation unreachable
+relation @delta_reach
+relation @new_reach
+SEQUENCE
+  ; stratum node
+    QUERY
+      INSERT (STRING("e")) INTO node
+    END QUERY
+    QUERY
+      INSERT (STRING("d")) INTO node
+    END QUERY
+    QUERY
+      INSERT (STRING("f")) INTO node
+    END QUERY
+    QUERY
+      INSERT (STRING("a")) INTO node
+    END QUERY
+    QUERY
+      INSERT (STRING("b")) INTO node
+    END QUERY
+    QUERY
+      INSERT (STRING("c")) INTO node
+    END QUERY
+  ; stratum edge
+    QUERY
+      INSERT (STRING("a"), STRING("b")) INTO edge
+    END QUERY
+    QUERY
+      INSERT (STRING("b"), STRING("c")) INTO edge
+    END QUERY
+    QUERY
+      INSERT (STRING("d"), STRING("e")) INTO edge
+    END QUERY
+  ; stratum reach
+    QUERY
+      INSERT (STRING("a")) INTO reach
+    END QUERY
+    QUERY
+      FOR t0 IN reach
+        INSERT (t0.0) INTO @delta_reach
+    END QUERY
+    LOOP
+      SEQUENCE
+        QUERY
+          FOR t0 IN @delta_reach
+            FOR t1 IN edge
+              IF ((NOT (t1.1) IN reach) AND (t1.0 = t0.0))
+                INSERT (t1.1) INTO @new_reach
+        END QUERY
+        EXIT ISEMPTY(@new_reach)
+        QUERY
+          FOR t0 IN @new_reach
+            INSERT (t0.0) INTO reach
+        END QUERY
+        SWAP @delta_reach WITH @new_reach
+        CLEAR @new_reach
+      END SEQUENCE
+    END LOOP
+    CLEAR @delta_reach
+  ; stratum unreachable
+    QUERY
+      FOR t0 IN node
+        IF (NOT (t0.0) IN reach)
+          INSERT (t0.0) INTO unreachable
+    END QUERY
+END SEQUENCE
+== stage_index: index selection for negation ==
+edge searches: {0}
+edge indexes: [0]
+reach searches: {0}
+reach indexes: [0]
+relation node
+relation edge
+relation reach
+relation unreachable
+relation @delta_reach
+relation @new_reach
+SEQUENCE
+  ; stratum node
+    QUERY
+      INSERT (STRING("e")) INTO node
+    END QUERY
+    QUERY
+      INSERT (STRING("d")) INTO node
+    END QUERY
+    QUERY
+      INSERT (STRING("f")) INTO node
+    END QUERY
+    QUERY
+      INSERT (STRING("a")) INTO node
+    END QUERY
+    QUERY
+      INSERT (STRING("b")) INTO node
+    END QUERY
+    QUERY
+      INSERT (STRING("c")) INTO node
+    END QUERY
+  ; stratum edge
+    QUERY
+      INSERT (STRING("a"), STRING("b")) INTO edge
+    END QUERY
+    QUERY
+      INSERT (STRING("b"), STRING("c")) INTO edge
+    END QUERY
+    QUERY
+      INSERT (STRING("d"), STRING("e")) INTO edge
+    END QUERY
+  ; stratum reach
+    QUERY
+      INSERT (STRING("a")) INTO reach
+    END QUERY
+    QUERY
+      FOR t0 IN reach
+        INSERT (t0.0) INTO @delta_reach
+    END QUERY
+    LOOP
+      SEQUENCE
+        QUERY
+          FOR t0 IN @delta_reach
+            FOR t1 IN edge ON INDEX t1.0 = t0.0
+              IF (NOT (t1.1) IN reach)
+                INSERT (t1.1) INTO @new_reach
+        END QUERY
+        EXIT ISEMPTY(@new_reach)
+        QUERY
+          FOR t0 IN @new_reach
+            INSERT (t0.0) INTO reach
+        END QUERY
+        SWAP @delta_reach WITH @new_reach
+        CLEAR @new_reach
+      END SEQUENCE
+    END LOOP
+    CLEAR @delta_reach
+  ; stratum unreachable
+    QUERY
+      FOR t0 IN node
+        IF (NOT (t0.0) IN reach)
+          INSERT (t0.0) INTO unreachable
+    END QUERY
+END SEQUENCE
+== stage_run: semi-naive evaluation of negation ==
+  scc node: 6 tuples
+  scc edge: 3 tuples
+  scc reach: 3 tuples
+    round 1: +1
+    round 2: +1
+    round 3: nothing new
+  scc unreachable: 3 tuples
+  output unreachable (3 tuples)

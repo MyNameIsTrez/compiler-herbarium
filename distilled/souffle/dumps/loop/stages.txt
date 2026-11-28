@@ -1,0 +1,99 @@
+== stage_datalog: the program of loop ==
+.decl counter(x: symbol/number, y: symbol/number)
+.decl result(x: symbol/number)
+counter(0, 0).
+counter((i + 1), (s + (i + 1))) :- counter(i, s), i < 10.
+result(s) :- counter(10, s).
+.output result
+== stage_ram: lowering of loop ==
+relation counter
+relation result
+relation @delta_counter
+relation @new_counter
+SEQUENCE
+  ; stratum counter
+    QUERY
+      INSERT (NUMBER(0), NUMBER(0)) INTO counter
+    END QUERY
+    QUERY
+      FOR t0 IN counter
+        INSERT (t0.0, t0.1) INTO @delta_counter
+    END QUERY
+    LOOP
+      SEQUENCE
+        QUERY
+          FOR t0 IN @delta_counter
+            IF ((t0.0 < NUMBER(10)) AND (NOT ((t0.0 + NUMBER(1)),(t0.1 + (t0.0 + NUMBER(1)))) IN counter))
+              INSERT ((t0.0 + NUMBER(1)), (t0.1 + (t0.0 + NUMBER(1)))) INTO @new_counter
+        END QUERY
+        EXIT ISEMPTY(@new_counter)
+        QUERY
+          FOR t0 IN @new_counter
+            INSERT (t0.0, t0.1) INTO counter
+        END QUERY
+        SWAP @delta_counter WITH @new_counter
+        CLEAR @new_counter
+      END SEQUENCE
+    END LOOP
+    CLEAR @delta_counter
+  ; stratum result
+    QUERY
+      FOR t0 IN counter
+        IF (t0.0 = NUMBER(10))
+          INSERT (t0.1) INTO result
+    END QUERY
+END SEQUENCE
+== stage_index: index selection for loop ==
+counter searches: {0} {0,1}
+counter indexes: [0,1]
+relation counter
+relation result
+relation @delta_counter
+relation @new_counter
+SEQUENCE
+  ; stratum counter
+    QUERY
+      INSERT (NUMBER(0), NUMBER(0)) INTO counter
+    END QUERY
+    QUERY
+      FOR t0 IN counter
+        INSERT (t0.0, t0.1) INTO @delta_counter
+    END QUERY
+    LOOP
+      SEQUENCE
+        QUERY
+          FOR t0 IN @delta_counter
+            IF ((t0.0 < NUMBER(10)) AND (NOT ((t0.0 + NUMBER(1)),(t0.1 + (t0.0 + NUMBER(1)))) IN counter))
+              INSERT ((t0.0 + NUMBER(1)), (t0.1 + (t0.0 + NUMBER(1)))) INTO @new_counter
+        END QUERY
+        EXIT ISEMPTY(@new_counter)
+        QUERY
+          FOR t0 IN @new_counter
+            INSERT (t0.0, t0.1) INTO counter
+        END QUERY
+        SWAP @delta_counter WITH @new_counter
+        CLEAR @new_counter
+      END SEQUENCE
+    END LOOP
+    CLEAR @delta_counter
+  ; stratum result
+    QUERY
+      FOR t0 IN counter ON INDEX t0.0 = NUMBER(10)
+        INSERT (t0.1) INTO result
+    END QUERY
+END SEQUENCE
+== stage_run: semi-naive evaluation of loop ==
+  scc counter: 11 tuples
+    round 1: +1
+    round 2: +1
+    round 3: +1
+    round 4: +1
+    round 5: +1
+    round 6: +1
+    round 7: +1
+    round 8: +1
+    round 9: +1
+    round 10: +1
+    round 11: nothing new
+  scc result: 1 tuples
+  output result (1 tuples)
