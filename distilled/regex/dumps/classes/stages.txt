@@ -1,0 +1,57 @@
+== pattern ==
+pattern "[a-cx]+[^0-9]"
+capture groups 0
+  3: concat (2) -> 1 2
+    1: plus -> 0
+      0: class [61-63 78-78]
+    2: class [00-2f 3a-ff]
+
+== program ==
+simplified tree (each node once, with child ids):
+    0  class [61-63 78-78]
+    2  class [00-2f 3a-ff]
+    4  plus -> 0
+    5  concat (2) -> 4 2
+program: 8 instructions, start 2
+    0  byte [61-63] -> 3
+    1  byte [78-78] -> 3
+    2  alt -> 0 | 1
+    3  alt -> 2 | 6
+    4  byte [00-2f] -> 7
+    5  byte [3a-ff] -> 7
+    6  alt -> 4 | 5
+    7  match
+
+== pike ==
+haystack 0 "abx!"
+  pos 0  threads 2: 0(start=0) 1(start=0)
+  pos 1  threads 4: 0(start=0) 1(start=0) 4(start=0) 5(start=0)
+  pos 2  threads 4: 0(start=0) 1(start=0) 4(start=0) 5(start=0)
+  pos 2  match start=0 end=2
+  pos 3  threads 4: 0(start=0) 1(start=0) 4(start=0) 5(start=0)
+  pos 3  match start=0 end=3
+  pos 4  threads 0: -
+  pos 4  match start=0 end=4
+pike: 35 steps, match 0 4
+haystack 1 "zz9"
+  pos 0  threads 2: 0(start=0) 1(start=0)
+  pos 1  threads 2: 0(start=1) 1(start=1)
+  pos 2  threads 2: 0(start=2) 1(start=2)
+  pos 3  threads 2: 0(start=3) 1(start=3)
+pike: 12 steps, no match
+haystack 2 "9ab!"
+  pos 0  threads 2: 0(start=0) 1(start=0)
+  pos 1  threads 2: 0(start=1) 1(start=1)
+  pos 2  threads 4: 0(start=1) 1(start=1) 4(start=1) 5(start=1)
+  pos 3  threads 4: 0(start=1) 1(start=1) 4(start=1) 5(start=1)
+  pos 3  match start=1 end=3
+  pos 4  threads 0: -
+  pos 4  match start=1 end=4
+pike: 28 steps, match 1 4
+== backtrack ==
+backtrack: 27 steps, match 0 4
+compare: pike 35 steps, backtrack 27 steps
+backtrack: 12 steps, no match
+compare: pike 12 steps, backtrack 12 steps
+backtrack: 22 steps, match 1 4
+compare: pike 28 steps, backtrack 22 steps
