@@ -1,0 +1,112 @@
+== stage_bytecode: the register bytecode a front end writes ==
+function main: 15 instructions, 4 registers, 5 constants, 0 upvalues, 0 children
+   0 LOADK     0 0        ; 0
+   1 LOADK     1 1        ; 1
+   2 LOADK     2 2        ; 11
+   3 LT        1 2 0
+   4 JMP       +6        ; to 11
+   5 ADD       0 0 1
+   6 MMBIN     0 1 6
+   7 LOADK     3 3        ; 1
+   8 ADD       1 1 3
+   9 MMBIN     1 3 6
+  10 JMP       -8        ; to 3
+  11 LOADK     2 4        ; print
+  12 MOVE      3 0
+  13 CALL      2 2 1
+  14 RETURN    2 1 1
+  blocks: 0-2 3-4 5-10 11-14
+  block 0 at 0-2: preds entry; succs 1
+  block 1 at 3-4: preds 0 2; succs 3 2
+  block 2 at 5-10: preds 1; succs 1
+  block 3 at 11-14: preds 1; succs exit
+== stage_vars: registers become variables, joins become phis ==
+function main: 16 variables
+ block 0 (0-2)
+  r0 0.0 0.0 0.0
+  r1 1.p 1.1 1.1
+  r2 2.p 2.p 2.2
+  r3 3.p 3.p 3.p
+ block 1 (3-4)
+  r0 0.3 0.3
+  r1 1.3 1.3
+  r2 2.2 2.2
+  r3 3.3 3.3
+  phi r0 in block 1: 0.0 | 0.5
+  phi r1 in block 1: 1.1 | 1.8
+  phi r3 in block 1: 3.p | 3.7
+ block 2 (5-10)
+  r0 0.5 0.5 0.5 0.5 0.5 0.5
+  r1 1.3 1.3 1.3 1.8 1.8 1.8
+  r2 2.2 2.2 2.2 2.2 2.2 2.2
+  r3 3.3 3.3 3.7 3.7 3.7 3.7
+  phi r1 in block 2: 1.1 | 1.8
+  phi r3 in block 2: 3.p | 3.7
+ block 3 (11-14)
+  r0 0.3 0.3 0.3 0.3
+  r1 1.3 1.3 1.3 1.3
+  r2 2.11 2.11 2.11 2.11
+  r3 3.3 3.12 3.12 3.12
+  phi r0 in block 3: 0.0 | 0.5
+  phi r1 in block 3: 1.1 | 1.8
+  phi r3 in block 3: 3.p | 3.7
+ removed trivial phis:
+  2.3 becomes 2.2
+ captured registers: none
+ own upvalues: none
+== stage_stack: a stack code in which every variable has a slot ==
+function main: 51 instructions
+    0 K       k0
+    1 STORE  0.0
+    2 K       k1
+    3 STORE  1.1
+    4 K       k2
+    5 STORE  2.2
+    6 VAR    0.0
+    7 STORE  0.3
+    8 VAR    1.1
+    9 STORE  1.3
+   10 VAR    3.p
+   11 STORE  3.3
+   12 JMP     to 13
+   13 CMPJ    lt 1.3, 2.2; if @0 then to 19
+   14 VAR    1.3
+   15 STORE  1.3
+   16 VAR    3.3
+   17 STORE  3.3
+   18 JMP     to 26
+   19 VAR    0.3
+   20 STORE  0.3
+   21 VAR    1.3
+   22 STORE  1.3
+   23 VAR    3.3
+   24 STORE  3.3
+   25 JMP     to 43
+   26 VAR    0.3
+   27 VAR    1.3
+   28 ADD    
+   29 STORE  0.5
+   30 K       k3
+   31 STORE  3.7
+   32 VAR    1.3
+   33 VAR    3.7
+   34 ADD    
+   35 STORE  1.8
+   36 VAR    0.5
+   37 STORE  0.3
+   38 VAR    1.8
+   39 STORE  1.3
+   40 VAR    3.7
+   41 STORE  3.3
+   42 JMP     to 13
+   43 K       k4
+   44 STORE  2.11
+   45 VAR    0.3
+   46 STORE  3.12
+   47 VAR    2.11
+   48 VAR    3.12
+   49 CALL    args 2 results 0
+   50 RET     0 values
+== stage_run: the stack code runs, print writes the program output ==
+  call print(55)
+ran 259 stack instructions, main returned 0 value(s)

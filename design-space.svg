@@ -77,6 +77,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="454" y="224">regex</text>
 <circle class="dn" cx="442" cy="291" r="6"/>
 <text class="n" x="454" y="295">zig</text>
+<circle class="dn" cx="442" cy="305" r="6"/>
+<text class="n" x="454" y="309">luajc</text>
 <polygon class="or" points="162,283 170,291 162,299 154,291"/>
 <text class="n" x="174" y="295">naive</text>
 <circle class="dn" cx="162" cy="319" r="6"/>
