@@ -1,0 +1,958 @@
+== stage_ast: the tree the parser would build ==
+function main()
+  local a = int 3
+  local b = int 5
+  if (< name a name b)
+    (call name print name b)
+  else
+    (call name print name a)
+  if int 1
+    (call name print int 1)
+  if true
+    (call name print int 13)
+  if string "text"
+  if float 2.5
+  if false
+  if nil
+  local i = int 0
+  while (< name i int 3)
+    assign name i (+ name i int 1)
+  (call name print name i)
+  local sum = int 0
+  for k = int 1 int 4
+    assign name sum (+ name sum name k)
+  (call name print name sum)
+  for k = int 3 int 1 int -1
+    (call name print name k)
+  for k = int 3 int 1
+    (call name print name k)
+  (call name print (< name a name b))
+  local c = (< name a name b)
+  (call name print name c)
+  (call name print (and name b name c))
+  assign name b (or name b int 7)
+  (call name print name b)
+  local q = (or name b int 8)
+  (call name print name q)
+  (call name print (or nil int 5))
+  (call name print (or false int 6))
+  if (and (< name a name b) (< name b int 10))
+    (call name print int 11)
+  (call name print (< int 2 name b))
+  (call name print (< int 5 name b))
+  (call name print (> name a name b))
+  local f2 = false
+  assign name f2 (or name f2 int 8)
+  (call name print name f2)
+  (call name print (and (and (< name a name b) (< name b int 10)) (> name b int 1)))
+  (call name print (and (and (and (< name a name b) (< name b int 10)) (> name b int 1)) (< name b int 100)))
+  local r = (and (< name a name b) int 5)
+  (call name print name r)
+  if (+ name a int 1)
+    (call name print int 12)
+  (call name print (or (< name a name b) int 5))
+  (call name print (< name a int 200000))
+  assign (index name _ENV string "flag") (and name b name c)
+  (call name print (index name _ENV string "flag"))
+  return (call name print int 14)
+== stage_expdesc: descriptors, folds and register allocation ==
+  exp2nextreg VKINT    -> R0
+  discharge VKINT    -> R0
+local now at 1 registers
+  exp2nextreg VKINT    -> R1
+  discharge VKINT    -> R1
+local now at 2 registers
+  name a -> VLOCAL
+  name b -> VLOCAL
+  posfix <
+  jump at 4
+  LT       R0 1 then jump 4
+  goiftrue: negate jump 4
+  patch -1 -> 5
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R2
+  discharge VRELOC   -> R2
+  name b -> VLOCAL
+  free R1
+  exp2nextreg VNONRELOC -> R3
+  discharge VNONRELOC -> R3
+  call at R2, 1 arguments, pc 7
+  call statement keeps no results
+  jump at 8
+  patch 4 -> 9
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R2
+  discharge VRELOC   -> R2
+  name a -> VLOCAL
+  free R0
+  exp2nextreg VNONRELOC -> R3
+  discharge VNONRELOC -> R3
+  call at R2, 1 arguments, pc 11
+  call statement keeps no results
+  patch 8 -> 12
+  goiftrue: always true, no jump
+  patch -1 -> 12
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R2
+  discharge VRELOC   -> R2
+  exp2nextreg VKINT    -> R3
+  discharge VKINT    -> R3
+  call at R2, 1 arguments, pc 14
+  call statement keeps no results
+  patch -1 -> 15
+  goiftrue: always true, no jump
+  patch -1 -> 15
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R2
+  discharge VRELOC   -> R2
+  exp2nextreg VKINT    -> R3
+  discharge VKINT    -> R3
+  call at R2, 1 arguments, pc 17
+  call statement keeps no results
+  patch -1 -> 18
+  goiftrue: always true, no jump
+  patch -1 -> 18
+  patch -1 -> 18
+  goiftrue: always true, no jump
+  patch -1 -> 18
+  patch -1 -> 18
+  exp2nextreg VFALSE   -> R2
+  discharge VFALSE   -> R2
+  free R2
+  jump at 20
+  goiftrue: jump when false at 20
+  patch -1 -> 21
+  patch 20 -> 21
+  exp2nextreg VNIL     -> R2
+  discharge VNIL     -> R2
+  free R2
+  jump at 23
+  goiftrue: jump when false at 23
+  patch -1 -> 24
+  patch 23 -> 24
+  exp2nextreg VKINT    -> R2
+  discharge VKINT    -> R2
+local now at 3 registers
+  name i -> VLOCAL
+  posfix <
+  jump at 26
+  LTI      R2 130 then jump 26
+  goiftrue: negate jump 26
+  patch -1 -> 27
+  name i -> VLOCAL
+  posfix +
+  ADDI     R2 R128 into a new register, pc 27
+  discharge VRELOC   -> R2
+  jump at 29
+  patch 26 -> 30
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R3
+  discharge VRELOC   -> R3
+  name i -> VLOCAL
+  free R2
+  exp2nextreg VNONRELOC -> R4
+  discharge VNONRELOC -> R4
+  call at R3, 1 arguments, pc 32
+  call statement keeps no results
+  exp2nextreg VKINT    -> R3
+  discharge VKINT    -> R3
+local now at 4 registers
+  exp2nextreg VKINT    -> R4
+  discharge VKINT    -> R4
+  exp2nextreg VKINT    -> R5
+  discharge VKINT    -> R5
+  name sum -> VLOCAL
+  name k -> VLOCAL
+  posfix +
+  ADD      R3 R7 into a new register, pc 38
+  discharge VRELOC   -> R3
+for k at R4, prep 37, loop 40
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name sum -> VLOCAL
+  free R3
+  exp2nextreg VNONRELOC -> R5
+  discharge VNONRELOC -> R5
+  call at R4, 1 arguments, pc 43
+  call statement keeps no results
+  exp2nextreg VKINT    -> R4
+  discharge VKINT    -> R4
+  exp2nextreg VKINT    -> R5
+  discharge VKINT    -> R5
+  exp2nextreg VKINT    -> R6
+  discharge VKINT    -> R6
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R8
+  discharge VRELOC   -> R8
+  name k -> VLOCAL
+  free R7
+  exp2nextreg VNONRELOC -> R9
+  discharge VNONRELOC -> R9
+  call at R8, 1 arguments, pc 50
+  call statement keeps no results
+for k at R4, prep 47, loop 51
+  exp2nextreg VKINT    -> R4
+  discharge VKINT    -> R4
+  exp2nextreg VKINT    -> R5
+  discharge VKINT    -> R5
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R8
+  discharge VRELOC   -> R8
+  name k -> VLOCAL
+  free R7
+  exp2nextreg VNONRELOC -> R9
+  discharge VNONRELOC -> R9
+  call at R8, 1 arguments, pc 58
+  call statement keeps no results
+for k at R4, prep 55, loop 59
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name a -> VLOCAL
+  name b -> VLOCAL
+  posfix <
+  jump at 62
+  LT       R0 1 then jump 62
+  exp2nextreg VJMP     -> R5
+  VJMP 62 joins the true list
+  booleans for R5 end at 65
+  call at R4, 1 arguments, pc 65
+  call statement keeps no results
+  name a -> VLOCAL
+  name b -> VLOCAL
+  posfix <
+  jump at 67
+  LT       R0 1 then jump 67
+  exp2nextreg VJMP     -> R4
+  VJMP 67 joins the true list
+  booleans for R4 end at 70
+local now at 5 registers
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  name c -> VLOCAL
+  free R4
+  exp2nextreg VNONRELOC -> R6
+  discharge VNONRELOC -> R6
+  call at R5, 1 arguments, pc 72
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  name b -> VLOCAL
+  infix and
+  free R1
+  jump at 75
+  goiftrue: jump when false at 75
+  patch -1 -> 76
+  name c -> VLOCAL
+  posfix and
+  free R4
+  exp2nextreg VNONRELOC -> R6
+  discharge VNONRELOC -> R6
+  booleans for R6 end at 77
+  call at R5, 1 arguments, pc 77
+  call statement keeps no results
+  name b -> VLOCAL
+  infix or
+  free R1
+  jump at 79
+  goiffalse: jump when true at 79
+  patch -1 -> 80
+  posfix or
+  discharge VKINT    -> R1
+  booleans for R1 end at 81
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  name b -> VLOCAL
+  free R1
+  exp2nextreg VNONRELOC -> R6
+  discharge VNONRELOC -> R6
+  call at R5, 1 arguments, pc 83
+  call statement keeps no results
+  name b -> VLOCAL
+  infix or
+  free R1
+  jump at 85
+  goiffalse: jump when true at 85
+  patch -1 -> 86
+  posfix or
+  exp2nextreg VKINT    -> R5
+  discharge VKINT    -> R5
+  booleans for R5 end at 87
+local now at 6 registers
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R6
+  discharge VRELOC   -> R6
+  name q -> VLOCAL
+  free R5
+  exp2nextreg VNONRELOC -> R7
+  discharge VNONRELOC -> R7
+  call at R6, 1 arguments, pc 89
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R6
+  discharge VRELOC   -> R6
+  infix or
+  goiffalse: always false, no jump
+  patch -1 -> 91
+  posfix or
+  exp2nextreg VKINT    -> R7
+  discharge VKINT    -> R7
+  call at R6, 1 arguments, pc 92
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R6
+  discharge VRELOC   -> R6
+  infix or
+  goiffalse: always false, no jump
+  patch -1 -> 94
+  posfix or
+  exp2nextreg VKINT    -> R7
+  discharge VKINT    -> R7
+  call at R6, 1 arguments, pc 95
+  call statement keeps no results
+  name a -> VLOCAL
+  name b -> VLOCAL
+  posfix <
+  jump at 97
+  LT       R0 1 then jump 97
+  infix and
+  goiftrue: negate jump 97
+  patch -1 -> 98
+  name b -> VLOCAL
+  posfix <
+  jump at 99
+  LTI      R1 137 then jump 99
+  posfix and
+  goiftrue: negate jump 99
+  patch -1 -> 100
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R6
+  discharge VRELOC   -> R6
+  exp2nextreg VKINT    -> R7
+  discharge VKINT    -> R7
+  call at R6, 1 arguments, pc 102
+  call statement keeps no results
+  patch 97 -> 103
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R6
+  discharge VRELOC   -> R6
+  name b -> VLOCAL
+  posfix <
+  jump at 105
+  GTI      R1 129 then jump 105
+  exp2nextreg VJMP     -> R7
+  VJMP 105 joins the true list
+  booleans for R7 end at 108
+  call at R6, 1 arguments, pc 108
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R6
+  discharge VRELOC   -> R6
+  name b -> VLOCAL
+  posfix <
+  jump at 111
+  GTI      R1 132 then jump 111
+  exp2nextreg VJMP     -> R7
+  VJMP 111 joins the true list
+  booleans for R7 end at 114
+  call at R6, 1 arguments, pc 114
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R6
+  discharge VRELOC   -> R6
+  name a -> VLOCAL
+  name b -> VLOCAL
+  posfix >
+  jump at 117
+  LT       R1 0 then jump 117
+  exp2nextreg VJMP     -> R7
+  VJMP 117 joins the true list
+  booleans for R7 end at 120
+  call at R6, 1 arguments, pc 120
+  call statement keeps no results
+  exp2nextreg VFALSE   -> R6
+  discharge VFALSE   -> R6
+local now at 7 registers
+  name f2 -> VLOCAL
+  infix or
+  free R6
+  jump at 123
+  goiffalse: jump when true at 123
+  patch -1 -> 124
+  posfix or
+  discharge VKINT    -> R6
+  booleans for R6 end at 125
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R7
+  discharge VRELOC   -> R7
+  name f2 -> VLOCAL
+  free R6
+  exp2nextreg VNONRELOC -> R8
+  discharge VNONRELOC -> R8
+  call at R7, 1 arguments, pc 127
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R7
+  discharge VRELOC   -> R7
+  name a -> VLOCAL
+  name b -> VLOCAL
+  posfix <
+  jump at 130
+  LT       R0 1 then jump 130
+  infix and
+  goiftrue: negate jump 130
+  patch -1 -> 131
+  name b -> VLOCAL
+  posfix <
+  jump at 132
+  LTI      R1 137 then jump 132
+  posfix and
+  infix and
+  goiftrue: negate jump 132
+  patch -1 -> 133
+  name b -> VLOCAL
+  posfix >
+  jump at 134
+  GTI      R1 128 then jump 134
+  posfix and
+  exp2nextreg VJMP     -> R8
+  VJMP 134 joins the true list
+  booleans for R8 end at 137
+  call at R7, 1 arguments, pc 137
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R7
+  discharge VRELOC   -> R7
+  name a -> VLOCAL
+  name b -> VLOCAL
+  posfix <
+  jump at 140
+  LT       R0 1 then jump 140
+  infix and
+  goiftrue: negate jump 140
+  patch -1 -> 141
+  name b -> VLOCAL
+  posfix <
+  jump at 142
+  LTI      R1 137 then jump 142
+  posfix and
+  infix and
+  goiftrue: negate jump 142
+  patch -1 -> 143
+  name b -> VLOCAL
+  posfix >
+  jump at 144
+  GTI      R1 128 then jump 144
+  posfix and
+  infix and
+  goiftrue: negate jump 144
+  patch -1 -> 145
+  name b -> VLOCAL
+  posfix <
+  jump at 146
+  LTI      R1 227 then jump 146
+  posfix and
+  exp2nextreg VJMP     -> R8
+  VJMP 146 joins the true list
+  booleans for R8 end at 149
+  call at R7, 1 arguments, pc 149
+  call statement keeps no results
+  name a -> VLOCAL
+  name b -> VLOCAL
+  posfix <
+  jump at 151
+  LT       R0 1 then jump 151
+  infix and
+  goiftrue: negate jump 151
+  patch -1 -> 152
+  posfix and
+  exp2nextreg VKINT    -> R7
+  discharge VKINT    -> R7
+  jump at 153
+  patch 153 -> 156
+  booleans for R7 end at 156
+local now at 8 registers
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R8
+  discharge VRELOC   -> R8
+  name r -> VLOCAL
+  free R7
+  exp2nextreg VNONRELOC -> R9
+  discharge VNONRELOC -> R9
+  call at R8, 1 arguments, pc 158
+  call statement keeps no results
+  name a -> VLOCAL
+  posfix +
+  ADDI     R0 R128 into a new register, pc 159
+  exp2nextreg VRELOC   -> R8
+  discharge VRELOC   -> R8
+  free R8
+  jump at 162
+  goiftrue: jump when false at 162
+  patch -1 -> 163
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R8
+  discharge VRELOC   -> R8
+  exp2nextreg VKINT    -> R9
+  discharge VKINT    -> R9
+  call at R8, 1 arguments, pc 165
+  call statement keeps no results
+  patch 162 -> 166
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R8
+  discharge VRELOC   -> R8
+  name a -> VLOCAL
+  name b -> VLOCAL
+  posfix <
+  jump at 168
+  LT       R0 1 then jump 168
+  infix or
+  goiffalse: keep jump 168
+  patch -1 -> 169
+  posfix or
+  exp2nextreg VKINT    -> R9
+  discharge VKINT    -> R9
+  jump at 170
+  patch 170 -> 173
+  booleans for R9 end at 173
+  call at R8, 1 arguments, pc 173
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R8
+  discharge VRELOC   -> R8
+  name a -> VLOCAL
+  posfix <
+  exp2nextreg VKINT    -> R9
+  discharge VKINT    -> R9
+  jump at 177
+  LT       R0 9 then jump 177
+  exp2nextreg VJMP     -> R9
+  VJMP 177 joins the true list
+  booleans for R9 end at 180
+  call at R8, 1 arguments, pc 180
+  call statement keeps no results
+  name _ENV -> VUPVAL
+  global key constant 2 through upvalue 0
+  name b -> VLOCAL
+  infix and
+  free R1
+  jump at 182
+  goiftrue: jump when false at 182
+  patch -1 -> 183
+  name c -> VLOCAL
+  posfix and
+  free R4
+  exp2nextreg VNONRELOC -> R8
+  discharge VNONRELOC -> R8
+  booleans for R8 end at 184
+  store upvalue table 0 key 2
+  free R8
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R8
+  discharge VRELOC   -> R8
+  name _ENV -> VUPVAL
+  global key constant 2 through upvalue 0
+  exp2nextreg VRELOC   -> R9
+  discharge VRELOC   -> R9
+  call at R8, 1 arguments, pc 187
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R8
+  discharge VRELOC   -> R8
+  exp2nextreg VKINT    -> R9
+  discharge VKINT    -> R9
+  call at R8, 1 arguments, pc 190
+  main: 193 instructions, 10 registers, 3 constants
+== stage_code: luac-style listing, instruction numbers start at 1 ==
+function <main>: 193 instructions, 10 registers, 3 constants, 1 upvalues
+  1  0x00000051  VARARGPREP 0
+  2  0x80010001  LOADI      0 3
+  3  0x80020081  LOADI      1 5
+  4  0x0001003a  LT         0 1 0
+  5  0x800001b8  JMP        4 ; to 10
+  6  0x0000010b  GETTABUP   2 0 0 ; _ENV "print"
+  7  0x00010180  MOVE       3 1
+  8  0x01020144  CALL       2 2 1
+  9  0x80000138  JMP        3 ; to 13
+ 10  0x0000010b  GETTABUP   2 0 0 ; _ENV "print"
+ 11  0x00000180  MOVE       3 0
+ 12  0x01020144  CALL       2 2 1
+ 13  0x0000010b  GETTABUP   2 0 0 ; _ENV "print"
+ 14  0x80000181  LOADI      3 1
+ 15  0x01020144  CALL       2 2 1
+ 16  0x0000010b  GETTABUP   2 0 0 ; _ENV "print"
+ 17  0x80060181  LOADI      3 13
+ 18  0x01020144  CALL       2 2 1
+ 19  0x00000105  LOADFALSE  2
+ 20  0x00000142  TEST       2 0
+ 21  0x7fffffb8  JMP        0 ; to 22
+ 22  0x00000108  LOADNIL    2 0
+ 23  0x00000142  TEST       2 0
+ 24  0x7fffffb8  JMP        0 ; to 25
+ 25  0x7fff8101  LOADI      2 0
+ 26  0x0082013e  LTI        2 3 0
+ 27  0x80000138  JMP        3 ; to 31
+ 28  0x80020115  ADDI       2 2 1
+ 29  0x0680012f  MMBINI     2 1 6 0 ; __add
+ 30  0x7ffffd38  JMP        -5 ; to 26
+ 31  0x0000018b  GETTABUP   3 0 0 ; _ENV "print"
+ 32  0x00020200  MOVE       4 2
+ 33  0x010201c4  CALL       3 2 1
+ 34  0x7fff8181  LOADI      3 0
+ 35  0x80000201  LOADI      4 1
+ 36  0x80018281  LOADI      5 4
+ 37  0x80000301  LOADI      6 1
+ 38  0x0001024a  FORPREP    4 2 ; exit to 42
+ 39  0x070301a2  ADD        3 3 7
+ 40  0x060701ae  MMBIN      3 7 6 ; __add
+ 41  0x00018249  FORLOOP    4 3 ; to 39
+ 42  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 43  0x00030280  MOVE       5 3
+ 44  0x01020244  CALL       4 2 1
+ 45  0x80010201  LOADI      4 3
+ 46  0x80000281  LOADI      5 1
+ 47  0x7fff0301  LOADI      6 -1
+ 48  0x0001824a  FORPREP    4 3 ; exit to 53
+ 49  0x0000040b  GETTABUP   8 0 0 ; _ENV "print"
+ 50  0x00070480  MOVE       9 7
+ 51  0x01020444  CALL       8 2 1
+ 52  0x00020249  FORLOOP    4 4 ; to 49
+ 53  0x80010201  LOADI      4 3
+ 54  0x80000281  LOADI      5 1
+ 55  0x80000301  LOADI      6 1
+ 56  0x0001824a  FORPREP    4 3 ; exit to 61
+ 57  0x0000040b  GETTABUP   8 0 0 ; _ENV "print"
+ 58  0x00070480  MOVE       9 7
+ 59  0x01020444  CALL       8 2 1
+ 60  0x00020249  FORLOOP    4 4 ; to 57
+ 61  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 62  0x0001803a  LT         0 1 1
+ 63  0x80000038  JMP        1 ; to 65
+ 64  0x00000286  LFALSESKIP 5
+ 65  0x00000287  LOADTRUE   5
+ 66  0x01020244  CALL       4 2 1
+ 67  0x0001803a  LT         0 1 1
+ 68  0x80000038  JMP        1 ; to 70
+ 69  0x00000206  LFALSESKIP 4
+ 70  0x00000207  LOADTRUE   4
+ 71  0x0000028b  GETTABUP   5 0 0 ; _ENV "print"
+ 72  0x00040300  MOVE       6 4
+ 73  0x010202c4  CALL       5 2 1
+ 74  0x0000028b  GETTABUP   5 0 0 ; _ENV "print"
+ 75  0x00010343  TESTSET    6 1 0
+ 76  0x80000038  JMP        1 ; to 78
+ 77  0x00040300  MOVE       6 4
+ 78  0x010202c4  CALL       5 2 1
+ 79  0x000080c2  TEST       1 1
+ 80  0x80000038  JMP        1 ; to 82
+ 81  0x80030081  LOADI      1 7
+ 82  0x0000028b  GETTABUP   5 0 0 ; _ENV "print"
+ 83  0x00010300  MOVE       6 1
+ 84  0x010202c4  CALL       5 2 1
+ 85  0x000182c3  TESTSET    5 1 1
+ 86  0x80000038  JMP        1 ; to 88
+ 87  0x80038281  LOADI      5 8
+ 88  0x0000030b  GETTABUP   6 0 0 ; _ENV "print"
+ 89  0x00050380  MOVE       7 5
+ 90  0x01020344  CALL       6 2 1
+ 91  0x0000030b  GETTABUP   6 0 0 ; _ENV "print"
+ 92  0x80020381  LOADI      7 5
+ 93  0x01020344  CALL       6 2 1
+ 94  0x0000030b  GETTABUP   6 0 0 ; _ENV "print"
+ 95  0x80028381  LOADI      7 6
+ 96  0x01020344  CALL       6 2 1
+ 97  0x0001003a  LT         0 1 0
+ 98  0x80000238  JMP        5 ; to 104
+ 99  0x008900be  LTI        1 10 0
+100  0x80000138  JMP        3 ; to 104
+101  0x0000030b  GETTABUP   6 0 0 ; _ENV "print"
+102  0x80050381  LOADI      7 11
+103  0x01020344  CALL       6 2 1
+104  0x0000030b  GETTABUP   6 0 0 ; _ENV "print"
+105  0x008180c0  GTI        1 2 1
+106  0x80000038  JMP        1 ; to 108
+107  0x00000386  LFALSESKIP 7
+108  0x00000387  LOADTRUE   7
+109  0x01020344  CALL       6 2 1
+110  0x0000030b  GETTABUP   6 0 0 ; _ENV "print"
+111  0x008480c0  GTI        1 5 1
+112  0x80000038  JMP        1 ; to 114
+113  0x00000386  LFALSESKIP 7
+114  0x00000387  LOADTRUE   7
+115  0x01020344  CALL       6 2 1
+116  0x0000030b  GETTABUP   6 0 0 ; _ENV "print"
+117  0x000080ba  LT         1 0 1
+118  0x80000038  JMP        1 ; to 120
+119  0x00000386  LFALSESKIP 7
+120  0x00000387  LOADTRUE   7
+121  0x01020344  CALL       6 2 1
+122  0x00000305  LOADFALSE  6
+123  0x00008342  TEST       6 1
+124  0x80000038  JMP        1 ; to 126
+125  0x80038301  LOADI      6 8
+126  0x0000038b  GETTABUP   7 0 0 ; _ENV "print"
+127  0x00060400  MOVE       8 6
+128  0x010203c4  CALL       7 2 1
+129  0x0000038b  GETTABUP   7 0 0 ; _ENV "print"
+130  0x0001003a  LT         0 1 0
+131  0x800001b8  JMP        4 ; to 136
+132  0x008900be  LTI        1 10 0
+133  0x800000b8  JMP        2 ; to 136
+134  0x008080c0  GTI        1 1 1
+135  0x80000038  JMP        1 ; to 137
+136  0x00000406  LFALSESKIP 8
+137  0x00000407  LOADTRUE   8
+138  0x010203c4  CALL       7 2 1
+139  0x0000038b  GETTABUP   7 0 0 ; _ENV "print"
+140  0x0001003a  LT         0 1 0
+141  0x800002b8  JMP        6 ; to 148
+142  0x008900be  LTI        1 10 0
+143  0x800001b8  JMP        4 ; to 148
+144  0x008000c0  GTI        1 1 0
+145  0x800000b8  JMP        2 ; to 148
+146  0x00e380be  LTI        1 100 1
+147  0x80000038  JMP        1 ; to 149
+148  0x00000406  LFALSESKIP 8
+149  0x00000407  LOADTRUE   8
+150  0x010203c4  CALL       7 2 1
+151  0x0001003a  LT         0 1 0
+152  0x800000b8  JMP        2 ; to 155
+153  0x80020381  LOADI      7 5
+154  0x800000b8  JMP        2 ; to 157
+155  0x00000386  LFALSESKIP 7
+156  0x00000387  LOADTRUE   7
+157  0x0000040b  GETTABUP   8 0 0 ; _ENV "print"
+158  0x00070480  MOVE       9 7
+159  0x01020444  CALL       8 2 1
+160  0x80000415  ADDI       8 0 1
+161  0x0680002f  MMBINI     0 1 6 0 ; __add
+162  0x00000442  TEST       8 0
+163  0x80000138  JMP        3 ; to 167
+164  0x0000040b  GETTABUP   8 0 0 ; _ENV "print"
+165  0x80058481  LOADI      9 12
+166  0x01020444  CALL       8 2 1
+167  0x0000040b  GETTABUP   8 0 0 ; _ENV "print"
+168  0x0001803a  LT         0 1 1
+169  0x80000138  JMP        3 ; to 173
+170  0x80020481  LOADI      9 5
+171  0x800000b8  JMP        2 ; to 174
+172  0x00000486  LFALSESKIP 9
+173  0x00000487  LOADTRUE   9
+174  0x01020444  CALL       8 2 1
+175  0x0000040b  GETTABUP   8 0 0 ; _ENV "print"
+176  0x00008483  LOADK      9 1 ; 200000
+177  0x0009803a  LT         0 9 1
+178  0x80000038  JMP        1 ; to 180
+179  0x00000486  LFALSESKIP 9
+180  0x00000487  LOADTRUE   9
+181  0x01020444  CALL       8 2 1
+182  0x00010443  TESTSET    8 1 0
+183  0x80000038  JMP        1 ; to 185
+184  0x00040400  MOVE       8 4
+185  0x0802000f  SETTABUP   0 2 8 ; _ENV "flag"
+186  0x0000040b  GETTABUP   8 0 0 ; _ENV "print"
+187  0x0200048b  GETTABUP   9 0 2 ; _ENV "flag"
+188  0x01020444  CALL       8 2 1
+189  0x0000040b  GETTABUP   8 0 0 ; _ENV "print"
+190  0x80068481  LOADI      9 14
+191  0x00020444  CALL       8 2 0
+192  0x01000446  RETURN     8 0 1
+193  0x01010446  RETURN     8 1 1
+  K0 = "print"
+  K1 = 200000
+  K2 = "flag"
+  upvalue 0: _ENV (instack 0)
+== stage_run: executed instructions, indented by call depth ==
+main:1  VARARGPREP 0
+main:2  LOADI      0 3
+main:3  LOADI      1 5
+main:4  LT         0 1 0
+main:6  GETTABUP   2 0 0 ; _ENV "print"
+main:7  MOVE       3 1
+main:8  CALL       2 2 1
+main:9  JMP        3 ; to 13
+main:13  GETTABUP   2 0 0 ; _ENV "print"
+main:14  LOADI      3 1
+main:15  CALL       2 2 1
+main:16  GETTABUP   2 0 0 ; _ENV "print"
+main:17  LOADI      3 13
+main:18  CALL       2 2 1
+main:19  LOADFALSE  2
+main:20  TEST       2 0
+main:22  LOADNIL    2 0
+main:23  TEST       2 0
+main:25  LOADI      2 0
+main:26  LTI        2 3 0
+main:28  ADDI       2 2 1
+main:30  JMP        -5 ; to 26
+main:26  LTI        2 3 0
+main:28  ADDI       2 2 1
+main:30  JMP        -5 ; to 26
+main:26  LTI        2 3 0
+main:28  ADDI       2 2 1
+main:30  JMP        -5 ; to 26
+main:26  LTI        2 3 0
+main:31  GETTABUP   3 0 0 ; _ENV "print"
+main:32  MOVE       4 2
+main:33  CALL       3 2 1
+main:34  LOADI      3 0
+main:35  LOADI      4 1
+main:36  LOADI      5 4
+main:37  LOADI      6 1
+main:38  FORPREP    4 2 ; exit to 42
+main:39  ADD        3 3 7
+main:41  FORLOOP    4 3 ; to 39
+main:39  ADD        3 3 7
+main:41  FORLOOP    4 3 ; to 39
+main:39  ADD        3 3 7
+main:41  FORLOOP    4 3 ; to 39
+main:39  ADD        3 3 7
+main:41  FORLOOP    4 3 ; to 39
+main:42  GETTABUP   4 0 0 ; _ENV "print"
+main:43  MOVE       5 3
+main:44  CALL       4 2 1
+main:45  LOADI      4 3
+main:46  LOADI      5 1
+main:47  LOADI      6 -1
+main:48  FORPREP    4 3 ; exit to 53
+main:49  GETTABUP   8 0 0 ; _ENV "print"
+main:50  MOVE       9 7
+main:51  CALL       8 2 1
+main:52  FORLOOP    4 4 ; to 49
+main:49  GETTABUP   8 0 0 ; _ENV "print"
+main:50  MOVE       9 7
+main:51  CALL       8 2 1
+main:52  FORLOOP    4 4 ; to 49
+main:49  GETTABUP   8 0 0 ; _ENV "print"
+main:50  MOVE       9 7
+main:51  CALL       8 2 1
+main:52  FORLOOP    4 4 ; to 49
+main:53  LOADI      4 3
+main:54  LOADI      5 1
+main:55  LOADI      6 1
+main:56  FORPREP    4 3 ; exit to 61
+main:61  GETTABUP   4 0 0 ; _ENV "print"
+main:62  LT         0 1 1
+main:65  LOADTRUE   5
+main:66  CALL       4 2 1
+main:67  LT         0 1 1
+main:70  LOADTRUE   4
+main:71  GETTABUP   5 0 0 ; _ENV "print"
+main:72  MOVE       6 4
+main:73  CALL       5 2 1
+main:74  GETTABUP   5 0 0 ; _ENV "print"
+main:75  TESTSET    6 1 0
+main:77  MOVE       6 4
+main:78  CALL       5 2 1
+main:79  TEST       1 1
+main:82  GETTABUP   5 0 0 ; _ENV "print"
+main:83  MOVE       6 1
+main:84  CALL       5 2 1
+main:85  TESTSET    5 1 1
+main:88  GETTABUP   6 0 0 ; _ENV "print"
+main:89  MOVE       7 5
+main:90  CALL       6 2 1
+main:91  GETTABUP   6 0 0 ; _ENV "print"
+main:92  LOADI      7 5
+main:93  CALL       6 2 1
+main:94  GETTABUP   6 0 0 ; _ENV "print"
+main:95  LOADI      7 6
+main:96  CALL       6 2 1
+main:97  LT         0 1 0
+main:99  LTI        1 10 0
+main:101  GETTABUP   6 0 0 ; _ENV "print"
+main:102  LOADI      7 11
+main:103  CALL       6 2 1
+main:104  GETTABUP   6 0 0 ; _ENV "print"
+main:105  GTI        1 2 1
+main:108  LOADTRUE   7
+main:109  CALL       6 2 1
+main:110  GETTABUP   6 0 0 ; _ENV "print"
+main:111  GTI        1 5 1
+main:113  LFALSESKIP 7
+main:115  CALL       6 2 1
+main:116  GETTABUP   6 0 0 ; _ENV "print"
+main:117  LT         1 0 1
+main:119  LFALSESKIP 7
+main:121  CALL       6 2 1
+main:122  LOADFALSE  6
+main:123  TEST       6 1
+main:125  LOADI      6 8
+main:126  GETTABUP   7 0 0 ; _ENV "print"
+main:127  MOVE       8 6
+main:128  CALL       7 2 1
+main:129  GETTABUP   7 0 0 ; _ENV "print"
+main:130  LT         0 1 0
+main:132  LTI        1 10 0
+main:134  GTI        1 1 1
+main:137  LOADTRUE   8
+main:138  CALL       7 2 1
+main:139  GETTABUP   7 0 0 ; _ENV "print"
+main:140  LT         0 1 0
+main:142  LTI        1 10 0
+main:144  GTI        1 1 0
+main:146  LTI        1 100 1
+main:149  LOADTRUE   8
+main:150  CALL       7 2 1
+main:151  LT         0 1 0
+main:153  LOADI      7 5
+main:154  JMP        2 ; to 157
+main:157  GETTABUP   8 0 0 ; _ENV "print"
+main:158  MOVE       9 7
+main:159  CALL       8 2 1
+main:160  ADDI       8 0 1
+main:162  TEST       8 0
+main:164  GETTABUP   8 0 0 ; _ENV "print"
+main:165  LOADI      9 12
+main:166  CALL       8 2 1
+main:167  GETTABUP   8 0 0 ; _ENV "print"
+main:168  LT         0 1 1
+main:173  LOADTRUE   9
+main:174  CALL       8 2 1
+main:175  GETTABUP   8 0 0 ; _ENV "print"
+main:176  LOADK      9 1 ; 200000
+main:177  LT         0 9 1
+main:180  LOADTRUE   9
+main:181  CALL       8 2 1
+main:182  TESTSET    8 1 0
+main:184  MOVE       8 4
+main:185  SETTABUP   0 2 8 ; _ENV "flag"
+main:186  GETTABUP   8 0 0 ; _ENV "print"
+main:187  GETTABUP   9 0 2 ; _ENV "flag"
+main:188  CALL       8 2 1
+main:189  GETTABUP   8 0 0 ; _ENV "print"
+main:190  LOADI      9 14
+main:191  CALL       8 2 0
+main:192  RETURN     8 0 1

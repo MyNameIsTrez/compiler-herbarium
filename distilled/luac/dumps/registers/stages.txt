@@ -1,0 +1,1398 @@
+== stage_ast: the tree the parser would build ==
+function main()
+  local a = (* (+ int 1 int 2) (+ int 3 int 4))
+  local f = float 2
+  local s = int 10
+  local b = int 3
+  (call name print name a)
+  (call name print (+ float 1.5 int 2))
+  (call name print (* float 1.5 float 2))
+  (call name print (- int 5))
+  (call name print (- int 100000))
+  (call name print (- float 2.5))
+  (call name print float 100000)
+  (call name print float 1.0000000000000001e+300)
+  (call name print float -1.0000000000000001e+300)
+  (call name print (+ name f int 1))
+  (call name print (+ int 9223372036854775807 int 1))
+  (call name print (- name s int 5))
+  (call name print (- name s int 200000))
+  (call name print (- name s int -1000))
+  (call name print (+ name s int 200000))
+  (call name print (- name s int 128))
+  (call name print (+ int 1 float 2.5))
+  (call name print (+ int 1 name f))
+  (call name print (< name a name f))
+  (call name print (- name s name b))
+  (call name print (- float 1.5 float 1.5))
+  (call name print (+ name s int 1))
+  (call name print (* float 1.25 name f))
+  (call name print (< name f float 1))
+  (call name print (- name s))
+  (call name print (- name f))
+  local z
+  local w = nil
+  local t = true
+  local fa = false
+  (call name print name z name w name t name fa)
+  (call name print (and name b int 9))
+  local function pair(x, y)
+    return name x name y
+  local n = (call name pair name s int 2)
+  (call name print name n)
+  (call name print (call name pair int 3 int 4))
+  local p1 p2 p3 = (call name pair int 1 int 2)
+  (call name print name p1 name p2 name p3)
+  local function wrap(x)
+    return (call name pair name x (+ name x int 1))
+  (call name print (call name wrap int 2))
+  local function spread(x)
+    return name x (call name pair name x (+ name x int 1))
+  (call name print (call name spread int 2))
+  local base = int 100
+  local function add(x)
+    if (> name x int 100)
+      return
+    return (+ name x name base)
+  (call name print (call name add int 5))
+  (call name print (call name add int 200))
+  local function bump()
+    return (+ name base int 1)
+  (call name print (call name bump))
+  local function mid()
+    local function inner()
+      return name base
+    return (call name inner)
+  (call name print (call name mid))
+  local function capture()
+    local n = int 7
+    local function get()
+      return name n
+    if (> (call name get) int 100)
+      return
+    return (call name get)
+  (call name print (call name capture))
+  local k = string "slot"
+  assign (index name _ENV name k) int 9
+  (call name print (index name _ENV name k))
+  assign (index name _ENV string "mark") int 9
+  (call name print (index name _ENV string "mark"))
+  assign (index name _ENV string "pi") float 3.5
+  assign (index name _ENV string "name") string "lua"
+  assign (index name _ENV string "v") name b
+  assign (index name _ENV name k) name b
+  assign (index name _ENV string "mark") int 10
+  (call name print (index name _ENV string "pi") (index name _ENV string "name") (index name _ENV string "v"))
+  (call name print (index name _ENV string "nope"))
+  local nk = string "absent"
+  (call name print (index name _ENV name nk))
+== stage_expdesc: descriptors, folds and register allocation ==
+  posfix +
+  fold + 1 2 -> 3
+  posfix +
+  fold + 3 4 -> 7
+  posfix *
+  fold * 3 7 -> 21
+  exp2nextreg VKINT    -> R0
+  discharge VKINT    -> R0
+local now at 1 registers
+  exp2nextreg VKFLT    -> R1
+  discharge VKFLT    -> R1
+local now at 2 registers
+  exp2nextreg VKINT    -> R2
+  discharge VKINT    -> R2
+local now at 3 registers
+  exp2nextreg VKINT    -> R3
+  discharge VKINT    -> R3
+local now at 4 registers
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name a -> VLOCAL
+  free R0
+  exp2nextreg VNONRELOC -> R5
+  discharge VNONRELOC -> R5
+  call at R4, 1 arguments, pc 7
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  posfix +
+  fold + 1.5 2 -> 3.5
+  exp2nextreg VKFLT    -> R5
+  discharge VKFLT    -> R5
+  call at R4, 1 arguments, pc 10
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  posfix *
+  fold * 1.5 2 -> 3
+  exp2nextreg VKFLT    -> R5
+  discharge VKFLT    -> R5
+  call at R4, 1 arguments, pc 13
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  fold unm -> -5
+  exp2nextreg VKINT    -> R5
+  discharge VKINT    -> R5
+  call at R4, 1 arguments, pc 16
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  fold unm -> -100000
+  exp2nextreg VKINT    -> R5
+  discharge VKINT    -> R5
+  call at R4, 1 arguments, pc 19
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  fold unm -> -2.5
+  exp2nextreg VKFLT    -> R5
+  discharge VKFLT    -> R5
+  call at R4, 1 arguments, pc 22
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  exp2nextreg VKFLT    -> R5
+  discharge VKFLT    -> R5
+  call at R4, 1 arguments, pc 25
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  exp2nextreg VKFLT    -> R5
+  discharge VKFLT    -> R5
+  call at R4, 1 arguments, pc 28
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  exp2nextreg VKFLT    -> R5
+  discharge VKFLT    -> R5
+  call at R4, 1 arguments, pc 31
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name f -> VLOCAL
+  posfix +
+  ADDI     R1 R128 into a new register, pc 33
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 35
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  posfix +
+  exp2nextreg VKINT    -> R5
+  discharge VKINT    -> R5
+  ADDI     R5 R128 into a new register, pc 38
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 40
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name s -> VLOCAL
+  posfix -
+  ADDI     R2 R122 into a new register, pc 42
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 44
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name s -> VLOCAL
+  posfix -
+  exp2nextreg VKINT    -> R5
+  discharge VKINT    -> R5
+  SUB      R2 R5 into a new register, pc 47
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 49
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name s -> VLOCAL
+  posfix -
+  exp2nextreg VKINT    -> R5
+  discharge VKINT    -> R5
+  SUB      R2 R5 into a new register, pc 52
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 54
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name s -> VLOCAL
+  posfix +
+  exp2nextreg VKINT    -> R5
+  discharge VKINT    -> R5
+  ADD      R2 R5 into a new register, pc 57
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 59
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name s -> VLOCAL
+  posfix -
+  exp2nextreg VKINT    -> R5
+  discharge VKINT    -> R5
+  SUB      R2 R5 into a new register, pc 62
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 64
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  posfix +
+  fold + 1 2.5 -> 3.5
+  exp2nextreg VKFLT    -> R5
+  discharge VKFLT    -> R5
+  call at R4, 1 arguments, pc 67
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name f -> VLOCAL
+  posfix +
+  exp2nextreg VKINT    -> R5
+  discharge VKINT    -> R5
+  ADD      R5 R1 into a new register, pc 70
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 72
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name a -> VLOCAL
+  name f -> VLOCAL
+  posfix <
+  jump at 75
+  LT       R0 1 then jump 75
+  exp2nextreg VJMP     -> R5
+  VJMP 75 joins the true list
+  booleans for R5 end at 78
+  call at R4, 1 arguments, pc 78
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name s -> VLOCAL
+  name b -> VLOCAL
+  posfix -
+  SUB      R2 R3 into a new register, pc 80
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 82
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  posfix -
+  no fold - 1.5 1.5: zero result
+  exp2nextreg VKFLT    -> R5
+  discharge VKFLT    -> R5
+  exp2nextreg VKFLT    -> R6
+  discharge VKFLT    -> R6
+  SUB      R6 R5 into a new register, pc 86
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 88
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name s -> VLOCAL
+  posfix +
+  ADDI     R2 R128 into a new register, pc 90
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 92
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name f -> VLOCAL
+  posfix *
+  exp2nextreg VKFLT    -> R5
+  discharge VKFLT    -> R5
+  MUL      R5 R1 into a new register, pc 95
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 97
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name f -> VLOCAL
+  posfix <
+  exp2nextreg VKFLT    -> R5
+  discharge VKFLT    -> R5
+  jump at 101
+  LT       R1 5 then jump 101
+  exp2nextreg VJMP     -> R5
+  VJMP 101 joins the true list
+  booleans for R5 end at 104
+  call at R4, 1 arguments, pc 104
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name s -> VLOCAL
+  free R2
+  unm R2 into a new register, pc 106
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 107
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  name f -> VLOCAL
+  free R1
+  unm R1 into a new register, pc 109
+  exp2nextreg VRELOC   -> R5
+  discharge VRELOC   -> R5
+  call at R4, 1 arguments, pc 110
+  call statement keeps no results
+local now at 5 registers
+  exp2nextreg VNIL     -> R5
+  discharge VNIL     -> R5
+local now at 6 registers
+  exp2nextreg VTRUE    -> R6
+  discharge VTRUE    -> R6
+local now at 7 registers
+  exp2nextreg VFALSE   -> R7
+  discharge VFALSE   -> R7
+local now at 8 registers
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R8
+  discharge VRELOC   -> R8
+  name z -> VLOCAL
+  free R4
+  exp2nextreg VNONRELOC -> R9
+  discharge VNONRELOC -> R9
+  name w -> VLOCAL
+  free R5
+  exp2nextreg VNONRELOC -> R10
+  discharge VNONRELOC -> R10
+  name t -> VLOCAL
+  free R6
+  exp2nextreg VNONRELOC -> R11
+  discharge VNONRELOC -> R11
+  name fa -> VLOCAL
+  free R7
+  exp2nextreg VNONRELOC -> R12
+  discharge VNONRELOC -> R12
+  call at R8, 4 arguments, pc 120
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R8
+  discharge VRELOC   -> R8
+  name b -> VLOCAL
+  infix and
+  free R3
+  jump at 123
+  goiftrue: jump when false at 123
+  patch -1 -> 124
+  posfix and
+  exp2nextreg VKINT    -> R9
+  discharge VKINT    -> R9
+  booleans for R9 end at 125
+  call at R8, 1 arguments, pc 125
+  call statement keeps no results
+compile pair
+  name x -> VLOCAL
+  free R0
+  exp2nextreg VNONRELOC -> R2
+  discharge VNONRELOC -> R2
+  name y -> VLOCAL
+  free R1
+  exp2nextreg VNONRELOC -> R3
+  discharge VNONRELOC -> R3
+  closure of pair, prototype 0, pc 126
+  discharge VRELOC   -> R8
+  name pair -> VLOCAL
+  free R8
+  exp2nextreg VNONRELOC -> R9
+  discharge VNONRELOC -> R9
+  name s -> VLOCAL
+  free R2
+  exp2nextreg VNONRELOC -> R10
+  discharge VNONRELOC -> R10
+  exp2nextreg VKINT    -> R11
+  discharge VKINT    -> R11
+  call at R9, 2 arguments, pc 130
+  free R9
+  exp2nextreg VNONRELOC -> R9
+  discharge VNONRELOC -> R9
+local now at 10 registers
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R10
+  discharge VRELOC   -> R10
+  name n -> VLOCAL
+  free R9
+  exp2nextreg VNONRELOC -> R11
+  discharge VNONRELOC -> R11
+  call at R10, 1 arguments, pc 133
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R10
+  discharge VRELOC   -> R10
+  name pair -> VLOCAL
+  free R8
+  exp2nextreg VNONRELOC -> R11
+  discharge VNONRELOC -> R11
+  exp2nextreg VKINT    -> R12
+  discharge VKINT    -> R12
+  exp2nextreg VKINT    -> R13
+  discharge VKINT    -> R13
+  call at R11, 2 arguments, pc 138
+  call at R10, 1 arguments plus all results, pc 139
+  call statement keeps no results
+  name pair -> VLOCAL
+  free R8
+  exp2nextreg VNONRELOC -> R10
+  discharge VNONRELOC -> R10
+  exp2nextreg VKINT    -> R11
+  discharge VKINT    -> R11
+  exp2nextreg VKINT    -> R12
+  discharge VKINT    -> R12
+  call at R10, 2 arguments, pc 143
+local now at 13 registers
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R13
+  discharge VRELOC   -> R13
+  name p1 -> VLOCAL
+  free R10
+  exp2nextreg VNONRELOC -> R14
+  discharge VNONRELOC -> R14
+  name p2 -> VLOCAL
+  free R11
+  exp2nextreg VNONRELOC -> R15
+  discharge VNONRELOC -> R15
+  name p3 -> VLOCAL
+  free R12
+  exp2nextreg VNONRELOC -> R16
+  discharge VNONRELOC -> R16
+  call at R13, 3 arguments, pc 148
+  call statement keeps no results
+compile wrap
+  capture R8 of main as upvalue 0 of wrap
+  name pair -> VUPVAL
+  exp2nextreg VRELOC   -> R1
+  discharge VRELOC   -> R1
+  name x -> VLOCAL
+  free R0
+  exp2nextreg VNONRELOC -> R2
+  discharge VNONRELOC -> R2
+  name x -> VLOCAL
+  posfix +
+  ADDI     R0 R128 into a new register, pc 2
+  exp2nextreg VRELOC   -> R3
+  discharge VRELOC   -> R3
+  call at R1, 2 arguments, pc 4
+  closure of wrap, prototype 1, pc 149
+  discharge VRELOC   -> R13
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R14
+  discharge VRELOC   -> R14
+  name wrap -> VLOCAL
+  free R13
+  exp2nextreg VNONRELOC -> R15
+  discharge VNONRELOC -> R15
+  exp2nextreg VKINT    -> R16
+  discharge VKINT    -> R16
+  call at R15, 1 arguments, pc 153
+  call at R14, 1 arguments plus all results, pc 154
+  call statement keeps no results
+compile spread
+  name x -> VLOCAL
+  free R0
+  exp2nextreg VNONRELOC -> R1
+  discharge VNONRELOC -> R1
+  capture R8 of main as upvalue 0 of spread
+  name pair -> VUPVAL
+  exp2nextreg VRELOC   -> R2
+  discharge VRELOC   -> R2
+  name x -> VLOCAL
+  free R0
+  exp2nextreg VNONRELOC -> R3
+  discharge VNONRELOC -> R3
+  name x -> VLOCAL
+  posfix +
+  ADDI     R0 R128 into a new register, pc 3
+  exp2nextreg VRELOC   -> R4
+  discharge VRELOC   -> R4
+  call at R2, 2 arguments, pc 5
+  closure of spread, prototype 2, pc 155
+  discharge VRELOC   -> R14
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R15
+  discharge VRELOC   -> R15
+  name spread -> VLOCAL
+  free R14
+  exp2nextreg VNONRELOC -> R16
+  discharge VNONRELOC -> R16
+  exp2nextreg VKINT    -> R17
+  discharge VKINT    -> R17
+  call at R16, 1 arguments, pc 159
+  call at R15, 1 arguments plus all results, pc 160
+  call statement keeps no results
+  exp2nextreg VKINT    -> R15
+  discharge VKINT    -> R15
+local now at 16 registers
+compile add
+  name x -> VLOCAL
+  posfix >
+  jump at 1
+  GTI      R0 227 then jump 1
+  goiftrue: negate jump 1
+  patch -1 -> 2
+  patch 1 -> 3
+  name x -> VLOCAL
+  capture R15 of main as upvalue 0 of add
+  name base -> VUPVAL
+  posfix +
+  exp2nextreg VRELOC   -> R1
+  discharge VRELOC   -> R1
+  ADD      R0 R1 into a new register, pc 4
+  exp2nextreg VRELOC   -> R1
+  discharge VRELOC   -> R1
+  closure of add, prototype 3, pc 162
+  discharge VRELOC   -> R16
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R17
+  discharge VRELOC   -> R17
+  name add -> VLOCAL
+  free R16
+  exp2nextreg VNONRELOC -> R18
+  discharge VNONRELOC -> R18
+  exp2nextreg VKINT    -> R19
+  discharge VKINT    -> R19
+  call at R18, 1 arguments, pc 166
+  call at R17, 1 arguments plus all results, pc 167
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R17
+  discharge VRELOC   -> R17
+  name add -> VLOCAL
+  free R16
+  exp2nextreg VNONRELOC -> R18
+  discharge VNONRELOC -> R18
+  exp2nextreg VKINT    -> R19
+  discharge VKINT    -> R19
+  call at R18, 1 arguments, pc 171
+  call at R17, 1 arguments plus all results, pc 172
+  call statement keeps no results
+compile bump
+  capture R15 of main as upvalue 0 of bump
+  name base -> VUPVAL
+  exp2nextreg VRELOC   -> R0
+  discharge VRELOC   -> R0
+  posfix +
+  ADDI     R0 R128 into a new register, pc 1
+  exp2nextreg VRELOC   -> R0
+  discharge VRELOC   -> R0
+  closure of bump, prototype 4, pc 173
+  discharge VRELOC   -> R17
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R18
+  discharge VRELOC   -> R18
+  name bump -> VLOCAL
+  free R17
+  exp2nextreg VNONRELOC -> R19
+  discharge VNONRELOC -> R19
+  call at R19, 0 arguments, pc 176
+  call at R18, 1 arguments plus all results, pc 177
+  call statement keeps no results
+compile mid
+compile inner
+  capture R15 of main as upvalue 0 of mid
+  inherit upvalue 0 of mid as upvalue 0 of inner
+  name base -> VUPVAL
+  exp2nextreg VRELOC   -> R0
+  discharge VRELOC   -> R0
+  closure of inner, prototype 0, pc 0
+  discharge VRELOC   -> R0
+  name inner -> VLOCAL
+  free R0
+  exp2nextreg VNONRELOC -> R1
+  discharge VNONRELOC -> R1
+  call at R1, 0 arguments, pc 2
+  closure of mid, prototype 5, pc 178
+  discharge VRELOC   -> R18
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R19
+  discharge VRELOC   -> R19
+  name mid -> VLOCAL
+  free R18
+  exp2nextreg VNONRELOC -> R20
+  discharge VNONRELOC -> R20
+  call at R20, 0 arguments, pc 181
+  call at R19, 1 arguments plus all results, pc 182
+  call statement keeps no results
+compile capture
+  exp2nextreg VKINT    -> R0
+  discharge VKINT    -> R0
+local now at 1 registers
+compile get
+  capture R0 of capture as upvalue 0 of get
+  name n -> VUPVAL
+  exp2nextreg VRELOC   -> R0
+  discharge VRELOC   -> R0
+  closure of get, prototype 0, pc 1
+  discharge VRELOC   -> R1
+  name get -> VLOCAL
+  free R1
+  exp2nextreg VNONRELOC -> R2
+  discharge VNONRELOC -> R2
+  call at R2, 0 arguments, pc 3
+  posfix >
+  jump at 5
+  GTI      R2 227 then jump 5
+  goiftrue: negate jump 5
+  patch -1 -> 6
+  patch 5 -> 7
+  name get -> VLOCAL
+  free R1
+  exp2nextreg VNONRELOC -> R2
+  discharge VNONRELOC -> R2
+  call at R2, 0 arguments, pc 8
+  closure of capture, prototype 6, pc 183
+  discharge VRELOC   -> R19
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R20
+  discharge VRELOC   -> R20
+  name capture -> VLOCAL
+  free R19
+  exp2nextreg VNONRELOC -> R21
+  discharge VNONRELOC -> R21
+  call at R21, 0 arguments, pc 186
+  call at R20, 1 arguments plus all results, pc 187
+  call statement keeps no results
+  exp2nextreg VKSTR    -> R20
+  discharge VK       -> R20
+local now at 21 registers
+  name _ENV -> VUPVAL
+  name k -> VLOCAL
+  exp2nextreg VRELOC   -> R21
+  discharge VRELOC   -> R21
+  index table R21 with key R20
+  store table R21 key R20
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R21
+  discharge VRELOC   -> R21
+  name _ENV -> VUPVAL
+  name k -> VLOCAL
+  exp2nextreg VRELOC   -> R22
+  discharge VRELOC   -> R22
+  index table R22 with key R20
+  exp2nextreg VRELOC   -> R22
+  discharge VRELOC   -> R22
+  call at R21, 1 arguments, pc 194
+  call statement keeps no results
+  name _ENV -> VUPVAL
+  global key constant 13 through upvalue 0
+  store upvalue table 0 key 13
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R21
+  discharge VRELOC   -> R21
+  name _ENV -> VUPVAL
+  global key constant 13 through upvalue 0
+  exp2nextreg VRELOC   -> R22
+  discharge VRELOC   -> R22
+  call at R21, 1 arguments, pc 198
+  call statement keeps no results
+  name _ENV -> VUPVAL
+  global key constant 14 through upvalue 0
+  store upvalue table 0 key 14
+  name _ENV -> VUPVAL
+  global key constant 15 through upvalue 0
+  store upvalue table 0 key 15
+  name _ENV -> VUPVAL
+  global key constant 17 through upvalue 0
+  name b -> VLOCAL
+  store upvalue table 0 key 17
+  free R3
+  name _ENV -> VUPVAL
+  name k -> VLOCAL
+  exp2nextreg VRELOC   -> R21
+  discharge VRELOC   -> R21
+  index table R21 with key R20
+  name b -> VLOCAL
+  store table R21 key R20
+  free R3
+  name _ENV -> VUPVAL
+  global key constant 13 through upvalue 0
+  store upvalue table 0 key 13
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R21
+  discharge VRELOC   -> R21
+  name _ENV -> VUPVAL
+  global key constant 14 through upvalue 0
+  exp2nextreg VRELOC   -> R22
+  discharge VRELOC   -> R22
+  name _ENV -> VUPVAL
+  global key constant 15 through upvalue 0
+  exp2nextreg VRELOC   -> R23
+  discharge VRELOC   -> R23
+  name _ENV -> VUPVAL
+  global key constant 17 through upvalue 0
+  exp2nextreg VRELOC   -> R24
+  discharge VRELOC   -> R24
+  call at R21, 3 arguments, pc 209
+  call statement keeps no results
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R21
+  discharge VRELOC   -> R21
+  name _ENV -> VUPVAL
+  global key constant 19 through upvalue 0
+  exp2nextreg VRELOC   -> R22
+  discharge VRELOC   -> R22
+  call at R21, 1 arguments, pc 212
+  call statement keeps no results
+  exp2nextreg VKSTR    -> R21
+  discharge VK       -> R21
+local now at 22 registers
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R22
+  discharge VRELOC   -> R22
+  name _ENV -> VUPVAL
+  name nk -> VLOCAL
+  exp2nextreg VRELOC   -> R23
+  discharge VRELOC   -> R23
+  index table R23 with key R21
+  exp2nextreg VRELOC   -> R23
+  discharge VRELOC   -> R23
+  call at R22, 1 arguments, pc 217
+  call statement keeps no results
+  main: 219 instructions, 25 registers, 21 constants
+== stage_code: luac-style listing, instruction numbers start at 1 ==
+function <main>: 219 instructions, 25 registers, 21 constants, 1 upvalues
+  1  0x00000051  VARARGPREP 0
+  2  0x800a0001  LOADI      0 21
+  3  0x80008082  LOADF      1 2
+  4  0x80048101  LOADI      2 10
+  5  0x80010181  LOADI      3 3
+  6  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+  7  0x00000280  MOVE       5 0
+  8  0x01020244  CALL       4 2 1
+  9  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 10  0x00008283  LOADK      5 1 ; 3.5
+ 11  0x01020244  CALL       4 2 1
+ 12  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 13  0x80010282  LOADF      5 3
+ 14  0x01020244  CALL       4 2 1
+ 15  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 16  0x7ffd0281  LOADI      5 -5
+ 17  0x01020244  CALL       4 2 1
+ 18  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 19  0x00010283  LOADK      5 2 ; -100000
+ 20  0x01020244  CALL       4 2 1
+ 21  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 22  0x00018283  LOADK      5 3 ; -2.5
+ 23  0x01020244  CALL       4 2 1
+ 24  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 25  0x00020283  LOADK      5 4 ; 100000.0
+ 26  0x01020244  CALL       4 2 1
+ 27  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 28  0x00028283  LOADK      5 5 ; 1e+300
+ 29  0x01020244  CALL       4 2 1
+ 30  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 31  0x00030283  LOADK      5 6 ; -1e+300
+ 32  0x01020244  CALL       4 2 1
+ 33  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 34  0x80010295  ADDI       5 1 1
+ 35  0x068000af  MMBINI     1 1 6 0 ; __add
+ 36  0x01020244  CALL       4 2 1
+ 37  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 38  0x00038283  LOADK      5 7 ; 9223372036854775807
+ 39  0x80050295  ADDI       5 5 1
+ 40  0x068002af  MMBINI     5 1 6 0 ; __add
+ 41  0x01020244  CALL       4 2 1
+ 42  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 43  0x7a020295  ADDI       5 2 -5
+ 44  0x0784012f  MMBINI     2 5 7 0 ; __sub
+ 45  0x01020244  CALL       4 2 1
+ 46  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 47  0x00040283  LOADK      5 8 ; 200000
+ 48  0x050202a3  SUB        5 2 5
+ 49  0x0705012e  MMBIN      2 5 7 ; __sub
+ 50  0x01020244  CALL       4 2 1
+ 51  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 52  0x7e0b8281  LOADI      5 -1000
+ 53  0x050202a3  SUB        5 2 5
+ 54  0x0705012e  MMBIN      2 5 7 ; __sub
+ 55  0x01020244  CALL       4 2 1
+ 56  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 57  0x00040283  LOADK      5 8 ; 200000
+ 58  0x050202a2  ADD        5 2 5
+ 59  0x0605012e  MMBIN      2 5 6 ; __add
+ 60  0x01020244  CALL       4 2 1
+ 61  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 62  0x803f8281  LOADI      5 128
+ 63  0x050202a3  SUB        5 2 5
+ 64  0x0705012e  MMBIN      2 5 7 ; __sub
+ 65  0x01020244  CALL       4 2 1
+ 66  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 67  0x00008283  LOADK      5 1 ; 3.5
+ 68  0x01020244  CALL       4 2 1
+ 69  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 70  0x80000281  LOADI      5 1
+ 71  0x010502a2  ADD        5 5 1
+ 72  0x060102ae  MMBIN      5 1 6 ; __add
+ 73  0x01020244  CALL       4 2 1
+ 74  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 75  0x0001803a  LT         0 1 1
+ 76  0x80000038  JMP        1 ; to 78
+ 77  0x00000286  LFALSESKIP 5
+ 78  0x00000287  LOADTRUE   5
+ 79  0x01020244  CALL       4 2 1
+ 80  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 81  0x030202a3  SUB        5 2 3
+ 82  0x0703012e  MMBIN      2 3 7 ; __sub
+ 83  0x01020244  CALL       4 2 1
+ 84  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 85  0x00048283  LOADK      5 9 ; 1.5
+ 86  0x00048303  LOADK      6 9 ; 1.5
+ 87  0x050602a3  SUB        5 6 5
+ 88  0x0705032e  MMBIN      6 5 7 ; __sub
+ 89  0x01020244  CALL       4 2 1
+ 90  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 91  0x80020295  ADDI       5 2 1
+ 92  0x0680012f  MMBINI     2 1 6 0 ; __add
+ 93  0x01020244  CALL       4 2 1
+ 94  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+ 95  0x00050283  LOADK      5 10 ; 1.25
+ 96  0x010502a4  MUL        5 5 1
+ 97  0x080102ae  MMBIN      5 1 8 ; __mul
+ 98  0x01020244  CALL       4 2 1
+ 99  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+100  0x80000282  LOADF      5 1
+101  0x000580ba  LT         1 5 1
+102  0x80000038  JMP        1 ; to 104
+103  0x00000286  LFALSESKIP 5
+104  0x00000287  LOADTRUE   5
+105  0x01020244  CALL       4 2 1
+106  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+107  0x000202b1  UNM        5 2
+108  0x01020244  CALL       4 2 1
+109  0x0000020b  GETTABUP   4 0 0 ; _ENV "print"
+110  0x000102b1  UNM        5 1
+111  0x01020244  CALL       4 2 1
+112  0x00000208  LOADNIL    4 0
+113  0x00000288  LOADNIL    5 0
+114  0x00000307  LOADTRUE   6
+115  0x00000385  LOADFALSE  7
+116  0x0000040b  GETTABUP   8 0 0 ; _ENV "print"
+117  0x00040480  MOVE       9 4
+118  0x00050500  MOVE       10 5
+119  0x00060580  MOVE       11 6
+120  0x00070600  MOVE       12 7
+121  0x01050444  CALL       8 5 1
+122  0x0000040b  GETTABUP   8 0 0 ; _ENV "print"
+123  0x000304c3  TESTSET    9 3 0
+124  0x80000038  JMP        1 ; to 126
+125  0x80040481  LOADI      9 9
+126  0x01020444  CALL       8 2 1
+127  0x0000044f  CLOSURE    8 0 ; prototype pair
+128  0x00080480  MOVE       9 8
+129  0x00020500  MOVE       10 2
+130  0x80008581  LOADI      11 2
+131  0x020304c4  CALL       9 3 2
+132  0x0000050b  GETTABUP   10 0 0 ; _ENV "print"
+133  0x00090580  MOVE       11 9
+134  0x01020544  CALL       10 2 1
+135  0x0000050b  GETTABUP   10 0 0 ; _ENV "print"
+136  0x00080580  MOVE       11 8
+137  0x80010601  LOADI      12 3
+138  0x80018681  LOADI      13 4
+139  0x000305c4  CALL       11 3 0
+140  0x01000544  CALL       10 0 1
+141  0x00080500  MOVE       10 8
+142  0x80000581  LOADI      11 1
+143  0x80008601  LOADI      12 2
+144  0x04030544  CALL       10 3 4
+145  0x0000068b  GETTABUP   13 0 0 ; _ENV "print"
+146  0x000a0700  MOVE       14 10
+147  0x000b0780  MOVE       15 11
+148  0x000c0800  MOVE       16 12
+149  0x010406c4  CALL       13 4 1
+150  0x000086cf  CLOSURE    13 1 ; prototype wrap
+151  0x0000070b  GETTABUP   14 0 0 ; _ENV "print"
+152  0x000d0780  MOVE       15 13
+153  0x80008801  LOADI      16 2
+154  0x000207c4  CALL       15 2 0
+155  0x01000744  CALL       14 0 1
+156  0x0001074f  CLOSURE    14 2 ; prototype spread
+157  0x0000078b  GETTABUP   15 0 0 ; _ENV "print"
+158  0x000e0800  MOVE       16 14
+159  0x80008881  LOADI      17 2
+160  0x00020844  CALL       16 2 0
+161  0x010007c4  CALL       15 0 1
+162  0x80318781  LOADI      15 100
+163  0x0001884f  CLOSURE    16 3 ; prototype add
+164  0x0000088b  GETTABUP   17 0 0 ; _ENV "print"
+165  0x00100900  MOVE       18 16
+166  0x80020981  LOADI      19 5
+167  0x00020944  CALL       18 2 0
+168  0x010008c4  CALL       17 0 1
+169  0x0000088b  GETTABUP   17 0 0 ; _ENV "print"
+170  0x00100900  MOVE       18 16
+171  0x80638981  LOADI      19 200
+172  0x00020944  CALL       18 2 0
+173  0x010008c4  CALL       17 0 1
+174  0x000208cf  CLOSURE    17 4 ; prototype bump
+175  0x0000090b  GETTABUP   18 0 0 ; _ENV "print"
+176  0x00110980  MOVE       19 17
+177  0x000109c4  CALL       19 1 0
+178  0x01000944  CALL       18 0 1
+179  0x0002894f  CLOSURE    18 5 ; prototype mid
+180  0x0000098b  GETTABUP   19 0 0 ; _ENV "print"
+181  0x00120a00  MOVE       20 18
+182  0x00010a44  CALL       20 1 0
+183  0x010009c4  CALL       19 0 1
+184  0x000309cf  CLOSURE    19 6 ; prototype capture
+185  0x00000a0b  GETTABUP   20 0 0 ; _ENV "print"
+186  0x00130a80  MOVE       21 19
+187  0x00010ac4  CALL       21 1 0
+188  0x01000a44  CALL       20 0 1
+189  0x00058a03  LOADK      20 11 ; "slot"
+190  0x00000a89  GETUPVAL   21 0 ; _ENV
+191  0x0c148a90  SETTABLE   21 20 12k
+192  0x00000a8b  GETTABUP   21 0 0 ; _ENV "print"
+193  0x00000b09  GETUPVAL   22 0 ; _ENV
+194  0x14160b0c  GETTABLE   22 22 20
+195  0x01020ac4  CALL       21 2 1
+196  0x0c0d800f  SETTABUP   0 13 12k ; _ENV "mark"
+197  0x00000a8b  GETTABUP   21 0 0 ; _ENV "print"
+198  0x0d000b0b  GETTABUP   22 0 13 ; _ENV "mark"
+199  0x01020ac4  CALL       21 2 1
+200  0x010e800f  SETTABUP   0 14 1k ; _ENV "pi"
+201  0x100f800f  SETTABUP   0 15 16k ; _ENV "name"
+202  0x0311000f  SETTABUP   0 17 3 ; _ENV "v"
+203  0x00000a89  GETUPVAL   21 0 ; _ENV
+204  0x03140a90  SETTABLE   21 20 3
+205  0x120d800f  SETTABUP   0 13 18k ; _ENV "mark"
+206  0x00000a8b  GETTABUP   21 0 0 ; _ENV "print"
+207  0x0e000b0b  GETTABUP   22 0 14 ; _ENV "pi"
+208  0x0f000b8b  GETTABUP   23 0 15 ; _ENV "name"
+209  0x11000c0b  GETTABUP   24 0 17 ; _ENV "v"
+210  0x01040ac4  CALL       21 4 1
+211  0x00000a8b  GETTABUP   21 0 0 ; _ENV "print"
+212  0x13000b0b  GETTABUP   22 0 19 ; _ENV "nope"
+213  0x01020ac4  CALL       21 2 1
+214  0x000a0a83  LOADK      21 20 ; "absent"
+215  0x00000b0b  GETTABUP   22 0 0 ; _ENV "print"
+216  0x00000b89  GETUPVAL   23 0 ; _ENV
+217  0x15170b8c  GETTABLE   23 23 21
+218  0x01020b44  CALL       22 2 1
+219  0x01018b46  RETURN     22 1 1k
+  K0 = "print"
+  K1 = 3.5
+  K2 = -100000
+  K3 = -2.5
+  K4 = 100000.0
+  K5 = 1e+300
+  K6 = -1e+300
+  K7 = 9223372036854775807
+  K8 = 200000
+  K9 = 1.5
+  K10 = 1.25
+  K11 = "slot"
+  K12 = 9
+  K13 = "mark"
+  K14 = "pi"
+  K15 = "name"
+  K16 = "lua"
+  K17 = "v"
+  K18 = 10
+  K19 = "nope"
+  K20 = "absent"
+  upvalue 0: _ENV (instack 0)
+  function <pair>: 4 instructions, 4 registers, 0 constants, 0 upvalues
+    1  0x00000100  MOVE       2 0
+    2  0x00010180  MOVE       3 1
+    3  0x00030146  RETURN     2 3 0
+    4  0x00010147  RETURN0   
+  function <wrap>: 7 instructions, 4 registers, 0 constants, 1 upvalues
+    1  0x00000089  GETUPVAL   1 0 ; pair
+    2  0x00000100  MOVE       2 0
+    3  0x80000195  ADDI       3 0 1
+    4  0x0680002f  MMBINI     0 1 6 0 ; __add
+    5  0x000300c4  CALL       1 3 0
+    6  0x000000c6  RETURN     1 0 0
+    7  0x000100c7  RETURN0   
+    upvalue 0: pair (instack 8)
+  function <spread>: 8 instructions, 5 registers, 0 constants, 1 upvalues
+    1  0x00000080  MOVE       1 0
+    2  0x00000109  GETUPVAL   2 0 ; pair
+    3  0x00000180  MOVE       3 0
+    4  0x80000215  ADDI       4 0 1
+    5  0x0680002f  MMBINI     0 1 6 0 ; __add
+    6  0x00030144  CALL       2 3 0
+    7  0x000000c6  RETURN     1 0 0
+    8  0x000100c7  RETURN0   
+    upvalue 0: pair (instack 8)
+  function <add>: 8 instructions, 2 registers, 0 constants, 1 upvalues
+    1  0x00e30040  GTI        0 100 0
+    2  0x80000038  JMP        1 ; to 4
+    3  0x000100c7  RETURN0   
+    4  0x00000089  GETUPVAL   1 0 ; base
+    5  0x010000a2  ADD        1 0 1
+    6  0x0601002e  MMBIN      0 1 6 ; __add
+    7  0x000200c8  RETURN1    1
+    8  0x000100c7  RETURN0   
+    upvalue 0: base (instack 15)
+  function <bump>: 5 instructions, 2 registers, 0 constants, 1 upvalues
+    1  0x00000009  GETUPVAL   0 0 ; base
+    2  0x80000015  ADDI       0 0 1
+    3  0x0680002f  MMBINI     0 1 6 0 ; __add
+    4  0x00020048  RETURN1    0
+    5  0x00010047  RETURN0   
+    upvalue 0: base (instack 15)
+  function <mid>: 5 instructions, 2 registers, 0 constants, 1 upvalues
+    1  0x0000004f  CLOSURE    0 0 ; prototype inner
+    2  0x00000080  MOVE       1 0
+    3  0x000100c4  CALL       1 1 0
+    4  0x000000c6  RETURN     1 0 0
+    5  0x000100c7  RETURN0   
+    upvalue 0: base (instack 15)
+    function <inner>: 3 instructions, 2 registers, 0 constants, 1 upvalues
+      1  0x00000009  GETUPVAL   0 0 ; base
+      2  0x00020048  RETURN1    0
+      3  0x00010047  RETURN0   
+      upvalue 0: base (upvalue 0)
+  function <capture>: 11 instructions, 3 registers, 0 constants, 0 upvalues
+    1  0x80030001  LOADI      0 7
+    2  0x000000cf  CLOSURE    1 0 ; prototype get
+    3  0x00010100  MOVE       2 1
+    4  0x02010144  CALL       2 1 2
+    5  0x00e30140  GTI        2 100 0
+    6  0x80000038  JMP        1 ; to 8
+    7  0x00018146  RETURN     2 1 0k
+    8  0x00010100  MOVE       2 1
+    9  0x00010144  CALL       2 1 0
+   10  0x00008146  RETURN     2 0 0k
+   11  0x00018146  RETURN     2 1 0k
+    function <get>: 3 instructions, 2 registers, 0 constants, 1 upvalues
+      1  0x00000009  GETUPVAL   0 0 ; n
+      2  0x00020048  RETURN1    0
+      3  0x00010047  RETURN0   
+      upvalue 0: n (instack 0)
+== stage_run: executed instructions, indented by call depth ==
+main:1  VARARGPREP 0
+main:2  LOADI      0 21
+main:3  LOADF      1 2
+main:4  LOADI      2 10
+main:5  LOADI      3 3
+main:6  GETTABUP   4 0 0 ; _ENV "print"
+main:7  MOVE       5 0
+main:8  CALL       4 2 1
+main:9  GETTABUP   4 0 0 ; _ENV "print"
+main:10  LOADK      5 1 ; 3.5
+main:11  CALL       4 2 1
+main:12  GETTABUP   4 0 0 ; _ENV "print"
+main:13  LOADF      5 3
+main:14  CALL       4 2 1
+main:15  GETTABUP   4 0 0 ; _ENV "print"
+main:16  LOADI      5 -5
+main:17  CALL       4 2 1
+main:18  GETTABUP   4 0 0 ; _ENV "print"
+main:19  LOADK      5 2 ; -100000
+main:20  CALL       4 2 1
+main:21  GETTABUP   4 0 0 ; _ENV "print"
+main:22  LOADK      5 3 ; -2.5
+main:23  CALL       4 2 1
+main:24  GETTABUP   4 0 0 ; _ENV "print"
+main:25  LOADK      5 4 ; 100000.0
+main:26  CALL       4 2 1
+main:27  GETTABUP   4 0 0 ; _ENV "print"
+main:28  LOADK      5 5 ; 1e+300
+main:29  CALL       4 2 1
+main:30  GETTABUP   4 0 0 ; _ENV "print"
+main:31  LOADK      5 6 ; -1e+300
+main:32  CALL       4 2 1
+main:33  GETTABUP   4 0 0 ; _ENV "print"
+main:34  ADDI       5 1 1
+main:36  CALL       4 2 1
+main:37  GETTABUP   4 0 0 ; _ENV "print"
+main:38  LOADK      5 7 ; 9223372036854775807
+main:39  ADDI       5 5 1
+main:41  CALL       4 2 1
+main:42  GETTABUP   4 0 0 ; _ENV "print"
+main:43  ADDI       5 2 -5
+main:45  CALL       4 2 1
+main:46  GETTABUP   4 0 0 ; _ENV "print"
+main:47  LOADK      5 8 ; 200000
+main:48  SUB        5 2 5
+main:50  CALL       4 2 1
+main:51  GETTABUP   4 0 0 ; _ENV "print"
+main:52  LOADI      5 -1000
+main:53  SUB        5 2 5
+main:55  CALL       4 2 1
+main:56  GETTABUP   4 0 0 ; _ENV "print"
+main:57  LOADK      5 8 ; 200000
+main:58  ADD        5 2 5
+main:60  CALL       4 2 1
+main:61  GETTABUP   4 0 0 ; _ENV "print"
+main:62  LOADI      5 128
+main:63  SUB        5 2 5
+main:65  CALL       4 2 1
+main:66  GETTABUP   4 0 0 ; _ENV "print"
+main:67  LOADK      5 1 ; 3.5
+main:68  CALL       4 2 1
+main:69  GETTABUP   4 0 0 ; _ENV "print"
+main:70  LOADI      5 1
+main:71  ADD        5 5 1
+main:73  CALL       4 2 1
+main:74  GETTABUP   4 0 0 ; _ENV "print"
+main:75  LT         0 1 1
+main:77  LFALSESKIP 5
+main:79  CALL       4 2 1
+main:80  GETTABUP   4 0 0 ; _ENV "print"
+main:81  SUB        5 2 3
+main:83  CALL       4 2 1
+main:84  GETTABUP   4 0 0 ; _ENV "print"
+main:85  LOADK      5 9 ; 1.5
+main:86  LOADK      6 9 ; 1.5
+main:87  SUB        5 6 5
+main:89  CALL       4 2 1
+main:90  GETTABUP   4 0 0 ; _ENV "print"
+main:91  ADDI       5 2 1
+main:93  CALL       4 2 1
+main:94  GETTABUP   4 0 0 ; _ENV "print"
+main:95  LOADK      5 10 ; 1.25
+main:96  MUL        5 5 1
+main:98  CALL       4 2 1
+main:99  GETTABUP   4 0 0 ; _ENV "print"
+main:100  LOADF      5 1
+main:101  LT         1 5 1
+main:103  LFALSESKIP 5
+main:105  CALL       4 2 1
+main:106  GETTABUP   4 0 0 ; _ENV "print"
+main:107  UNM        5 2
+main:108  CALL       4 2 1
+main:109  GETTABUP   4 0 0 ; _ENV "print"
+main:110  UNM        5 1
+main:111  CALL       4 2 1
+main:112  LOADNIL    4 0
+main:113  LOADNIL    5 0
+main:114  LOADTRUE   6
+main:115  LOADFALSE  7
+main:116  GETTABUP   8 0 0 ; _ENV "print"
+main:117  MOVE       9 4
+main:118  MOVE       10 5
+main:119  MOVE       11 6
+main:120  MOVE       12 7
+main:121  CALL       8 5 1
+main:122  GETTABUP   8 0 0 ; _ENV "print"
+main:123  TESTSET    9 3 0
+main:125  LOADI      9 9
+main:126  CALL       8 2 1
+main:127  CLOSURE    8 0 ; prototype pair
+main:128  MOVE       9 8
+main:129  MOVE       10 2
+main:130  LOADI      11 2
+main:131  CALL       9 3 2
+  pair:1  MOVE       2 0
+  pair:2  MOVE       3 1
+  pair:3  RETURN     2 3 0
+main:132  GETTABUP   10 0 0 ; _ENV "print"
+main:133  MOVE       11 9
+main:134  CALL       10 2 1
+main:135  GETTABUP   10 0 0 ; _ENV "print"
+main:136  MOVE       11 8
+main:137  LOADI      12 3
+main:138  LOADI      13 4
+main:139  CALL       11 3 0
+  pair:1  MOVE       2 0
+  pair:2  MOVE       3 1
+  pair:3  RETURN     2 3 0
+main:140  CALL       10 0 1
+main:141  MOVE       10 8
+main:142  LOADI      11 1
+main:143  LOADI      12 2
+main:144  CALL       10 3 4
+  pair:1  MOVE       2 0
+  pair:2  MOVE       3 1
+  pair:3  RETURN     2 3 0
+main:145  GETTABUP   13 0 0 ; _ENV "print"
+main:146  MOVE       14 10
+main:147  MOVE       15 11
+main:148  MOVE       16 12
+main:149  CALL       13 4 1
+main:150  CLOSURE    13 1 ; prototype wrap
+main:151  GETTABUP   14 0 0 ; _ENV "print"
+main:152  MOVE       15 13
+main:153  LOADI      16 2
+main:154  CALL       15 2 0
+  wrap:1  GETUPVAL   1 0 ; pair
+  wrap:2  MOVE       2 0
+  wrap:3  ADDI       3 0 1
+  wrap:5  CALL       1 3 0
+    pair:1  MOVE       2 0
+    pair:2  MOVE       3 1
+    pair:3  RETURN     2 3 0
+  wrap:6  RETURN     1 0 0
+main:155  CALL       14 0 1
+main:156  CLOSURE    14 2 ; prototype spread
+main:157  GETTABUP   15 0 0 ; _ENV "print"
+main:158  MOVE       16 14
+main:159  LOADI      17 2
+main:160  CALL       16 2 0
+  spread:1  MOVE       1 0
+  spread:2  GETUPVAL   2 0 ; pair
+  spread:3  MOVE       3 0
+  spread:4  ADDI       4 0 1
+  spread:6  CALL       2 3 0
+    pair:1  MOVE       2 0
+    pair:2  MOVE       3 1
+    pair:3  RETURN     2 3 0
+  spread:7  RETURN     1 0 0
+main:161  CALL       15 0 1
+main:162  LOADI      15 100
+main:163  CLOSURE    16 3 ; prototype add
+main:164  GETTABUP   17 0 0 ; _ENV "print"
+main:165  MOVE       18 16
+main:166  LOADI      19 5
+main:167  CALL       18 2 0
+  add:1  GTI        0 100 0
+  add:4  GETUPVAL   1 0 ; base
+  add:5  ADD        1 0 1
+  add:7  RETURN1    1
+main:168  CALL       17 0 1
+main:169  GETTABUP   17 0 0 ; _ENV "print"
+main:170  MOVE       18 16
+main:171  LOADI      19 200
+main:172  CALL       18 2 0
+  add:1  GTI        0 100 0
+  add:3  RETURN0   
+main:173  CALL       17 0 1
+main:174  CLOSURE    17 4 ; prototype bump
+main:175  GETTABUP   18 0 0 ; _ENV "print"
+main:176  MOVE       19 17
+main:177  CALL       19 1 0
+  bump:1  GETUPVAL   0 0 ; base
+  bump:2  ADDI       0 0 1
+  bump:4  RETURN1    0
+main:178  CALL       18 0 1
+main:179  CLOSURE    18 5 ; prototype mid
+main:180  GETTABUP   19 0 0 ; _ENV "print"
+main:181  MOVE       20 18
+main:182  CALL       20 1 0
+  mid:1  CLOSURE    0 0 ; prototype inner
+  mid:2  MOVE       1 0
+  mid:3  CALL       1 1 0
+    inner:1  GETUPVAL   0 0 ; base
+    inner:2  RETURN1    0
+  mid:4  RETURN     1 0 0
+main:183  CALL       19 0 1
+main:184  CLOSURE    19 6 ; prototype capture
+main:185  GETTABUP   20 0 0 ; _ENV "print"
+main:186  MOVE       21 19
+main:187  CALL       21 1 0
+  capture:1  LOADI      0 7
+  capture:2  CLOSURE    1 0 ; prototype get
+  capture:3  MOVE       2 1
+  capture:4  CALL       2 1 2
+    get:1  GETUPVAL   0 0 ; n
+    get:2  RETURN1    0
+  capture:5  GTI        2 100 0
+  capture:8  MOVE       2 1
+  capture:9  CALL       2 1 0
+    get:1  GETUPVAL   0 0 ; n
+    get:2  RETURN1    0
+  capture:10  RETURN     2 0 0k
+main:188  CALL       20 0 1
+main:189  LOADK      20 11 ; "slot"
+main:190  GETUPVAL   21 0 ; _ENV
+main:191  SETTABLE   21 20 12k
+main:192  GETTABUP   21 0 0 ; _ENV "print"
+main:193  GETUPVAL   22 0 ; _ENV
+main:194  GETTABLE   22 22 20
+main:195  CALL       21 2 1
+main:196  SETTABUP   0 13 12k ; _ENV "mark"
+main:197  GETTABUP   21 0 0 ; _ENV "print"
+main:198  GETTABUP   22 0 13 ; _ENV "mark"
+main:199  CALL       21 2 1
+main:200  SETTABUP   0 14 1k ; _ENV "pi"
+main:201  SETTABUP   0 15 16k ; _ENV "name"
+main:202  SETTABUP   0 17 3 ; _ENV "v"
+main:203  GETUPVAL   21 0 ; _ENV
+main:204  SETTABLE   21 20 3
+main:205  SETTABUP   0 13 18k ; _ENV "mark"
+main:206  GETTABUP   21 0 0 ; _ENV "print"
+main:207  GETTABUP   22 0 14 ; _ENV "pi"
+main:208  GETTABUP   23 0 15 ; _ENV "name"
+main:209  GETTABUP   24 0 17 ; _ENV "v"
+main:210  CALL       21 4 1
+main:211  GETTABUP   21 0 0 ; _ENV "print"
+main:212  GETTABUP   22 0 19 ; _ENV "nope"
+main:213  CALL       21 2 1
+main:214  LOADK      21 20 ; "absent"
+main:215  GETTABUP   22 0 0 ; _ENV "print"
+main:216  GETUPVAL   23 0 ; _ENV
+main:217  GETTABLE   23 23 21
+main:218  CALL       22 2 1
+main:219  RETURN     22 1 1k

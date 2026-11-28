@@ -1,0 +1,111 @@
+== stage_ast: the tree the parser would build ==
+function main()
+  local function fact(n)
+    if (< name n int 2)
+      return int 1
+    return (* name n (call name fact (- name n int 1)))
+  (call name print (call name fact int 5))
+== stage_expdesc: descriptors, folds and register allocation ==
+compile fact
+  name n -> VLOCAL
+  posfix <
+  jump at 1
+  LTI      R0 129 then jump 1
+  goiftrue: negate jump 1
+  patch -1 -> 2
+  exp2nextreg VKINT    -> R1
+  discharge VKINT    -> R1
+  patch 1 -> 4
+  name n -> VLOCAL
+  capture R0 of main as upvalue 0 of fact
+  name fact -> VUPVAL
+  exp2nextreg VRELOC   -> R1
+  discharge VRELOC   -> R1
+  name n -> VLOCAL
+  posfix -
+  ADDI     R0 R126 into a new register, pc 5
+  exp2nextreg VRELOC   -> R2
+  discharge VRELOC   -> R2
+  call at R1, 1 arguments, pc 7
+  posfix *
+  MUL      R0 R1 into a new register, pc 8
+  exp2nextreg VRELOC   -> R1
+  discharge VRELOC   -> R1
+  closure of fact, prototype 0, pc 1
+  discharge VRELOC   -> R0
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R1
+  discharge VRELOC   -> R1
+  name fact -> VLOCAL
+  free R0
+  exp2nextreg VNONRELOC -> R2
+  discharge VNONRELOC -> R2
+  exp2nextreg VKINT    -> R3
+  discharge VKINT    -> R3
+  call at R2, 1 arguments, pc 5
+  call at R1, 1 arguments plus all results, pc 6
+  call statement keeps no results
+  main: 8 instructions, 4 registers, 1 constants
+== stage_code: luac-style listing, instruction numbers start at 1 ==
+function <main>: 8 instructions, 4 registers, 1 constants, 1 upvalues
+  1  0x00000051  VARARGPREP 0
+  2  0x0000004f  CLOSURE    0 0 ; prototype fact
+  3  0x0000008b  GETTABUP   1 0 0 ; _ENV "print"
+  4  0x00000100  MOVE       2 0
+  5  0x80020181  LOADI      3 5
+  6  0x00020144  CALL       2 2 0
+  7  0x010000c4  CALL       1 0 1
+  8  0x010180c6  RETURN     1 1 1k
+  K0 = "print"
+  upvalue 0: _ENV (instack 0)
+  function <fact>: 12 instructions, 3 registers, 0 constants, 1 upvalues
+    1  0x0081003e  LTI        0 2 0
+    2  0x800000b8  JMP        2 ; to 5
+    3  0x80000081  LOADI      1 1
+    4  0x000200c8  RETURN1    1
+    5  0x00000089  GETUPVAL   1 0 ; fact
+    6  0x7e000115  ADDI       2 0 -1
+    7  0x0780002f  MMBINI     0 1 7 0 ; __sub
+    8  0x020200c4  CALL       1 2 2
+    9  0x010000a4  MUL        1 0 1
+   10  0x0801002e  MMBIN      0 1 8 ; __mul
+   11  0x000200c8  RETURN1    1
+   12  0x000100c7  RETURN0   
+    upvalue 0: fact (instack 0)
+== stage_run: executed instructions, indented by call depth ==
+main:1  VARARGPREP 0
+main:2  CLOSURE    0 0 ; prototype fact
+main:3  GETTABUP   1 0 0 ; _ENV "print"
+main:4  MOVE       2 0
+main:5  LOADI      3 5
+main:6  CALL       2 2 0
+  fact:1  LTI        0 2 0
+  fact:5  GETUPVAL   1 0 ; fact
+  fact:6  ADDI       2 0 -1
+  fact:8  CALL       1 2 2
+    fact:1  LTI        0 2 0
+    fact:5  GETUPVAL   1 0 ; fact
+    fact:6  ADDI       2 0 -1
+    fact:8  CALL       1 2 2
+      fact:1  LTI        0 2 0
+      fact:5  GETUPVAL   1 0 ; fact
+      fact:6  ADDI       2 0 -1
+      fact:8  CALL       1 2 2
+        fact:1  LTI        0 2 0
+        fact:5  GETUPVAL   1 0 ; fact
+        fact:6  ADDI       2 0 -1
+        fact:8  CALL       1 2 2
+          fact:1  LTI        0 2 0
+          fact:3  LOADI      1 1
+          fact:4  RETURN1    1
+        fact:9  MUL        1 0 1
+        fact:11  RETURN1    1
+      fact:9  MUL        1 0 1
+      fact:11  RETURN1    1
+    fact:9  MUL        1 0 1
+    fact:11  RETURN1    1
+  fact:9  MUL        1 0 1
+  fact:11  RETURN1    1
+main:7  CALL       1 0 1
+main:8  RETURN     1 1 1k

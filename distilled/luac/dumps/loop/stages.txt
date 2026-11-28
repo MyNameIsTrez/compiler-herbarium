@@ -1,0 +1,110 @@
+== stage_ast: the tree the parser would build ==
+function main()
+  local sum = int 0
+  local i = int 1
+  while (< name i int 11)
+    assign name sum (+ name sum name i)
+    assign name i (+ name i int 1)
+  (call name print name sum)
+== stage_expdesc: descriptors, folds and register allocation ==
+  exp2nextreg VKINT    -> R0
+  discharge VKINT    -> R0
+local now at 1 registers
+  exp2nextreg VKINT    -> R1
+  discharge VKINT    -> R1
+local now at 2 registers
+  name i -> VLOCAL
+  posfix <
+  jump at 4
+  LTI      R1 138 then jump 4
+  goiftrue: negate jump 4
+  patch -1 -> 5
+  name sum -> VLOCAL
+  name i -> VLOCAL
+  posfix +
+  ADD      R0 R1 into a new register, pc 5
+  discharge VRELOC   -> R0
+  name i -> VLOCAL
+  posfix +
+  ADDI     R1 R128 into a new register, pc 7
+  discharge VRELOC   -> R1
+  jump at 9
+  patch 4 -> 10
+  global key constant 0 through upvalue 0
+  name print -> VINDEXUP
+  exp2nextreg VRELOC   -> R2
+  discharge VRELOC   -> R2
+  name sum -> VLOCAL
+  free R0
+  exp2nextreg VNONRELOC -> R3
+  discharge VNONRELOC -> R3
+  call at R2, 1 arguments, pc 12
+  call statement keeps no results
+  main: 14 instructions, 4 registers, 1 constants
+== stage_code: luac-style listing, instruction numbers start at 1 ==
+function <main>: 14 instructions, 4 registers, 1 constants, 1 upvalues
+  1  0x00000051  VARARGPREP 0
+  2  0x7fff8001  LOADI      0 0
+  3  0x80000081  LOADI      1 1
+  4  0x008a00be  LTI        1 11 0
+  5  0x80000238  JMP        5 ; to 11
+  6  0x01000022  ADD        0 0 1
+  7  0x0601002e  MMBIN      0 1 6 ; __add
+  8  0x80010095  ADDI       1 1 1
+  9  0x068000af  MMBINI     1 1 6 0 ; __add
+ 10  0x7ffffc38  JMP        -7 ; to 4
+ 11  0x0000010b  GETTABUP   2 0 0 ; _ENV "print"
+ 12  0x00000180  MOVE       3 0
+ 13  0x01020144  CALL       2 2 1
+ 14  0x01010146  RETURN     2 1 1
+  K0 = "print"
+  upvalue 0: _ENV (instack 0)
+== stage_run: executed instructions, indented by call depth ==
+main:1  VARARGPREP 0
+main:2  LOADI      0 0
+main:3  LOADI      1 1
+main:4  LTI        1 11 0
+main:6  ADD        0 0 1
+main:8  ADDI       1 1 1
+main:10  JMP        -7 ; to 4
+main:4  LTI        1 11 0
+main:6  ADD        0 0 1
+main:8  ADDI       1 1 1
+main:10  JMP        -7 ; to 4
+main:4  LTI        1 11 0
+main:6  ADD        0 0 1
+main:8  ADDI       1 1 1
+main:10  JMP        -7 ; to 4
+main:4  LTI        1 11 0
+main:6  ADD        0 0 1
+main:8  ADDI       1 1 1
+main:10  JMP        -7 ; to 4
+main:4  LTI        1 11 0
+main:6  ADD        0 0 1
+main:8  ADDI       1 1 1
+main:10  JMP        -7 ; to 4
+main:4  LTI        1 11 0
+main:6  ADD        0 0 1
+main:8  ADDI       1 1 1
+main:10  JMP        -7 ; to 4
+main:4  LTI        1 11 0
+main:6  ADD        0 0 1
+main:8  ADDI       1 1 1
+main:10  JMP        -7 ; to 4
+main:4  LTI        1 11 0
+main:6  ADD        0 0 1
+main:8  ADDI       1 1 1
+main:10  JMP        -7 ; to 4
+main:4  LTI        1 11 0
+main:6  ADD        0 0 1
+main:8  ADDI       1 1 1
+main:10  JMP        -7 ; to 4
+main:4  LTI        1 11 0
+main:6  ADD        0 0 1
+main:8  ADDI       1 1 1
+main:10  JMP        -7 ; to 4
+main:4  LTI        1 11 0
+main:11  GETTABUP   2 0 0 ; _ENV "print"
+main:12  MOVE       3 0
+main:13  CALL       2 2 1
+main:14  RETURN     2 1 1
