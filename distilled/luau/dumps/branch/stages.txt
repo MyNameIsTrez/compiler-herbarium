@@ -1,0 +1,190 @@
+== stage_bytecode: guest bytecode, with the types from the source annotations ==
+function main: 5 registers, 0 parameters
+  annotation: R0 number over pc [0, 12)
+  annotation: R1 number over pc [0, 12)
+  annotation: R2 boolean over pc [2, 12)
+  annotation: R3 function over pc [4, 7)
+  annotation: R3 function over pc [8, 12)
+   0  LOADI      R0 3                          ; R0 = number
+   1  LOADI      R1 5                          ; R1 = number
+   2  LT         R2 R0 R1                      ; R2 = boolean
+   3  JUMPIFNOT  R2 8                         
+   4  GETGLOBAL  R3 K0 [print]                 ; R3 = function
+   5  MOVE       R4 R1                         ; R4 = number
+   6  CALL       R3 R3 1                       ; R3 = function
+   7  JUMP       11                           
+   8  GETGLOBAL  R3 K0 [print]                 ; R3 = function
+   9  MOVE       R4 R0                         ; R4 = number
+  10  CALL       R3 R3 1                       ; R3 = function
+  11  RETURN     R3                           
+== stage_analysis: register tags at block entry and exit, and the checks they require ==
+function main
+  L0 [pc 0..4) preds: - succ: L2 L1
+    in:  R0=any R1=any R2=any R3=any R4=any
+    out: R0=number(const 3) R1=number(const 5) R2=boolean R3=any R4=any
+    pc 2 LT         R0 is number (known)
+    pc 2 LT         R1 is number (known)
+  L1 [pc 4..8) preds: L0 succ: L3
+    in:  R0=number(const 3) R1=number(const 5) R2=boolean R3=any R4=any
+    out: R0=number(const 3) R1=number(const 5) R2=boolean R3=any R4=number(const 5)
+  L2 [pc 8..11) preds: L0 succ: L3
+    in:  R0=number(const 3) R1=number(const 5) R2=boolean R3=any R4=any
+    out: R0=number(const 3) R1=number(const 5) R2=boolean R3=any R4=number(const 3)
+  L3 [pc 11..12) preds: L1 L2 succ:
+    in:  R0=number(const 3) R1=number(const 5) R2=boolean R3=any R4=number
+    out: R0=number(const 3) R1=number(const 5) R2=boolean R3=any R4=number
+  main: 0 tag check(s) needed
+== stage_ir: IR over the VM stack slots, with CHECK_TAG guards and deopt edges ==
+function main
+  L0 (bc pc 0)
+    %0 = CONST_INT 3
+    STORE_VAL R0, %0
+    %1 = CONST_TAG tnumber
+    STORE_TAG R0, %1
+    %2 = CONST_INT 5
+    STORE_VAL R1, %2
+    %3 = CONST_TAG tnumber
+    STORE_TAG R1, %3
+    %4 = CONST_TAG tnumber
+    CHECK_TAG %4, tnumber, deopt(pc 2)  ; redundant, the tag is known
+    %5 = CONST_TAG tnumber
+    CHECK_TAG %5, tnumber, deopt(pc 2)  ; redundant, the tag is known
+    %6 = LOAD_VAL R0
+    %7 = LOAD_VAL R1
+    %8 = CMP_LT    %6, %7
+    STORE_VAL R2, %8
+    %9 = CONST_TAG tboolean
+    STORE_TAG R2, %9
+    JUMP_IF_FALSY R2, ^L2, ^L1
+  L1 (bc pc 4)
+    %10 = CONST_FUNC -1
+    STORE_VAL R3, %10
+    %11 = CONST_TAG tfunction
+    STORE_TAG R3, %11
+    %12 = LOAD_TAG R1
+    STORE_TAG R4, %12
+    %13 = LOAD_VAL R1
+    STORE_VAL R4, %13
+    CALL      R3, R3, 1
+    JUMP      ^L3
+  L2 (bc pc 8)
+    %14 = CONST_FUNC -1
+    STORE_VAL R3, %14
+    %15 = CONST_TAG tfunction
+    STORE_TAG R3, %15
+    %16 = LOAD_TAG R0
+    STORE_TAG R4, %16
+    %17 = LOAD_VAL R0
+    STORE_VAL R4, %17
+    CALL      R3, R3, 1
+    JUMP      ^L3
+  L3 (bc pc 11)
+    RETURN    R3
+  guards: 0 runtime, 2 constant
+  deopt edges:
+== stage_optimize: constant propagation, then dead store marking ==
+function main
+  pass 1: constant propagation over block chains
+    L0 pc 2: CHECK_TAG tnumber removed, the tag is the known constant
+    L0 pc 2: CHECK_TAG tnumber removed, the tag is the known constant
+    L0 pc 2: LOAD_VAL R0 -> constant 3, the register is a known constant
+    L0 pc 2: LOAD_VAL R1 -> constant 5, the register is a known constant
+    L0 pc 2: CMP_LT 3 < 5 -> constant 1
+    L1 pc 5: LOAD_TAG R1 -> tnumber, the tag is known
+    L1 pc 5: LOAD_VAL R1 -> constant 5, the register is a known constant
+  pass 1 fired 7 rules
+  L0 (bc pc 0)
+    %0 = CONST_INT 3
+    STORE_VAL R0, %0
+    %1 = CONST_TAG tnumber
+    STORE_TAG R0, %1
+    %2 = CONST_INT 5
+    STORE_VAL R1, %2
+    %3 = CONST_TAG tnumber
+    STORE_TAG R1, %3
+    %4 = CONST_TAG tnumber
+    NOP      
+    %5 = CONST_TAG tnumber
+    NOP      
+    %6 = CONST_INT 3
+    %7 = CONST_INT 5
+    %8 = CONST_INT 1
+    STORE_VAL R2, %8
+    %9 = CONST_TAG tboolean
+    STORE_TAG R2, %9
+    JUMP_IF_FALSY R2, ^L2, ^L1
+  L1 (bc pc 4)
+    %10 = CONST_FUNC -1
+    STORE_VAL R3, %10
+    %11 = CONST_TAG tfunction
+    STORE_TAG R3, %11
+    %12 = CONST_TAG tnumber
+    STORE_TAG R4, %12
+    %13 = CONST_INT 5
+    STORE_VAL R4, %13
+    CALL      R3, R3, 1
+    JUMP      ^L3
+  L2 (bc pc 8)
+    %14 = CONST_FUNC -1
+    STORE_VAL R3, %14
+    %15 = CONST_TAG tfunction
+    STORE_TAG R3, %15
+    %16 = LOAD_TAG R0
+    STORE_TAG R4, %16
+    %17 = LOAD_VAL R0
+    STORE_VAL R4, %17
+    CALL      R3, R3, 1
+    JUMP      ^L3
+  L3 (bc pc 11)
+    RETURN    R3
+  pass 2: dead store marking, a store overwritten before any read
+  pass 2 marked 0 stores dead
+  L0 (bc pc 0)
+    %0 = CONST_INT 3
+    STORE_VAL R0, %0
+    %1 = CONST_TAG tnumber
+    STORE_TAG R0, %1
+    %2 = CONST_INT 5
+    STORE_VAL R1, %2
+    %3 = CONST_TAG tnumber
+    STORE_TAG R1, %3
+    %4 = CONST_TAG tnumber
+    NOP      
+    %5 = CONST_TAG tnumber
+    NOP      
+    %6 = CONST_INT 3
+    %7 = CONST_INT 5
+    %8 = CONST_INT 1
+    STORE_VAL R2, %8
+    %9 = CONST_TAG tboolean
+    STORE_TAG R2, %9
+    JUMP_IF_FALSY R2, ^L2, ^L1
+  L1 (bc pc 4)
+    %10 = CONST_FUNC -1
+    STORE_VAL R3, %10
+    %11 = CONST_TAG tfunction
+    STORE_TAG R3, %11
+    %12 = CONST_TAG tnumber
+    STORE_TAG R4, %12
+    %13 = CONST_INT 5
+    STORE_VAL R4, %13
+    CALL      R3, R3, 1
+    JUMP      ^L3
+  L2 (bc pc 8)
+    %14 = CONST_FUNC -1
+    STORE_VAL R3, %14
+    %15 = CONST_TAG tfunction
+    STORE_TAG R3, %15
+    %16 = LOAD_TAG R0
+    STORE_TAG R4, %16
+    %17 = LOAD_VAL R0
+    STORE_VAL R4, %17
+    CALL      R3, R3, 1
+    JUMP      ^L3
+  L3 (bc pc 11)
+    RETURN    R3
+== stage_run: the optimized IR, deopting a frame to the bytecode interpreter on a failed guard ==
+  main returned nil
+  guards: 0 (0 passed, 0 failed)
+  fallbacks: 0 frame(s) ran in the bytecode interpreter
+  tiers: 30 IR instructions, 0 bytecode instructions

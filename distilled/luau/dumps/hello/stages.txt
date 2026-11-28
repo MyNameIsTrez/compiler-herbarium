@@ -1,0 +1,62 @@
+== stage_bytecode: guest bytecode, with the types from the source annotations ==
+function main: 2 registers, 0 parameters
+  annotation: R0 function over pc [0, 4)
+  annotation: R1 string over pc [0, 4)
+   0  GETGLOBAL  R0 K0 [print]                 ; R0 = function
+   1  LOADK      R1 K1 ["Hello, world!"]       ; R1 = string
+   2  CALL       R0 R0 1                       ; R0 = function
+   3  RETURN     R0                           
+== stage_analysis: register tags at block entry and exit, and the checks they require ==
+function main
+  L0 [pc 0..4) preds: - succ:
+    in:  R0=any R1=any
+    out: R0=any R1=string(const "Hello, world!")
+  main: 0 tag check(s) needed
+== stage_ir: IR over the VM stack slots, with CHECK_TAG guards and deopt edges ==
+function main
+  L0 (bc pc 0)
+    %0 = CONST_FUNC -1
+    STORE_VAL R0, %0
+    %1 = CONST_TAG tfunction
+    STORE_TAG R0, %1
+    %2 = CONST_STR ["Hello, world!"]
+    STORE_VAL R1, %2
+    %3 = CONST_TAG tstring
+    STORE_TAG R1, %3
+    CALL      R0, R0, 1
+    RETURN    R0
+  guards: 0 runtime, 0 constant
+  deopt edges:
+== stage_optimize: constant propagation, then dead store marking ==
+function main
+  pass 1: constant propagation over block chains
+  pass 1 fired 0 rules
+  L0 (bc pc 0)
+    %0 = CONST_FUNC -1
+    STORE_VAL R0, %0
+    %1 = CONST_TAG tfunction
+    STORE_TAG R0, %1
+    %2 = CONST_STR ["Hello, world!"]
+    STORE_VAL R1, %2
+    %3 = CONST_TAG tstring
+    STORE_TAG R1, %3
+    CALL      R0, R0, 1
+    RETURN    R0
+  pass 2: dead store marking, a store overwritten before any read
+  pass 2 marked 0 stores dead
+  L0 (bc pc 0)
+    %0 = CONST_FUNC -1
+    STORE_VAL R0, %0
+    %1 = CONST_TAG tfunction
+    STORE_TAG R0, %1
+    %2 = CONST_STR ["Hello, world!"]
+    STORE_VAL R1, %2
+    %3 = CONST_TAG tstring
+    STORE_TAG R1, %3
+    CALL      R0, R0, 1
+    RETURN    R0
+== stage_run: the optimized IR, deopting a frame to the bytecode interpreter on a failed guard ==
+  main returned nil
+  guards: 0 (0 passed, 0 failed)
+  fallbacks: 0 frame(s) ran in the bytecode interpreter
+  tiers: 10 IR instructions, 0 bytecode instructions

@@ -1,0 +1,224 @@
+== stage_bytecode: guest bytecode, with the types from the source annotations ==
+function main: 5 registers, 0 parameters
+  annotation: R0 function over pc [0, 10)
+  annotation: R1 number over pc [0, 10)
+  annotation: R2 number over pc [0, 10)
+  annotation: R3 number over pc [0, 10)
+  annotation: R4 number over pc [0, 10)
+   0  GETGLOBAL  R0 K0 [print]                 ; R0 = function
+   1  LOADI      R1 2                          ; R1 = number
+   2  LOADI      R2 3                          ; R2 = number
+   3  ADD        R3 R1 R2                      ; R3 = number
+   4  LOADI      R4 4                          ; R4 = number
+   5  MUL        R3 R3 R4                      ; R3 = number
+   6  LOADI      R4 6                          ; R4 = number
+   7  SUB        R1 R3 R4                      ; R1 = number
+   8  CALL       R0 R0 1                       ; R0 = function
+   9  RETURN     R0                           
+== stage_analysis: register tags at block entry and exit, and the checks they require ==
+function main
+  L0 [pc 0..10) preds: - succ:
+    in:  R0=any R1=any R2=any R3=any R4=any
+    out: R0=any R1=number R2=number(const 3) R3=number R4=number(const 6)
+    pc 3 ADD        R1 is number (known)
+    pc 3 ADD        R2 is number (known)
+    pc 5 MUL        R3 is number (known)
+    pc 5 MUL        R4 is number (known)
+    pc 7 SUB        R3 is number (known)
+    pc 7 SUB        R4 is number (known)
+  main: 0 tag check(s) needed
+== stage_ir: IR over the VM stack slots, with CHECK_TAG guards and deopt edges ==
+function main
+  L0 (bc pc 0)
+    %0 = CONST_FUNC -1
+    STORE_VAL R0, %0
+    %1 = CONST_TAG tfunction
+    STORE_TAG R0, %1
+    %2 = CONST_INT 2
+    STORE_VAL R1, %2
+    %3 = CONST_TAG tnumber
+    STORE_TAG R1, %3
+    %4 = CONST_INT 3
+    STORE_VAL R2, %4
+    %5 = CONST_TAG tnumber
+    STORE_TAG R2, %5
+    %6 = CONST_TAG tnumber
+    CHECK_TAG %6, tnumber, deopt(pc 3)  ; redundant, the tag is known
+    %7 = CONST_TAG tnumber
+    CHECK_TAG %7, tnumber, deopt(pc 3)  ; redundant, the tag is known
+    %8 = LOAD_VAL R1
+    %9 = LOAD_VAL R2
+    %10 = ADD       %8, %9
+    STORE_VAL R3, %10
+    %11 = CONST_TAG tnumber
+    STORE_TAG R3, %11
+    %12 = CONST_INT 4
+    STORE_VAL R4, %12
+    %13 = CONST_TAG tnumber
+    STORE_TAG R4, %13
+    %14 = CONST_TAG tnumber
+    CHECK_TAG %14, tnumber, deopt(pc 5)  ; redundant, the tag is known
+    %15 = CONST_TAG tnumber
+    CHECK_TAG %15, tnumber, deopt(pc 5)  ; redundant, the tag is known
+    %16 = LOAD_VAL R3
+    %17 = LOAD_VAL R4
+    %18 = MUL       %16, %17
+    STORE_VAL R3, %18
+    %19 = CONST_TAG tnumber
+    STORE_TAG R3, %19
+    %20 = CONST_INT 6
+    STORE_VAL R4, %20
+    %21 = CONST_TAG tnumber
+    STORE_TAG R4, %21
+    %22 = CONST_TAG tnumber
+    CHECK_TAG %22, tnumber, deopt(pc 7)  ; redundant, the tag is known
+    %23 = CONST_TAG tnumber
+    CHECK_TAG %23, tnumber, deopt(pc 7)  ; redundant, the tag is known
+    %24 = LOAD_VAL R3
+    %25 = LOAD_VAL R4
+    %26 = SUB       %24, %25
+    STORE_VAL R1, %26
+    %27 = CONST_TAG tnumber
+    STORE_TAG R1, %27
+    CALL      R0, R0, 1
+    RETURN    R0
+  guards: 0 runtime, 6 constant
+  deopt edges:
+== stage_optimize: constant propagation, then dead store marking ==
+function main
+  pass 1: constant propagation over block chains
+    L0 pc 3: CHECK_TAG tnumber removed, the tag is the known constant
+    L0 pc 3: CHECK_TAG tnumber removed, the tag is the known constant
+    L0 pc 3: LOAD_VAL R1 -> constant 2, the register is a known constant
+    L0 pc 3: LOAD_VAL R2 -> constant 3, the register is a known constant
+    L0 pc 3: ADD 2 + 3 -> constant 5
+    L0 pc 5: CHECK_TAG tnumber removed, the tag is the known constant
+    L0 pc 5: CHECK_TAG tnumber removed, the tag is the known constant
+    L0 pc 5: LOAD_VAL R3 -> constant 5, the register is a known constant
+    L0 pc 5: LOAD_VAL R4 -> constant 4, the register is a known constant
+    L0 pc 5: MUL 5 * 4 -> constant 20
+    L0 pc 7: CHECK_TAG tnumber removed, the tag is the known constant
+    L0 pc 7: CHECK_TAG tnumber removed, the tag is the known constant
+    L0 pc 7: LOAD_VAL R3 -> constant 20, the register is a known constant
+    L0 pc 7: LOAD_VAL R4 -> constant 6, the register is a known constant
+    L0 pc 7: SUB 20 - 6 -> constant 14
+  pass 1 fired 15 rules
+  L0 (bc pc 0)
+    %0 = CONST_FUNC -1
+    STORE_VAL R0, %0
+    %1 = CONST_TAG tfunction
+    STORE_TAG R0, %1
+    %2 = CONST_INT 2
+    STORE_VAL R1, %2
+    %3 = CONST_TAG tnumber
+    STORE_TAG R1, %3
+    %4 = CONST_INT 3
+    STORE_VAL R2, %4
+    %5 = CONST_TAG tnumber
+    STORE_TAG R2, %5
+    %6 = CONST_TAG tnumber
+    NOP      
+    %7 = CONST_TAG tnumber
+    NOP      
+    %8 = CONST_INT 2
+    %9 = CONST_INT 3
+    %10 = CONST_INT 5
+    STORE_VAL R3, %10
+    %11 = CONST_TAG tnumber
+    STORE_TAG R3, %11
+    %12 = CONST_INT 4
+    STORE_VAL R4, %12
+    %13 = CONST_TAG tnumber
+    STORE_TAG R4, %13
+    %14 = CONST_TAG tnumber
+    NOP      
+    %15 = CONST_TAG tnumber
+    NOP      
+    %16 = CONST_INT 5
+    %17 = CONST_INT 4
+    %18 = CONST_INT 20
+    STORE_VAL R3, %18
+    %19 = CONST_TAG tnumber
+    STORE_TAG R3, %19
+    %20 = CONST_INT 6
+    STORE_VAL R4, %20
+    %21 = CONST_TAG tnumber
+    STORE_TAG R4, %21
+    %22 = CONST_TAG tnumber
+    NOP      
+    %23 = CONST_TAG tnumber
+    NOP      
+    %24 = CONST_INT 20
+    %25 = CONST_INT 6
+    %26 = CONST_INT 14
+    STORE_VAL R1, %26
+    %27 = CONST_TAG tnumber
+    STORE_TAG R1, %27
+    CALL      R0, R0, 1
+    RETURN    R0
+  pass 2: dead store marking, a store overwritten before any read
+    L0: STORE_VAL R3 at pc 3 dead, overwritten at pc 5 before any read
+    L0: STORE_TAG R3 at pc 3 dead, overwritten at pc 5 before any read
+    L0: STORE_VAL R4 at pc 4 dead, overwritten at pc 6 before any read
+    L0: STORE_TAG R4 at pc 4 dead, overwritten at pc 6 before any read
+    L0: STORE_VAL R1 at pc 1 dead, overwritten at pc 7 before any read
+    L0: STORE_TAG R1 at pc 1 dead, overwritten at pc 7 before any read
+  pass 2 marked 6 stores dead
+  L0 (bc pc 0)
+    %0 = CONST_FUNC -1
+    STORE_VAL R0, %0
+    %1 = CONST_TAG tfunction
+    STORE_TAG R0, %1
+    %2 = CONST_INT 2
+    NOP      
+    %3 = CONST_TAG tnumber
+    NOP      
+    %4 = CONST_INT 3
+    STORE_VAL R2, %4
+    %5 = CONST_TAG tnumber
+    STORE_TAG R2, %5
+    %6 = CONST_TAG tnumber
+    NOP      
+    %7 = CONST_TAG tnumber
+    NOP      
+    %8 = CONST_INT 2
+    %9 = CONST_INT 3
+    %10 = CONST_INT 5
+    NOP      
+    %11 = CONST_TAG tnumber
+    NOP      
+    %12 = CONST_INT 4
+    NOP      
+    %13 = CONST_TAG tnumber
+    NOP      
+    %14 = CONST_TAG tnumber
+    NOP      
+    %15 = CONST_TAG tnumber
+    NOP      
+    %16 = CONST_INT 5
+    %17 = CONST_INT 4
+    %18 = CONST_INT 20
+    STORE_VAL R3, %18
+    %19 = CONST_TAG tnumber
+    STORE_TAG R3, %19
+    %20 = CONST_INT 6
+    STORE_VAL R4, %20
+    %21 = CONST_TAG tnumber
+    STORE_TAG R4, %21
+    %22 = CONST_TAG tnumber
+    NOP      
+    %23 = CONST_TAG tnumber
+    NOP      
+    %24 = CONST_INT 20
+    %25 = CONST_INT 6
+    %26 = CONST_INT 14
+    STORE_VAL R1, %26
+    %27 = CONST_TAG tnumber
+    STORE_TAG R1, %27
+    CALL      R0, R0, 1
+    RETURN    R0
+== stage_run: the optimized IR, deopting a frame to the bytecode interpreter on a failed guard ==
+  main returned nil
+  guards: 0 (0 passed, 0 failed)
+  fallbacks: 0 frame(s) ran in the bytecode interpreter
+  tiers: 52 IR instructions, 0 bytecode instructions
