@@ -34,7 +34,7 @@ Every entry keeps only what is interesting about its design, and leaves out the 
 That is useful in a few ways:
 
 - **Learning.** You can read how a Sea of Nodes graph is built, how GCC lowers from GIMPLE to RTL, or how LuaJIT records a trace, in a few hundred lines. The committed dumps show the program after every stage, so you can follow the transformation without running anything.
-- **Comparison.** Most entries start from the same five examples, so the designs can be diffed side by side: what the IR looks like, which stages exist, how many instructions come out. [COMPARISONS.md](COMPARISONS.md) reads a few of those choices across entries, such as register allocation and the shape of a loop.
+- **Comparison.** Most entries start from the same five examples, so the designs can be diffed side by side: what the IR looks like, which stages exist, how many instructions come out. [COMPARISONS.md](COMPARISONS.md) reads a few of those choices across entries: where a value becomes a register, how an analysis stops, the same loop in six IRs, where a type fact comes from, and where a captured variable lives.
 - **Grounding for LLMs.** A model asked about a compiler design usually answers from memory, and memory is unreliable for details. Each distilled entry is runnable code that is checked against the real source, first by the agent that wrote it and then by an independent review, so a model can read the real thing instead of guessing.
 - **A map to the real thing.** An entry is a starting point, not a substitute for the compiler it mimics. Each `FIDELITY.md` names the real source at a pinned commit or tag, says which parts were read and which were not, lists what the entry dropped or simplified, and records both reviews. A person or an LLM weighing several designs can compare the entries first, then clone the real compiler at that commit and read the dropped part when one of the designs looks right.
 - **A testbed for new compiler designs.** This is the main reason the repo is shaped the way it is. Once a handful of designs exist in the same small, uniform form, a person or an LLM can invent a new paradigm by combining pieces of them, such as the graph IR of one with the trace recording of another, or by implementing an idea from a recent research paper. The result lives in `original/`, starts from a working baseline, and must pass the same examples, the same sanitizer builds and the same 100% coverage rule as everything else. The cost of an experiment is a few hundred lines of C and a few seconds, and a broken one fails loudly instead of quietly producing wrong output.
@@ -195,7 +195,7 @@ The files are ordered for reading, not for building:
 3. `main.c` is the whole compiler: the hardcoded input, then one section per stage, in the order the dumps show them.
 4. `FIDELITY.md` maps each stage to the real source at a pinned commit, lists what was read and left out, and records the author's self review and an independent review.
 
-To compare designs, read their stage lists and dumps side by side. [COMPARISONS.md](COMPARISONS.md) does that for a few themes, such as register allocation and analysis.
+To compare designs, read their stage lists and dumps side by side. [COMPARISONS.md](COMPARISONS.md) does that for a few themes: register allocation, how an analysis stops, one loop in six IRs, type facts and guards, and captured variables.
 
 ## Building, running and checking
 
