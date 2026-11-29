@@ -7,7 +7,7 @@ A cut-down version of Pallene, a statically typed sibling of Lua that is compile
 Lua's collector finds live objects by scanning the Lua stack. A C function that holds a string in a local variable is invisible to it, and the string can be freed under the function's feet. Pallene's compiler solves this at compile time, so that the generated C needs no shadow-stack bookkeeping at run time beyond plain stores.
 
 - **Integers and booleans are C values, strings are collected objects.** `is_gc` splits the types in two. Only variables of a collected type ever need to be visible to the collector.
-- **The IR is a flat list of commands in basic blocks.** There is no nesting inside an expression: every intermediate result gets a temporary. `if` and `while` are lowered to `JmpIf` and `Jmp` between blocks, as in a CFG, but there is no SSA and no phi. A `CheckGC` command follows every command that allocates.
+- **The IR is a flat list of commands in basic blocks.** There is no nesting inside an expression: every intermediate result gets a temporary. `if` and `while` are lowered to `JmpIf` and `Jmp` between blocks, as in a CFG, but there is no SSA and no phi. A `CheckGC` command follows every concatenation.
 - **The collector may run at a `CheckGC` and inside any call.** `stage_gc` runs a backward live-variable analysis over collected variables only and records, at each of these points, which ones are alive.
 - **Variables that are alive together get different stack slots.** Slots are handed out greedily, lowest free first, so `line` can reuse the slot of `nl` once `nl` is dead. The largest slot decides the frame size.
 - **Every assignment to a variable with a slot also writes the slot.** A variable that dies before the next collection point never has a slot and is never written to the stack. Before a collection point the generated code sets the stack top just above the highest live slot, and the collector scans only below it.
@@ -34,4 +34,4 @@ No parser, no type errors, no arrays, records, tables, closures, floats or `for`
 
 ## Fidelity
 
-See [FIDELITY.md](FIDELITY.md) for the mapping to Pallene's source, which files were read and which were not, and the list of what was dropped. One finding is worth a look there: in `gc.lua` at the pinned commit every return variable is live throughout its function, whatever its type, which this entry does not copy.
+See [FIDELITY.md](FIDELITY.md) for the mapping to Pallene's source, which files were read and which were not, and the list of what was dropped. Two findings are worth a look there: in `gc.lua` at the pinned commit every return variable is live throughout its function, whatever its type, which this entry does not copy; and the `CheckGC` that `to_ir` appends after a `Concat` is in a branch for a tag the parser never builds, so a source `..` allocates with no collection point after it.
