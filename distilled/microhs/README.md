@@ -12,9 +12,9 @@ MicroHs does not build a closure or an environment for a lambda. Once the lambda
 - **The graph.** `stage_graph` lays the resulting terms out as nodes. An application node holds two children, every combinator, primitive and literal is one leaf, and a binding is one node that every use shares, so a let is a thunk until its first use. The dump numbers the nodes, counts their parents, and shows the spine stack the reducer will walk.
 - **Reduction.** `stage_run` walks that spine to the head, reduces the outermost saturated redex, and writes the result into the redex node itself, so every other reference to the node sees the value at once. `Y` overwrites its node with `x (Y x)`, an indirection is followed on entry, and a primitive forces the arguments it needs with a nested call. The trace prints the first 32 reductions and then only the counters.
 
-`compose` is the bracket abstraction at its clearest: `\f. \g. \x. f (g x)` collapses to the single combinator `B`, `inc` becomes `C + 1`, and `const` produces a plain `K`. `fac` shows `Y` unfolding a local recursive helper, and every call to it overwrites the redex node with the result. `call` and `loop` are the same fixed point with and without an accumulator, and `branch` shows `if` forcing only the arm it chooses.
+`compose` is the bracket abstraction at its clearest: `\f. \g. \x. f (g x)` collapses to the single combinator `B`, `inc` becomes `C + 1`, and `const` produces a plain `K`. `fac` shows `Y` unfolding a local recursive helper, and every call to it overwrites the redex node with the result. `call` and `loop` are the same fixed point with and without an accumulator, and `branch` shows `if` forcing only the arm it chooses. `pipeline` is the deep case: fifteen stages inside one lambda make bracket abstraction rewrite a body fifteen layers deep, and every call walks that whole chain, so the graph and the reduction are stressed rather than a few nodes.
 
-The entry is checked against the seven programs in [`examples/`](examples/). The program after each stage and a trace of the graph reduction are in `dumps/<example>/stages.txt`.
+The entry is checked against the eight programs in [`examples/`](examples/). The program after each stage and a trace of the graph reduction are in `dumps/<example>/stages.txt`.
 
 ## Fidelity
 

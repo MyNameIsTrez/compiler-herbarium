@@ -1,0 +1,553 @@
+== stage_core ==
+main = (let sq = (\x. (* x x)) in (let inc = (\x. (+ x 1)) in (let dbl = (\x. (* x 2)) in (let neg = (\x. (- 0 x)) in (let dec = (\x. (- x 1)) in (let pipe = (\x. (dec (neg (dbl (inc (sq (dec (neg (dbl (inc (sq (dec (neg (dbl (inc (sq x)))))))))))))))) in (print_i (+ (+ (pipe 3) (pipe 4)) (pipe 5)))))))))
+== stage_lift ==
+sq = \x. (* x x)
+inc = \x. (+ x 1)
+dbl = \x. (* x 2)
+neg = \x. (- 0 x)
+dec = \x. (- x 1)
+pipe = \dec. \neg. \dbl. \inc. \sq. \x. (dec (neg (dbl (inc (sq (dec (neg (dbl (inc (sq (dec (neg (dbl (inc (sq x)))))))))))))))
+main = (print_i (+ (+ (pipe dec neg dbl inc sq 3) (pipe dec neg dbl inc sq 4)) (pipe dec neg dbl inc sq 5)))
+== stage_bracket ==
+  sq (1 param):
+    abstract x over:
+      (* x x)
+    S (K e1) I: (S (K *) I) --> *
+    result:
+      (S * I)
+  = (S * I)
+  inc (1 param):
+    abstract x over:
+      (+ x 1)
+    S (K e1) I: (S (K +) I) --> +
+    S e1 (K e2): (S + (K 1)) --> (C + 1)
+    result:
+      (C + 1)
+  = (C + 1)
+  dbl (1 param):
+    abstract x over:
+      (* x 2)
+    S (K e1) I: (S (K *) I) --> *
+    S e1 (K e2): (S * (K 2)) --> (C * 2)
+    result:
+      (C * 2)
+  = (C * 2)
+  neg (1 param):
+    abstract x over:
+      (- 0 x)
+    S (K e1) (K e2): (S (K -) (K 0)) --> (K (- 0))
+    S (K e1) I: (S (K (- 0)) I) --> (- 0)
+    result:
+      (- 0)
+  = (- 0)
+  dec (1 param):
+    abstract x over:
+      (- x 1)
+    S (K e1) I: (S (K -) I) --> -
+    S e1 (K e2): (S - (K 1)) --> (C - 1)
+    result:
+      (C - 1)
+  = (C - 1)
+  pipe (6 params):
+    abstract x over:
+      (dec (neg (dbl (inc (sq (dec (neg (dbl (inc (sq (dec (neg (dbl (inc (sq x)))))))))))))))
+    S (K e1) I: (S (K sq) I) --> sq
+    S (K e1) e2: (S (K inc) sq) --> (B inc sq)
+    S (K e1) e2: (S (K dbl) (B inc sq)) --> (B dbl (B inc sq))
+    S (K e1) e2: (S (K neg) (B dbl (B inc sq))) --> (B neg (B dbl (B inc sq)))
+    S (K e1) e2: (S (K dec) (B neg (B dbl (B inc sq)))) --> (B dec (B neg (B dbl (B inc sq))))
+    S (K e1) e2: (S (K sq) (B dec (B neg (B dbl (B inc sq))))) --> (B sq (B dec (B neg (B dbl (B inc sq)))))
+    S (K e1) e2: (S (K inc) (B sq (B dec (B neg (B dbl (B inc sq)))))) --> (B inc (B sq (B dec (B neg (B dbl (B inc sq))))))
+    S (K e1) e2: (S (K dbl) (B inc (B sq (B dec (B neg (B dbl (B inc sq))))))) --> (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq)))))))
+    S (K e1) e2: (S (K neg) (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq)))))))) --> (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq))))))))
+    S (K e1) e2: (S (K dec) (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq))))))))) --> (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq)))))))))
+    S (K e1) e2: (S (K sq) (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq)))))))))) --> (B sq (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq))))))))))
+    S (K e1) e2: (S (K inc) (B sq (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq))))))))))) --> (B inc (B sq (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq)))))))))))
+    S (K e1) e2: (S (K dbl) (B inc (B sq (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq)))))))))))) --> (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq))))))))))))
+    S (K e1) e2: (S (K neg) (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq))))))))))))) --> (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq)))))))))))))
+    S (K e1) e2: (S (K dec) (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq)))))))))))))) --> (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq))))))))))))))
+    result:
+      (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq))))))))))))))
+    abstract sq over:
+      (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc (B sq (B dec (B neg (B dbl (B inc sq))))))))))))))
+    S (K e1) (K e2): (S (K B) (K dec)) --> (K (B dec))
+    S (K e1) (K e2): (S (K B) (K neg)) --> (K (B neg))
+    S (K e1) (K e2): (S (K B) (K dbl)) --> (K (B dbl))
+    S (K e1) (K e2): (S (K B) (K inc)) --> (K (B inc))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) (K e2): (S (K B) (K dec)) --> (K (B dec))
+    S (K e1) (K e2): (S (K B) (K neg)) --> (K (B neg))
+    S (K e1) (K e2): (S (K B) (K dbl)) --> (K (B dbl))
+    S (K e1) (K e2): (S (K B) (K inc)) --> (K (B inc))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) (K e2): (S (K B) (K dec)) --> (K (B dec))
+    S (K e1) (K e2): (S (K B) (K neg)) --> (K (B neg))
+    S (K e1) (K e2): (S (K B) (K dbl)) --> (K (B dbl))
+    S (K e1) (K e2): (S (K B) (K inc)) --> (K (B inc))
+    S (K e1) I: (S (K (B inc)) I) --> (B inc)
+    S (K e1) e2: (S (K (B dbl)) (B inc)) --> (B (B dbl) (B inc))
+    S (K e1) e2: (S (K (B neg)) (B (B dbl) (B inc))) --> (B (B neg) (B (B dbl) (B inc)))
+    S (K e1) e2: (S (K (B dec)) (B (B neg) (B (B dbl) (B inc)))) --> (B (B dec) (B (B neg) (B (B dbl) (B inc))))
+    S (K e1) e2: (S (K (B inc)) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc)))))) --> (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc))))))
+    S (K e1) e2: (S (K (B dbl)) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc))))))) --> (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc)))))))
+    S (K e1) e2: (S (K (B neg)) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc)))))))) --> (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc))))))))
+    S (K e1) e2: (S (K (B dec)) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc))))))))) --> (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc)))))))))
+    S (K e1) e2: (S (K (B inc)) (S B (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc))))))))))) --> (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc)))))))))))
+    S (K e1) e2: (S (K (B dbl)) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc)))))))))))) --> (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc))))))))))))
+    S (K e1) e2: (S (K (B neg)) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc))))))))))))) --> (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc)))))))))))))
+    S (K e1) e2: (S (K (B dec)) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc)))))))))))))) --> (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc))))))))))))))
+    result:
+      (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc))))))))))))))
+    abstract inc over:
+      (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B (B inc) (S B (B (B dec) (B (B neg) (B (B dbl) (B inc))))))))))))))
+    S (K e1) (K e2): (S (K B) (K dec)) --> (K (B dec))
+    S (K e1) (K e2): (S (K B) (K (B dec))) --> (K (B (B dec)))
+    S (K e1) (K e2): (S (K B) (K neg)) --> (K (B neg))
+    S (K e1) (K e2): (S (K B) (K (B neg))) --> (K (B (B neg)))
+    S (K e1) (K e2): (S (K B) (K dbl)) --> (K (B dbl))
+    S (K e1) (K e2): (S (K B) (K (B dbl))) --> (K (B (B dbl)))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) e2: (S (K B) B) --> (B B B)
+    S (K e1) (K e2): (S (K S) (K B)) --> (K (S B))
+    S (K e1) (K e2): (S (K B) (K dec)) --> (K (B dec))
+    S (K e1) (K e2): (S (K B) (K (B dec))) --> (K (B (B dec)))
+    S (K e1) (K e2): (S (K B) (K neg)) --> (K (B neg))
+    S (K e1) (K e2): (S (K B) (K (B neg))) --> (K (B (B neg)))
+    S (K e1) (K e2): (S (K B) (K dbl)) --> (K (B dbl))
+    S (K e1) (K e2): (S (K B) (K (B dbl))) --> (K (B (B dbl)))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) e2: (S (K B) B) --> (B B B)
+    S (K e1) (K e2): (S (K S) (K B)) --> (K (S B))
+    S (K e1) (K e2): (S (K B) (K dec)) --> (K (B dec))
+    S (K e1) (K e2): (S (K B) (K (B dec))) --> (K (B (B dec)))
+    S (K e1) (K e2): (S (K B) (K neg)) --> (K (B neg))
+    S (K e1) (K e2): (S (K B) (K (B neg))) --> (K (B (B neg)))
+    S (K e1) (K e2): (S (K B) (K dbl)) --> (K (B dbl))
+    S (K e1) (K e2): (S (K B) (K (B dbl))) --> (K (B (B dbl)))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) e2: (S (K (B (B dbl))) B) --> (B (B (B dbl)) B)
+    S (K e1) e2: (S (K (B (B neg))) (B (B (B dbl)) B)) --> (B (B (B neg)) (B (B (B dbl)) B))
+    S (K e1) e2: (S (K (B (B dec))) (B (B (B neg)) (B (B (B dbl)) B))) --> (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B)))
+    S (K e1) e2: (S (K (S B)) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B)))) --> (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B))))
+    S (K e1) e2: (S (K (B (B dbl))) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B)))))) --> (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B))))))
+    S (K e1) e2: (S (K (B (B neg))) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B))))))) --> (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B)))))))
+    S (K e1) e2: (S (K (B (B dec))) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B)))))))) --> (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B))))))))
+    S (K e1) e2: (S (K (S B)) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B))))))))) --> (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B)))))))))
+    S (K e1) e2: (S (K (B (B dbl))) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B))))))))))) --> (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B)))))))))))
+    S (K e1) e2: (S (K (B (B neg))) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B)))))))))))) --> (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B))))))))))))
+    S (K e1) e2: (S (K (B (B dec))) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B))))))))))))) --> (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B)))))))))))))
+    result:
+      (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B)))))))))))))
+    abstract dbl over:
+      (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) (S (B B B) (B (S B) (B (B (B dec)) (B (B (B neg)) (B (B (B dbl)) B)))))))))))))
+    S (K e1) (K e2): (S (K B) (K dec)) --> (K (B dec))
+    S (K e1) (K e2): (S (K B) (K (B dec))) --> (K (B (B dec)))
+    S (K e1) (K e2): (S (K B) (K (B (B dec)))) --> (K (B (B (B dec))))
+    S (K e1) (K e2): (S (K B) (K neg)) --> (K (B neg))
+    S (K e1) (K e2): (S (K B) (K (B neg))) --> (K (B (B neg)))
+    S (K e1) (K e2): (S (K B) (K (B (B neg)))) --> (K (B (B (B neg))))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) e2: (S (K B) B) --> (B B B)
+    S (K e1) e2: (S (K B) (B B B)) --> (B B (B B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K S) (K (B B B))) --> (K (S (B B B)))
+    S (K e1) (K e2): (S (K S) (K B)) --> (K (S B))
+    S (K e1) (K e2): (S (K B) (K (S B))) --> (K (B (S B)))
+    S (K e1) (K e2): (S (K B) (K dec)) --> (K (B dec))
+    S (K e1) (K e2): (S (K B) (K (B dec))) --> (K (B (B dec)))
+    S (K e1) (K e2): (S (K B) (K (B (B dec)))) --> (K (B (B (B dec))))
+    S (K e1) (K e2): (S (K B) (K neg)) --> (K (B neg))
+    S (K e1) (K e2): (S (K B) (K (B neg))) --> (K (B (B neg)))
+    S (K e1) (K e2): (S (K B) (K (B (B neg)))) --> (K (B (B (B neg))))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) e2: (S (K B) B) --> (B B B)
+    S (K e1) e2: (S (K B) (B B B)) --> (B B (B B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K S) (K (B B B))) --> (K (S (B B B)))
+    S (K e1) (K e2): (S (K S) (K B)) --> (K (S B))
+    S (K e1) (K e2): (S (K B) (K (S B))) --> (K (B (S B)))
+    S (K e1) (K e2): (S (K B) (K dec)) --> (K (B dec))
+    S (K e1) (K e2): (S (K B) (K (B dec))) --> (K (B (B dec)))
+    S (K e1) (K e2): (S (K B) (K (B (B dec)))) --> (K (B (B (B dec))))
+    S (K e1) (K e2): (S (K B) (K neg)) --> (K (B neg))
+    S (K e1) (K e2): (S (K B) (K (B neg))) --> (K (B (B neg)))
+    S (K e1) (K e2): (S (K B) (K (B (B neg)))) --> (K (B (B (B neg))))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) e2: (S (K B) B) --> (B B B)
+    S (K e1) e2: (S (K B) (B B B)) --> (B B (B B B))
+    S e1 (K e2): (S (B B (B B B)) (K B)) --> (C (B B (B B B)) B)
+    S (K e1) e2: (S (K (B (B (B neg)))) (C (B B (B B B)) B)) --> (B (B (B (B neg))) (C (B B (B B B)) B))
+    S (K e1) e2: (S (K (B (B (B dec)))) (B (B (B (B neg))) (C (B B (B B B)) B))) --> (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B)))
+    S (K e1) e2: (S (K (B (S B))) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B)))) --> (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B))))
+    S (K e1) e2: (S (K (S (B B B))) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B))))) --> (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B)))))
+    S (K e1) e2: (S (K (B (B (B neg)))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B))))))) --> (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B)))))))
+    S (K e1) e2: (S (K (B (B (B dec)))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B)))))))) --> (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B))))))))
+    S (K e1) e2: (S (K (B (S B))) (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B))))))))) --> (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B)))))))))
+    S (K e1) e2: (S (K (S (B B B))) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B)))))))))) --> (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B))))))))))
+    S (K e1) e2: (S (K (B (B (B neg)))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B)))))))))))) --> (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B))))))))))))
+    S (K e1) e2: (S (K (B (B (B dec)))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B))))))))))))) --> (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B)))))))))))))
+    result:
+      (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B)))))))))))))
+    abstract neg over:
+      (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (S (B B (B B B)) (B (S (B B B)) (B (B (S B)) (B (B (B (B dec))) (B (B (B (B neg))) (C (B B (B B B)) B)))))))))))))
+    S (K e1) (K e2): (S (K B) (K dec)) --> (K (B dec))
+    S (K e1) (K e2): (S (K B) (K (B dec))) --> (K (B (B dec)))
+    S (K e1) (K e2): (S (K B) (K (B (B dec)))) --> (K (B (B (B dec))))
+    S (K e1) (K e2): (S (K B) (K (B (B (B dec))))) --> (K (B (B (B (B dec)))))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) e2: (S (K B) B) --> (B B B)
+    S (K e1) e2: (S (K B) (B B B)) --> (B B (B B B))
+    S (K e1) e2: (S (K B) (B B (B B B))) --> (B B (B B (B B B)))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K (B B)) (K (B B B))) --> (K (B B (B B B)))
+    S (K e1) (K e2): (S (K S) (K (B B (B B B)))) --> (K (S (B B (B B B))))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K S) (K (B B B))) --> (K (S (B B B)))
+    S (K e1) (K e2): (S (K B) (K (S (B B B)))) --> (K (B (S (B B B))))
+    S (K e1) (K e2): (S (K S) (K B)) --> (K (S B))
+    S (K e1) (K e2): (S (K B) (K (S B))) --> (K (B (S B)))
+    S (K e1) (K e2): (S (K B) (K (B (S B)))) --> (K (B (B (S B))))
+    S (K e1) (K e2): (S (K B) (K dec)) --> (K (B dec))
+    S (K e1) (K e2): (S (K B) (K (B dec))) --> (K (B (B dec)))
+    S (K e1) (K e2): (S (K B) (K (B (B dec)))) --> (K (B (B (B dec))))
+    S (K e1) (K e2): (S (K B) (K (B (B (B dec))))) --> (K (B (B (B (B dec)))))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) e2: (S (K B) B) --> (B B B)
+    S (K e1) e2: (S (K B) (B B B)) --> (B B (B B B))
+    S (K e1) e2: (S (K B) (B B (B B B))) --> (B B (B B (B B B)))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K (B B)) (K (B B B))) --> (K (B B (B B B)))
+    S (K e1) (K e2): (S (K S) (K (B B (B B B)))) --> (K (S (B B (B B B))))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K S) (K (B B B))) --> (K (S (B B B)))
+    S (K e1) (K e2): (S (K B) (K (S (B B B)))) --> (K (B (S (B B B))))
+    S (K e1) (K e2): (S (K S) (K B)) --> (K (S B))
+    S (K e1) (K e2): (S (K B) (K (S B))) --> (K (B (S B)))
+    S (K e1) (K e2): (S (K B) (K (B (S B)))) --> (K (B (B (S B))))
+    S (K e1) (K e2): (S (K B) (K dec)) --> (K (B dec))
+    S (K e1) (K e2): (S (K B) (K (B dec))) --> (K (B (B dec)))
+    S (K e1) (K e2): (S (K B) (K (B (B dec)))) --> (K (B (B (B dec))))
+    S (K e1) (K e2): (S (K B) (K (B (B (B dec))))) --> (K (B (B (B (B dec)))))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) e2: (S (K B) B) --> (B B B)
+    S (K e1) e2: (S (K B) (B B B)) --> (B B (B B B))
+    S (K e1) e2: (S (K B) (B B (B B B))) --> (B B (B B (B B B)))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K (B B)) (K (B B B))) --> (K (B B (B B B)))
+    S (K e1) (K e2): (S (K C) (K (B B (B B B)))) --> (K (C (B B (B B B))))
+    S (K e1) (K e2): (S (K (C (B B (B B B)))) (K B)) --> (K (C (B B (B B B)) B))
+    S e1 (K e2): (S (B B (B B (B B B))) (K (C (B B (B B B)) B))) --> (C (B B (B B (B B B))) (C (B B (B B B)) B))
+    S (K e1) e2: (S (K (B (B (B (B dec))))) (C (B B (B B (B B B))) (C (B B (B B B)) B))) --> (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))
+    S (K e1) e2: (S (K (B (B (S B)))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))) --> (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))
+    S (K e1) e2: (S (K (B (S (B B B)))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))) --> (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))
+    S (K e1) e2: (S (K (S (B B (B B B)))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))) --> (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))))
+    S (K e1) e2: (S (K (B (B (B (B dec))))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))) --> (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))))))
+    S (K e1) e2: (S (K (B (B (S B)))) (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))))))) --> (B (B (B (S B))) (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))))
+    S (K e1) e2: (S (K (B (S (B B B)))) (B (B (B (S B))) (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))))) --> (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))))))))
+    S (K e1) e2: (S (K (S (B B (B B B)))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))))))))) --> (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))))))
+    S (K e1) e2: (S (K (B (B (B (B dec))))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))))))))))) --> (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))))))))
+    result:
+      (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))))))))
+    abstract dec over:
+      (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (S (B B (B B (B B B))) (B (S (B B (B B B))) (B (B (S (B B B))) (B (B (B (S B))) (B (B (B (B (B dec)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))))))))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) e2: (S (K B) B) --> (B B B)
+    S (K e1) e2: (S (K B) (B B B)) --> (B B (B B B))
+    S (K e1) e2: (S (K B) (B B (B B B))) --> (B B (B B (B B B)))
+    S (K e1) e2: (S (K B) (B B (B B (B B B)))) --> (B B (B B (B B (B B B))))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K (B B)) (K (B B B))) --> (K (B B (B B B)))
+    S (K e1) (K e2): (S (K (B B)) (K (B B (B B B)))) --> (K (B B (B B (B B B))))
+    S (K e1) (K e2): (S (K S) (K (B B (B B (B B B))))) --> (K (S (B B (B B (B B B)))))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K (B B)) (K (B B B))) --> (K (B B (B B B)))
+    S (K e1) (K e2): (S (K S) (K (B B (B B B)))) --> (K (S (B B (B B B))))
+    S (K e1) (K e2): (S (K B) (K (S (B B (B B B))))) --> (K (B (S (B B (B B B)))))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K S) (K (B B B))) --> (K (S (B B B)))
+    S (K e1) (K e2): (S (K B) (K (S (B B B)))) --> (K (B (S (B B B))))
+    S (K e1) (K e2): (S (K B) (K (B (S (B B B))))) --> (K (B (B (S (B B B)))))
+    S (K e1) (K e2): (S (K S) (K B)) --> (K (S B))
+    S (K e1) (K e2): (S (K B) (K (S B))) --> (K (B (S B)))
+    S (K e1) (K e2): (S (K B) (K (B (S B)))) --> (K (B (B (S B))))
+    S (K e1) (K e2): (S (K B) (K (B (B (S B))))) --> (K (B (B (B (S B)))))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) e2: (S (K B) B) --> (B B B)
+    S (K e1) e2: (S (K B) (B B B)) --> (B B (B B B))
+    S (K e1) e2: (S (K B) (B B (B B B))) --> (B B (B B (B B B)))
+    S (K e1) e2: (S (K B) (B B (B B (B B B)))) --> (B B (B B (B B (B B B))))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K (B B)) (K (B B B))) --> (K (B B (B B B)))
+    S (K e1) (K e2): (S (K (B B)) (K (B B (B B B)))) --> (K (B B (B B (B B B))))
+    S (K e1) (K e2): (S (K S) (K (B B (B B (B B B))))) --> (K (S (B B (B B (B B B)))))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K (B B)) (K (B B B))) --> (K (B B (B B B)))
+    S (K e1) (K e2): (S (K S) (K (B B (B B B)))) --> (K (S (B B (B B B))))
+    S (K e1) (K e2): (S (K B) (K (S (B B (B B B))))) --> (K (B (S (B B (B B B)))))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K S) (K (B B B))) --> (K (S (B B B)))
+    S (K e1) (K e2): (S (K B) (K (S (B B B)))) --> (K (B (S (B B B))))
+    S (K e1) (K e2): (S (K B) (K (B (S (B B B))))) --> (K (B (B (S (B B B)))))
+    S (K e1) (K e2): (S (K S) (K B)) --> (K (S B))
+    S (K e1) (K e2): (S (K B) (K (S B))) --> (K (B (S B)))
+    S (K e1) (K e2): (S (K B) (K (B (S B)))) --> (K (B (B (S B))))
+    S (K e1) (K e2): (S (K B) (K (B (B (S B))))) --> (K (B (B (B (S B)))))
+    S (K e1) I: (S (K B) I) --> B
+    S (K e1) e2: (S (K B) B) --> (B B B)
+    S (K e1) e2: (S (K B) (B B B)) --> (B B (B B B))
+    S (K e1) e2: (S (K B) (B B (B B B))) --> (B B (B B (B B B)))
+    S (K e1) e2: (S (K B) (B B (B B (B B B)))) --> (B B (B B (B B (B B B))))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K (B B)) (K (B B B))) --> (K (B B (B B B)))
+    S (K e1) (K e2): (S (K (B B)) (K (B B (B B B)))) --> (K (B B (B B (B B B))))
+    S (K e1) (K e2): (S (K C) (K (B B (B B (B B B))))) --> (K (C (B B (B B (B B B)))))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K B) (K B)) --> (K (B B))
+    S (K e1) (K e2): (S (K (B B)) (K B)) --> (K (B B B))
+    S (K e1) (K e2): (S (K (B B)) (K (B B B))) --> (K (B B (B B B)))
+    S (K e1) (K e2): (S (K C) (K (B B (B B B)))) --> (K (C (B B (B B B))))
+    S (K e1) (K e2): (S (K (C (B B (B B B)))) (K B)) --> (K (C (B B (B B B)) B))
+    S (K e1) (K e2): (S (K (C (B B (B B (B B B))))) (K (C (B B (B B B)) B))) --> (K (C (B B (B B (B B B))) (C (B B (B B B)) B)))
+    S e1 (K e2): (S (B B (B B (B B (B B B)))) (K (C (B B (B B (B B B))) (C (B B (B B B)) B)))) --> (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))
+    S (K e1) e2: (S (K (B (B (B (S B))))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))) --> (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))
+    S (K e1) e2: (S (K (B (B (S (B B B))))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))) --> (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))
+    S (K e1) e2: (S (K (B (S (B B (B B B))))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))) --> (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))))
+    S (K e1) e2: (S (K (S (B B (B B (B B B))))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))))) --> (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))
+    S (K e1) e2: (S (K (B (B (B (S B))))) (S (B B (B B (B B (B B B)))) (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))))))) --> (B (B (B (B (S B)))) (S (B B (B B (B B (B B B)))) (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))))
+    S (K e1) e2: (S (K (B (B (S (B B B))))) (B (B (B (B (S B)))) (S (B B (B B (B B (B B B)))) (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))))) --> (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (S (B B (B B (B B (B B B)))) (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))))))))
+    S (K e1) e2: (S (K (B (S (B B (B B B))))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (S (B B (B B (B B (B B B)))) (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))))))))) --> (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (S (B B (B B (B B (B B B)))) (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))))))
+    S (K e1) e2: (S (K (S (B B (B B (B B B))))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (S (B B (B B (B B (B B B)))) (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))))))) --> (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (S (B B (B B (B B (B B B)))) (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B))))))))))))
+    result:
+      (S (B B (B B (B B (B B B)))) (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (S (B B (B B (B B (B B B)))) (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))))))))
+  = (S (B B (B B (B B (B B B)))) (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (S (B B (B B (B B (B B B)))) (B (S (B B (B B (B B B)))) (B (B (S (B B (B B B)))) (B (B (B (S (B B B)))) (B (B (B (B (S B)))) (C (B B (B B (B B (B B B)))) (C (B B (B B (B B B))) (C (B B (B B B)) B)))))))))))))
+  main (0 params):
+  = (print_i (+ (+ (pipe dec neg dbl inc sq 3) (pipe dec neg dbl inc sq 4)) (pipe dec neg dbl inc sq 5)))
+== stage_graph ==
+  151 nodes
+  #0    S   shared (11 parents)
+  #1    *   shared (2 parents)
+  #2    AP #0 #1   thunk
+  #3    I
+  #4    AP #2 #3   thunk   shared (3 parents)
+  #5    C   shared (6 parents)
+  #6    +   shared (3 parents)
+  #7    AP #5 #6   thunk
+  #8    1
+  #9    AP #7 #8   thunk   shared (3 parents)
+  #10   AP #5 #1   thunk
+  #11   2
+  #12   AP #10 #11   thunk   shared (3 parents)
+  #13   -   shared (2 parents)
+  #14   0
+  #15   AP #13 #14   thunk   shared (3 parents)
+  #16   AP #5 #13   thunk
+  #17   1
+  #18   AP #16 #17   thunk   shared (3 parents)
+  #19   B   shared (92 parents)
+  #20   AP #19 #19   thunk
+  #21   AP #19 #19   thunk
+  #22   AP #19 #19   thunk
+  #23   AP #19 #19   thunk
+  #24   AP #23 #19   thunk
+  #25   AP #22 #24   thunk
+  #26   AP #21 #25   thunk
+  #27   AP #20 #26   thunk
+  #28   AP #0 #27   thunk
+  #29   AP #19 #19   thunk
+  #30   AP #19 #19   thunk
+  #31   AP #19 #19   thunk
+  #32   AP #31 #19   thunk
+  #33   AP #30 #32   thunk
+  #34   AP #29 #33   thunk
+  #35   AP #0 #34   thunk
+  #36   AP #19 #35   thunk
+  #37   AP #19 #19   thunk
+  #38   AP #19 #19   thunk
+  #39   AP #38 #19   thunk
+  #40   AP #37 #39   thunk
+  #41   AP #0 #40   thunk
+  #42   AP #19 #41   thunk
+  #43   AP #19 #42   thunk
+  #44   AP #19 #19   thunk
+  #45   AP #44 #19   thunk
+  #46   AP #0 #45   thunk
+  #47   AP #19 #46   thunk
+  #48   AP #19 #47   thunk
+  #49   AP #19 #48   thunk
+  #50   AP #0 #19   thunk
+  #51   AP #19 #50   thunk
+  #52   AP #19 #51   thunk
+  #53   AP #19 #52   thunk
+  #54   AP #19 #53   thunk
+  #55   AP #19 #19   thunk
+  #56   AP #19 #19   thunk
+  #57   AP #19 #19   thunk
+  #58   AP #19 #19   thunk
+  #59   AP #58 #19   thunk
+  #60   AP #57 #59   thunk
+  #61   AP #56 #60   thunk
+  #62   AP #55 #61   thunk
+  #63   AP #0 #62   thunk
+  #64   AP #19 #19   thunk
+  #65   AP #19 #19   thunk
+  #66   AP #19 #19   thunk
+  #67   AP #66 #19   thunk
+  #68   AP #65 #67   thunk
+  #69   AP #64 #68   thunk
+  #70   AP #0 #69   thunk
+  #71   AP #19 #70   thunk
+  #72   AP #19 #19   thunk
+  #73   AP #19 #19   thunk
+  #74   AP #73 #19   thunk
+  #75   AP #72 #74   thunk
+  #76   AP #0 #75   thunk
+  #77   AP #19 #76   thunk
+  #78   AP #19 #77   thunk
+  #79   AP #19 #19   thunk
+  #80   AP #79 #19   thunk
+  #81   AP #0 #80   thunk
+  #82   AP #19 #81   thunk
+  #83   AP #19 #82   thunk
+  #84   AP #19 #83   thunk
+  #85   AP #0 #19   thunk
+  #86   AP #19 #85   thunk
+  #87   AP #19 #86   thunk
+  #88   AP #19 #87   thunk
+  #89   AP #19 #88   thunk
+  #90   AP #19 #19   thunk
+  #91   AP #19 #19   thunk
+  #92   AP #19 #19   thunk
+  #93   AP #19 #19   thunk
+  #94   AP #93 #19   thunk
+  #95   AP #92 #94   thunk
+  #96   AP #91 #95   thunk
+  #97   AP #90 #96   thunk
+  #98   AP #5 #97   thunk
+  #99   AP #19 #19   thunk
+  #100  AP #19 #19   thunk
+  #101  AP #19 #19   thunk
+  #102  AP #101 #19   thunk
+  #103  AP #100 #102   thunk
+  #104  AP #99 #103   thunk
+  #105  AP #5 #104   thunk
+  #106  AP #19 #19   thunk
+  #107  AP #19 #19   thunk
+  #108  AP #107 #19   thunk
+  #109  AP #106 #108   thunk
+  #110  AP #5 #109   thunk
+  #111  AP #110 #19   thunk
+  #112  AP #105 #111   thunk
+  #113  AP #98 #112   thunk
+  #114  AP #89 #113   thunk
+  #115  AP #84 #114   thunk
+  #116  AP #78 #115   thunk
+  #117  AP #71 #116   thunk
+  #118  AP #63 #117   thunk
+  #119  AP #54 #118   thunk
+  #120  AP #49 #119   thunk
+  #121  AP #43 #120   thunk
+  #122  AP #36 #121   thunk
+  #123  AP #28 #122   thunk   shared (3 parents)
+  #124  print_i
+  #125  AP #123 #18   thunk
+  #126  AP #125 #15   thunk
+  #127  AP #126 #12   thunk
+  #128  AP #127 #9   thunk
+  #129  AP #128 #4   thunk
+  #130  3
+  #131  AP #129 #130   thunk
+  #132  AP #6 #131   thunk
+  #133  AP #123 #18   thunk
+  #134  AP #133 #15   thunk
+  #135  AP #134 #12   thunk
+  #136  AP #135 #9   thunk
+  #137  AP #136 #4   thunk
+  #138  4
+  #139  AP #137 #138   thunk
+  #140  AP #132 #139   thunk
+  #141  AP #6 #140   thunk
+  #142  AP #123 #18   thunk
+  #143  AP #142 #15   thunk
+  #144  AP #143 #12   thunk
+  #145  AP #144 #9   thunk
+  #146  AP #145 #4   thunk
+  #147  5
+  #148  AP #146 #147   thunk
+  #149  AP #141 #148   thunk
+  #150  AP #124 #149   thunk   shared (root)
+  bindings:
+    sq -> #4
+    inc -> #9
+    dbl -> #12
+    neg -> #15
+    dec -> #18
+    pipe -> #123
+    main -> #150
+  main spine stack (1 entries, innermost first):
+    head print_i
+    #150 arg AP #141 #148
+== stage_run ==
+  reduce #125 S -> AP #151 #152
+  reduce #151 B -> AP #19 #153
+  reduce #126 B -> AP #153 #154
+  reduce #153 B -> AP #19 #155
+  reduce #127 B -> AP #155 #156
+  reduce #155 B -> AP #19 #157
+  reduce #128 B -> AP #157 #158
+  reduce #157 B -> AP #19 #159
+  reduce #129 B -> AP #159 #160
+  reduce #131 B -> AP #18 #161
+  reduce #131 C -> AP #162 #17
+  reduce #152 B -> AP #35 #163
+  reduce #154 S -> AP #164 #165
+  reduce #164 B -> AP #19 #166
+  reduce #156 B -> AP #166 #167
+  reduce #166 B -> AP #19 #168
+  reduce #158 B -> AP #168 #169
+  reduce #168 B -> AP #19 #170
+  reduce #160 B -> AP #170 #171
+  reduce #161 B -> AP #15 #172
+  reduce #163 B -> AP #42 #173
+  reduce #165 B -> AP #41 #174
+  reduce #167 S -> AP #175 #176
+  reduce #175 B -> AP #19 #177
+  reduce #169 B -> AP #177 #178
+  reduce #177 B -> AP #19 #179
+  reduce #171 B -> AP #179 #180
+  reduce #172 B -> AP #12 #181
+  reduce #172 C -> AP #182 #11
+  reduce #173 B -> AP #48 #183
+  reduce #174 B -> AP #47 #184
+  reduce #176 B -> AP #46 #185
+  update #150 (shared) -> 0
+  result: 0
+  (408 reductions, only the first 32 shown)
+  reductions: 408
+  updates: 1 (shared thunks overwritten once)
+  allocated nodes: 541 (151 in the initial graph, 390 during reduction)
+  maximum spine depth: 36

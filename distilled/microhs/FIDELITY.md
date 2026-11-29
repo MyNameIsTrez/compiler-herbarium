@@ -33,6 +33,7 @@ Reference material used:
 - The bracket rules are a direct port of the ones in `Abstract.hs`. In `compose`, `\x. f (g x)` reaches `B f g` through `S (K e1) I` and `S (K e1) e2`, and the outer binders reduce it to the single combinator `B`; `const` reaches `K` through `S (K K) I`. Those are the same rewrites the real `aS` and `aB` would fire.
 - The real compiler runs `improveT` after `compileExp` and can produce `Z`, `P`, `B'` and the rest, so its final term for the same source can be smaller or use a different combinator. That was not checked against a real dump.
 - `fac` uses the same fixed point encoding as `letRecE`: `Y (\f. ...)`. MicroHs would also apply its `Y (K e)` rewrite, which this entry does not implement.
+- `pipeline` brackets a body fifteen stages deep. Abstracting its parameter turns the stage chain into a right-nested tower of `B`s with the innermost stage a `C`, and each of the other five binders then abstracts over that whole tower, so the term grows another layer for every binder. The same rewrites keep coming back: `\x. x * x` is `S * I`, and `S (K e1) e2` to `B e1 e2` and `S e1 (K e2)` to `C e1 e2` fire on each layer. That is the sequence `aS`, `aB` and `aC` in `Abstract.hs` would run; `improveT` was not run, as noted above. Its reduction is the stress case for the spine stack and the in-place update: one call walks the whole chain, so it reduces 408 redexes and allocates 390 nodes on top of the 151 in the initial graph.
 - The reducer follows `eval.c`'s model rather than its code: an application chain is walked on a spine stack, the outermost saturated redex is overwritten in place, and later entries follow the indirection that the update left. The real loop is a macro-heavy switch with an explicit stack, a collector and the full I/O surface.
 
 ## Regenerating expected.txt
@@ -49,7 +50,7 @@ for d in distilled/microhs/examples/*/; do lua5.4 "$d/program.lua" > "$d/expecte
 
 | Date | Reviewer | References given to the reviewer | Result |
 |------|----------|----------------------------------|--------|
-| 2026-11-29 | The agent that wrote the entry (self review, no independent reviewer) | The MicroHs source files listed above, and the seven `program.lua` files with their expected outputs | The bracket rules, the fixed point encoding and the reducer's update model were compared with the read source, and every example was checked against the output of Lua 5.4. The parts listed as not read were not checked, and no real MicroHs build or dump was available. An independent review is still open |
+| 2026-11-29 | The agent that wrote the entry (self review, no independent reviewer) | The MicroHs source files listed above, and the `program.lua` files that existed at the time (all except `pipeline`, which was added later) with their expected outputs | The bracket rules, the fixed point encoding and the reducer's update model were compared with the read source, and every example was checked against the output of Lua 5.4. The parts listed as not read were not checked, and no real MicroHs build or dump was available. An independent review is still open |
 
 ## Determinism
 

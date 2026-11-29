@@ -411,6 +411,65 @@ static struct core *build_compose(void)
     return t;
 }
 
+/* The pipeline nests fifteen stages over five small functions inside one lambda. It is the
+ * depth that matters: lifting gives the supercombinator all five functions as extra parameters,
+ * and bracket abstraction over six binders of a fifteen-deep body grows the combinator graph a
+ * stage at a time. The square is the one stage whose binder appears twice, so its term is
+ * `S * I` rather than a single `C`, and each of the three calls walks a spine fifteen stages
+ * deep. */
+static struct core *neg_lambda(void)
+{
+    struct core *x = c_var("x");
+    struct core *t = c_app(c_prim("-"), c_int(0));
+    t = c_app(t, x);
+    return c_lam("x", t);
+}
+
+static struct core *sq_lambda(void)
+{
+    struct core *x = c_var("x");
+    struct core *t = c_app(c_prim("*"), x);
+    t = c_app(t, x);
+    return c_lam("x", t);
+}
+
+static struct core *pipeline_body(void)
+{
+    static const char *const stage[] = {"sq", "inc", "dbl", "neg", "dec"};
+    struct core *t = c_var("x");
+    struct core *f;
+    int i;
+    for (i = 0; i < 15; i++) {
+        f = c_var(stage[i % 5]);
+        t = c_app(f, t);
+    }
+    return t;
+}
+
+static struct core *build_pipeline(void)
+{
+    struct core *body;
+    struct core *t;
+    struct core *p;
+    struct core *u;
+    body = c_lam("x", pipeline_body());
+    t = c_app(c_var("pipe"), c_int(3));
+    t = c_app(c_prim("+"), t);
+    u = c_app(c_var("pipe"), c_int(4));
+    t = c_app(t, u);
+    t = c_app(c_prim("+"), t);
+    u = c_app(c_var("pipe"), c_int(5));
+    t = c_app(t, u);
+    p = c_app(c_prim("print_i"), t);
+    t = c_let(0, "pipe", body, p);
+    t = c_let(0, "dec", add_lam("-", "x", 1), t);
+    t = c_let(0, "neg", neg_lambda(), t);
+    t = c_let(0, "dbl", add_lam("*", "x", 2), t);
+    t = c_let(0, "inc", add_lam("+", "x", 1), t);
+    t = c_let(0, "sq", sq_lambda(), t);
+    return t;
+}
+
 struct example {
     const char *name;
     struct core *(*build)(void);
@@ -424,6 +483,7 @@ static const struct example examples[] = {
     {"fac", build_fac},
     {"hello", build_hello},
     {"loop", build_loop},
+    {"pipeline", build_pipeline},
 };
 #define NEXAMPLES ((int)(sizeof examples / sizeof examples[0]))
 
