@@ -919,6 +919,25 @@ static const char *const loop_body[] = {
     NULL
 };
 
+/*
+ * Deep recursion: SUM keeps the number it has to add back on the return stack and calls
+ * itself on its own thread, so a run of 120 costs one return cell per >R and one per
+ * colon-word call, and one data cell per frame waiting for its result.
+ */
+static const char *const deep_load[] = {
+    ":", "SUM",
+    "DUP", "0=", "IF", "DROP", "0",
+    "ELSE", "DUP", ">R", "1", "-", "RECURSE", "R>", "+",
+    "THEN",
+    ";",
+    NULL
+};
+
+static const char *const deep_body[] = {
+    "120", "SUM", ".", "CR",
+    NULL
+};
+
 static const char *const immediate_load[] = {
     ":", "UNLESS", "POSTPONE", "0=", "POSTPONE", "IF", ";", "IMMEDIATE",
     ":", "SHOW", "0", "UNLESS", "0", ".", "CR", "THEN", "42", ".", "CR", ";",
@@ -952,6 +971,7 @@ static const struct example examples[] = {
     {"branch", branch_load, branch_body},
     {"call", call_load, call_body},
     {"loop", loop_load, loop_body},
+    {"deep", deep_load, deep_body},
     {"immediate", immediate_load, immediate_body},
     {"does", does_load, does_body}
 };
