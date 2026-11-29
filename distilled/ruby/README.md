@@ -24,7 +24,7 @@ The entry is checked against the seven programs in [`examples/`](examples/). The
 
 Values are only integers, strings and false; false is the only falsey value. There are no floats, nil, arrays, hashes, objects, exceptions or blocks, so the guards and the type contexts stay small. A function declares its return type, which makes every operation statically specialized and avoids YJIT's unknown-type path.
 
-There are no inline caches or dynamic method lookup: a call names its target at compile time and is recorded as a method assumption. There are no stack maps, no GC, no machine code and no deferred compilation with patch points. A version is compiled immediately, during the reference run, rather than left as a stub that is patched later. Globals are folded to constants, which is this entry's stand-in for the constant and method invalidation that YJIT tracks, not a model of how YJIT loads an ordinary Ruby global.
+There are no inline caches or dynamic method lookup: a call names its target at compile time and is recorded as a method assumption. There is no GC and no machine code, and no deferred compilation with patch points. A version is compiled immediately, during the reference run, rather than left as a stub that is patched later. Globals are folded to constants, which is this entry's stand-in for the constant and method invalidation that YJIT tracks, not a model of how YJIT loads an ordinary Ruby global.
 
 ## Compared with the other JIT entries
 
