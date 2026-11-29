@@ -46,3 +46,7 @@ Every entry has its own `examples/` directory. Most entries that compile or inte
 The programs only use integers, `local` variables, `+`, `-`, `*`, `<`, `if`, `while`, local functions with one argument, `return` and `print`. `print` is only called with a string literal or a non-negative integer, so entries never need to print negative numbers. An entry does not parse them: it hardcodes its own translation.
 
 These are a convention, not a requirement. An entry may use other examples, for example the kernels of `distilled/gso/examples/`, or add examples for the part of the design it is about, as long as its "Regenerating expected.txt" section says how each `expected.txt` is produced.
+
+## Stress examples
+
+An extra example does not have to add a language feature. It can be a stress case: the same design under enough pressure that a stage which the entry describes as sized for its examples, or a fixed table, is visibly near its limit. Deep recursion, a wide thread list, a long chain of thunks, many values live across a loop and many semi-naive rounds are examples. A stress case earns its place when the dump shows a mechanism under pressure rather than more of the same output. Name the limit it approaches, produce its `expected.txt` from the oracle like any other, and prefer a case the fixed tables can hold without widening. If the design cannot hold the case, that is a finding to report, not a reason to change the design for the example.
