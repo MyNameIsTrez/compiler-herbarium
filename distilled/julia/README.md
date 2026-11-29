@@ -19,8 +19,8 @@ The dumps in `dumps/<example>/stages.txt` show the method table and the bodies, 
 
 | Stage | What it does |
 |-------|--------------|
-| `stage_ir` | Prints the generic functions and the SSA body of every method: constants, arithmetic, comparisons, `isint`, calls, phis, and the instruction that installs a later method, with the parameter types from each signature and Any on every computed value, since inference is what types it |
-| `stage_lattice` | Prints the lattice from Bottom up, the joins of every pair of concrete types, the joins with Bottom, `widenconst` of a Const and of a Conditional, and the method table by world age |
+| `stage_ir` | Prints the generic functions and the SSA body of every method: constants, arithmetic, comparisons, `isint`, calls, phis, and the instruction that installs a later method, with the parameter types from each signature and the type each instruction is built with (a literal's `Const`, `Bool` for a test or comparison, `Bottom` for a phi, `Any` for arithmetic and calls), which inference then refines |
+| `stage_lattice` | Prints the lattice from Bottom up, the joins of every pair of concrete types, the joins of a pair of Consts, the joins with Bottom, `widenconst` of a Const and of a Conditional, and the method table by world age |
 | `stage_infer` | Infers `@main()` to a fixpoint: the entry state of every block on every round, each `tmerge`, each narrowing by a Conditional, each constant branch that prunes an arm, each call and its instance, and the converged return type |
 | `stage_cache` | Prints one instance per inferred argument type tuple, its method, its return type and the worlds it is valid in, the invalidation each new method causes, and the hit and miss counts |
 | `stage_run` | Interprets the specialized instances from the entry point, going through the same cache as inference, and prints the program's output plus the instance, round, hit and miss totals |
