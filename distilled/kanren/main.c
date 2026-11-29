@@ -1233,6 +1233,44 @@ static void build_interleave(void)
     (void)add_query(both, q, 4, "ones(Q) ; fives(Q)");
 }
 
+static void build_search(void)
+{
+    static const char *letters[] = { "a", "b", "c", "d", "e", "f", "g" };
+    Term *q;
+    Term *r;
+    Term *items;
+    Term *nums;
+    Term *answer;
+    Goal *g;
+    long i;
+
+    /* Every split of a seven element list is an alternative, so the stream holds
+     * a nested chain of appendo delays and yields eight answers. */
+    items = ATOM_NIL;
+    for (i = 6; i >= 0; i--)
+        items = mkpair(mkatom(letters[i]), items);
+    q = mkvar();
+    r = mkvar();
+    g = r_appendo(q, r, items);
+    answer = mkpair(q, mkpair(r, ATOM_NIL));
+    (void)add_query(g, answer, 8, "appendo(Q, R, (a b c d e f g))");
+
+    /* membero has to fail on every member up to 32 before lto accepts one, so the
+     * search drops a long substitution at each failed alternative. */
+    nums = ATOM_NIL;
+    for (i = 40; i >= 1; i--)
+        nums = mkpair(nat(i), nums);
+    q = mkvar();
+    {
+        Term *limit = nat(32);
+        Goal *member = r_membero(q, nums, NULL);
+        Goal *less = r_lto(limit, q, NULL);
+
+        g = g_conj(member, less);
+    }
+    (void)add_query(g, q, 8, "membero(Q, (1 2 3 ... 40)), lto(32, Q)");
+}
+
 static void build_unify(void)
 {
     Term *q;
@@ -1312,6 +1350,8 @@ static int stage_relations(const char *example)
         build_loop();
     else if (strcmp(example, "interleave") == 0)
         build_interleave();
+    else if (strcmp(example, "search") == 0)
+        build_search();
     else if (strcmp(example, "unify") == 0)
         build_unify();
     else
