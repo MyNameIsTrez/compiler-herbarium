@@ -1101,7 +1101,7 @@ static void analyze(const struct example *e, struct analysis *an)
                 s->version = cls_version(cls);
                 an->filter |= 1 << (int)cls;
                 snprintf(r->learn, sizeof r->learn,
-                         "TOS narrowed to %s@v%d from the recorded type, watch %s",
+                         "TOS narrowed to %s@v%d from the guard, watch %s",
                          cls_name(cls), cls_version(cls), cls_name(cls));
             }
         } else if (o->kind == U_GUARD_IS_FALSE_POP) {

@@ -134,7 +134,7 @@ entry locals:
        fact: recorded TOS type int
        stack: UNKNOWN
    5  _GUARD_TYPE_VERSION      int@v2
-       fact: TOS narrowed to int@v2 from the recorded type, watch int
+       fact: TOS narrowed to int@v2 from the guard, watch int
        stack: TYPE_VERSION int@v2
    6  _SET_IP                  5
        fact: bytecode offset 5
@@ -266,7 +266,7 @@ entry locals:
        fact: local 3 is UNKNOWN
        stack: NULL | NON_NULL | KNOWN_VALUE 2.0 | UNKNOWN
   49  _GUARD_TYPE_VERSION      float@v4
-       fact: TOS narrowed to float@v4 from the recorded type, watch float
+       fact: TOS narrowed to float@v4 from the guard, watch float
        stack: NULL | NON_NULL | KNOWN_VALUE 2.0 | TYPE_VERSION float@v4
   50  _SET_IP                  26
        fact: bytecode offset 26
@@ -332,7 +332,7 @@ entry locals:
        fact: KNOWN_VALUE 2.5
        stack: KNOWN_VALUE 2.5
   71  _GUARD_TOS_INT           
-       fact: TOS narrowed to int@v2 from the recorded type, watch int
+       fact: TOS narrowed to int@v2 from the guard, watch int
        stack: TYPE_VERSION int@v2
   72  _EXIT_TRACE              (-> bytecode 36)
        fact: leaves for bytecode offset 36

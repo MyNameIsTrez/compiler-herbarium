@@ -85,7 +85,7 @@ entry locals:
        fact: local 3 is UNKNOWN
        stack: UNKNOWN
    4  _GUARD_TOS_INT           
-       fact: TOS narrowed to int@v2 from the recorded type, watch int
+       fact: TOS narrowed to int@v2 from the guard, watch int
        stack: TYPE_VERSION int@v2
    5  _SET_IP                  9
        fact: bytecode offset 9
@@ -94,7 +94,7 @@ entry locals:
        fact: local 1 is UNKNOWN
        stack: TYPE_VERSION int@v2 | UNKNOWN
    7  _GUARD_TYPE_VERSION      float@v4
-       fact: TOS narrowed to float@v4 from the recorded type, watch float
+       fact: TOS narrowed to float@v4 from the guard, watch float
        stack: TYPE_VERSION int@v2 | TYPE_VERSION float@v4
    8  _EXIT_TRACE              (-> bytecode 10)
        fact: leaves for bytecode offset 10
