@@ -28,8 +28,8 @@ Reference material used:
 - POSTPONE is not in jonesforth at all. The entry adds it as a primitive so that the `immediate` example can build an immediate word from existing ones, with the two cases keyed on the immediate flag: a non-immediate word is appended as LIT, its code field and `,`, and an immediate word is appended as its code field alone.
 - The comments are simplified. `\` and `(` are primitives here that skip tokens; jonesforth handles `\` inside WORD, and its `(` is a Forth word that counts nested parentheses and reads characters with KEY, so the entry's `(` does not nest.
 - The dictionary and the threads are arrays of indices, never pointers, so the dumps do not depend on the run or the compiler.
-- The stacks and memory have fixed sizes, and the examples stay well inside them. There are no bounds checks, and no error paths for a missing word or a bad number.
-- The trace stops after 48 cells and says so. The `call` and `loop` examples therefore show only the beginning of their recursion and loop.
+- The stacks and memory have fixed sizes, and the examples stay inside them: the return stack is 256 cells and `deep` uses 242 of them at its lowest call, so it is the one example that nearly reaches a limit, while the other examples stay near the bottom. There are no bounds checks, so a program that went past a limit would be wrong rather than rejected, and no error paths exist for a missing word or a bad number.
+- The trace stops after 48 cells and says so. The `call`, `loop` and `deep` examples therefore show only the beginning of their recursion and loop, and the line after the trace gives the count of words that were actually executed.
 - The `code.bin` argument is accepted and ignored: threaded code is the program, and no machine code is generated.
 - Every side-effecting call (each `fprintf`, each write to a stack or memory cell) is split into its own statement, so gcc and clang produce byte-identical dumps.
 
