@@ -12,8 +12,9 @@
  *
  * A value that is kicked out and used later gets a spill (a store) and a restore (a load). The
  * walk does not know where the store should go, so it only records which part of the dominator
- * tree contains restores. Afterwards the store is placed in the highest block that dominates all
- * restores and has the value in a register, which is often much later than the definition.
+ * tree contains restores. Afterwards the store is walked down the dominator tree from the
+ * definition, as far as a block that has the value in a register still dominates every restore,
+ * so it often ends up much later than the definition.
  * Constants are not spilled: they are issued again before each use.
  *
  * The machine has NREGS registers and every call kicks all of them out, which is what makes
@@ -310,9 +311,6 @@ static void build_call(void)
     val(f, m0, OP_PRINT, 0, res, -1);
 }
 
-/* Four values are computed from the loop's two carried values before either arm of the inner
- * branch uses them, so more values are live at once than there are registers: the walk evicts
- * one by its next use, and a value that only one arm restores is saved in that arm. */
 /* Four values are computed from the loop's two carried values before either arm of the inner
  * branch reads them, so more values are live at once than there are registers. The walk kicks
  * out the value it needs farthest away: in each arm the value just computed goes to a stack slot
@@ -970,9 +968,9 @@ static bool must_be_first(enum op op)
     return op == OP_PHI || op == OP_ARG;
 }
 
-/* Each spill goes in the highest block that dominates all restores and has the value in a
- * register at its start, and never in a deeper loop than the definition. That is often a long
- * way below the definition: a value that is only restored on one path is only saved on it. */
+/* Each spill goes in the deepest block down the dominator tree from the definition that has the
+ * value in a register at its start and still dominates every restore. That is often a long way
+ * below the definition: a value that is only restored on one path is only saved on it. */
 static void place_spills(struct ra *s)
 {
     struct func *f = s->f;
