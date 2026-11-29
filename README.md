@@ -195,7 +195,7 @@ The files are ordered for reading, not for building:
 3. `main.c` is the whole compiler: the hardcoded input, then one section per stage, in the order the dumps show them.
 4. `FIDELITY.md` maps each stage to the real source at a pinned commit, lists what was read and left out, and records the author's self review and an independent review.
 
-To compare designs, read their stage lists and dumps side by side. [COMPARISONS.md](COMPARISONS.md) does that for a few themes: register allocation, how an analysis stops, one loop in six IRs, type facts and guards, and captured variables.
+To compare designs, read their stage lists and dumps side by side. [COMPARISONS.md](COMPARISONS.md) does that for a few themes: register allocation, how an analysis stops, one loop in six IRs, type facts and guards, and captured variables. `scripts/check-comparisons.sh` checks that every dump and stage it names still exists.
 
 ## Building, running and checking
 
