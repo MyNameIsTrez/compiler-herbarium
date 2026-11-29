@@ -277,7 +277,7 @@ static void dump_net(const char *title) {
 }
 /* ------------------------------------------------------------------------------------------
  * The term the examples are written in. The builder turns it into a net; it stands in for
- * HVM's encoder, which lives outside the runtime.
+ * HVM's `term_to_core` in `runtime/base/program.rs`, which encodes a term as a net.
  * ---------------------------------------------------------------------------------------- */
 
 enum term_kind { T_NUM, T_STR, T_VAR, T_LAM, T_APP, T_OP2, T_DUP, T_PRINT, T_IF, T_CALL };
