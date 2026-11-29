@@ -1,0 +1,16 @@
+(() (a b c d e f g))
+((a) (b c d e f g))
+((a b) (c d e f g))
+((a b c) (d e f g))
+((a b c d) (e f g))
+((a b c d e) (f g))
+((a b c d e f) (g))
+((a b c d e f g) ())
+33
+34
+35
+36
+37
+38
+39
+40

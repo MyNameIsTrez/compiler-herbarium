@@ -1,0 +1,225 @@
+== stage_relations: the program ==
+relation greeting/1
+  clause 1: greeting(X) :- X = "Hello, world!"
+relation conso/3
+  clause 1: conso(H, T, Out) :- Out = (H . T)
+relation appendo/3
+  clause 1: appendo(L, S, Out) :- L = (), Out = S
+  clause 2: appendo(L, S, Out) :- L = (A . D), Out = (A . Res), appendo(D, S, Res)
+relation membero/2
+  clause 1: membero(X, L) :- L = (X . T)
+  clause 2: membero(X, L) :- L = (H . D), membero(X, D)
+relation addo/3
+  clause 1: addo(A, B, C) :- A = 0, B = C
+  clause 2: addo(A, B, C) :- A = (s A1), C = (s C1), addo(A1, B, C1)
+relation mulo/3
+  clause 1: mulo(A, B, C) :- A = 0, C = 0
+  clause 2: mulo(A, B, C) :- A = (s A1), mulo(A1, B, P), addo(B, P, C)
+relation subo/3
+  clause 1: subo(A, B, C) :- B = 0, A = C
+  clause 2: subo(A, B, C) :- A = (s A1), B = (s B1), subo(A1, B1, C)
+relation lto/2
+  clause 1: lto(A, B) :- A = 0, B = (s W)
+  clause 2: lto(A, B) :- A = (s A1), B = (s B1), lto(A1, B1)
+relation facto/2
+  clause 1: facto(N, F) :- N = 0, F = 1
+  clause 2: facto(N, F) :- N = (s N1), facto(N1, F1), mulo((s N1), F1, F)
+relation sumto/2
+  clause 1: sumto(N, T) :- N = 0, T = 0
+  clause 2: sumto(N, T) :- N = (s N1), sumto(N1, T1), addo(T1, (s N1), T)
+relation numeralo/1
+  clause 1: numeralo(N) :- N = 0
+  clause 2: numeralo(N) :- N = (s M), numeralo(M)
+relation evalo/2
+  clause 1: evalo(E, V) :- numeralo(E), V = E
+  clause 2: evalo(E, V) :- E = (add X Y), evalo(X, A), evalo(Y, B), addo(A, B, V)
+  clause 3: evalo(E, V) :- E = (sub X Y), evalo(X, A), evalo(Y, B), subo(A, B, V)
+  clause 4: evalo(E, V) :- E = (mul X Y), evalo(X, A), evalo(Y, B), mulo(A, B, V)
+relation ones/1
+  clause 1: ones(X) :- X = 1
+  clause 2: ones(X) :- ones(X)
+relation fives/1
+  clause 1: fives(X) :- X = 5
+  clause 2: fives(X) :- fives(X)
+relation pair/1
+  clause 1: pair(Q) :- Q = (X . Y), X = a, Y = b, X = c
+  clause 2: pair(Q) :- Q = (X . Y), X = a, Y = b
+relation share/1
+  clause 1: share(Q) :- Q = (X . Y), X = Y
+relation self/1
+  clause 1: self(Q) :- Q = Q
+relation dotted/1
+  clause 1: dotted(Q) :- Q = (s . X)
+relation nested/1
+  clause 1: nested(Q) :- Q = ((a b) . c)
+relation extra/1
+  clause 1: extra(Q) :- Q = (s a b)
+relation successor/1
+  clause 1: successor(Q) :- Q = (s X)
+relation two/1
+  clause 1: two(Q) :- Q = (X . Y)
+queries for search:
+  query 1: appendo(Q, R, (a b c d e f g)) [up to 8 answers]
+  query 2: membero(Q, (1 2 3 ... 40)), lto(32, Q) [up to 8 answers]
+initial state: the empty substitution S0 and mzero
+== stage_unify: walk, binding, failure ==
+the empty substitution:
+  S0 {} (empty)
+unify v12 with (a b c):
+  S1 {v12=(a b c)}
+    binding: v12 = (a b c)
+  walk v12 in S1 gives (a b c)
+unify (a . v13) with (a . b):
+  S2 {v13=b, v12=(a b c)}
+    binding: v13 = b
+    binding: v12 = (a b c)
+unify v13 with c in S2:
+  result: failed; the substitution is still S2
+unify 5 with 5:
+  result: succeeded; no binding is added, the substitution is S2
+unify 5 with 6:
+  result: failed; the substitution is still S2
+unify 5 with the atom a:
+  result: failed; the substitution is still S2
+== stage_stream: the fair stream, forced ==
+  unify v0 () -> c2
+  unify v1 (a b c d e f g) -> c3
+  mplus empty -> #3
+  mplus #2 #3 -> cons #4
+  bind #1 on unify -> #4
+  unify v0 (v2 . v3) -> c4
+  unify (a b c d e f g) (v2 . v4) -> c5
+  call appendo suspends -> #7
+  mplus #7 #8: #7 suspends, #8 goes first -> #9
+  bind #6 on appendo -> #9
+  mplus #9 #10: #9 suspends, #10 goes first -> #11
+  bind #5 on conj -> #11
+  mplus #3 #11: #3 suspends, #11 goes first -> #12
+  mplus #4 #11 -> cons #13
+  yield c3/S4 {v1=(a b c d e f g), v0=()} from #13
+  force #3 (bind unify)
+  bind empty on unify -> empty
+  force #12 (swap): #11 then #0
+  mplus #11 #0: #11 suspends, #0 goes first -> #14
+  force #7 (call appendo)
+  unify v3 () -> c6
+  unify v1 v4 -> c7
+  mplus empty -> #17
+  mplus #16 #17 -> cons #18
+  bind #15 on unify -> #18
+  unify v3 (v14 . v15) -> c8
+  unify v4 (v14 . v16) -> c9
+  call appendo suspends -> #21
+  mplus #21 #22: #21 suspends, #22 goes first -> #23
+  bind #20 on appendo -> #23
+  mplus #23 #24: #23 suspends, #24 goes first -> #25
+  bind #19 on conj -> #25
+  mplus #17 #25: #17 suspends, #25 goes first -> #26
+  mplus #18 #25 -> cons #27
+  force #9 (swap): #8 then #27
+  mplus #8 #27: #8 suspends, #27 goes first -> #28
+  force #8 (bind appendo)
+  bind empty on appendo -> empty
+  force #28 (swap): #27 then #0
+  mplus #26 #0: #26 suspends, #0 goes first -> #29
+  mplus #27 #0 -> cons #30
+  force #11 (swap): #10 then #30
+  mplus #10 #30: #10 suspends, #30 goes first -> #31
+  force #10 (bind conj)
+  bind empty on conj -> empty
+  force #31 (swap): #30 then #0
+  mplus #29 #0: #29 suspends, #0 goes first -> #32
+  mplus #30 #0 -> cons #33
+  force #14 (swap): #0 then #33
+  mplus empty -> #33
+  yield c7/S9 {v1=(b c d e f g), v3=(), +3} from #33
+  force #17 (bind unify)
+  bind empty on unify -> empty
+  force #26 (swap): #25 then #0
+  mplus #25 #0: #25 suspends, #0 goes first -> #34
+  force #21 (call appendo)
+  unify v15 () -> c10
+  unify v1 v16 -> c11
+  mplus empty -> #37
+  mplus #36 #37 -> cons #38
+  bind #35 on unify -> #38
+  unify v15 (v17 . v18) -> c12
+  unify v16 (v17 . v19) -> c13
+  call appendo suspends -> #41
+  mplus #41 #42: #41 suspends, #42 goes first -> #43
+  bind #40 on appendo -> #43
+  mplus #43 #44: #43 suspends, #44 goes first -> #45
+  bind #39 on conj -> #45
+  mplus #37 #45: #37 suspends, #45 goes first -> #46
+  mplus #38 #45 -> cons #47
+  force #23 (swap): #22 then #47
+  mplus #22 #47: #22 suspends, #47 goes first -> #48
+  force #22 (bind appendo)
+  bind empty on appendo -> empty
+  force #48 (swap): #47 then #0
+  mplus #46 #0: #46 suspends, #0 goes first -> #49
+  mplus #47 #0 -> cons #50
+  force #25 (swap): #24 then #50
+  mplus #24 #50: #24 suspends, #50 goes first -> #51
+  force #24 (bind conj)
+  bind empty on conj -> empty
+  force #51 (swap): #50 then #0
+  mplus #49 #0: #49 suspends, #0 goes first -> #52
+  mplus #50 #0 -> cons #53
+  force #34 (swap): #0 then #53
+  mplus empty -> #53
+  force #29 (swap): #0 then #53
+  mplus empty -> #53
+  force #32 (swap): #0 then #53
+  mplus empty -> #53
+  yield c11/S14 {v1=(c d e f g), v15=(), +6} from #53
+  force #37 (bind unify)
+  bind empty on unify -> empty
+  force #46 (swap): #45 then #0
+  mplus #45 #0: #45 suspends, #0 goes first -> #54
+  force #41 (call appendo)
+  (trace capped at 96 events)
+== stage_reify: each answer as a term ==
+query 1: appendo(Q, R, (a b c d e f g))
+  answer 1: c3/S4 {v1=(a b c d e f g), v0=()}
+    reified: (() (a b c d e f g))
+  answer 2: c7/S9 {v1=(b c d e f g), v3=(), +3}
+    reified: ((a) (b c d e f g))
+  answer 3: c11/S14 {v1=(c d e f g), v15=(), +6}
+    reified: ((a b) (c d e f g))
+  answer 4: c15/S19 {v1=(d e f g), v18=(), +9}
+    reified: ((a b c) (d e f g))
+  answer 5: c19/S24 {v1=(e f g), v21=(), +12}
+    reified: ((a b c d) (e f g))
+  answer 6: c23/S29 {v1=(f g), v24=(), +15}
+    reified: ((a b c d e) (f g))
+  answer 7: c27/S34 {v1=(g), v27=(), +18}
+    reified: ((a b c d e f) (g))
+  answer 8: c31/S39 {v1=(), v30=(), +21}
+    reified: ((a b c d e f g) ())
+query 2: membero(Q, (1 2 3 ... 40)), lto(32, Q)
+  answer 1: c1253/S1324 {v1810=0, v1806=(s 0), +129}
+    reified: 33
+  answer 2: c1321/S1393 {v1909=(s 0), v1905=(s (... ...)), +131}
+    reified: 34
+  answer 3: c1389/S1462 {v2008=(s (... ...)), v2004=(s (... ...)), +133}
+    reified: 35
+  answer 4: c1457/S1531 {v2107=(s (... ...)), v2103=(s (... ...)), +135}
+    reified: 36
+  answer 5: c1525/S1600 {v2206=(s (... ...)), v2202=(s (... ...)), +137}
+    reified: 37
+  answer 6: c1593/S1669 {v2305=(s (... ...)), v2301=(s (... ...)), +139}
+    reified: 38
+  answer 7: c1661/S1738 {v2404=(s (... ...)), v2400=(s (... ...)), +141}
+    reified: 39
+  answer 8: c1729/S1807 {v2503=(s (... ...)), v2499=(s (... ...)), +143}
+    reified: 40
+== stage_run: counters ==
+  answers: 16
+  unifications: 9188
+  walk steps: 2566
+  bindings added: 1805
+  suspensions made: 6470
+  suspensions forced: 6397
+  stream nodes: 8849
+  trace events: 96 (capped)

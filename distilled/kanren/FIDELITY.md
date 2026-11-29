@@ -28,7 +28,7 @@ Reference material used:
 - **Stream operators are the two implementations' shapes combined.** `mplus` is microKanren's: a suspended left stream becomes a suspension that forces the right branch first. `bind` is `mk.scm`'s: an answer is followed by a suspension of the continuation over the tail. Both are fair, and the dump names the swap so the two can be told apart.
 - **Recursive calls are delayed explicitly.** microKanren's test programs wrap a recursive call in `(lambda (s/c) (lambda () ...))`; this entry wraps it in a delayed goal that builds the relation body only when forced, which is the same one-level-at-a-time expansion.
 - **Peano arithmetic and decimal printing.** The arithmetic relations are Peano relations, and the answer printer turns a canonical ground numeral into decimal so the output matches the Lua examples. The dumps still show the Peano term, and a partially bound numeral prints as a term.
-- **Bounded streams.** Each query takes at most four answers (nine in the `unify` example, one per query) and the stream trace stops at 96 events. An infinite relation, such as `ones` or `fives`, is observed for a bounded prefix rather than run forever. This is a fixed bound, not `run`'s optional count and not `take`'s recursion.
+- **Bounded streams.** Each query takes at most eight answers: four in most examples, eight in `search`, and one per query in the nine `unify` queries. The stream trace stops at 96 events. An infinite relation, such as `ones` or `fives`, is observed for a bounded prefix rather than run forever. This is a fixed bound, not `run`'s optional count and not `take`'s recursion.
 - **Fixed pools.** Terms, goals, streams, substitutions and states live in fixed arrays with no collection. The samples are sized to fit.
 - **`evalo` is an arithmetic evaluator, not the interpreter of `simple-interp.scm`.** The pinned `evalo` evaluates applications and `lambda` forms against an environment, through `lookupo` and `not-in-envo`. Here `evalo` has one clause that a Peano numeral evaluates to itself, and one each for `add`, `sub` and `mul` over the Peano relations; no environment is passed and there are no `lambda` or lookup clauses.
 - **No committed choice.** `conda` and `condu`, through `ifa` and `ifu`, keep only the first clause or the first answer of a goal and drop the rest of the disjunction, and `onceo` is built on `condu`; this is miniKanren's soft cut. This entry has neither: a disjunction is a stream of both branches, there is no choice point to prune, and a relation that should commit must not offer the other branch.
@@ -48,7 +48,7 @@ Reference material used:
 
 ## Regenerating expected.txt
 
-Every `examples/<name>/expected.txt` is the output of that example's `program.lua` under real Lua 5.4, so it does not rest on this entry. The five conventional examples and their `program.lua` files are copied unchanged from `distilled/clang/examples/`; `interleave` and `unify` have their own Lua programs. Never edit an `expected.txt` by hand. From the repository root:
+Every `examples/<name>/expected.txt` is the output of that example's `program.lua` under real Lua 5.4, so it does not rest on this entry. The five conventional examples and their `program.lua` files are copied unchanged from `distilled/clang/examples/`; `interleave`, `unify` and `search` have their own Lua programs. Never edit an `expected.txt` by hand. From the repository root:
 
 ```
 for d in distilled/kanren/examples/*/; do lua5.4 "$d/program.lua" > "$d/expected.txt"; done
@@ -58,7 +58,7 @@ for d in distilled/kanren/examples/*/; do lua5.4 "$d/program.lua" > "$d/expected
 
 ## Determinism
 
-The dumps are deterministic: no pointer, address or time is printed, only term, variable, substitution, state and stream indices, and the trace stops after 96 events. A few builder statements call `mkpair` or `g_unify` twice in one argument list, so which pool slot each takes depends on the compiler's evaluation order, but no term or goal index is ever printed, and every `mkvar()` call that fixes a variable number is on its own. No argument list, declaration list, initializer list or pair of sibling operands can therefore change what the dumps show, and GCC and Clang produce byte-identical `stages.txt` for all seven examples.
+The dumps are deterministic: no pointer, address or time is printed, only term, variable, substitution, state and stream indices, and the trace stops after 96 events. A few builder statements call `mkpair` or `g_unify` twice in one argument list, so which pool slot each takes depends on the compiler's evaluation order, but no term or goal index is ever printed, and every `mkvar()` call that fixes a variable number is on its own. No argument list, declaration list, initializer list or pair of sibling operands can therefore change what the dumps show, and GCC and Clang produce byte-identical `stages.txt` for all eight examples.
 
 ## Review
 
