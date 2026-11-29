@@ -13,6 +13,8 @@ jobs:
         run: scripts/check-sorted.sh
       - name: Check that the design space map lists every entry
         run: scripts/check-map.sh
+      - name: Check that every relative Markdown link points at a file
+        run: scripts/check-links.sh
       - name: Install the oracles (Lua and SQLite; Node ships with the runner)
         # apt downloads as the sandbox user _apt, which cannot resolve DNS on the current runner
         # image ("Temporary failure resolving 'azure.archive.ubuntu.com'"), so download as root.
