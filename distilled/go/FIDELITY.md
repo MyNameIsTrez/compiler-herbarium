@@ -29,7 +29,6 @@ Reference material used:
 - One parameter and one result per function. No address-of expressions in the source, no maps, `append`, `go`, `defer` or `unsafe`. A `return` inside a loop is not supported.
 - `Println` stands in for `fmt.Println`: it stores its first element in a global, so its parameter's content leaks.
 - Messages have no source positions.
-
 - `shift` does not abort when a hole would move past one address or one dereference (`derefs < -1` or past the dump table), where the real `escape.go` calls `base.FatalfAt`; the examples never build such a hole, so the dump table would be indexed out of bounds if one did.
 
 ## Regenerating expected.txt
