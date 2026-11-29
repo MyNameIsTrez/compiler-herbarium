@@ -1215,6 +1215,25 @@ static void flow_block(struct func *fn, int b, bool verbose)
     }
 }
 
+/* The predecessor lists are kept in step with the edges, so a dump after trimming names only the
+ * edges that still exist. Every entry that names parent goes, since one block can list the same
+ * predecessor twice. */
+static void unlink_pred(struct func *fn, int parent, int child)
+{
+    struct block *c = &fn->blocks[child];
+    int keep = 0;
+
+    for (int i = 0; i < c->npred; i++) {
+        if (c->pred[i] == parent) {
+            continue;
+        }
+        c->pred[keep] = c->pred[i];
+        c->pred_succ[keep] = c->pred_succ[i];
+        keep++;
+    }
+    c->npred = keep;
+}
+
 static void remove_edge(struct func *fn, int parent, int dir)
 {
     struct block *p = &fn->blocks[parent];
@@ -1227,6 +1246,7 @@ static void remove_edge(struct func *fn, int parent, int dir)
     p->dead_edge[dir] = true;
     edges_removed++;
     p->kind = BK_PLAIN;
+    unlink_pred(fn, parent, p->succ[dir]);
 
     was_check = fn->values[c].op == OP_ISNONNIL || fn->values[c].op == OP_ISINBOUNDS;
     if (was_check) {
@@ -1363,6 +1383,10 @@ static void drop_dead(struct func *fn)
     for (int b = 0; b < fn->nblocks; b++) {
         if (!reach[b]) {
             fn->blocks[b].dead = true;
+            for (int i = 0; i < fn->blocks[b].nsucc; i++) {
+                unlink_pred(fn, b, fn->blocks[b].succ[i]);
+            }
+            fn->blocks[b].npred = 0;
             fprintf(stderr, "  drop %s: unreachable\n", bname(b));
         }
     }
@@ -2047,7 +2071,7 @@ void stage_run(void)
     (void)run_func(funcs, nfuncs - 1, NULL, 0);
     fprintf(stderr, "  after the walk:  %s", run_after);
     if (strcmp(run_before, run_after) != 0) { // GCOVR_EXCL_BR_LINE: prove preserves the answer
-        fprintf(stderr, "  the two runs disagree\n"); // GCOVR_EXCL_LINE: see above
+        fprintf(stderr, "  the two runs disagree\n"), exit(1); // GCOVR_EXCL_LINE: see above
     }
     fprintf(stderr, "  the two runs agree\n");
 }

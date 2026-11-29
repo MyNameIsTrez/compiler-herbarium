@@ -71,7 +71,7 @@ b1: (from b0)
 b2: (from b1)
     v2 = PrintStr v0 :void
     goto b3
-b3: (from b1 b2)
+b3: (from b2)
     v3 = Ret :void
     exit
 == stage_run: the program run on its fixed input, before and after the walk ==

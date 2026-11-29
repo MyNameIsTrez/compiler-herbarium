@@ -113,7 +113,7 @@ b2: (from b1)
     goto b5 (b4 removed)
 b3: (from b1)
     goto b4
-b4: (from b2 b3)
+b4: (from b3)
     panic
 b5: (from b2)
     v6 = PrintInt v1 :void
