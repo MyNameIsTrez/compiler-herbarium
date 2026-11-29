@@ -1,0 +1,104 @@
+== stage_ssa: the SSA of each function ==
+func main(): 11 values, 4 blocks
+b0: (entry)
+    v0 = Const 1 :int
+    v1 = Const 0 :int
+    v2 = Const 1 :int
+    v3 = Const 11 :int
+    goto b1
+b1: (from b0 b2)
+    v5 = Phi v1 v7 :int
+    v4 = Phi v0 v8 :int
+    v6 = Less v4 v3 :bool
+    if v6 -> b2 (positive), b3 (negative)
+b2: (from b1)
+    v7 = Add v5 v4 :int
+    v8 = Add v4 v2 :int
+    goto b1
+b3: (from b1)
+    v9 = PrintInt v5 :void
+    v10 = Ret v5 :int
+    exit
+== stage_idom: immediate dominators, the dominator tree, and each tree edge's branch ==
+func main:
+  b0: entry
+  b1: idom b0 via no unique branch
+  b2: idom b1 via positive
+  b3: idom b1 via negative
+  dominator tree:
+  b0 (entry)
+    b1 (no unique branch)
+      b2 (positive)
+      b3 (negative)
+== stage_walk: the facts walked down the dominator tree ==
+func main: 11 values, 4 blocks
+    checkpoint depth 1
+  enter b0 (entry)
+    checkpoint depth 2
+    facts on the branch into it:
+    (nothing learned yet)
+    v0 = Const 1 :int
+    v1 = Const 0 :int
+    v2 = Const 1 :int
+    v3 = Const 11 :int
+  enter b1 from b0 (no unique branch)
+    checkpoint depth 3
+    facts on the branch into it:
+    (nothing learned yet)
+    v5 = Phi v1 v7 :int
+    v4 = Phi v0 v8 :int
+    v6 = Less v4 v3 :bool
+  enter b2 from b1 (positive)
+    checkpoint depth 4
+    branch b1 -> b2 (positive): v6 is true
+    facts on the branch into it:
+    lim v4 sm=[-9223372036854775808,10] um=[0,18446744073709551615]
+    lim v6 sm=[1,1] um=[1,1]
+    ord v3 > v4 (signed)
+    v7 = Add v5 v4 :int
+    v8 = Add v4 v2 :int
+      -> sm=[-9223372036854775807,11] um=[0,18446744073709551615]
+    restore to depth 3: undid 2 relations
+  enter b3 from b1 (negative)
+    checkpoint depth 4
+    branch b1 -> b3 (negative): v6 is false
+    facts on the branch into it:
+    lim v4 sm=[11,9223372036854775807] um=[11,9223372036854775807]
+    lim v6 sm=[0,0] um=[0,0]
+    ord v3 <= v4 (signed)
+    v9 = PrintInt v5 :void
+    v10 = Ret v5 :int
+    restore to depth 3: undid 2 relations
+    restore to depth 2: undid 0 relations
+    restore to depth 1: undid 0 relations
+    restore to depth 0: undid 0 relations
+  depth 0 again: every fact learned in the tree is undone
+11 value visits in the walk
+== stage_trim: outgoing edges re-tested, impossible ones removed, checks folded ==
+func main:
+0 edge(s) removed, 0 check(s) folded
+== the CFG after trimming ==
+func main(): 11 values, 4 blocks
+b0: (entry)
+    v0 = Const 1 :int
+    v1 = Const 0 :int
+    v2 = Const 1 :int
+    v3 = Const 11 :int
+    goto b1
+b1: (from b0 b2)
+    v5 = Phi v1 v7 :int
+    v4 = Phi v0 v8 :int
+    v6 = Less v4 v3 :bool
+    if v6 -> b2 (positive), b3 (negative)
+b2: (from b1)
+    v7 = Add v5 v4 :int
+    v8 = Add v4 v2 :int
+    goto b1
+b3: (from b1)
+    v9 = PrintInt v5 :void
+    v10 = Ret v5 :int
+    exit
+== stage_run: the program run on its fixed input, before and after the walk ==
+  before the walk: 55
+  after the walk:  55
+  the two runs agree

@@ -1,0 +1,95 @@
+== stage_ssa: the SSA of each function ==
+func main(): 6 values, 5 blocks
+b0: (entry)
+    v0 = Const 3 :int
+    v1 = Const 5 :int
+    goto b1
+b1: (from b0)
+    v2 = Less v0 v1 :bool
+    if v2 -> b2 (positive), b3 (negative)
+b2: (from b1)
+    v3 = PrintInt v1 :void
+    goto b4
+b3: (from b1)
+    v4 = PrintInt v0 :void
+    goto b4
+b4: (from b2 b3)
+    v5 = Ret :void
+    exit
+== stage_idom: immediate dominators, the dominator tree, and each tree edge's branch ==
+func main:
+  b0: entry
+  b1: idom b0 via no unique branch
+  b2: idom b1 via positive
+  b3: idom b1 via negative
+  b4: idom b1 via no unique branch
+  dominator tree:
+  b0 (entry)
+    b1 (no unique branch)
+      b2 (positive)
+      b3 (negative)
+      b4 (no unique branch)
+== stage_walk: the facts walked down the dominator tree ==
+func main: 6 values, 5 blocks
+    checkpoint depth 1
+  enter b0 (entry)
+    checkpoint depth 2
+    facts on the branch into it:
+    (nothing learned yet)
+    v0 = Const 3 :int
+    v1 = Const 5 :int
+  enter b1 from b0 (no unique branch)
+    checkpoint depth 3
+    facts on the branch into it:
+    (nothing learned yet)
+    v2 = Less v0 v1 :bool
+  enter b2 from b1 (positive)
+    checkpoint depth 4
+    branch b1 -> b2 (positive): v2 is true
+    facts on the branch into it:
+    lim v2 sm=[1,1] um=[1,1]
+    ord v0 < v1 (signed)
+    ord v0 < v1 (unsigned)
+    v3 = PrintInt v1 :void
+    restore to depth 3: undid 4 relations
+  enter b3 from b1 (negative)
+    checkpoint depth 4
+    branch b1 -> b3 (negative): v2 is false
+  b3 is unreachable: the facts contradict
+    restore to depth 3: undid 2 relations
+  enter b4 from b1 (no unique branch)
+    checkpoint depth 4
+    facts on the branch into it:
+    (nothing learned yet)
+    v5 = Ret :void
+    restore to depth 3: undid 0 relations
+    restore to depth 2: undid 0 relations
+    restore to depth 1: undid 0 relations
+    restore to depth 0: undid 0 relations
+  depth 0 again: every fact learned in the tree is undone
+5 value visits in the walk
+== stage_trim: outgoing edges re-tested, impossible ones removed, checks folded ==
+func main:
+  b3 is unreachable: the facts contradict
+  remove edge b1 -> b3 (negative)
+  drop b3: unreachable
+1 edge(s) removed, 0 check(s) folded
+== the CFG after trimming ==
+func main(): 6 values, 5 blocks
+b0: (entry)
+    v0 = Const 3 :int
+    v1 = Const 5 :int
+    goto b1
+b1: (from b0)
+    v2 = Less v0 v1 :bool
+    goto b2 (b3 removed)
+b2: (from b1)
+    v3 = PrintInt v1 :void
+    goto b4
+b4: (from b2 b3)
+    v5 = Ret :void
+    exit
+== stage_run: the program run on its fixed input, before and after the walk ==
+  before the walk: 5
+  after the walk:  5
+  the two runs agree

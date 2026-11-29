@@ -1,0 +1,198 @@
+== stage_ssa: the SSA of each function ==
+func sum(p0): 16 values, 8 blocks
+b0: (entry)
+    v0 = Param 0 :slice
+    v1 = Len v0 :int
+    v2 = Const 0 :int
+    v3 = Const 0 :int
+    v4 = Const 1 :int
+    goto b1
+b1: (from b0 b3)
+    v6 = Phi v3 v10 :int
+    v5 = Phi v2 v11 :int
+    v7 = IsInBounds v5 v1 :bool
+    if v7 -> b2 (positive), b5 (negative)
+b2: (from b1)
+    v8 = IsInBounds v5 v1 :bool
+    if v8 -> b3 (positive), b4 (negative)
+b3: (from b2)
+    v9 = Load v0 v5 :int
+    v10 = Add v6 v9 :int
+    v11 = Add v5 v4 :int
+    goto b1
+b4: (from b2)
+    panic
+b5: (from b1)
+    v12 = IsInBounds v1 v2 :bool
+    if v12 -> b6 (positive), b7 (negative)
+b6: (from b5)
+    panic
+b7: (from b5)
+    v13 = Len v0 :int
+    v14 = PrintInt v6 :void
+    v15 = Ret v13 :int
+    exit
+== stage_idom: immediate dominators, the dominator tree, and each tree edge's branch ==
+func sum:
+  b0: entry
+  b1: idom b0 via no unique branch
+  b2: idom b1 via positive
+  b3: idom b2 via positive
+  b4: idom b2 via negative
+  b5: idom b1 via negative
+  b6: idom b5 via positive
+  b7: idom b5 via negative
+  dominator tree:
+  b0 (entry)
+    b1 (no unique branch)
+      b2 (positive)
+        b3 (positive)
+        b4 (negative)
+      b5 (negative)
+        b6 (positive)
+        b7 (negative)
+== stage_walk: the facts walked down the dominator tree ==
+func sum: 16 values, 8 blocks
+    latched len: v13 is the same as v1
+    checkpoint depth 1
+  enter b0 (entry)
+    checkpoint depth 2
+    facts on the branch into it:
+    (nothing learned yet)
+    ord v1 == v13 (signed)
+    len v0 is v1
+    v0 = Param 0 :slice
+    v1 = Len v0 :int
+    v2 = Const 0 :int
+    v3 = Const 0 :int
+    v4 = Const 1 :int
+  enter b1 from b0 (no unique branch)
+    checkpoint depth 3
+    facts on the branch into it:
+    (nothing learned yet)
+    ord v1 == v13 (signed)
+    len v0 is v1
+    v6 = Phi v3 v10 :int
+    v5 = Phi v2 v11 :int
+    v7 = IsInBounds v5 v1 :bool
+  enter b2 from b1 (positive)
+    checkpoint depth 4
+    branch b1 -> b2 (positive): v7 is true
+    facts on the branch into it:
+    lim v1 sm=[1,9223372036854775807] um=[1,9223372036854775807]
+    lim v5 sm=[0,9223372036854775806] um=[0,9223372036854775806]
+    lim v7 sm=[1,1] um=[1,1]
+    lim v13 sm=[1,9223372036854775807] um=[1,9223372036854775807]
+    ord v1 > v5 (signed)
+    ord v1 > v5 (unsigned)
+    ord v1 == v13 (signed)
+    ord v5 < v13 (signed)
+    len v0 is v1
+    v8 = IsInBounds v5 v1 :bool
+  enter b3 from b2 (positive)
+    checkpoint depth 5
+    branch b2 -> b3 (positive): v8 is true
+    facts on the branch into it:
+    lim v1 sm=[1,9223372036854775807] um=[1,9223372036854775807]
+    lim v5 sm=[0,9223372036854775806] um=[0,9223372036854775806]
+    lim v7 sm=[1,1] um=[1,1]
+    lim v8 sm=[1,1] um=[1,1]
+    lim v13 sm=[1,9223372036854775807] um=[1,9223372036854775807]
+    ord v1 > v5 (signed)
+    ord v1 > v5 (unsigned)
+    ord v1 == v13 (signed)
+    ord v5 < v13 (signed)
+    len v0 is v1
+    v9 = Load v0 v5 :int
+    v10 = Add v6 v9 :int
+    v11 = Add v5 v4 :int
+      -> sm=[1,9223372036854775807] um=[1,9223372036854775807]
+    restore to depth 4: undid 0 relations
+  enter b4 from b2 (negative)
+    checkpoint depth 5
+    branch b2 -> b4 (negative): v8 is false
+  b4 is unreachable: the facts contradict
+    restore to depth 4: undid 2 relations
+    restore to depth 3: undid 6 relations
+  enter b5 from b1 (negative)
+    checkpoint depth 4
+    branch b1 -> b5 (negative): v7 is false
+    facts on the branch into it:
+    lim v7 sm=[0,0] um=[0,0]
+    ord v1 <= v5 (unsigned)
+    ord v1 == v13 (signed)
+    len v0 is v1
+    v12 = IsInBounds v1 v2 :bool
+  enter b6 from b5 (positive)
+    checkpoint depth 5
+    branch b5 -> b6 (positive): v12 is true
+  b6 is unreachable: the facts contradict
+    restore to depth 4: undid 4 relations
+  enter b7 from b5 (negative)
+    checkpoint depth 5
+    branch b5 -> b7 (negative): v12 is false
+    facts on the branch into it:
+    lim v7 sm=[0,0] um=[0,0]
+    lim v12 sm=[0,0] um=[0,0]
+    ord v1 >= v2 (signed)
+    ord v1 >= v2 (unsigned)
+    ord v1 <= v5 (unsigned)
+    ord v1 == v13 (signed)
+    ord v2 <= v5 (unsigned)
+    ord v2 <= v13 (signed)
+    len v0 is v1
+    v13 = Len v0 :int
+    v14 = PrintInt v6 :void
+    v15 = Ret v13 :int
+    restore to depth 4: undid 8 relations
+    restore to depth 3: undid 2 relations
+    restore to depth 2: undid 0 relations
+    restore to depth 1: undid 0 relations
+    restore to depth 0: undid 0 relations
+  depth 0 again: every fact learned in the tree is undone
+16 value visits in the walk
+== stage_trim: outgoing edges re-tested, impossible ones removed, checks folded ==
+func sum:
+  b4 is unreachable: the facts contradict
+  remove edge b2 -> b4 (negative)
+  fold v8 = IsInBounds to true
+  b6 is unreachable: the facts contradict
+  remove edge b5 -> b6 (positive)
+  fold v12 = IsInBounds to false
+  drop b4: unreachable
+  drop b6: unreachable
+2 edge(s) removed, 2 check(s) folded
+== the CFG after trimming ==
+func sum(p0): 16 values, 8 blocks
+b0: (entry)
+    v0 = Param 0 :slice
+    v1 = Len v0 :int
+    v2 = Const 0 :int
+    v3 = Const 0 :int
+    v4 = Const 1 :int
+    goto b1
+b1: (from b0 b3)
+    v6 = Phi v3 v10 :int
+    v5 = Phi v2 v11 :int
+    v7 = IsInBounds v5 v1 :bool
+    if v7 -> b2 (positive), b5 (negative)
+b2: (from b1)
+    v8 = ConstBool 1 :bool
+    goto b3 (b4 removed)
+b3: (from b2)
+    v9 = Load v0 v5 :int
+    v10 = Add v6 v9 :int
+    v11 = Add v5 v4 :int
+    goto b1
+b5: (from b1)
+    v12 = ConstBool 0 :bool
+    goto b7 (b6 removed)
+b7: (from b5)
+    v13 = Len v0 :int
+    v14 = PrintInt v6 :void
+    v15 = Ret v13 :int
+    exit
+== stage_run: the program run on its fixed input, before and after the walk ==
+  before the walk: 150
+  after the walk:  150
+  the two runs agree

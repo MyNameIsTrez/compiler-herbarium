@@ -1,0 +1,147 @@
+== stage_ssa: the SSA of each function ==
+func main(): 15 values, 6 blocks
+b0: (entry)
+    v0 = Const 4 :int
+    v1 = Const 0 :int
+    v2 = Const 1 :int
+    v3 = Const 2 :int
+    v4 = Const 10 :int
+    v5 = Const 0 :int
+    goto b1
+b1: (from b0 b3)
+    v7 = Phi v1 v11 :int
+    v6 = Phi v0 v12 :int
+    v8 = Less v6 v4 :bool
+    if v8 -> b2 (positive), b4 (negative)
+b2: (from b1)
+    v9 = Less v5 v6 :bool
+    if v9 -> b3 (positive), b5 (negative)
+b3: (from b2)
+    v10 = Div v6 v3 :int
+    v11 = Add v7 v10 :int
+    v12 = Add v6 v2 :int
+    goto b1
+b4: (from b1 b5)
+    v13 = PrintInt v7 :void
+    v14 = Ret v7 :int
+    exit
+b5: (from b2)
+    goto b4
+== stage_idom: immediate dominators, the dominator tree, and each tree edge's branch ==
+func main:
+  b0: entry
+  b1: idom b0 via no unique branch
+  b2: idom b1 via positive
+  b3: idom b2 via positive
+  b4: idom b1 via no unique branch
+  b5: idom b2 via negative
+  dominator tree:
+  b0 (entry)
+    b1 (no unique branch)
+      b2 (positive)
+        b3 (positive)
+        b5 (negative)
+      b4 (no unique branch)
+== stage_walk: the facts walked down the dominator tree ==
+func main: 15 values, 6 blocks
+    checkpoint depth 1
+  enter b0 (entry)
+    checkpoint depth 2
+    facts on the branch into it:
+    (nothing learned yet)
+    v0 = Const 4 :int
+    v1 = Const 0 :int
+    v2 = Const 1 :int
+    v3 = Const 2 :int
+    v4 = Const 10 :int
+    v5 = Const 0 :int
+  enter b1 from b0 (no unique branch)
+    checkpoint depth 3
+    facts on the branch into it:
+    (nothing learned yet)
+    v7 = Phi v1 v11 :int
+    v6 = Phi v0 v12 :int
+    v8 = Less v6 v4 :bool
+  enter b2 from b1 (positive)
+    checkpoint depth 4
+    branch b1 -> b2 (positive): v8 is true
+    facts on the branch into it:
+    lim v6 sm=[-9223372036854775808,9] um=[0,18446744073709551615]
+    lim v8 sm=[1,1] um=[1,1]
+    ord v4 > v6 (signed)
+    v9 = Less v5 v6 :bool
+  enter b3 from b2 (positive)
+    checkpoint depth 5
+    branch b2 -> b3 (positive): v9 is true
+    facts on the branch into it:
+    lim v6 sm=[1,9] um=[1,9]
+    lim v8 sm=[1,1] um=[1,1]
+    lim v9 sm=[1,1] um=[1,1]
+    ord v4 > v5 (signed)
+    ord v4 > v6 (signed)
+    ord v5 < v6 (signed)
+    v10 = Div v6 v3 :int
+      rewrite v10: Div with two non-negative operands is DivU
+    v11 = Add v7 v10 :int
+    v12 = Add v6 v2 :int
+      -> sm=[2,10] um=[2,10]
+    restore to depth 4: undid 4 relations
+  enter b5 from b2 (negative)
+    checkpoint depth 5
+    branch b2 -> b5 (negative): v9 is false
+    facts on the branch into it:
+    lim v6 sm=[-9223372036854775808,0] um=[0,18446744073709551615]
+    lim v8 sm=[1,1] um=[1,1]
+    lim v9 sm=[0,0] um=[0,0]
+    ord v4 > v6 (signed)
+    ord v5 >= v6 (signed)
+    restore to depth 4: undid 2 relations
+    restore to depth 3: undid 2 relations
+  enter b4 from b1 (no unique branch)
+    checkpoint depth 4
+    facts on the branch into it:
+    (nothing learned yet)
+    v13 = PrintInt v7 :void
+    v14 = Ret v7 :int
+    restore to depth 3: undid 0 relations
+    restore to depth 2: undid 0 relations
+    restore to depth 1: undid 0 relations
+    restore to depth 0: undid 0 relations
+  depth 0 again: every fact learned in the tree is undone
+15 value visits in the walk
+== stage_trim: outgoing edges re-tested, impossible ones removed, checks folded ==
+func main:
+0 edge(s) removed, 0 check(s) folded
+== the CFG after trimming ==
+func main(): 15 values, 6 blocks
+b0: (entry)
+    v0 = Const 4 :int
+    v1 = Const 0 :int
+    v2 = Const 1 :int
+    v3 = Const 2 :int
+    v4 = Const 10 :int
+    v5 = Const 0 :int
+    goto b1
+b1: (from b0 b3)
+    v7 = Phi v1 v11 :int
+    v6 = Phi v0 v12 :int
+    v8 = Less v6 v4 :bool
+    if v8 -> b2 (positive), b4 (negative)
+b2: (from b1)
+    v9 = Less v5 v6 :bool
+    if v9 -> b3 (positive), b5 (negative)
+b3: (from b2)
+    v10 = DivU v6 v3 :int
+    v11 = Add v7 v10 :int
+    v12 = Add v6 v2 :int
+    goto b1
+b4: (from b1 b5)
+    v13 = PrintInt v7 :void
+    v14 = Ret v7 :int
+    exit
+b5: (from b2)
+    goto b4
+== stage_run: the program run on its fixed input, before and after the walk ==
+  before the walk: 18
+  after the walk:  18
+  the two runs agree
