@@ -537,6 +537,69 @@ static void example_negation(void) {
     output_rel = unreachable;
 }
 
+/* A chain of 31 edges. The closure advances by one edge per semi-naive round,
+ * so the delta feeds 30 productive rounds, and the last rule joins the closure
+ * with itself, once with the second column bound and once with the first,
+ * which needs two indexes on the same relation. 31 edges and one node fact
+ * fill the fixed fact table exactly, and the closure is 496 rows, under
+ * MAX_ROWS. */
+static void example_chain(void) {
+    int edge = rel_add("edge", 2);
+    int last = rel_add("last", 1);
+    int reach = rel_add("reach", 2);
+    int meet = rel_add("meet", 2);
+
+    for (int i = 0; i < 31; i++) {
+        Val row[2];
+        row[0] = i;
+        row[1] = i + 1;
+        fact_add(edge, row);
+    }
+    Val end[1];
+    end[0] = 31;
+    fact_add(last, end);
+
+    int r1 = rule_add(reach);
+    rule_head(r1, 0, expr_var("x"));
+    rule_head(r1, 1, expr_var("y"));
+    Atom *a1 = rule_body(r1, edge, 0);
+    atom_arg(a1, 0, expr_var("x"));
+    atom_arg(a1, 1, expr_var("y"));
+
+    int r2 = rule_add(reach);
+    rule_head(r2, 0, expr_var("x"));
+    rule_head(r2, 1, expr_var("z"));
+    Atom *a2 = rule_body(r2, reach, 0);
+    atom_arg(a2, 0, expr_var("x"));
+    atom_arg(a2, 1, expr_var("y"));
+    Atom *b2 = rule_body(r2, edge, 0);
+    atom_arg(b2, 0, expr_var("y"));
+    atom_arg(b2, 1, expr_var("z"));
+
+    int r3 = rule_add(reach);
+    rule_head(r3, 0, expr_var("x"));
+    rule_head(r3, 1, expr_var("z"));
+    Atom *a3 = rule_body(r3, edge, 0);
+    atom_arg(a3, 0, expr_var("x"));
+    atom_arg(a3, 1, expr_var("y"));
+    Atom *b3 = rule_body(r3, reach, 0);
+    atom_arg(b3, 0, expr_var("y"));
+    atom_arg(b3, 1, expr_var("z"));
+
+    int r4 = rule_add(meet);
+    rule_head(r4, 0, expr_var("z"));
+    rule_head(r4, 1, expr_var("y"));
+    Atom *a4 = rule_body(r4, last, 0);
+    atom_arg(a4, 0, expr_var("l"));
+    Atom *b4 = rule_body(r4, reach, 0);
+    atom_arg(b4, 0, expr_var("z"));
+    atom_arg(b4, 1, expr_var("l"));
+    Atom *c4 = rule_body(r4, reach, 0);
+    atom_arg(c4, 0, expr_var("z"));
+    atom_arg(c4, 1, expr_var("y"));
+    output_rel = reach;
+}
+
 /* ------------------------------------------------------------------ */
 /* Expressions and conditions in RAM. A variable has become a         */
 /* TupleElement by the time a rule reaches this form.                  */
@@ -2140,6 +2203,8 @@ int main(int argc, char **argv) {
         example_index();
     } else if (strcmp(example, "negation") == 0) {
         example_negation();
+    } else if (strcmp(example, "chain") == 0) {
+        example_chain();
     } else {
         return 2;
     }
