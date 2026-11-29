@@ -196,8 +196,8 @@ static int lat_eq(Lat a, Lat b)
            (a.then_mask == b.then_mask) & (a.else_mask == b.else_mask);
 }
 
-/* The subtype relation: the mask is a set of concrete types, so a is below b when its set is a
- * subset, which is `subtype`/`tmeet` in typelattice.jl. A Const or a Conditional is ordered by
+/* The lattice order: the mask is a set of concrete types, so a is below b when its set is a
+ * subset, which is the `⊑` test of typelattice.jl. A Const or a Conditional is ordered by
  * equality with another one, as `is_lattice_equal` does. */
 static int lat_leq(Lat a, Lat b)
 {
