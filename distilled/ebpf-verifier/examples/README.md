@@ -7,7 +7,7 @@ Each directory holds one small program in kernel-like assembly. `r1` points to a
 
 | Example | What it shows |
 |---------|---------------|
-| `bounded-index` | A loaded byte masked with `& 7` is `0..7`, so it is a safe index into a 16 byte buffer: the tnum bounds the range |
+| `bounded-index` | A loaded byte masked with `& 15` is `0..15`, so it is a safe index into a 16 byte buffer: the tnum bounds the range |
 | `compare-guard` | `if r2 > 7` narrows the fall-through to `0..7` and makes the index safe |
 | `counter-loop` | A loop that stores through a pointer moved by its counter, bounded by `!= 16`: walked pass by pass (84 instructions) and accepted |
 | `dead-branch` | A condition the ranges already decide: only one side is followed |
