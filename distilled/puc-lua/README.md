@@ -15,4 +15,4 @@ The entry is checked against the five programs in [`examples/`](examples/). The 
 
 ## Fidelity
 
-See [FIDELITY.md](FIDELITY.md) for the mapping to the real source and the list of what was dropped. The short version: there is no compiler, only the opcodes the examples execute have handlers, and values are integers and strings.
+See [FIDELITY.md](FIDELITY.md) for the mapping to the real source and the list of what was dropped. The short version: there is no compiler, only the opcodes the examples execute have handlers, and values are integers, strings, closures and the single table that holds `print`.
