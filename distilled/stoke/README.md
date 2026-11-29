@@ -29,7 +29,7 @@ The results of this entry and of the exhaustive search in `gso`, on the same toy
 | `minu` | 4 | 4 |
 | `sign` | 3 | 4 |
 
-The stochastic search matches the optimum on three of six kernels and is one instruction off on the other three. It also takes about two seconds where `gso` takes a fraction of one, because at this size exhaustive search wins. Random search pays off when the sequences are too long to enumerate, which none of these kernels are.
+The stochastic search matches the optimum on three of six kernels and is one instruction off on the other three. It also takes a few seconds where `gso` takes a fraction of one, because at this size exhaustive search wins. Random search pays off when the sequences are too long to enumerate, which none of these kernels are.
 
 A chain that finds nothing within its cap is thrown away and another starts from `nop`s, as the real `search` tool does when a cycle times out without a verified result. The entry also runs four chains to the end and keeps the shortest result, which is closer to the paper, where many threads search in parallel and the best result is returned.
 
