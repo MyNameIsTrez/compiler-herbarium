@@ -14,7 +14,7 @@
  *   stage_parse        build the graph; nodes are folded and shared as they are created
  *   stage_iter         peepholes that collapse dead control flow, then drop unreachable nodes
  *   stage_loop_tree    find the loops and the dominator tree
- *   stage_inst_select  rewrite ideal nodes into x86-64 machine nodes, in place
+ *   stage_inst_select  build an x86-64 machine node per ideal node and redirect the uses
  *   stage_schedule     global code motion: put every floating node in a block
  *   stage_local_sched  order the nodes inside each block
  *   stage_reg_alloc    graph coloring, with splitting when a live range cannot be colored
@@ -809,9 +809,10 @@ static void stage_loop_tree(void)
  * stage_inst_select
  *
  * Simple matches patterns against the graph (x86_64_v2.java). Each ideal node here has one
- * pattern, and the node is rewritten in place, so everything that used it follows along.
- * Only the shapes that the examples contain are matched: an Add or Sub with a constant right
- * operand becomes an immediate form, and a comparison with a constant feeds a branch.
+ * pattern, which builds a new machine node, and every use is redirected to it, as Simple's
+ * InstSelect does. Only the shapes that the examples contain are matched: an Add or Sub with a
+ * constant right operand becomes an immediate form, and a comparison with a constant feeds a
+ * branch.
  * ---------------------------------------------------------------------------------------- */
 
 static void to_immediate(struct node *n, enum kind kind)
@@ -905,8 +906,9 @@ static struct node *schedule_late(struct node *n)
     return best;
 }
 
-/* Simple's breakUpGlobalConstants: a constant that many nodes share would be one long live
- * range, so every use after the first gets its own copy, which is then scheduled on its own. */
+/* Simple's breakUpGlobalConstants gives each function a private copy of a shared constant, so the
+ * copies can be scheduled apart. Here a constant already hangs off its own function's Fun node,
+ * so the copy is made per use instead. */
 static void break_up_constants(void)
 {
     for (int i = 0; i < node_count; i++) {
