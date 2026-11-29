@@ -11,12 +11,12 @@ A Halide program is two things that are written separately. The algorithm is a g
 - **The nest follows the schedule.** Each dim becomes one loop. A split gives an outer loop over tiles and an inner loop of the split factor; a fused pair becomes one loop over the product, with the two split indices recovered by division and modulo. A materialized Func also has an allocation, whose extent is the region bounds inference computed for it.
 - **The algorithm and the schedule meet only in the nest.** Execution interprets the nest stage by stage, in realize order, storing each Func in its buffer. No machine code is generated, so the optional `code.bin` path is accepted and ignored.
 
-The examples are hardcoded as builder calls, in the form a front end would hand to Halide. The five conventional programs are pipelines here too: a scalar Func for `arithmetic`, a `select` for `branch`, a two-stage chain for `call`, and a checksummed row for `loop`. `blur` and `schedule` are the two that show what this entry is about.
+The examples are hardcoded as builder calls, in the form a front end would hand to Halide. The five conventional programs are stages here too: a `hello` stage that is only an extern print, a scalar Func for `arithmetic`, a `select` for `branch`, a two-stage chain for `call`, and a checksummed row for `loop`. `blur` and `schedule` are the two that show what this entry is about.
 
 | Example | What it exercises |
 |---------|-------------------|
 | `hello` | An extern stage that only prints, so it has no nest and no allocation |
-| `arithmetic` | A constant, two arithmetic nodes and a call, all over a 1x1 output |
+| `arithmetic` | Constants, three arithmetic nodes and a call, all over a 1x1 output |
 | `branch` | A comparison feeding a branchless `select` |
 | `call` | A stage read four times, realized into a buffer between two loop nests |
 | `loop` | A row of ten pixels, reduced to a checksum |
@@ -34,7 +34,7 @@ The examples are hardcoded as builder calls, in the form a front end would hand 
 
 ## What it leaves out
 
-No lexer, parser or front end: the examples are builder calls. No DAG: the pipeline is a chain, so realization order is the reverse of the definition order and there are no fused groups and no inlined Funcs. Every Func is root, so every one is materialized; there is no `compute_at`, `store_at` or sliding window. The split tail strategy is round-up only, and the examples split by 4 but round a 6-pixel output to 8 and a 10-pixel producer to 12. Bounds are one box per stage, which needs rectangular accesses, so no `BoundaryConditions`, no `RDom` and no tuples. There is no vectorization, unrolling, storage folding, simplifier, autoscheduler, GPU backend or machine code.
+No lexer, parser or front end: the examples are builder calls. No DAG: the pipeline is a chain, so realization order is the definition order, input first, and there are no fused groups and no inlined Funcs. Every Func is root, so every one is materialized; there is no `compute_at`, `store_at` or sliding window. The split tail strategy is round-up only, and the examples split by 4 but round a 6-pixel output to 8 and a 10-pixel producer to 12. Bounds are one box per stage, which needs rectangular accesses, so no `BoundaryConditions`, no `RDom` and no tuples. There is no vectorization, unrolling, storage folding, simplifier, autoscheduler, GPU backend or machine code.
 
 ## Fidelity
 
