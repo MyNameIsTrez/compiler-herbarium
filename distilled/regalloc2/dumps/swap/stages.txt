@@ -1,0 +1,110 @@
+
+== stage_liveranges: main
+block b0: insts 0..2 succ b1 live-in {} live-out {v4 v5} depth 0
+block b1: insts 3..4 succ b2 live-in {} live-out {v0 v1} depth 0
+block b2: insts 5..11 succ live-in {} live-out {} depth 0
+v0:
+  range 0: v0 [3a..5a) use:fixed@3a(r0)
+v1:
+  range 1: v1 [3a..5a) use:fixed@3a(r1)
+v2:
+  range 2: v2 [5a..7b) use:fixed@5a(r0) use:reg@7a
+v3:
+  range 3: v3 [5a..8b) use:fixed@5a(r1) use:reg@8a
+v4:
+  range 4: v4 [0b..3a) def:any@0b
+v5:
+  range 5: v5 [1b..3a) def:any@1b
+v6:
+  range 6: v6 [6b..7b) def:any@6b use:reg@7a
+v7:
+  range 7: v7 [7b..8b) def:reg@7b use:reg@8a
+v8:
+  range 8: v8 [8b..9b) def:reg@8b use:any@9a
+v9:
+  range 9: v9 [10b..11b) def:any@10b use:fixed@11a(r0)
+
+== stage_bundles: main
+  merge: reuse def v8 into bundle 7 at pp 16
+  merge: blockparam v0 of b1 with v4 on edge b0->b1
+  merge: blockparam v1 of b1 with v5 on edge b0->b1
+bundles:
+bundle 2: prio 3 weight 2000 requirement FixedReg(r0) ranges 2
+  r2: v2 [5a..7b) use:fixed@5a(r0) use:reg@7a
+bundle 3: prio 4 weight 1500 requirement FixedReg(r1) ranges 3
+  r3: v3 [5a..8b) use:fixed@5a(r1) use:reg@8a
+bundle 4: prio 5 weight 1400 requirement FixedReg(r0) ranges 4 0
+  r4: v4 [0b..3a) def:any@0b
+  r0: v0 [3a..5a) use:fixed@3a(r0)
+bundle 5: prio 4 weight 1750 requirement FixedReg(r1) ranges 5 1
+  r5: v5 [1b..3a) def:any@1b
+  r1: v1 [3a..5a) use:fixed@3a(r1)
+bundle 6: prio 2 weight 3500 requirement Register ranges 6
+  r6: v6 [6b..7b) def:any@6b use:reg@7a
+bundle 7: prio 4 weight 3750 requirement Register ranges 7 8
+  r7: v7 [7b..8b) def:reg@7b use:reg@8a
+  r8: v8 [8b..9b) def:reg@8b use:any@9a
+bundle 9: prio 2 weight 3500 requirement FixedReg(r0) ranges 9
+  r9: v9 [10b..11b) def:any@10b use:fixed@11a(r0)
+
+== stage_allocate: main
+dequeue bundle 4 (prio 5 weight 1400)
+bundle 4: allocated to r0
+dequeue bundle 3 (prio 4 weight 1500)
+bundle 3: allocated to r1
+dequeue bundle 5 (prio 4 weight 1750)
+bundle 5: allocated to r1
+dequeue bundle 7 (prio 4 weight 3750)
+bundle 7: allocated to r2
+dequeue bundle 2 (prio 3 weight 2000)
+bundle 2: allocated to r0
+dequeue bundle 6 (prio 2 weight 3500)
+bundle 6: r0 taken, first conflict at 13 (cost 2000)
+bundle 6: r1 taken, first conflict at 13 (cost 1500)
+bundle 6: allocated to r2
+dequeue bundle 9 (prio 2 weight 3500)
+bundle 9: allocated to r0
+spill slots: 0
+allocation:
+bundle 2: r0 requirement FixedReg weight 2000
+bundle 3: r1 requirement FixedReg weight 1500
+bundle 4: r0 requirement FixedReg weight 1400
+bundle 5: r1 requirement FixedReg weight 1750
+bundle 6: r2 requirement Register weight 3500
+bundle 7: r2 requirement Register weight 3750
+bundle 9: r0 requirement FixedReg weight 3500
+counters: 0 evictions, 0 splits, 0 second chances, 0 slots
+
+== stage_moves: main
+generated 4 moves (2 elided as redundant):
+  4b edge b1->b2: v2 r1 -> r0
+  4b edge b1->b2: v3 r0 -> r1
+resolved order:
+  4b edge b1->b2: v3 r1 -> r3
+  4b edge b1->b2: v3 r0 -> r1
+  4b edge b1->b2: v2 r3 -> r0
+cycle breaks: 1
+
+== stage_check: main
+  check 0 (every range has an allocation): 10 counted, 0 violations
+  check 1 (no two ranges in one location overlap): 12 counted, 0 violations
+  check 2 (every operand has a location): 16 counted, 0 violations
+  check 3 (every operand satisfies its constraint): 10 counted, 0 violations
+  check 4 (every edge has its moves): 2 counted, 0 violations
+  check 5 (every abutting range pair has its move): 0 counted, 0 violations
+  checks: 50, violations: 0
+  word 0: 0x100010000
+  word 1: 0x900020000
+  word 2: 0xc
+  word 3: 0x8200000109
+  word 4: 0x10c
+  word 5: 0x8200000209
+  word 6: 0x11000a0200
+  word 7: 0x101300000203
+  word 8: 0x109300000201
+  word 9: 0x1100000208
+  word 10: 0x100000200
+  word 11: 0x10000020b
+
+== stage_check: run
+  main: evictions 0 splits 0 second-chances 0 cycle-breaks 1 spill-slots 0 elided-moves 2 checks 50
