@@ -1,6 +1,6 @@
 # salsa
 
-A cut-down Salsa, the incremental query system that rustc is built on: a compiler is a graph of memoized queries, and an edit re-runs only what depends on it. The graph is not written down anywhere; each query body records the queries it read while it ran.
+A cut-down Salsa, the incremental query framework built on the incremental recompilation techniques developed for rustc: a compiler is a graph of memoized queries, and an edit re-runs only what depends on it. The graph is not written down anywhere; each query body records the queries it read while it ran.
 
 ## The idea
 
