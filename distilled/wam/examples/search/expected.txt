@@ -1,0 +1,10 @@
+via(f(b,red),via(f(c,red),via(f(d,blue),via(f(e,green),via(f(f,blue),done)))))=9
+via(f(b,red),via(f(c,red),via(f(d,blue),via(f(f,red),done))))=10
+via(f(b,red),via(f(d,green),via(f(e,green),via(f(f,blue),done))))=10
+via(f(b,red),via(f(d,green),via(f(f,red),done)))=11
+via(f(c,blue),via(f(d,blue),via(f(e,green),via(f(f,blue),done))))=9
+via(f(c,blue),via(f(d,blue),via(f(f,red),done)))=10
+via(f(b,red),via(f(c,red),via(f(d,blue),via(f(e,green),via(f(f,blue),done)))))
+via(f(c,blue),via(f(d,blue),via(f(e,green),via(f(f,blue),done))))
+b-c
+c-d

@@ -1,0 +1,1657 @@
+== stage_clauses ==
+the program is a clause set over these predicates:
+  edge/4, 8 clause(s)
+  trip/4, 2 clause(s)
+  twostep/2, 1 clause(s)
+clause 1: edge(a, b, 2, red).
+clause 2: edge(a, c, 3, blue).
+clause 3: edge(b, c, 1, red).
+clause 4: edge(b, d, 4, green).
+clause 5: edge(c, d, 2, blue).
+clause 6: edge(d, e, 3, green).
+clause 7: edge(d, f, 5, red).
+clause 8: edge(e, f, 1, blue).
+clause 9: trip(X1, X1, done, 0) :-
+    !.
+clause 10: trip(X1, X2, via(f(X3, X4), X5), X6) :-
+    edge(X1, X3, X7, X4),
+    trip(X3, X2, X5, X8),
+    is(X6, +(X7, X8)).
+clause 11: twostep(X1, X2) :-
+    edge(X1, X2, X3, X4),
+    !.
+query 1: ?-
+    trip(a, f, X1, X2),
+    write(X1),
+    write(=),
+    write(X2),
+    nl.
+query 2: ?-
+    trip(a, f, X1, X2),
+    <(X2, 10),
+    write(X1),
+    nl.
+query 3: ?-
+    trip(a, f, X1, X2),
+    <(X2, 9),
+    write(none),
+    nl.
+query 4: ?-
+    edge(a, X1, X2, X3),
+    twostep(X1, X4),
+    write(X1),
+    write(-),
+    write(X4),
+    nl.
+== stage_compile ==
+predicate table:
+  edge/4: 8 clause(s), entry 0, end 48
+  trip/4: 2 clause(s), entry 48, end 85
+  twostep/2: 1 clause(s), entry 85, end 96
+  is/2: 0 clause(s), entry 96, end 98 (builtin)
+  </2: 0 clause(s), entry 98, end 100 (builtin)
+  write/1: 0 clause(s), entry 100, end 102 (builtin)
+  nl/0: 0 clause(s), entry 102, end 104 (builtin)
+predicate edge/4:
+    0: try_me_else L6
+    1: get_constant a, A1
+    2: get_constant b, A2
+    3: get_constant 2, A3
+    4: get_constant red, A4
+    5: proceed
+L6:
+    6: retry_me_else L12
+    7: get_constant a, A1
+    8: get_constant c, A2
+    9: get_constant 3, A3
+   10: get_constant blue, A4
+   11: proceed
+L12:
+   12: retry_me_else L18
+   13: get_constant b, A1
+   14: get_constant c, A2
+   15: get_constant 1, A3
+   16: get_constant red, A4
+   17: proceed
+L18:
+   18: retry_me_else L24
+   19: get_constant b, A1
+   20: get_constant d, A2
+   21: get_constant 4, A3
+   22: get_constant green, A4
+   23: proceed
+L24:
+   24: retry_me_else L30
+   25: get_constant c, A1
+   26: get_constant d, A2
+   27: get_constant 2, A3
+   28: get_constant blue, A4
+   29: proceed
+L30:
+   30: retry_me_else L36
+   31: get_constant d, A1
+   32: get_constant e, A2
+   33: get_constant 3, A3
+   34: get_constant green, A4
+   35: proceed
+L36:
+   36: retry_me_else L42
+   37: get_constant d, A1
+   38: get_constant f, A2
+   39: get_constant 5, A3
+   40: get_constant red, A4
+   41: proceed
+L42:
+   42: trust_me
+   43: get_constant e, A1
+   44: get_constant f, A2
+   45: get_constant 1, A3
+   46: get_constant blue, A4
+   47: proceed
+predicate trip/4:
+   48: try_me_else L57
+   49: allocate 0
+   50: get_variable X1, A1
+   51: get_value X1, A2
+   52: get_constant done, A3
+   53: get_constant 0, A4
+   54: neck_cut
+   55: deallocate
+   56: proceed
+L57:
+   57: trust_me
+   58: allocate 8
+   59: get_variable Y1, A1
+   60: get_variable Y2, A2
+   61: get_structure via/2, A3
+   62: unify_variable X1
+   63: unify_variable Y5
+   64: get_structure f/2, X1
+   65: unify_variable Y3
+   66: unify_variable Y4
+   67: get_variable Y6, A4
+   68: put_value Y1, A1
+   69: put_value Y3, A2
+   70: put_variable Y7, A3
+   71: put_value Y4, A4
+   72: call edge/4
+   73: put_value Y3, A1
+   74: put_value Y2, A2
+   75: put_value Y5, A3
+   76: put_variable Y8, A4
+   77: call trip/4
+   78: put_value Y6, A1
+   79: put_structure +/2, A2
+   80: unify_value Y7
+   81: unify_value Y8
+   82: call is/2
+   83: deallocate
+   84: proceed
+predicate twostep/2:
+   85: allocate 2
+   86: get_variable Y1, A1
+   87: get_variable Y2, A2
+   88: put_value Y1, A1
+   89: put_value Y2, A2
+   90: put_variable X1, A3
+   91: put_variable X2, A4
+   92: call edge/4
+   93: neck_cut
+   94: deallocate
+   95: proceed
+predicate is/2:
+   96: builtin is/2
+   97: proceed
+predicate </2:
+   98: builtin </2
+   99: proceed
+predicate write/1:
+  100: builtin write/1
+  101: proceed
+predicate nl/0:
+  102: builtin nl/0
+  103: proceed
+query 1:
+  104: allocate 2
+  105: put_constant a, A1
+  106: put_constant f, A2
+  107: put_variable Y1, A3
+  108: put_variable Y2, A4
+  109: call trip/4
+  110: put_value Y1, A1
+  111: call write/1
+  112: put_constant =, A1
+  113: call write/1
+  114: put_value Y2, A1
+  115: call write/1
+  116: call nl/0
+  117: deallocate
+  118: proceed
+query 2:
+  119: allocate 2
+  120: put_constant a, A1
+  121: put_constant f, A2
+  122: put_variable Y1, A3
+  123: put_variable Y2, A4
+  124: call trip/4
+  125: put_value Y2, A1
+  126: put_constant 10, A2
+  127: call </2
+  128: put_value Y1, A1
+  129: call write/1
+  130: call nl/0
+  131: deallocate
+  132: proceed
+query 3:
+  133: allocate 2
+  134: put_constant a, A1
+  135: put_constant f, A2
+  136: put_variable Y1, A3
+  137: put_variable Y2, A4
+  138: call trip/4
+  139: put_value Y2, A1
+  140: put_constant 9, A2
+  141: call </2
+  142: put_constant none, A1
+  143: call write/1
+  144: call nl/0
+  145: deallocate
+  146: proceed
+query 4:
+  147: allocate 4
+  148: put_constant a, A1
+  149: put_variable Y1, A2
+  150: put_variable Y2, A3
+  151: put_variable Y3, A4
+  152: call edge/4
+  153: put_value Y1, A1
+  154: put_variable Y4, A2
+  155: call twostep/2
+  156: put_value Y1, A1
+  157: call write/1
+  158: put_constant -, A1
+  159: call write/1
+  160: put_value Y4, A1
+  161: call write/1
+  162: call nl/0
+  163: deallocate
+  164: proceed
+== stage_execute ==
+query 1: entry 104, 2 variable(s), 5 goal(s)
+step 0: 104: allocate 2                     E=-1 B=-1 H=0 TR=0
+step 1: 105: put_constant a, A1             E=0 B=-1 H=0 TR=0
+step 2: 106: put_constant f, A2             E=0 B=-1 H=0 TR=0
+step 3: 107: put_variable Y1, A3            E=0 B=-1 H=0 TR=0
+step 4: 108: put_variable Y2, A4            E=0 B=-1 H=1 TR=0
+step 5: 109: call trip/4                    E=0 B=-1 H=2 TR=0
+step 6:  48: try_me_else L57                E=0 B=-1 H=2 TR=0
+  create   choicepoint 5: BP L57, arity 4, CE 0, CP 110, B -1, TR 0, H 2, args [CON a, CON f, REF h0, REF h1]
+step 7:  49: allocate 0                     E=0 B=5 H=2 TR=0
+step 8:  50: get_variable X1, A1            E=16 B=5 H=2 TR=0
+step 9:  51: get_value X1, A2               E=16 B=5 H=2 TR=0
+  fail at 51: get_value X1, A2
+  backtrack to L57
+step 10:  57: trust_me                       E=16 B=5 H=2 TR=0
+  pop choicepoint 5, B=-1 (trust_me)
+step 11:  58: allocate 8                     E=0 B=-1 H=2 TR=0
+step 12:  59: get_variable Y1, A1            E=5 B=-1 H=2 TR=0
+step 13:  60: get_variable Y2, A2            E=5 B=-1 H=2 TR=0
+step 14:  61: get_structure via/2, A3        E=5 B=-1 H=2 TR=0
+step 15:  62: unify_variable X1              E=5 B=-1 H=4 TR=0
+step 16:  63: unify_variable Y5              E=5 B=-1 H=5 TR=0
+step 17:  64: get_structure f/2, X1          E=5 B=-1 H=6 TR=0
+step 18:  65: unify_variable Y3              E=5 B=-1 H=8 TR=0
+step 19:  66: unify_variable Y4              E=5 B=-1 H=9 TR=0
+step 20:  67: get_variable Y6, A4            E=5 B=-1 H=10 TR=0
+step 21:  68: put_value Y1, A1               E=5 B=-1 H=10 TR=0
+step 22:  69: put_value Y3, A2               E=5 B=-1 H=10 TR=0
+step 23:  70: put_variable Y7, A3            E=5 B=-1 H=10 TR=0
+step 24:  71: put_value Y4, A4               E=5 B=-1 H=11 TR=0
+step 25:  72: call edge/4                    E=5 B=-1 H=11 TR=0
+step 26:   0: try_me_else L6                 E=5 B=-1 H=11 TR=0
+  create   choicepoint 16: BP L6, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+step 27:   1: get_constant a, A1             E=5 B=16 H=11 TR=0
+step 28:   2: get_constant b, A2             E=5 B=16 H=11 TR=0
+step 29:   3: get_constant 2, A3             E=5 B=16 H=11 TR=1
+step 30:   4: get_constant red, A4           E=5 B=16 H=11 TR=2
+step 31:   5: proceed                        E=5 B=16 H=11 TR=3
+step 32:  73: put_value Y3, A1               E=5 B=16 H=11 TR=3
+step 33:  74: put_value Y2, A2               E=5 B=16 H=11 TR=3
+step 34:  75: put_value Y5, A3               E=5 B=16 H=11 TR=3
+step 35:  76: put_variable Y8, A4            E=5 B=16 H=11 TR=3
+step 36:  77: call trip/4                    E=5 B=16 H=12 TR=3
+step 37:  48: try_me_else L57                E=5 B=16 H=12 TR=3
+  create   choicepoint 27: BP L57, arity 4, CE 5, CP 78, B 16, TR 3, H 12, args [REF h8, CON f, REF h5, REF h11]
+step 38:  49: allocate 0                     E=5 B=27 H=12 TR=3
+step 39:  50: get_variable X1, A1            E=38 B=27 H=12 TR=3
+step 40:  51: get_value X1, A2               E=38 B=27 H=12 TR=3
+  fail at 51: get_value X1, A2
+  backtrack to L57
+step 41:  57: trust_me                       E=38 B=27 H=12 TR=3
+  pop choicepoint 27, B=16 (trust_me)
+step 42:  58: allocate 8                     E=5 B=16 H=12 TR=3
+step 43:  59: get_variable Y1, A1            E=27 B=16 H=12 TR=3
+step 44:  60: get_variable Y2, A2            E=27 B=16 H=12 TR=3
+step 45:  61: get_structure via/2, A3        E=27 B=16 H=12 TR=3
+step 46:  62: unify_variable X1              E=27 B=16 H=14 TR=4
+step 47:  63: unify_variable Y5              E=27 B=16 H=15 TR=4
+step 48:  64: get_structure f/2, X1          E=27 B=16 H=16 TR=4
+step 49:  65: unify_variable Y3              E=27 B=16 H=18 TR=4
+step 50:  66: unify_variable Y4              E=27 B=16 H=19 TR=4
+step 51:  67: get_variable Y6, A4            E=27 B=16 H=20 TR=4
+step 52:  68: put_value Y1, A1               E=27 B=16 H=20 TR=4
+step 53:  69: put_value Y3, A2               E=27 B=16 H=20 TR=4
+step 54:  70: put_variable Y7, A3            E=27 B=16 H=20 TR=4
+step 55:  71: put_value Y4, A4               E=27 B=16 H=21 TR=4
+step 56:  72: call edge/4                    E=27 B=16 H=21 TR=4
+step 57:   0: try_me_else L6                 E=27 B=16 H=21 TR=4
+  create   choicepoint 38: BP L6, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+step 58:   1: get_constant a, A1             E=27 B=38 H=21 TR=4
+  fail at 1: get_constant a, A1
+  backtrack to L6
+step 59:   6: retry_me_else L12              E=27 B=38 H=21 TR=4
+  retry   choicepoint 38: BP L12, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+... trace truncated at 60 steps
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 38: BP L18, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  create   choicepoint 49: BP L57, arity 4, CE 27, CP 78, B 38, TR 7, H 22, args [REF h18, CON f, REF h15, REF h21]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 49, B=38 (trust_me)
+  create   choicepoint 60: BP L6, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 60: BP L12, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 60: BP L18, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 60: BP L24, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 60: BP L30, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 71, B=60 (trust_me)
+  create   choicepoint 82: BP L6, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 82: BP L12, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 82: BP L18, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 82: BP L24, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 82: BP L30, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 82: BP L36, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  create   choicepoint 93: BP L57, arity 4, CE 71, CP 78, B 82, TR 15, H 42, args [REF h38, CON f, REF h35, REF h41]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 93, B=82 (trust_me)
+  create   choicepoint 104: BP L6, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 104: BP L12, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 104: BP L18, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 104: BP L24, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 104: BP L30, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 104: BP L36, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 104: BP L42, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 104, B=82 (trust_me)
+  create   choicepoint 104: BP L57, arity 4, CE 93, CP 78, B 82, TR 16, H 52, args [REF h48, CON f, REF h45, REF h51]
+  neck_cut: discarded choicepoint 104, B=82, dropped 2 trail entries
+  undo trail[19] = h1, reset to REF h1
+  undo trail[18] = h11, reset to REF h11
+  undo trail[17] = h21, reset to REF h21
+  undo trail[16] = h31, reset to REF h31
+  undo trail[15] = h35, reset to REF h35
+  undo trail[14] = h39, reset to REF h39
+  undo trail[13] = h40, reset to REF h40
+  undo trail[12] = h38, reset to REF h38
+  retry   choicepoint 82: BP L42, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  create   choicepoint 93: BP L57, arity 4, CE 71, CP 78, B 82, TR 15, H 42, args [REF h38, CON f, REF h35, REF h41]
+  neck_cut: discarded choicepoint 93, B=82, dropped 1 trail entry
+  undo trail[19] = h1, reset to REF h1
+  undo trail[18] = h11, reset to REF h11
+  undo trail[17] = h21, reset to REF h21
+  undo trail[16] = h31, reset to REF h31
+  undo trail[15] = h35, reset to REF h35
+  undo trail[14] = h39, reset to REF h39
+  undo trail[13] = h40, reset to REF h40
+  undo trail[12] = h38, reset to REF h38
+  pop choicepoint 82, B=60 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L30
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  retry   choicepoint 60: BP L36, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 60: BP L42, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 60, B=38 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L18
+  undo trail[7] = h15, reset to REF h15
+  undo trail[6] = h19, reset to REF h19
+  undo trail[5] = h20, reset to REF h20
+  undo trail[4] = h18, reset to REF h18
+  retry   choicepoint 38: BP L24, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  create   choicepoint 49: BP L57, arity 4, CE 27, CP 78, B 38, TR 7, H 22, args [REF h18, CON f, REF h15, REF h21]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 49, B=38 (trust_me)
+  create   choicepoint 60: BP L6, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 60: BP L12, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 60: BP L18, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 60: BP L24, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 60: BP L30, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 60: BP L36, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 71, B=60 (trust_me)
+  create   choicepoint 82: BP L6, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 82: BP L12, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 82: BP L18, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 82: BP L24, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 82: BP L30, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 82: BP L36, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 82: BP L42, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 82, B=60 (trust_me)
+  create   choicepoint 82: BP L57, arity 4, CE 71, CP 78, B 60, TR 12, H 42, args [REF h38, CON f, REF h35, REF h41]
+  neck_cut: discarded choicepoint 82, B=60, dropped 2 trail entries
+  undo trail[14] = h1, reset to REF h1
+  undo trail[13] = h11, reset to REF h11
+  undo trail[12] = h21, reset to REF h21
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  retry   choicepoint 60: BP L42, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  neck_cut: discarded choicepoint 71, B=60, dropped 1 trail entry
+  undo trail[14] = h1, reset to REF h1
+  undo trail[13] = h11, reset to REF h11
+  undo trail[12] = h21, reset to REF h21
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  pop choicepoint 60, B=38 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L24
+  undo trail[7] = h15, reset to REF h15
+  undo trail[6] = h19, reset to REF h19
+  undo trail[5] = h20, reset to REF h20
+  undo trail[4] = h18, reset to REF h18
+  retry   choicepoint 38: BP L30, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 38: BP L36, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 38: BP L42, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 38, B=16 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L6
+  undo trail[3] = h5, reset to REF h5
+  undo trail[2] = h9, reset to REF h9
+  undo trail[1] = h10, reset to REF h10
+  undo trail[0] = h8, reset to REF h8
+  retry   choicepoint 16: BP L12, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  create   choicepoint 27: BP L57, arity 4, CE 5, CP 78, B 16, TR 3, H 12, args [REF h8, CON f, REF h5, REF h11]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 27, B=16 (trust_me)
+  create   choicepoint 38: BP L6, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 38: BP L12, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 38: BP L18, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 38: BP L24, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 38: BP L30, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  create   choicepoint 49: BP L57, arity 4, CE 27, CP 78, B 38, TR 7, H 22, args [REF h18, CON f, REF h15, REF h21]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 49, B=38 (trust_me)
+  create   choicepoint 60: BP L6, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 60: BP L12, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 60: BP L18, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 60: BP L24, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 60: BP L30, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 60: BP L36, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 71, B=60 (trust_me)
+  create   choicepoint 82: BP L6, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 82: BP L12, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 82: BP L18, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 82: BP L24, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 82: BP L30, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 82: BP L36, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 82: BP L42, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 82, B=60 (trust_me)
+  create   choicepoint 82: BP L57, arity 4, CE 71, CP 78, B 60, TR 12, H 42, args [REF h38, CON f, REF h35, REF h41]
+  neck_cut: discarded choicepoint 82, B=60, dropped 2 trail entries
+  undo trail[14] = h1, reset to REF h1
+  undo trail[13] = h11, reset to REF h11
+  undo trail[12] = h21, reset to REF h21
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  retry   choicepoint 60: BP L42, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  neck_cut: discarded choicepoint 71, B=60, dropped 1 trail entry
+  undo trail[14] = h1, reset to REF h1
+  undo trail[13] = h11, reset to REF h11
+  undo trail[12] = h21, reset to REF h21
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  pop choicepoint 60, B=38 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L30
+  undo trail[7] = h15, reset to REF h15
+  undo trail[6] = h19, reset to REF h19
+  undo trail[5] = h20, reset to REF h20
+  undo trail[4] = h18, reset to REF h18
+  retry   choicepoint 38: BP L36, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 38: BP L42, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 38, B=16 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L12
+  undo trail[3] = h5, reset to REF h5
+  undo trail[2] = h9, reset to REF h9
+  undo trail[1] = h10, reset to REF h10
+  undo trail[0] = h8, reset to REF h8
+  retry   choicepoint 16: BP L18, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 16: BP L24, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 16: BP L30, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 16: BP L36, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 16: BP L42, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 16, B=-1 (trust_me)
+  fail at 43: get_constant e, A1
+  no choicepoint: the query fails
+query 1: 6 solution(s)
+  final registers: H=11 TR=0 E=5 B=-1 CP=73
+  heap (11 cells):
+    h0: STR h3
+    h1: REF h1
+    h2: STR h3
+    h3: FUN via/2
+    h4: STR h7
+    h5: REF h5
+    h6: STR h7
+    h7: FUN f/2
+    h8: REF h8
+    h9: REF h9
+    h10: REF h10
+  trail (0 entries):
+  environments (current first):
+    environment 5: CE 0, CP 110, 8 Y slot(s)
+    CON a
+    CON f
+    REF h8
+    REF h9
+    REF h5
+    REF h1
+    REF h10
+    REF h11
+    environment 0: CE -1, CP -1, 2 Y slot(s)
+    REF h0
+    REF h1
+query 2: entry 119, 2 variable(s), 4 goal(s)
+step 0: 119: allocate 2                     E=-1 B=-1 H=0 TR=0
+step 1: 120: put_constant a, A1             E=0 B=-1 H=0 TR=0
+step 2: 121: put_constant f, A2             E=0 B=-1 H=0 TR=0
+step 3: 122: put_variable Y1, A3            E=0 B=-1 H=0 TR=0
+step 4: 123: put_variable Y2, A4            E=0 B=-1 H=1 TR=0
+step 5: 124: call trip/4                    E=0 B=-1 H=2 TR=0
+step 6:  48: try_me_else L57                E=0 B=-1 H=2 TR=0
+  create   choicepoint 5: BP L57, arity 4, CE 0, CP 125, B -1, TR 0, H 2, args [CON a, CON f, REF h0, REF h1]
+step 7:  49: allocate 0                     E=0 B=5 H=2 TR=0
+step 8:  50: get_variable X1, A1            E=16 B=5 H=2 TR=0
+step 9:  51: get_value X1, A2               E=16 B=5 H=2 TR=0
+  fail at 51: get_value X1, A2
+  backtrack to L57
+step 10:  57: trust_me                       E=16 B=5 H=2 TR=0
+  pop choicepoint 5, B=-1 (trust_me)
+step 11:  58: allocate 8                     E=0 B=-1 H=2 TR=0
+step 12:  59: get_variable Y1, A1            E=5 B=-1 H=2 TR=0
+step 13:  60: get_variable Y2, A2            E=5 B=-1 H=2 TR=0
+step 14:  61: get_structure via/2, A3        E=5 B=-1 H=2 TR=0
+step 15:  62: unify_variable X1              E=5 B=-1 H=4 TR=0
+step 16:  63: unify_variable Y5              E=5 B=-1 H=5 TR=0
+step 17:  64: get_structure f/2, X1          E=5 B=-1 H=6 TR=0
+step 18:  65: unify_variable Y3              E=5 B=-1 H=8 TR=0
+step 19:  66: unify_variable Y4              E=5 B=-1 H=9 TR=0
+step 20:  67: get_variable Y6, A4            E=5 B=-1 H=10 TR=0
+step 21:  68: put_value Y1, A1               E=5 B=-1 H=10 TR=0
+step 22:  69: put_value Y3, A2               E=5 B=-1 H=10 TR=0
+step 23:  70: put_variable Y7, A3            E=5 B=-1 H=10 TR=0
+step 24:  71: put_value Y4, A4               E=5 B=-1 H=11 TR=0
+step 25:  72: call edge/4                    E=5 B=-1 H=11 TR=0
+step 26:   0: try_me_else L6                 E=5 B=-1 H=11 TR=0
+  create   choicepoint 16: BP L6, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+step 27:   1: get_constant a, A1             E=5 B=16 H=11 TR=0
+step 28:   2: get_constant b, A2             E=5 B=16 H=11 TR=0
+step 29:   3: get_constant 2, A3             E=5 B=16 H=11 TR=1
+step 30:   4: get_constant red, A4           E=5 B=16 H=11 TR=2
+step 31:   5: proceed                        E=5 B=16 H=11 TR=3
+step 32:  73: put_value Y3, A1               E=5 B=16 H=11 TR=3
+step 33:  74: put_value Y2, A2               E=5 B=16 H=11 TR=3
+step 34:  75: put_value Y5, A3               E=5 B=16 H=11 TR=3
+step 35:  76: put_variable Y8, A4            E=5 B=16 H=11 TR=3
+step 36:  77: call trip/4                    E=5 B=16 H=12 TR=3
+step 37:  48: try_me_else L57                E=5 B=16 H=12 TR=3
+  create   choicepoint 27: BP L57, arity 4, CE 5, CP 78, B 16, TR 3, H 12, args [REF h8, CON f, REF h5, REF h11]
+step 38:  49: allocate 0                     E=5 B=27 H=12 TR=3
+step 39:  50: get_variable X1, A1            E=38 B=27 H=12 TR=3
+step 40:  51: get_value X1, A2               E=38 B=27 H=12 TR=3
+  fail at 51: get_value X1, A2
+  backtrack to L57
+step 41:  57: trust_me                       E=38 B=27 H=12 TR=3
+  pop choicepoint 27, B=16 (trust_me)
+step 42:  58: allocate 8                     E=5 B=16 H=12 TR=3
+step 43:  59: get_variable Y1, A1            E=27 B=16 H=12 TR=3
+step 44:  60: get_variable Y2, A2            E=27 B=16 H=12 TR=3
+step 45:  61: get_structure via/2, A3        E=27 B=16 H=12 TR=3
+step 46:  62: unify_variable X1              E=27 B=16 H=14 TR=4
+step 47:  63: unify_variable Y5              E=27 B=16 H=15 TR=4
+step 48:  64: get_structure f/2, X1          E=27 B=16 H=16 TR=4
+step 49:  65: unify_variable Y3              E=27 B=16 H=18 TR=4
+step 50:  66: unify_variable Y4              E=27 B=16 H=19 TR=4
+step 51:  67: get_variable Y6, A4            E=27 B=16 H=20 TR=4
+step 52:  68: put_value Y1, A1               E=27 B=16 H=20 TR=4
+step 53:  69: put_value Y3, A2               E=27 B=16 H=20 TR=4
+step 54:  70: put_variable Y7, A3            E=27 B=16 H=20 TR=4
+step 55:  71: put_value Y4, A4               E=27 B=16 H=21 TR=4
+step 56:  72: call edge/4                    E=27 B=16 H=21 TR=4
+step 57:   0: try_me_else L6                 E=27 B=16 H=21 TR=4
+  create   choicepoint 38: BP L6, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+step 58:   1: get_constant a, A1             E=27 B=38 H=21 TR=4
+  fail at 1: get_constant a, A1
+  backtrack to L6
+step 59:   6: retry_me_else L12              E=27 B=38 H=21 TR=4
+  retry   choicepoint 38: BP L12, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+... trace truncated at 60 steps
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 38: BP L18, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  create   choicepoint 49: BP L57, arity 4, CE 27, CP 78, B 38, TR 7, H 22, args [REF h18, CON f, REF h15, REF h21]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 49, B=38 (trust_me)
+  create   choicepoint 60: BP L6, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 60: BP L12, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 60: BP L18, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 60: BP L24, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 60: BP L30, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 71, B=60 (trust_me)
+  create   choicepoint 82: BP L6, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 82: BP L12, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 82: BP L18, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 82: BP L24, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 82: BP L30, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 82: BP L36, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  create   choicepoint 93: BP L57, arity 4, CE 71, CP 78, B 82, TR 15, H 42, args [REF h38, CON f, REF h35, REF h41]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 93, B=82 (trust_me)
+  create   choicepoint 104: BP L6, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 104: BP L12, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 104: BP L18, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 104: BP L24, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 104: BP L30, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 104: BP L36, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 104: BP L42, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 104, B=82 (trust_me)
+  create   choicepoint 104: BP L57, arity 4, CE 93, CP 78, B 82, TR 16, H 52, args [REF h48, CON f, REF h45, REF h51]
+  neck_cut: discarded choicepoint 104, B=82, dropped 2 trail entries
+  undo trail[19] = h1, reset to REF h1
+  undo trail[18] = h11, reset to REF h11
+  undo trail[17] = h21, reset to REF h21
+  undo trail[16] = h31, reset to REF h31
+  undo trail[15] = h35, reset to REF h35
+  undo trail[14] = h39, reset to REF h39
+  undo trail[13] = h40, reset to REF h40
+  undo trail[12] = h38, reset to REF h38
+  retry   choicepoint 82: BP L42, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  create   choicepoint 93: BP L57, arity 4, CE 71, CP 78, B 82, TR 15, H 42, args [REF h38, CON f, REF h35, REF h41]
+  neck_cut: discarded choicepoint 93, B=82, dropped 1 trail entry
+  fail at 98: builtin </2
+  backtrack to L42
+  undo trail[19] = h1, reset to REF h1
+  undo trail[18] = h11, reset to REF h11
+  undo trail[17] = h21, reset to REF h21
+  undo trail[16] = h31, reset to REF h31
+  undo trail[15] = h35, reset to REF h35
+  undo trail[14] = h39, reset to REF h39
+  undo trail[13] = h40, reset to REF h40
+  undo trail[12] = h38, reset to REF h38
+  pop choicepoint 82, B=60 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L30
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  retry   choicepoint 60: BP L36, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 60: BP L42, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 60, B=38 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L18
+  undo trail[7] = h15, reset to REF h15
+  undo trail[6] = h19, reset to REF h19
+  undo trail[5] = h20, reset to REF h20
+  undo trail[4] = h18, reset to REF h18
+  retry   choicepoint 38: BP L24, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  create   choicepoint 49: BP L57, arity 4, CE 27, CP 78, B 38, TR 7, H 22, args [REF h18, CON f, REF h15, REF h21]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 49, B=38 (trust_me)
+  create   choicepoint 60: BP L6, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 60: BP L12, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 60: BP L18, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 60: BP L24, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 60: BP L30, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 60: BP L36, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 71, B=60 (trust_me)
+  create   choicepoint 82: BP L6, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 82: BP L12, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 82: BP L18, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 82: BP L24, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 82: BP L30, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 82: BP L36, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 82: BP L42, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 82, B=60 (trust_me)
+  create   choicepoint 82: BP L57, arity 4, CE 71, CP 78, B 60, TR 12, H 42, args [REF h38, CON f, REF h35, REF h41]
+  neck_cut: discarded choicepoint 82, B=60, dropped 2 trail entries
+  fail at 98: builtin </2
+  backtrack to L36
+  undo trail[14] = h1, reset to REF h1
+  undo trail[13] = h11, reset to REF h11
+  undo trail[12] = h21, reset to REF h21
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  retry   choicepoint 60: BP L42, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  neck_cut: discarded choicepoint 71, B=60, dropped 1 trail entry
+  fail at 98: builtin </2
+  backtrack to L42
+  undo trail[14] = h1, reset to REF h1
+  undo trail[13] = h11, reset to REF h11
+  undo trail[12] = h21, reset to REF h21
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  pop choicepoint 60, B=38 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L24
+  undo trail[7] = h15, reset to REF h15
+  undo trail[6] = h19, reset to REF h19
+  undo trail[5] = h20, reset to REF h20
+  undo trail[4] = h18, reset to REF h18
+  retry   choicepoint 38: BP L30, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 38: BP L36, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 38: BP L42, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 38, B=16 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L6
+  undo trail[3] = h5, reset to REF h5
+  undo trail[2] = h9, reset to REF h9
+  undo trail[1] = h10, reset to REF h10
+  undo trail[0] = h8, reset to REF h8
+  retry   choicepoint 16: BP L12, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  create   choicepoint 27: BP L57, arity 4, CE 5, CP 78, B 16, TR 3, H 12, args [REF h8, CON f, REF h5, REF h11]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 27, B=16 (trust_me)
+  create   choicepoint 38: BP L6, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 38: BP L12, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 38: BP L18, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 38: BP L24, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 38: BP L30, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  create   choicepoint 49: BP L57, arity 4, CE 27, CP 78, B 38, TR 7, H 22, args [REF h18, CON f, REF h15, REF h21]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 49, B=38 (trust_me)
+  create   choicepoint 60: BP L6, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 60: BP L12, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 60: BP L18, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 60: BP L24, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 60: BP L30, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 60: BP L36, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 71, B=60 (trust_me)
+  create   choicepoint 82: BP L6, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 82: BP L12, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 82: BP L18, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 82: BP L24, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 82: BP L30, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 82: BP L36, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 82: BP L42, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 82, B=60 (trust_me)
+  create   choicepoint 82: BP L57, arity 4, CE 71, CP 78, B 60, TR 12, H 42, args [REF h38, CON f, REF h35, REF h41]
+  neck_cut: discarded choicepoint 82, B=60, dropped 2 trail entries
+  undo trail[14] = h1, reset to REF h1
+  undo trail[13] = h11, reset to REF h11
+  undo trail[12] = h21, reset to REF h21
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  retry   choicepoint 60: BP L42, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  neck_cut: discarded choicepoint 71, B=60, dropped 1 trail entry
+  fail at 98: builtin </2
+  backtrack to L42
+  undo trail[14] = h1, reset to REF h1
+  undo trail[13] = h11, reset to REF h11
+  undo trail[12] = h21, reset to REF h21
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  pop choicepoint 60, B=38 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L30
+  undo trail[7] = h15, reset to REF h15
+  undo trail[6] = h19, reset to REF h19
+  undo trail[5] = h20, reset to REF h20
+  undo trail[4] = h18, reset to REF h18
+  retry   choicepoint 38: BP L36, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 38: BP L42, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 38, B=16 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L12
+  undo trail[3] = h5, reset to REF h5
+  undo trail[2] = h9, reset to REF h9
+  undo trail[1] = h10, reset to REF h10
+  undo trail[0] = h8, reset to REF h8
+  retry   choicepoint 16: BP L18, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 16: BP L24, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 16: BP L30, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 16: BP L36, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 16: BP L42, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 16, B=-1 (trust_me)
+  fail at 43: get_constant e, A1
+  no choicepoint: the query fails
+query 2: 2 solution(s)
+  final registers: H=11 TR=0 E=5 B=-1 CP=73
+  heap (11 cells):
+    h0: STR h3
+    h1: REF h1
+    h2: STR h3
+    h3: FUN via/2
+    h4: STR h7
+    h5: REF h5
+    h6: STR h7
+    h7: FUN f/2
+    h8: REF h8
+    h9: REF h9
+    h10: REF h10
+  trail (0 entries):
+  environments (current first):
+    environment 5: CE 0, CP 125, 8 Y slot(s)
+    CON a
+    CON f
+    REF h8
+    REF h9
+    REF h5
+    REF h1
+    REF h10
+    REF h11
+    environment 0: CE -1, CP -1, 2 Y slot(s)
+    REF h0
+    REF h1
+query 3: entry 133, 2 variable(s), 4 goal(s)
+step 0: 133: allocate 2                     E=-1 B=-1 H=0 TR=0
+step 1: 134: put_constant a, A1             E=0 B=-1 H=0 TR=0
+step 2: 135: put_constant f, A2             E=0 B=-1 H=0 TR=0
+step 3: 136: put_variable Y1, A3            E=0 B=-1 H=0 TR=0
+step 4: 137: put_variable Y2, A4            E=0 B=-1 H=1 TR=0
+step 5: 138: call trip/4                    E=0 B=-1 H=2 TR=0
+step 6:  48: try_me_else L57                E=0 B=-1 H=2 TR=0
+  create   choicepoint 5: BP L57, arity 4, CE 0, CP 139, B -1, TR 0, H 2, args [CON a, CON f, REF h0, REF h1]
+step 7:  49: allocate 0                     E=0 B=5 H=2 TR=0
+step 8:  50: get_variable X1, A1            E=16 B=5 H=2 TR=0
+step 9:  51: get_value X1, A2               E=16 B=5 H=2 TR=0
+  fail at 51: get_value X1, A2
+  backtrack to L57
+step 10:  57: trust_me                       E=16 B=5 H=2 TR=0
+  pop choicepoint 5, B=-1 (trust_me)
+step 11:  58: allocate 8                     E=0 B=-1 H=2 TR=0
+step 12:  59: get_variable Y1, A1            E=5 B=-1 H=2 TR=0
+step 13:  60: get_variable Y2, A2            E=5 B=-1 H=2 TR=0
+step 14:  61: get_structure via/2, A3        E=5 B=-1 H=2 TR=0
+step 15:  62: unify_variable X1              E=5 B=-1 H=4 TR=0
+step 16:  63: unify_variable Y5              E=5 B=-1 H=5 TR=0
+step 17:  64: get_structure f/2, X1          E=5 B=-1 H=6 TR=0
+step 18:  65: unify_variable Y3              E=5 B=-1 H=8 TR=0
+step 19:  66: unify_variable Y4              E=5 B=-1 H=9 TR=0
+step 20:  67: get_variable Y6, A4            E=5 B=-1 H=10 TR=0
+step 21:  68: put_value Y1, A1               E=5 B=-1 H=10 TR=0
+step 22:  69: put_value Y3, A2               E=5 B=-1 H=10 TR=0
+step 23:  70: put_variable Y7, A3            E=5 B=-1 H=10 TR=0
+step 24:  71: put_value Y4, A4               E=5 B=-1 H=11 TR=0
+step 25:  72: call edge/4                    E=5 B=-1 H=11 TR=0
+step 26:   0: try_me_else L6                 E=5 B=-1 H=11 TR=0
+  create   choicepoint 16: BP L6, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+step 27:   1: get_constant a, A1             E=5 B=16 H=11 TR=0
+step 28:   2: get_constant b, A2             E=5 B=16 H=11 TR=0
+step 29:   3: get_constant 2, A3             E=5 B=16 H=11 TR=1
+step 30:   4: get_constant red, A4           E=5 B=16 H=11 TR=2
+step 31:   5: proceed                        E=5 B=16 H=11 TR=3
+step 32:  73: put_value Y3, A1               E=5 B=16 H=11 TR=3
+step 33:  74: put_value Y2, A2               E=5 B=16 H=11 TR=3
+step 34:  75: put_value Y5, A3               E=5 B=16 H=11 TR=3
+step 35:  76: put_variable Y8, A4            E=5 B=16 H=11 TR=3
+step 36:  77: call trip/4                    E=5 B=16 H=12 TR=3
+step 37:  48: try_me_else L57                E=5 B=16 H=12 TR=3
+  create   choicepoint 27: BP L57, arity 4, CE 5, CP 78, B 16, TR 3, H 12, args [REF h8, CON f, REF h5, REF h11]
+step 38:  49: allocate 0                     E=5 B=27 H=12 TR=3
+step 39:  50: get_variable X1, A1            E=38 B=27 H=12 TR=3
+step 40:  51: get_value X1, A2               E=38 B=27 H=12 TR=3
+  fail at 51: get_value X1, A2
+  backtrack to L57
+step 41:  57: trust_me                       E=38 B=27 H=12 TR=3
+  pop choicepoint 27, B=16 (trust_me)
+step 42:  58: allocate 8                     E=5 B=16 H=12 TR=3
+step 43:  59: get_variable Y1, A1            E=27 B=16 H=12 TR=3
+step 44:  60: get_variable Y2, A2            E=27 B=16 H=12 TR=3
+step 45:  61: get_structure via/2, A3        E=27 B=16 H=12 TR=3
+step 46:  62: unify_variable X1              E=27 B=16 H=14 TR=4
+step 47:  63: unify_variable Y5              E=27 B=16 H=15 TR=4
+step 48:  64: get_structure f/2, X1          E=27 B=16 H=16 TR=4
+step 49:  65: unify_variable Y3              E=27 B=16 H=18 TR=4
+step 50:  66: unify_variable Y4              E=27 B=16 H=19 TR=4
+step 51:  67: get_variable Y6, A4            E=27 B=16 H=20 TR=4
+step 52:  68: put_value Y1, A1               E=27 B=16 H=20 TR=4
+step 53:  69: put_value Y3, A2               E=27 B=16 H=20 TR=4
+step 54:  70: put_variable Y7, A3            E=27 B=16 H=20 TR=4
+step 55:  71: put_value Y4, A4               E=27 B=16 H=21 TR=4
+step 56:  72: call edge/4                    E=27 B=16 H=21 TR=4
+step 57:   0: try_me_else L6                 E=27 B=16 H=21 TR=4
+  create   choicepoint 38: BP L6, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+step 58:   1: get_constant a, A1             E=27 B=38 H=21 TR=4
+  fail at 1: get_constant a, A1
+  backtrack to L6
+step 59:   6: retry_me_else L12              E=27 B=38 H=21 TR=4
+  retry   choicepoint 38: BP L12, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+... trace truncated at 60 steps
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 38: BP L18, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  create   choicepoint 49: BP L57, arity 4, CE 27, CP 78, B 38, TR 7, H 22, args [REF h18, CON f, REF h15, REF h21]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 49, B=38 (trust_me)
+  create   choicepoint 60: BP L6, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 60: BP L12, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 60: BP L18, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 60: BP L24, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 60: BP L30, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 71, B=60 (trust_me)
+  create   choicepoint 82: BP L6, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 82: BP L12, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 82: BP L18, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 82: BP L24, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 82: BP L30, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 82: BP L36, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  create   choicepoint 93: BP L57, arity 4, CE 71, CP 78, B 82, TR 15, H 42, args [REF h38, CON f, REF h35, REF h41]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 93, B=82 (trust_me)
+  create   choicepoint 104: BP L6, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 104: BP L12, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 104: BP L18, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 104: BP L24, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 104: BP L30, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 104: BP L36, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 104: BP L42, arity 4, CE 93, CP 73, B 82, TR 16, H 51, args [REF h38, REF h48, REF h50, REF h49]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 104, B=82 (trust_me)
+  create   choicepoint 104: BP L57, arity 4, CE 93, CP 78, B 82, TR 16, H 52, args [REF h48, CON f, REF h45, REF h51]
+  neck_cut: discarded choicepoint 104, B=82, dropped 2 trail entries
+  fail at 98: builtin </2
+  backtrack to L36
+  undo trail[19] = h1, reset to REF h1
+  undo trail[18] = h11, reset to REF h11
+  undo trail[17] = h21, reset to REF h21
+  undo trail[16] = h31, reset to REF h31
+  undo trail[15] = h35, reset to REF h35
+  undo trail[14] = h39, reset to REF h39
+  undo trail[13] = h40, reset to REF h40
+  undo trail[12] = h38, reset to REF h38
+  retry   choicepoint 82: BP L42, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  create   choicepoint 93: BP L57, arity 4, CE 71, CP 78, B 82, TR 15, H 42, args [REF h38, CON f, REF h35, REF h41]
+  neck_cut: discarded choicepoint 93, B=82, dropped 1 trail entry
+  fail at 98: builtin </2
+  backtrack to L42
+  undo trail[19] = h1, reset to REF h1
+  undo trail[18] = h11, reset to REF h11
+  undo trail[17] = h21, reset to REF h21
+  undo trail[16] = h31, reset to REF h31
+  undo trail[15] = h35, reset to REF h35
+  undo trail[14] = h39, reset to REF h39
+  undo trail[13] = h40, reset to REF h40
+  undo trail[12] = h38, reset to REF h38
+  pop choicepoint 82, B=60 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L30
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  retry   choicepoint 60: BP L36, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 60: BP L42, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 60, B=38 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L18
+  undo trail[7] = h15, reset to REF h15
+  undo trail[6] = h19, reset to REF h19
+  undo trail[5] = h20, reset to REF h20
+  undo trail[4] = h18, reset to REF h18
+  retry   choicepoint 38: BP L24, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  create   choicepoint 49: BP L57, arity 4, CE 27, CP 78, B 38, TR 7, H 22, args [REF h18, CON f, REF h15, REF h21]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 49, B=38 (trust_me)
+  create   choicepoint 60: BP L6, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 60: BP L12, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 60: BP L18, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 60: BP L24, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 60: BP L30, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 60: BP L36, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 71, B=60 (trust_me)
+  create   choicepoint 82: BP L6, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 82: BP L12, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 82: BP L18, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 82: BP L24, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 82: BP L30, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 82: BP L36, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 82: BP L42, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 82, B=60 (trust_me)
+  create   choicepoint 82: BP L57, arity 4, CE 71, CP 78, B 60, TR 12, H 42, args [REF h38, CON f, REF h35, REF h41]
+  neck_cut: discarded choicepoint 82, B=60, dropped 2 trail entries
+  fail at 98: builtin </2
+  backtrack to L36
+  undo trail[14] = h1, reset to REF h1
+  undo trail[13] = h11, reset to REF h11
+  undo trail[12] = h21, reset to REF h21
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  retry   choicepoint 60: BP L42, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  neck_cut: discarded choicepoint 71, B=60, dropped 1 trail entry
+  fail at 98: builtin </2
+  backtrack to L42
+  undo trail[14] = h1, reset to REF h1
+  undo trail[13] = h11, reset to REF h11
+  undo trail[12] = h21, reset to REF h21
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  pop choicepoint 60, B=38 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L24
+  undo trail[7] = h15, reset to REF h15
+  undo trail[6] = h19, reset to REF h19
+  undo trail[5] = h20, reset to REF h20
+  undo trail[4] = h18, reset to REF h18
+  retry   choicepoint 38: BP L30, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 38: BP L36, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 38: BP L42, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 38, B=16 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L6
+  undo trail[3] = h5, reset to REF h5
+  undo trail[2] = h9, reset to REF h9
+  undo trail[1] = h10, reset to REF h10
+  undo trail[0] = h8, reset to REF h8
+  retry   choicepoint 16: BP L12, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  create   choicepoint 27: BP L57, arity 4, CE 5, CP 78, B 16, TR 3, H 12, args [REF h8, CON f, REF h5, REF h11]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 27, B=16 (trust_me)
+  create   choicepoint 38: BP L6, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 38: BP L12, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 38: BP L18, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 38: BP L24, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 38: BP L30, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  create   choicepoint 49: BP L57, arity 4, CE 27, CP 78, B 38, TR 7, H 22, args [REF h18, CON f, REF h15, REF h21]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 49, B=38 (trust_me)
+  create   choicepoint 60: BP L6, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 60: BP L12, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 60: BP L18, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 60: BP L24, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 60: BP L30, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 60: BP L36, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  fail at 51: get_value X1, A2
+  backtrack to L57
+  pop choicepoint 71, B=60 (trust_me)
+  create   choicepoint 82: BP L6, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 82: BP L12, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 82: BP L18, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 82: BP L24, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 82: BP L30, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 82: BP L36, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 82: BP L42, arity 4, CE 71, CP 73, B 60, TR 12, H 41, args [REF h28, REF h38, REF h40, REF h39]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 82, B=60 (trust_me)
+  create   choicepoint 82: BP L57, arity 4, CE 71, CP 78, B 60, TR 12, H 42, args [REF h38, CON f, REF h35, REF h41]
+  neck_cut: discarded choicepoint 82, B=60, dropped 2 trail entries
+  fail at 98: builtin </2
+  backtrack to L36
+  undo trail[14] = h1, reset to REF h1
+  undo trail[13] = h11, reset to REF h11
+  undo trail[12] = h21, reset to REF h21
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  retry   choicepoint 60: BP L42, arity 4, CE 49, CP 73, B 38, TR 8, H 31, args [REF h18, REF h28, REF h30, REF h29]
+  create   choicepoint 71: BP L57, arity 4, CE 49, CP 78, B 60, TR 11, H 32, args [REF h28, CON f, REF h25, REF h31]
+  neck_cut: discarded choicepoint 71, B=60, dropped 1 trail entry
+  fail at 98: builtin </2
+  backtrack to L42
+  undo trail[14] = h1, reset to REF h1
+  undo trail[13] = h11, reset to REF h11
+  undo trail[12] = h21, reset to REF h21
+  undo trail[11] = h25, reset to REF h25
+  undo trail[10] = h29, reset to REF h29
+  undo trail[9] = h30, reset to REF h30
+  undo trail[8] = h28, reset to REF h28
+  pop choicepoint 60, B=38 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L30
+  undo trail[7] = h15, reset to REF h15
+  undo trail[6] = h19, reset to REF h19
+  undo trail[5] = h20, reset to REF h20
+  undo trail[4] = h18, reset to REF h18
+  retry   choicepoint 38: BP L36, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 38: BP L42, arity 4, CE 27, CP 73, B 16, TR 4, H 21, args [REF h8, REF h18, REF h20, REF h19]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 38, B=16 (trust_me)
+  fail at 43: get_constant e, A1
+  backtrack to L12
+  undo trail[3] = h5, reset to REF h5
+  undo trail[2] = h9, reset to REF h9
+  undo trail[1] = h10, reset to REF h10
+  undo trail[0] = h8, reset to REF h8
+  retry   choicepoint 16: BP L18, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 16: BP L24, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 16: BP L30, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 16: BP L36, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 16: BP L42, arity 4, CE 5, CP 73, B -1, TR 0, H 11, args [CON a, REF h8, REF h10, REF h9]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 16, B=-1 (trust_me)
+  fail at 43: get_constant e, A1
+  no choicepoint: the query fails
+query 3: 0 solution(s)
+  final registers: H=11 TR=0 E=5 B=-1 CP=73
+  heap (11 cells):
+    h0: STR h3
+    h1: REF h1
+    h2: STR h3
+    h3: FUN via/2
+    h4: STR h7
+    h5: REF h5
+    h6: STR h7
+    h7: FUN f/2
+    h8: REF h8
+    h9: REF h9
+    h10: REF h10
+  trail (0 entries):
+  environments (current first):
+    environment 5: CE 0, CP 139, 8 Y slot(s)
+    CON a
+    CON f
+    REF h8
+    REF h9
+    REF h5
+    REF h1
+    REF h10
+    REF h11
+    environment 0: CE -1, CP -1, 2 Y slot(s)
+    REF h0
+    REF h1
+query 4: entry 147, 4 variable(s), 6 goal(s)
+step 0: 147: allocate 4                     E=-1 B=-1 H=0 TR=0
+step 1: 148: put_constant a, A1             E=0 B=-1 H=0 TR=0
+step 2: 149: put_variable Y1, A2            E=0 B=-1 H=0 TR=0
+step 3: 150: put_variable Y2, A3            E=0 B=-1 H=1 TR=0
+step 4: 151: put_variable Y3, A4            E=0 B=-1 H=2 TR=0
+step 5: 152: call edge/4                    E=0 B=-1 H=3 TR=0
+step 6:   0: try_me_else L6                 E=0 B=-1 H=3 TR=0
+  create   choicepoint 7: BP L6, arity 4, CE 0, CP 153, B -1, TR 0, H 3, args [CON a, REF h0, REF h1, REF h2]
+step 7:   1: get_constant a, A1             E=0 B=7 H=3 TR=0
+step 8:   2: get_constant b, A2             E=0 B=7 H=3 TR=0
+step 9:   3: get_constant 2, A3             E=0 B=7 H=3 TR=1
+step 10:   4: get_constant red, A4           E=0 B=7 H=3 TR=2
+step 11:   5: proceed                        E=0 B=7 H=3 TR=3
+step 12: 153: put_value Y1, A1               E=0 B=7 H=3 TR=3
+step 13: 154: put_variable Y4, A2            E=0 B=7 H=3 TR=3
+step 14: 155: call twostep/2                 E=0 B=7 H=4 TR=3
+step 15:  85: allocate 2                     E=0 B=7 H=4 TR=3
+step 16:  86: get_variable Y1, A1            E=18 B=7 H=4 TR=3
+step 17:  87: get_variable Y2, A2            E=18 B=7 H=4 TR=3
+step 18:  88: put_value Y1, A1               E=18 B=7 H=4 TR=3
+step 19:  89: put_value Y2, A2               E=18 B=7 H=4 TR=3
+step 20:  90: put_variable X1, A3            E=18 B=7 H=4 TR=3
+step 21:  91: put_variable X2, A4            E=18 B=7 H=5 TR=3
+step 22:  92: call edge/4                    E=18 B=7 H=6 TR=3
+step 23:   0: try_me_else L6                 E=18 B=7 H=6 TR=3
+  create   choicepoint 23: BP L6, arity 4, CE 18, CP 93, B 7, TR 3, H 6, args [REF h0, REF h3, REF h4, REF h5]
+step 24:   1: get_constant a, A1             E=18 B=23 H=6 TR=3
+  fail at 1: get_constant a, A1
+  backtrack to L6
+step 25:   6: retry_me_else L12              E=18 B=23 H=6 TR=3
+  retry   choicepoint 23: BP L12, arity 4, CE 18, CP 93, B 7, TR 3, H 6, args [REF h0, REF h3, REF h4, REF h5]
+step 26:   7: get_constant a, A1             E=18 B=23 H=6 TR=3
+  fail at 7: get_constant a, A1
+  backtrack to L12
+step 27:  12: retry_me_else L18              E=18 B=23 H=6 TR=3
+  retry   choicepoint 23: BP L18, arity 4, CE 18, CP 93, B 7, TR 3, H 6, args [REF h0, REF h3, REF h4, REF h5]
+step 28:  13: get_constant b, A1             E=18 B=23 H=6 TR=3
+step 29:  14: get_constant c, A2             E=18 B=23 H=6 TR=3
+step 30:  15: get_constant 1, A3             E=18 B=23 H=6 TR=4
+step 31:  16: get_constant red, A4           E=18 B=23 H=6 TR=5
+step 32:  17: proceed                        E=18 B=23 H=6 TR=6
+step 33:  93: neck_cut                       E=18 B=23 H=6 TR=6
+  neck_cut: discarded choicepoint 23, B=7, dropped 3 trail entries
+step 34:  94: deallocate                     E=18 B=7 H=6 TR=3
+step 35:  95: proceed                        E=0 B=7 H=6 TR=3
+step 36: 156: put_value Y1, A1               E=0 B=7 H=6 TR=3
+step 37: 157: call write/1                   E=0 B=7 H=6 TR=3
+step 38: 100: builtin write/1                E=0 B=7 H=6 TR=3
+step 39: 101: proceed                        E=0 B=7 H=6 TR=3
+step 40: 158: put_constant -, A1             E=0 B=7 H=6 TR=3
+step 41: 159: call write/1                   E=0 B=7 H=6 TR=3
+step 42: 100: builtin write/1                E=0 B=7 H=6 TR=3
+step 43: 101: proceed                        E=0 B=7 H=6 TR=3
+step 44: 160: put_value Y4, A1               E=0 B=7 H=6 TR=3
+step 45: 161: call write/1                   E=0 B=7 H=6 TR=3
+step 46: 100: builtin write/1                E=0 B=7 H=6 TR=3
+step 47: 101: proceed                        E=0 B=7 H=6 TR=3
+step 48: 162: call nl/0                      E=0 B=7 H=6 TR=3
+step 49: 102: builtin nl/0                   E=0 B=7 H=6 TR=3
+step 50: 103: proceed                        E=0 B=7 H=6 TR=3
+step 51: 163: deallocate                     E=0 B=7 H=6 TR=3
+step 52: 164: proceed                        E=-1 B=7 H=6 TR=3
+step 53:   6: retry_me_else L12              E=-1 B=7 H=6 TR=3
+  undo trail[2] = h2, reset to REF h2
+  undo trail[1] = h1, reset to REF h1
+  undo trail[0] = h0, reset to REF h0
+  retry   choicepoint 7: BP L12, arity 4, CE 0, CP 153, B -1, TR 0, H 3, args [CON a, REF h0, REF h1, REF h2]
+step 54:   7: get_constant a, A1             E=0 B=7 H=3 TR=0
+step 55:   8: get_constant c, A2             E=0 B=7 H=3 TR=0
+step 56:   9: get_constant 3, A3             E=0 B=7 H=3 TR=1
+step 57:  10: get_constant blue, A4          E=0 B=7 H=3 TR=2
+step 58:  11: proceed                        E=0 B=7 H=3 TR=3
+step 59: 153: put_value Y1, A1               E=0 B=7 H=3 TR=3
+... trace truncated at 60 steps
+  create   choicepoint 23: BP L6, arity 4, CE 18, CP 93, B 7, TR 3, H 6, args [REF h0, REF h3, REF h4, REF h5]
+  fail at 1: get_constant a, A1
+  backtrack to L6
+  retry   choicepoint 23: BP L12, arity 4, CE 18, CP 93, B 7, TR 3, H 6, args [REF h0, REF h3, REF h4, REF h5]
+  fail at 7: get_constant a, A1
+  backtrack to L12
+  retry   choicepoint 23: BP L18, arity 4, CE 18, CP 93, B 7, TR 3, H 6, args [REF h0, REF h3, REF h4, REF h5]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 23: BP L24, arity 4, CE 18, CP 93, B 7, TR 3, H 6, args [REF h0, REF h3, REF h4, REF h5]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 23: BP L30, arity 4, CE 18, CP 93, B 7, TR 3, H 6, args [REF h0, REF h3, REF h4, REF h5]
+  neck_cut: discarded choicepoint 23, B=7, dropped 3 trail entries
+  undo trail[2] = h2, reset to REF h2
+  undo trail[1] = h1, reset to REF h1
+  undo trail[0] = h0, reset to REF h0
+  retry   choicepoint 7: BP L18, arity 4, CE 0, CP 153, B -1, TR 0, H 3, args [CON a, REF h0, REF h1, REF h2]
+  fail at 13: get_constant b, A1
+  backtrack to L18
+  retry   choicepoint 7: BP L24, arity 4, CE 0, CP 153, B -1, TR 0, H 3, args [CON a, REF h0, REF h1, REF h2]
+  fail at 19: get_constant b, A1
+  backtrack to L24
+  retry   choicepoint 7: BP L30, arity 4, CE 0, CP 153, B -1, TR 0, H 3, args [CON a, REF h0, REF h1, REF h2]
+  fail at 25: get_constant c, A1
+  backtrack to L30
+  retry   choicepoint 7: BP L36, arity 4, CE 0, CP 153, B -1, TR 0, H 3, args [CON a, REF h0, REF h1, REF h2]
+  fail at 31: get_constant d, A1
+  backtrack to L36
+  retry   choicepoint 7: BP L42, arity 4, CE 0, CP 153, B -1, TR 0, H 3, args [CON a, REF h0, REF h1, REF h2]
+  fail at 37: get_constant d, A1
+  backtrack to L42
+  pop choicepoint 7, B=-1 (trust_me)
+  fail at 43: get_constant e, A1
+  no choicepoint: the query fails
+query 4: 2 solution(s)
+  final registers: H=3 TR=0 E=0 B=-1 CP=153
+  heap (3 cells):
+    h0: REF h0
+    h1: REF h1
+    h2: REF h2
+  trail (0 entries):
+  environments (current first):
+    environment 0: CE -1, CP -1, 4 Y slot(s)
+    REF h0
+    REF h1
+    REF h2
+    REF h3
+== stage_run ==
+query 1: 6 solution(s)
+solution 1: X1 = via(f(b,red),via(f(c,red),via(f(d,blue),via(f(e,green),via(f(f,blue),done))))), X2 = 9
+solution 2: X1 = via(f(b,red),via(f(c,red),via(f(d,blue),via(f(f,red),done)))), X2 = 10
+solution 3: X1 = via(f(b,red),via(f(d,green),via(f(e,green),via(f(f,blue),done)))), X2 = 10
+solution 4: X1 = via(f(b,red),via(f(d,green),via(f(f,red),done))), X2 = 11
+solution 5: X1 = via(f(c,blue),via(f(d,blue),via(f(e,green),via(f(f,blue),done)))), X2 = 9
+solution 6: X1 = via(f(c,blue),via(f(d,blue),via(f(f,red),done))), X2 = 10
+query 2: 2 solution(s)
+solution 1: X1 = via(f(b,red),via(f(c,red),via(f(d,blue),via(f(e,green),via(f(f,blue),done))))), X2 = 9
+solution 2: X1 = via(f(c,blue),via(f(d,blue),via(f(e,green),via(f(f,blue),done)))), X2 = 9
+query 3: 0 solution(s)
+query 4: 2 solution(s)
+solution 1: X1 = b, X2 = 2, X3 = red, X4 = c
+solution 2: X1 = c, X2 = 3, X3 = blue, X4 = d

@@ -298,6 +298,27 @@ static void goal2(const char *name, Term *a, Term *chp)
     }
 }
 
+static void goal4(const char *name, Term *a, Term *chp, Term *c, Term *d)
+{
+    Goal *g;
+    int atom = atom_id(name);
+    int nargs = 4;
+
+    if (in_query) {
+        g = &cur_query->goal[cur_query->ngoals];
+        cur_query->ngoals++;
+    } else {
+        g = &cur_clause->body[cur_clause->nbody];
+        cur_clause->nbody++;
+    }
+    g->atom = atom;
+    g->nargs = nargs;
+    g->arg[0] = a;
+    g->arg[1] = chp;
+    g->arg[2] = c;
+    g->arg[3] = d;
+}
+
 static void query_begin(void)
 {
     nvars = 0;
@@ -2380,6 +2401,136 @@ static void prog_cut(void)
     (void)b;
 }
 
+/* A fact of the map: edge(from, to, cost, tag).  Eight of them, so a call to
+ * edge/4 walks the whole try_me_else, retry_me_else and trust_me chain. */
+static void edge_fact(const char *from, const char *to, int cost, const char *tag)
+{
+    Term *w;
+
+    clause_begin("edge", 4);
+    head_arg(t_atom(from));
+    head_arg(t_atom(to));
+    w = t_int(cost);
+    head_arg(w);
+    head_arg(t_atom(tag));
+    clause_end();
+}
+
+/* Search: a trip from a to f over the map.  Every level picks one edge, records
+ * it in the route, and adds its cost on the way back.  The first clause commits
+ * to the arrival with a cut; the second tries every edge out of the node. */
+static void prog_search(void)
+{
+    Term *x;
+    Term *y;
+    Term *z;
+    Term *w;
+    Term *d;
+    Term *rest;
+    Term *cost;
+    Term *c1;
+    Term *hop;
+    Term *route;
+    Term *expr;
+
+    edge_fact("a", "b", 2, "red");
+    edge_fact("a", "c", 3, "blue");
+    edge_fact("b", "c", 1, "red");
+    edge_fact("b", "d", 4, "green");
+    edge_fact("c", "d", 2, "blue");
+    edge_fact("d", "e", 3, "green");
+    edge_fact("d", "f", 5, "red");
+    edge_fact("e", "f", 1, "blue");
+
+    clause_begin("trip", 4);
+    x = t_var("X");
+    route = t_atom("done");
+    cost = t_int(0);
+    head_arg(x);
+    head_arg(x);
+    head_arg(route);
+    head_arg(cost);
+    goal0("!");
+    clause_end();
+
+    clause_begin("trip", 4);
+    x = t_var("X");
+    z = t_var("Z");
+    y = t_var("Y");
+    d = t_var("D");
+    rest = t_var("Rest");
+    cost = t_var("Cost");
+    hop = t_str2("f", y, d);
+    route = t_str2("via", hop, rest);
+    head_arg(x);
+    head_arg(z);
+    head_arg(route);
+    head_arg(cost);
+    w = t_var("W");
+    goal4("edge", x, y, w, d);
+    c1 = t_var("C1");
+    goal4("trip", y, z, rest, c1);
+    expr = t_str2("+", w, c1);
+    goal2("is", cost, expr);
+    clause_end();
+
+    /* One edge then a cut: the cut keeps the caller's choice point and discards
+     * the edge's own, so the caller sees a single continuation out of X. */
+    clause_begin("twostep", 2);
+    x = t_var("X");
+    z = t_var("Z");
+    head_arg(x);
+    head_arg(z);
+    w = t_var("W");
+    d = t_var("D");
+    goal4("edge", x, z, w, d);
+    goal0("!");
+    clause_end();
+
+    query_begin();
+    route = t_var("R");
+    cost = t_var("C");
+    goal4("trip", t_atom("a"), t_atom("f"), route, cost);
+    goal1("write", route);
+    goal1("write", t_atom("="));
+    goal1("write", cost);
+    goal0("nl");
+    query_end();
+
+    query_begin();
+    route = t_var("R");
+    cost = t_var("C");
+    goal4("trip", t_atom("a"), t_atom("f"), route, cost);
+    expr = t_int(10);
+    goal2("<", cost, expr);
+    goal1("write", route);
+    goal0("nl");
+    query_end();
+
+    query_begin();
+    route = t_var("R");
+    cost = t_var("C");
+    goal4("trip", t_atom("a"), t_atom("f"), route, cost);
+    expr = t_int(9);
+    goal2("<", cost, expr);
+    goal1("write", t_atom("none"));
+    goal0("nl");
+    query_end();
+
+    query_begin();
+    y = t_var("M");
+    w = t_var("W");
+    d = t_var("D");
+    z = t_var("Z");
+    goal4("edge", t_atom("a"), y, w, d);
+    goal2("twostep", y, z);
+    goal1("write", y);
+    goal1("write", t_atom("-"));
+    goal1("write", z);
+    goal0("nl");
+    query_end();
+}
+
 static int build_program(const char *name)
 {
     if (strcmp(name, "hello") == 0) {
@@ -2396,6 +2547,8 @@ static int build_program(const char *name)
         prog_backtrack();
     } else if (strcmp(name, "cut") == 0) {
         prog_cut();
+    } else if (strcmp(name, "search") == 0) {
+        prog_search();
     } else {
         return 2;
     }
