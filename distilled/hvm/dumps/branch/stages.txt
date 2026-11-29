@@ -1,0 +1,53 @@
+== stage_net: the net of branch ==
+net: initial, 7 live nodes
+  n0   ROOT  root=w1
+  n1   FUN  print/1  out=w1  arg0=w2
+  n2   FUN  if/3  out=w2  arg0=w3  arg1=w4  arg2=w5
+  n3   OP2  <  out=w3  lhs=w6  rhs=w7
+  n4   NUM  3  out=w6
+  n5   NUM  5  out=w7
+  n6   NUM  5  out=w4
+  n7   NUM  3  out=w5
+wires:
+  w1  : root, n1.out
+  w2  : n1.arg0, n2.out
+  w3  : n2.arg0, n3.out
+  w4  : n2.arg1, n6.out
+  w5  : n2.arg2, n7.out
+  w6  : n3.lhs, n4.out
+  w7  : n3.rhs, n5.out
+root wire: w1
+initial redex bag:
+  redex bag: n3
+  visit stack: empty
+== stage_reduce: local rewrites to normal form ==
+rewrite 1: OP2-NUM at n3
+  (the first rewrite shows the counters; later ones show only the rule)
+  consumed: n3 n4 n5
+  created: n8
+  visit stack: n1 n2 n8
+  redex bag: empty
+rewrite 2: FUN-IF at n2
+  consumed: n2
+  created: -
+  visit stack: n1 n8 n6
+  redex bag: empty
+== stage_normal: the normal-form net ==
+net: normal form, 3 live nodes
+  n0   ROOT  root=w1
+  n1   FUN  print/1  out=w1  arg0=w2
+  n6   NUM  5  out=w2
+  n8   NUM  1  out=w3
+wires:
+  w1  : root, n1.out
+  w2  : n1.arg0, n6.out
+  w3  : n8.out
+node count: 3
+maximum redex bag: 1
+== stage_readback: the normal form as a term ==
+(print 5)
+== stage_run: print the result and count ==
+rewrites: 2
+nodes allocated: 9
+nodes freed: 5
+maximum redex bag: 1

@@ -1,0 +1,58 @@
+== stage_net: the net of arithmetic ==
+net: initial, 8 live nodes
+  n0   ROOT  root=w1
+  n1   FUN  print/1  out=w1  arg0=w2
+  n2   OP2  -  out=w2  lhs=w3  rhs=w4
+  n3   OP2  *  out=w3  lhs=w5  rhs=w6
+  n4   OP2  +  out=w5  lhs=w7  rhs=w8
+  n5   NUM  2  out=w7
+  n6   NUM  3  out=w8
+  n7   NUM  4  out=w6
+  n8   NUM  6  out=w4
+wires:
+  w1  : root, n1.out
+  w2  : n1.arg0, n2.out
+  w3  : n2.lhs, n3.out
+  w4  : n2.rhs, n8.out
+  w5  : n3.lhs, n4.out
+  w6  : n3.rhs, n7.out
+  w7  : n4.lhs, n5.out
+  w8  : n4.rhs, n6.out
+root wire: w1
+initial redex bag:
+  redex bag: n4
+  visit stack: empty
+== stage_reduce: local rewrites to normal form ==
+rewrite 1: OP2-NUM at n4
+  (the first rewrite shows the counters; later ones show only the rule)
+  consumed: n4 n5 n6
+  created: n9
+  visit stack: n1 n2 n3 n9
+  redex bag: empty
+rewrite 2: OP2-NUM at n3
+  consumed: n3 n9 n7
+  created: n10
+  visit stack: n1 n2 n9 n10
+  redex bag: empty
+rewrite 3: OP2-NUM at n2
+  consumed: n2 n10 n8
+  created: n11
+  visit stack: n1 n10 n11
+  redex bag: empty
+== stage_normal: the normal-form net ==
+net: normal form, 2 live nodes
+  n0   ROOT  root=w1
+  n1   FUN  print/1  out=w1  arg0=w2
+  n11  NUM  14  out=w2
+wires:
+  w1  : root, n1.out
+  w2  : n1.arg0, n11.out
+node count: 2
+maximum redex bag: 1
+== stage_readback: the normal form as a term ==
+(print 14)
+== stage_run: print the result and count ==
+rewrites: 3
+nodes allocated: 12
+nodes freed: 9
+maximum redex bag: 1

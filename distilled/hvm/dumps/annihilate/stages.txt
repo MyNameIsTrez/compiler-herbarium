@@ -1,0 +1,71 @@
+== stage_net: the net of annihilate ==
+net: initial, 8 live nodes
+  n0   ROOT  root=w1
+  n1   FUN  print/1  out=w1  arg0=w2
+  n2   APP   out=w2  fun=w3  arg=w4
+  n3   APP   out=w3  fun=w5  arg=w6
+  n4   LAM   out=w5  var=w7  body=w8
+  n5   DUP #1  in=w7  out0=w9  out1=w10
+  n6   APP   out=w8  fun=w9  arg=w10
+  n7   LAM   out=w6  var=w11  body=w11
+  n8   NUM  42  out=w4
+wires:
+  w1  : root, n1.out
+  w2  : n1.arg0, n2.out
+  w3  : n2.fun, n3.out
+  w4  : n2.arg, n8.out
+  w5  : n3.fun, n4.out
+  w6  : n3.arg, n7.out
+  w7  : n4.var, n5.in
+  w8  : n4.body, n6.out
+  w9  : n5.out0, n6.fun
+  w10 : n5.out1, n6.arg
+  w11 : n7.var, n7.body
+root wire: w1
+initial redex bag:
+  redex bag: n3
+  visit stack: empty
+== stage_reduce: local rewrites to normal form ==
+rewrite 1: APP-LAM at n3
+  (the first rewrite shows the counters; later ones show only the rule)
+  consumed: n3 n4
+  created: -
+  visit stack: n1 n2 n5 n6 n7
+  redex bag: empty
+rewrite 2: DUP-LAM at n5
+  consumed: n5 n7
+  created: n9 n10 n11 n12
+  visit stack: n1 n2 n6 n7 n9 n10 n11 n12
+  redex bag: empty
+rewrite 3: APP-LAM at n6
+  consumed: n6 n10
+  created: -
+  visit stack: n1 n2 n10 n11 n12 n9
+  redex bag: n9
+rewrite 4: DUP-SUP at n9
+  consumed: n9 n12
+  created: -
+  visit stack: n1 n2 n11 n12 n8
+  redex bag: empty
+rewrite 5: APP-LAM at n2
+  consumed: n2 n11
+  created: -
+  visit stack: n1 n11 n8
+  redex bag: empty
+== stage_normal: the normal-form net ==
+net: normal form, 2 live nodes
+  n0   ROOT  root=w1
+  n1   FUN  print/1  out=w1  arg0=w2
+  n8   NUM  42  out=w2
+wires:
+  w1  : root, n1.out
+  w2  : n1.arg0, n8.out
+node count: 2
+maximum redex bag: 2
+== stage_readback: the normal form as a term ==
+(print 42)
+== stage_run: print the result and count ==
+rewrites: 5
+nodes allocated: 13
+nodes freed: 10
+maximum redex bag: 2

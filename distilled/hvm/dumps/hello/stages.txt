@@ -1,0 +1,49 @@
+== stage_net: the net of hello ==
+net: initial, 6 live nodes
+  n0   ROOT  root=w1
+  n1   FUN  print/1  out=w1  arg0=w2
+  n2   APP   out=w2  fun=w3  arg=w4
+  n3   LAM   out=w3  var=w5  body=w6
+  n4   ERA   out=w5
+  n5   STR  "Hello, world!"  out=w6
+  n6   NUM  0  out=w4
+wires:
+  w1  : root, n1.out
+  w2  : n1.arg0, n2.out
+  w3  : n2.fun, n3.out
+  w4  : n2.arg, n6.out
+  w5  : n3.var, n4.out
+  w6  : n3.body, n5.out
+root wire: w1
+initial redex bag:
+  redex bag: n2
+  visit stack: empty
+== stage_reduce: local rewrites to normal form ==
+rewrite 1: APP-LAM at n2
+  (the first rewrite shows the counters; later ones show only the rule)
+  consumed: n2 n3
+  created: -
+  visit stack: n1 n4 n5 n6
+  redex bag: empty
+rewrite 2: ERA-X at n4
+  consumed: n4 n6
+  created: -
+  visit stack: n1 n5 n6
+  redex bag: empty
+== stage_normal: the normal-form net ==
+net: normal form, 2 live nodes
+  n0   ROOT  root=w1
+  n1   FUN  print/1  out=w1  arg0=w2
+  n5   STR  "Hello, world!"  out=w2
+wires:
+  w1  : root, n1.out
+  w2  : n1.arg0, n5.out
+node count: 2
+maximum redex bag: 1
+== stage_readback: the normal form as a term ==
+(print "Hello, world!")
+== stage_run: print the result and count ==
+rewrites: 2
+nodes allocated: 7
+nodes freed: 4
+maximum redex bag: 1
