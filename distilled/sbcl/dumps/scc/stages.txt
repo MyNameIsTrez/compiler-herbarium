@@ -1,0 +1,141 @@
+== stage_ir1: the IR1 graph ==
+function main() entry main.entry
+function z(%n0: any) entry z.entry
+function g(%n1: any) entry g.entry
+function h(%n2: any) entry h.entry
+  block main.entry of main
+      %c3 = const 1
+      %c4 = const 0
+      %t5 = cmp < %c3 %c4
+      if %t5 then main.never else main.taken
+  block main.never of main
+      %c6 = const 0
+      %r7 = call z(%c6)
+      return
+  block main.taken of main
+      %c8 = const 42
+      print_int %c8
+      return
+  block z.entry of z
+      %c9 = const 0
+      %r10 = call h(%c9)
+      return
+  block g.entry of g
+      %c11 = const 0
+      %r12 = call z(%c11)
+      return
+  block h.entry of h
+      %c13 = const 0
+      %r14 = call g(%c13)
+      %r15 = call z(%c13)
+      return
+== stage_constraints: the constraints the program generates ==
+the constraint universe, hash consed:
+  c0: (typep %n0 {0})
+  c1: (typep %n2 {0})
+  c2: (typep %n1 {0})
+block main.entry of main
+  gen {}
+  consequent {}
+  alternative {}
+block main.never of main
+  gen {}
+  call site of z passes c0: (typep %n0 {0})
+block main.taken of main
+  gen {}
+block z.entry of z
+  gen {}
+  call site of h passes c1: (typep %n2 {0})
+block g.entry of g
+  gen {}
+  call site of z passes c0: (typep %n0 {0})
+block h.entry of h
+  gen {}
+  call site of g passes c2: (typep %n1 {0})
+  call site of z passes c0: (typep %n0 {0})
+== stage_propagate: 6 blocks, 4 SCCs of the constraint graph ==
+SCC in topological order: {main.entry}
+    main.entry in {} out {}
+SCC in topological order: {main.never}
+    main.never in {} out {}
+SCC in topological order: {main.taken}
+    main.taken in {} out {}
+SCC in topological order: {z.entry, g.entry, h.entry} (a cycle, iterated to a fixpoint)
+  round 1
+    z.entry in {c0} out {c0}
+    g.entry in {} out {}
+    h.entry in {c0, c1} out {c0, c1}
+  round 2
+    z.entry: intersection of 3 predecessors (the call sites)
+      from main.never {c0}
+      from g.entry {c0}
+      from h.entry {c0, c1}
+      = {c0}
+    z.entry in {c0} out {c0}
+    g.entry in {c0, c1, c2} out {c0, c1, c2}
+    h.entry in {c0, c1} out {c0, c1}
+  round 3
+    z.entry: intersection of 3 predecessors (the call sites)
+      from main.never {c0}
+      from g.entry {c0, c1, c2}
+      from h.entry {c0, c1}
+      = {c0}
+    z.entry in {c0} out {c0}
+    g.entry in {c0, c1, c2} out {c0, c1, c2}
+    h.entry in {c0, c1} out {c0, c1}
+final block sets:
+    main.entry in {} out {}
+    main.never in {} out {}
+    main.taken in {} out {}
+    z.entry in {c0} out {c0}
+    g.entry in {c0, c1, c2} out {c0, c1, c2}
+    h.entry in {c0, c1} out {c0, c1}
+last round: 0 block(s) changed
+== stage_derive: the type of every lvar, from its constraint set ==
+block main.entry
+block main.never
+block main.taken
+block z.entry
+block g.entry
+block h.entry
+  deleted: the test in main.entry, its operands are already decided
+  dead block main.never, no path reaches it
+  dead block z.entry, no path reaches it
+  dead block g.entry, no path reaches it
+  dead block h.entry, no path reaches it
+== stage_run: the counters of the run ==
+constraints generated: 3
+blocks changed in the last round: 0
+checks deleted: 1
+dead blocks deleted: 4
+== stage_run: the program after the propagation ==
+function main() entry main.entry
+function z(%n0: any) entry z.entry
+function g(%n1: any) entry g.entry
+function h(%n2: any) entry h.entry
+  block main.entry of main
+      %c3 = const 1
+      %c4 = const 0
+      %t5 = cmp < %c3 %c4
+      jump main.taken
+  block main.never of main
+      %c6 = const 0
+      %r7 = call z(%c6)
+      return
+  block main.taken of main
+      %c8 = const 42
+      print_int %c8
+      return
+  block z.entry of z
+      %c9 = const 0
+      %r10 = call h(%c9)
+      return
+  block g.entry of g
+      %c11 = const 0
+      %r12 = call z(%c11)
+      return
+  block h.entry of h
+      %c13 = const 0
+      %r14 = call g(%c13)
+      %r15 = call z(%c13)
+      return

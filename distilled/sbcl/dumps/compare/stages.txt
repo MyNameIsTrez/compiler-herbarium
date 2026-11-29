@@ -1,0 +1,477 @@
+== stage_ir1: the IR1 graph ==
+function main() entry main.entry
+function classify(%v0: any) entry classify.entry
+function many(%n1: any) entry many.entry
+  block main.entry of main
+      %c2 = const 2
+      %c3 = const 2
+      %v4 = + %c2 %c3
+      %x5 = cast [0,10] %v4
+      %r6 = call classify(%x5)
+      print_int %r6
+      %c7 = const 2
+      %c8 = const 3
+      %v9 = + %c7 %c8
+      %r10 = call many(%v9)
+      print_int %r10
+      return
+  block classify.entry of classify
+      %c11 = const 100
+      %t12 = cmp < %v0 %c11
+      if %t12 then classify.under100 else classify.huge
+  block classify.under100 of classify
+      %c13 = const 10
+      %t14 = cmp < %v0 %c13
+      if %t14 then classify.under10 else classify.over10
+  block classify.over10 of classify
+      print_int %v0
+      return
+  block classify.under10 of classify
+      %c15 = const 4
+      %t16 = cmp eql %v0 %c15
+      if %t16 then classify.is4 else classify.not4
+  block classify.is4 of classify
+      %x17 = cast {4} %v0
+      print_int %x17
+      %c18 = const 4
+      %t19 = cmp eql %v0 %c18
+      if %t19 then classify.same else classify.diff
+  block classify.same of classify
+      print_int %v0
+      return
+  block classify.diff of classify
+      print_int %v0
+      return
+  block classify.not4 of classify
+      print_int %v0
+      %c20 = const 4
+      %t21 = cmp eql %v0 %c20
+      if %t21 then classify.dead4 else classify.not4b
+  block classify.dead4 of classify
+      print_int %v0
+      return
+  block classify.not4b of classify
+      print_int %v0
+      return
+  block classify.huge of classify
+      %c22 = const 0
+      %t23 = cmp < %v0 %c22
+      if %t23 then classify.huge1 else classify.huge2
+  block classify.huge1 of classify
+      print_int %v0
+      return
+  block classify.huge2 of classify
+      %c24 = const 0
+      %t25 = cmp < %c24 %v0
+      if %t25 then classify.huge3 else classify.huge4
+  block classify.huge3 of classify
+      print_int %v0
+      return
+  block classify.huge4 of classify
+      %p26 = typep %v0 [0,4]
+      if %p26 then classify.huge5 else classify.huge6
+  block classify.huge5 of classify
+      print_int %v0
+      return
+  block classify.huge6 of classify
+      %x27 = cast [0,4] %v0
+      print_int %x27
+      return
+  block many.entry of many
+      %x28 = cast [0,10] %n1
+      %c29 = const 1
+      %t30 = cmp eql %x28 %c29
+      if %t30 then many.one else many.not1
+  block many.not1 of many
+      %c31 = const 3
+      %t32 = cmp eql %x28 %c31
+      if %t32 then many.three else many.not3
+  block many.not3 of many
+      %c33 = const 5
+      %t34 = cmp eql %x28 %c33
+      if %t34 then many.five else many.not5
+  block many.not5 of many
+      %c35 = const 7
+      %t36 = cmp eql %x28 %c35
+      if %t36 then many.seven else many.not7
+  block many.not7 of many
+      print_int %x28
+      return
+  block many.one of many
+      print_int %x28
+      return
+  block many.three of many
+      print_int %x28
+      return
+  block many.five of many
+      print_int %x28
+      return
+  block many.seven of many
+      print_int %x28
+      return
+== stage_constraints: the constraints the program generates ==
+the constraint universe, hash consed:
+  c0: (typep %v4 [0,10])
+  c1: (< %v0 {100})
+  c2: (not < %v0 {100})
+  c3: (< %v0 {10})
+  c4: (not < %v0 {10})
+  c5: (eql %v0 4)
+  c6: (not eql %v0 4)
+  c7: (typep %v0 {4})
+  c8: (< %v0 {0})
+  c9: (not < %v0 {0})
+  c10: (> %v0 {0})
+  c11: (not > %v0 {0})
+  c12: (typep %v0 [0,4])
+  c13: (not typep %v0 [0,4])
+  c14: (typep %n1 [0,10])
+  c15: (eql %x28 1)
+  c16: (not eql %x28 1)
+  c17: (eql %x28 3)
+  c18: (not eql %x28 3)
+  c19: (eql %x28 5)
+  c20: (not eql %x28 5)
+  c21: (eql %x28 7)
+  c22: (not eql %x28 7)
+  c23: (typep %v0 [0,10])
+block main.entry of main
+  gen {c0}
+  call site of classify passes c23: (typep %v0 [0,10])
+  call site of many passes
+block classify.entry of classify
+  gen {}
+  consequent {c1}
+  alternative {c2}
+block classify.under100 of classify
+  gen {}
+  consequent {c3}
+  alternative {c4}
+block classify.over10 of classify
+  gen {}
+block classify.under10 of classify
+  gen {}
+  consequent {c5}
+  alternative {c6}
+block classify.is4 of classify
+  gen {c7}
+  consequent {c5}
+  alternative {c6}
+block classify.same of classify
+  gen {}
+block classify.diff of classify
+  gen {}
+block classify.not4 of classify
+  gen {}
+  consequent {c5}
+  alternative {c6}
+block classify.dead4 of classify
+  gen {}
+block classify.not4b of classify
+  gen {}
+block classify.huge of classify
+  gen {}
+  consequent {c8}
+  alternative {c9}
+block classify.huge1 of classify
+  gen {}
+block classify.huge2 of classify
+  gen {}
+  consequent {c10}
+  alternative {c11}
+block classify.huge3 of classify
+  gen {}
+block classify.huge4 of classify
+  gen {}
+  consequent {c12}
+  alternative {c13}
+block classify.huge5 of classify
+  gen {}
+block classify.huge6 of classify
+  gen {c12}
+block many.entry of many
+  gen {c14}
+  consequent {c15}
+  alternative {c16}
+block many.not1 of many
+  gen {}
+  consequent {c17}
+  alternative {c18}
+block many.not3 of many
+  gen {}
+  consequent {c19}
+  alternative {c20}
+block many.not5 of many
+  gen {}
+  consequent {c21}
+  alternative {c22}
+block many.not7 of many
+  gen {}
+block many.one of many
+  gen {}
+block many.three of many
+  gen {}
+block many.five of many
+  gen {}
+block many.seven of many
+  gen {}
+== stage_propagate: 27 blocks, 27 SCCs of the constraint graph ==
+SCC in topological order: {main.entry}
+    main.entry in {} out {c0}
+SCC in topological order: {classify.entry}
+    classify.entry in {c0, c23} out {c0, c23}
+SCC in topological order: {classify.under100}
+    classify.under100 in {c0, c1, c23} out {c0, c1, c23}
+SCC in topological order: {classify.over10}
+    classify.over10 in {c0, c1, c4, c23} out {c0, c1, c4, c23}
+SCC in topological order: {classify.under10}
+    classify.under10 in {c0, c1, c3, c23} out {c0, c1, c3, c23}
+SCC in topological order: {classify.is4}
+    classify.is4 in {c0, c1, c3, c5, c23} out {c0, c1, c3, c5, c7, c23}
+SCC in topological order: {classify.same}
+    classify.same in {c0, c1, c3, c5, c7, c23} out {c0, c1, c3, c5, c7, c23}
+SCC in topological order: {classify.diff}
+    classify.diff in {c0, c1, c3, c5, c6, c7, c23} out {c0, c1, c3, c5, c6, c7, c23}
+SCC in topological order: {classify.not4}
+    classify.not4 in {c0, c1, c3, c6, c23} out {c0, c1, c3, c6, c23}
+SCC in topological order: {classify.dead4}
+    classify.dead4 in {c0, c1, c3, c5, c6, c23} out {c0, c1, c3, c5, c6, c23}
+SCC in topological order: {classify.not4b}
+    classify.not4b in {c0, c1, c3, c6, c23} out {c0, c1, c3, c6, c23}
+SCC in topological order: {classify.huge}
+    classify.huge in {c0, c2, c23} out {c0, c2, c23}
+SCC in topological order: {classify.huge1}
+    classify.huge1 in {c0, c2, c8, c23} out {c0, c2, c8, c23}
+SCC in topological order: {classify.huge2}
+    classify.huge2 in {c0, c2, c9, c23} out {c0, c2, c9, c23}
+SCC in topological order: {classify.huge3}
+    classify.huge3 in {c0, c2, c9, c10, c23} out {c0, c2, c9, c10, c23}
+SCC in topological order: {classify.huge4}
+    classify.huge4 in {c0, c2, c9, c11, c23} out {c0, c2, c9, c11, c23}
+SCC in topological order: {classify.huge5}
+    classify.huge5 in {c0, c2, c9, c11, c12, c23} out {c0, c2, c9, c11, c12, c23}
+SCC in topological order: {classify.huge6}
+    classify.huge6 in {c0, c2, c9, c11, c13, c23} out {c0, c2, c9, c11, c12, c13, c23}
+SCC in topological order: {many.entry}
+    many.entry in {c0} out {c0, c14}
+SCC in topological order: {many.not1}
+    many.not1 in {c0, c14, c16} out {c0, c14, c16}
+SCC in topological order: {many.not3}
+    many.not3 in {c0, c14, c16, c18} out {c0, c14, c16, c18}
+SCC in topological order: {many.not5}
+    many.not5 in {c0, c14, c16, c18, c20} out {c0, c14, c16, c18, c20}
+SCC in topological order: {many.not7}
+    many.not7 in {c0, c14, c16, c18, c20, c22} out {c0, c14, c16, c18, c20, c22}
+SCC in topological order: {many.one}
+    many.one in {c0, c14, c15} out {c0, c14, c15}
+SCC in topological order: {many.three}
+    many.three in {c0, c14, c16, c17} out {c0, c14, c16, c17}
+SCC in topological order: {many.five}
+    many.five in {c0, c14, c16, c18, c19} out {c0, c14, c16, c18, c19}
+SCC in topological order: {many.seven}
+    many.seven in {c0, c14, c16, c18, c20, c21} out {c0, c14, c16, c18, c20, c21}
+final block sets:
+    main.entry in {} out {c0}
+    classify.entry in {c0, c23} out {c0, c23}
+    classify.under100 in {c0, c1, c23} out {c0, c1, c23}
+    classify.over10 in {c0, c1, c4, c23} out {c0, c1, c4, c23}
+    classify.under10 in {c0, c1, c3, c23} out {c0, c1, c3, c23}
+    classify.is4 in {c0, c1, c3, c5, c23} out {c0, c1, c3, c5, c7, c23}
+    classify.same in {c0, c1, c3, c5, c7, c23} out {c0, c1, c3, c5, c7, c23}
+    classify.diff in {c0, c1, c3, c5, c6, c7, c23} out {c0, c1, c3, c5, c6, c7, c23}
+    classify.not4 in {c0, c1, c3, c6, c23} out {c0, c1, c3, c6, c23}
+    classify.dead4 in {c0, c1, c3, c5, c6, c23} out {c0, c1, c3, c5, c6, c23}
+    classify.not4b in {c0, c1, c3, c6, c23} out {c0, c1, c3, c6, c23}
+    classify.huge in {c0, c2, c23} out {c0, c2, c23}
+    classify.huge1 in {c0, c2, c8, c23} out {c0, c2, c8, c23}
+    classify.huge2 in {c0, c2, c9, c23} out {c0, c2, c9, c23}
+    classify.huge3 in {c0, c2, c9, c10, c23} out {c0, c2, c9, c10, c23}
+    classify.huge4 in {c0, c2, c9, c11, c23} out {c0, c2, c9, c11, c23}
+    classify.huge5 in {c0, c2, c9, c11, c12, c23} out {c0, c2, c9, c11, c12, c23}
+    classify.huge6 in {c0, c2, c9, c11, c13, c23} out {c0, c2, c9, c11, c12, c13, c23}
+    many.entry in {c0} out {c0, c14}
+    many.not1 in {c0, c14, c16} out {c0, c14, c16}
+    many.not3 in {c0, c14, c16, c18} out {c0, c14, c16, c18}
+    many.not5 in {c0, c14, c16, c18, c20} out {c0, c14, c16, c18, c20}
+    many.not7 in {c0, c14, c16, c18, c20, c22} out {c0, c14, c16, c18, c20, c22}
+    many.one in {c0, c14, c15} out {c0, c14, c15}
+    many.three in {c0, c14, c16, c17} out {c0, c14, c16, c17}
+    many.five in {c0, c14, c16, c18, c19} out {c0, c14, c16, c18, c19}
+    many.seven in {c0, c14, c16, c18, c20, c21} out {c0, c14, c16, c18, c20, c21}
+last round: 0 block(s) changed
+== stage_derive: the type of every lvar, from its constraint set ==
+block main.entry
+  in main.entry: %v4 is [0,10]
+block classify.entry
+  in classify.entry: %v0 is [0,10]
+block classify.under100
+  in classify.under100: %v0 is [0,10]
+block classify.over10
+  in classify.over10: %v0 is {10}
+block classify.under10
+  widened %v0 from [0,9] to [0,10]
+  in classify.under10: %v0 is [0,10]
+block classify.is4
+  in classify.is4: %v0 is {4}, eql to 4, so refs become the constant leaf 4
+block classify.same
+  in classify.same: %v0 is {4}, eql to 4, so refs become the constant leaf 4
+block classify.diff
+block classify.not4
+  in classify.not4: %v0 is [0,3]|[5,9]
+block classify.dead4
+block classify.not4b
+  in classify.not4b: %v0 is [0,3]|[5,9]
+block classify.huge
+block classify.huge1
+block classify.huge2
+block classify.huge3
+block classify.huge4
+block classify.huge5
+block classify.huge6
+block many.entry
+  in many.entry: %n1 is [0,10]
+block many.not1
+  in many.not1: %x28 is {0}|[2,10]
+block many.not3
+  in many.not3: %x28 is {0}|{2}|[4,10]
+block many.not5
+  in many.not5: %x28 is {0}|{2}|{4}|[6,10]
+block many.not7
+  in many.not7: %x28 is any
+block many.one
+  in many.one: %x28 is {1}, eql to 1, so refs become the constant leaf 1
+block many.three
+  in many.three: %x28 is {3}, eql to 3, so refs become the constant leaf 3
+block many.five
+  in many.five: %x28 is {5}, eql to 5, so refs become the constant leaf 5
+block many.seven
+  in many.seven: %x28 is {7}, eql to 7, so refs become the constant leaf 7
+  deleted: the test in classify.entry, its operands are already decided
+  deleted: the cast of %v0 in classify.is4 to {4}, the derived type already says so
+  deleted: the test in classify.is4, its operands are already decided
+  deleted: the test in classify.not4, its operands are already decided
+  dead block classify.diff, no path reaches it
+  dead block classify.dead4, no path reaches it
+  dead block classify.huge, no path reaches it
+  dead block classify.huge1, no path reaches it
+  dead block classify.huge2, no path reaches it
+  dead block classify.huge3, no path reaches it
+  dead block classify.huge4, no path reaches it
+  dead block classify.huge5, no path reaches it
+  dead block classify.huge6, no path reaches it
+== stage_run: the counters of the run ==
+constraints generated: 24
+blocks changed in the last round: 0
+checks deleted: 4
+dead blocks deleted: 9
+== stage_run: the program after the propagation ==
+function main() entry main.entry
+function classify(%v0: any) entry classify.entry
+function many(%n1: any) entry many.entry
+  block main.entry of main
+      %c2 = const 2
+      %c3 = const 2
+      %v4 = + %c2 %c3
+      %x5 = cast [0,10] %v4
+      %r6 = call classify(%x5)
+      print_int %r6
+      %c7 = const 2
+      %c8 = const 3
+      %v9 = + %c7 %c8
+      %r10 = call many(%v9)
+      print_int %r10
+      return
+  block classify.entry of classify
+      %c11 = const 100
+      %t12 = cmp < %v0 %c11
+      jump classify.under100
+  block classify.under100 of classify
+      %c13 = const 10
+      %t14 = cmp < %v0 %c13
+      if %t14 then classify.under10 else classify.over10
+  block classify.over10 of classify
+      print_int %v0
+      return
+  block classify.under10 of classify
+      %c15 = const 4
+      %t16 = cmp eql %v0 %c15
+      if %t16 then classify.is4 else classify.not4
+  block classify.is4 of classify
+      %x17 = cast {4} %v0
+      print_int %x17
+      %c18 = const 4
+      %t19 = cmp eql %v0 %c18
+      jump classify.same
+  block classify.same of classify
+      print_int %v0
+      return
+  block classify.diff of classify
+      print_int %v0
+      return
+  block classify.not4 of classify
+      print_int %v0
+      %c20 = const 4
+      %t21 = cmp eql %v0 %c20
+      jump classify.not4b
+  block classify.dead4 of classify
+      print_int %v0
+      return
+  block classify.not4b of classify
+      print_int %v0
+      return
+  block classify.huge of classify
+      %c22 = const 0
+      %t23 = cmp < %v0 %c22
+      if %t23 then classify.huge1 else classify.huge2
+  block classify.huge1 of classify
+      print_int %v0
+      return
+  block classify.huge2 of classify
+      %c24 = const 0
+      %t25 = cmp < %c24 %v0
+      if %t25 then classify.huge3 else classify.huge4
+  block classify.huge3 of classify
+      print_int %v0
+      return
+  block classify.huge4 of classify
+      %p26 = typep %v0 [0,4]
+      if %p26 then classify.huge5 else classify.huge6
+  block classify.huge5 of classify
+      print_int %v0
+      return
+  block classify.huge6 of classify
+      %x27 = cast [0,4] %v0
+      print_int %x27
+      return
+  block many.entry of many
+      %x28 = cast [0,10] %n1
+      %c29 = const 1
+      %t30 = cmp eql %x28 %c29
+      if %t30 then many.one else many.not1
+  block many.not1 of many
+      %c31 = const 3
+      %t32 = cmp eql %x28 %c31
+      if %t32 then many.three else many.not3
+  block many.not3 of many
+      %c33 = const 5
+      %t34 = cmp eql %x28 %c33
+      if %t34 then many.five else many.not5
+  block many.not5 of many
+      %c35 = const 7
+      %t36 = cmp eql %x28 %c35
+      if %t36 then many.seven else many.not7
+  block many.not7 of many
+      print_int %x28
+      return
+  block many.one of many
+      print_int %x28
+      return
+  block many.three of many
+      print_int %x28
+      return
+  block many.five of many
+      print_int %x28
+      return
+  block many.seven of many
+      print_int %x28
+      return

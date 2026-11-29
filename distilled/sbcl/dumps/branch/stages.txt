@@ -1,0 +1,73 @@
+== stage_ir1: the IR1 graph ==
+function main() entry main.entry
+  block main.entry of main
+      %c0 = const 3
+      %c1 = const 5
+      %t2 = cmp < %c0 %c1
+      if %t2 then main.then else main.else
+  block main.then of main
+      print_int %c1
+      jump main.join
+  block main.else of main
+      print_int %c0
+      jump main.join
+  block main.join of main
+      return
+== stage_constraints: the constraints the program generates ==
+the constraint universe, hash consed:
+block main.entry of main
+  gen {}
+  consequent {}
+  alternative {}
+block main.then of main
+  gen {}
+block main.else of main
+  gen {}
+block main.join of main
+  gen {}
+== stage_propagate: 4 blocks, 4 SCCs of the constraint graph ==
+SCC in topological order: {main.entry}
+    main.entry in {} out {}
+SCC in topological order: {main.then}
+    main.then in {} out {}
+SCC in topological order: {main.else}
+    main.else in {} out {}
+SCC in topological order: {main.join}
+    main.join: intersection of 2 predecessors
+      from main.then {}
+      from main.else {}
+      = {}
+    main.join in {} out {}
+final block sets:
+    main.entry in {} out {}
+    main.then in {} out {}
+    main.else in {} out {}
+    main.join in {} out {}
+last round: 0 block(s) changed
+== stage_derive: the type of every lvar, from its constraint set ==
+block main.entry
+block main.then
+block main.else
+block main.join
+  deleted: the test in main.entry, its operands are already decided
+  dead block main.else, no path reaches it
+== stage_run: the counters of the run ==
+constraints generated: 0
+blocks changed in the last round: 0
+checks deleted: 1
+dead blocks deleted: 1
+== stage_run: the program after the propagation ==
+function main() entry main.entry
+  block main.entry of main
+      %c0 = const 3
+      %c1 = const 5
+      %t2 = cmp < %c0 %c1
+      jump main.then
+  block main.then of main
+      print_int %c1
+      jump main.join
+  block main.else of main
+      print_int %c0
+      jump main.join
+  block main.join of main
+      return

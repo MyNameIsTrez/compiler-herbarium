@@ -1,0 +1,203 @@
+== stage_ir1: the IR1 graph ==
+function main() entry main.entry
+function a(%n0: any) entry a.entry
+function b(%n1: any) entry b.entry
+function c(%n2: any) entry c.entry
+  block main.entry of main
+      %c3 = const 3
+      %r4 = call a(%c3)
+      print_int %r4
+      return
+  block a.entry of a
+      %c5 = const 1
+      %t6 = cmp < %n0 %c5
+      if %t6 then a.base else a.rec
+  block a.base of a
+      %c7 = const 1
+      return
+  block a.rec of a
+      %c8 = const 1
+      %v9 = - %n0 %c8
+      %r10 = call b(%v9)
+      return
+  block b.entry of b
+      %c11 = const 1
+      %t12 = cmp < %n0 %c11
+      if %t12 then b.base else b.rec
+  block b.base of b
+      %c13 = const 2
+      return
+  block b.rec of b
+      %c14 = const 1
+      %v15 = - %n0 %c14
+      %r16 = call c(%v15)
+      return
+  block c.entry of c
+      %c17 = const 1
+      %t18 = cmp < %n0 %c17
+      if %t18 then c.base else c.rec
+  block c.base of c
+      %c19 = const 3
+      return
+  block c.rec of c
+      %c20 = const 1
+      %v21 = - %n0 %c20
+      %r22 = call a(%v21)
+      return
+== stage_constraints: the constraints the program generates ==
+the constraint universe, hash consed:
+  c0: (< %n0 {1})
+  c1: (not < %n0 {1})
+  c2: (typep %n0 {3})
+block main.entry of main
+  gen {}
+  call site of a passes c2: (typep %n0 {3})
+block a.entry of a
+  gen {}
+  consequent {c0}
+  alternative {c1}
+block a.base of a
+  gen {}
+block a.rec of a
+  gen {}
+  call site of b passes
+block b.entry of b
+  gen {}
+  consequent {c0}
+  alternative {c1}
+block b.base of b
+  gen {}
+block b.rec of b
+  gen {}
+  call site of c passes
+block c.entry of c
+  gen {}
+  consequent {c0}
+  alternative {c1}
+block c.base of c
+  gen {}
+block c.rec of c
+  gen {}
+  call site of a passes
+== stage_propagate: 10 blocks, 5 SCCs of the constraint graph ==
+SCC in topological order: {main.entry}
+    main.entry in {} out {}
+SCC in topological order: {a.entry, a.rec, b.entry, b.rec, c.entry, c.rec} (a cycle, iterated to a fixpoint)
+  round 1
+    a.entry in {c2} out {c2}
+    a.rec in {c1, c2} out {c1, c2}
+    b.entry in {c1, c2} out {c1, c2}
+    b.rec in {c1, c2} out {c1, c2}
+    c.entry in {c1, c2} out {c1, c2}
+    c.rec in {c1, c2} out {c1, c2}
+  round 2
+    a.entry: intersection of 2 predecessors (the call sites)
+      from main.entry {c2}
+      from c.rec {}
+      = {}
+    a.entry in {} out {}
+    a.rec in {c1} out {c1}
+    b.entry in {c1} out {c1}
+    b.rec in {c1} out {c1}
+    c.entry in {c1} out {c1}
+    c.rec in {c1} out {c1}
+  round 3
+    a.entry: intersection of 2 predecessors (the call sites)
+      from main.entry {c2}
+      from c.rec {}
+      = {}
+    a.entry in {} out {}
+    a.rec in {c1} out {c1}
+    b.entry in {c1} out {c1}
+    b.rec in {c1} out {c1}
+    c.entry in {c1} out {c1}
+    c.rec in {c1} out {c1}
+SCC in topological order: {a.base}
+    a.base in {c0} out {c0}
+SCC in topological order: {b.base}
+    b.base in {c0, c1} out {c0, c1}
+SCC in topological order: {c.base}
+    c.base in {c0, c1} out {c0, c1}
+final block sets:
+    main.entry in {} out {}
+    a.entry in {} out {}
+    a.base in {c0} out {c0}
+    a.rec in {c1} out {c1}
+    b.entry in {c1} out {c1}
+    b.base in {c0, c1} out {c0, c1}
+    b.rec in {c1} out {c1}
+    c.entry in {c1} out {c1}
+    c.base in {c0, c1} out {c0, c1}
+    c.rec in {c1} out {c1}
+last round: 0 block(s) changed
+== stage_derive: the type of every lvar, from its constraint set ==
+block main.entry
+block a.entry
+block a.base
+block a.rec
+  in a.rec: %n0 is [1,inf)
+block b.entry
+  in b.entry: %n0 is [1,inf)
+block b.base
+block b.rec
+  in b.rec: %n0 is [1,inf)
+block c.entry
+  in c.entry: %n0 is [1,inf)
+block c.base
+block c.rec
+  in c.rec: %n0 is [1,inf)
+  deleted: the test in b.entry, its operands are already decided
+  deleted: the test in c.entry, its operands are already decided
+  dead block b.base, no path reaches it
+  dead block c.base, no path reaches it
+== stage_run: the counters of the run ==
+constraints generated: 3
+blocks changed in the last round: 0
+checks deleted: 2
+dead blocks deleted: 2
+== stage_run: the program after the propagation ==
+function main() entry main.entry
+function a(%n0: any) entry a.entry
+function b(%n1: any) entry b.entry
+function c(%n2: any) entry c.entry
+  block main.entry of main
+      %c3 = const 3
+      %r4 = call a(%c3)
+      print_int %r4
+      return
+  block a.entry of a
+      %c5 = const 1
+      %t6 = cmp < %n0 %c5
+      if %t6 then a.base else a.rec
+  block a.base of a
+      %c7 = const 1
+      return
+  block a.rec of a
+      %c8 = const 1
+      %v9 = - %n0 %c8
+      %r10 = call b(%v9)
+      return
+  block b.entry of b
+      %c11 = const 1
+      %t12 = cmp < %n0 %c11
+      jump b.rec
+  block b.base of b
+      %c13 = const 2
+      return
+  block b.rec of b
+      %c14 = const 1
+      %v15 = - %n0 %c14
+      %r16 = call c(%v15)
+      return
+  block c.entry of c
+      %c17 = const 1
+      %t18 = cmp < %n0 %c17
+      jump c.rec
+  block c.base of c
+      %c19 = const 3
+      return
+  block c.rec of c
+      %c20 = const 1
+      %v21 = - %n0 %c20
+      %r22 = call a(%v21)
+      return

@@ -1,0 +1,188 @@
+== stage_ir1: the IR1 graph ==
+function main() entry main.entry
+function bump(%n0: any) entry bump.entry
+function pick(%y1: any) entry pick.entry
+  block main.entry of main
+      %c2 = const 3
+      %x3 = cast [0,9] %c2
+      %r4 = call bump(%x3)
+      print_int %r4
+      %c5 = const 0
+      %c6 = const 7
+      %v7 = + %c5 %c6
+      %x8 = cast [0,9] %v7
+      %r9 = call bump(%x8)
+      print_int %r9
+      %c10 = const 0
+      %c11 = const 2
+      %v12 = + %c10 %c11
+      %r13 = call pick(%v12)
+      return
+  block bump.entry of bump
+      %p14 = typep %n0 [0,9]
+      if %p14 then bump.ok else bump.bad
+  block bump.ok of bump
+      %c15 = const 1
+      %v16 = + %n0 %c15
+      return
+  block bump.bad of bump
+      return
+  block pick.entry of pick
+      %c17 = const 3
+      %t18 = cmp < %y1 %c17
+      if %t18 then pick.small else pick.large
+  block pick.small of pick
+      %x19 = cast [0,4] %y1
+      %c20 = const 1
+      %v21 = + %x19 %c20
+      print_int %v21
+      jump pick.after
+  block pick.large of pick
+      %x22 = cast [6,9] %y1
+      %c23 = const 2
+      %v24 = + %x22 %c23
+      print_int %v24
+      jump pick.after
+  block pick.after of pick
+      print_int %y1
+      return
+== stage_constraints: the constraints the program generates ==
+the constraint universe, hash consed:
+  c0: (typep %c2 [0,9])
+  c1: (typep %v7 [0,9])
+  c2: (typep %n0 [0,9])
+  c3: (not typep %n0 [0,9])
+  c4: (< %y1 {3})
+  c5: (not < %y1 {3})
+  c6: (typep %y1 [0,4])
+  c7: (typep %y1 [6,9])
+block main.entry of main
+  gen {c0, c1}
+  call site of bump passes c2: (typep %n0 [0,9])
+  call site of bump passes c2: (typep %n0 [0,9])
+  call site of pick passes
+block bump.entry of bump
+  gen {}
+  consequent {c2}
+  alternative {c3}
+block bump.ok of bump
+  gen {}
+block bump.bad of bump
+  gen {}
+block pick.entry of pick
+  gen {}
+  consequent {c4}
+  alternative {c5}
+block pick.small of pick
+  gen {c6}
+block pick.large of pick
+  gen {c7}
+block pick.after of pick
+  gen {}
+== stage_propagate: 8 blocks, 8 SCCs of the constraint graph ==
+SCC in topological order: {main.entry}
+    main.entry in {} out {c0, c1}
+SCC in topological order: {bump.entry}
+    bump.entry: intersection of 2 predecessors (the call sites)
+      from main.entry {c0, c1, c2}
+      from main.entry {c0, c1, c2}
+      = {c0, c1, c2}
+    bump.entry in {c0, c1, c2} out {c0, c1, c2}
+SCC in topological order: {bump.ok}
+    bump.ok in {c0, c1, c2} out {c0, c1, c2}
+SCC in topological order: {bump.bad}
+    bump.bad in {c0, c1, c2, c3} out {c0, c1, c2, c3}
+SCC in topological order: {pick.entry}
+    pick.entry in {c0, c1} out {c0, c1}
+SCC in topological order: {pick.small}
+    pick.small in {c0, c1, c4} out {c0, c1, c4, c6}
+SCC in topological order: {pick.large}
+    pick.large in {c0, c1, c5} out {c0, c1, c5, c7}
+SCC in topological order: {pick.after}
+    pick.after: intersection of 2 predecessors
+      from pick.small {c0, c1, c4, c6}
+      from pick.large {c0, c1, c5, c7}
+      = {c0, c1}
+      pick.after: the intersection dropped every constraint on %y1, so join-type-constraints adds c8: (typep %y1 [0,2]|[6,9]) from the union of what the paths imply
+    pick.after in {c0, c1, c8} out {c0, c1, c8}
+final block sets:
+    main.entry in {} out {c0, c1}
+    bump.entry in {c0, c1, c2} out {c0, c1, c2}
+    bump.ok in {c0, c1, c2} out {c0, c1, c2}
+    bump.bad in {c0, c1, c2, c3} out {c0, c1, c2, c3}
+    pick.entry in {c0, c1} out {c0, c1}
+    pick.small in {c0, c1, c4} out {c0, c1, c4, c6}
+    pick.large in {c0, c1, c5} out {c0, c1, c5, c7}
+    pick.after in {c0, c1, c8} out {c0, c1, c8}
+last round: 0 block(s) changed
+== stage_derive: the type of every lvar, from its constraint set ==
+block main.entry
+  in main.entry: %v7 is [0,9]
+block bump.entry
+  in bump.entry: %n0 is [0,9]
+block bump.ok
+  in bump.ok: %n0 is [0,9]
+block bump.bad
+block pick.entry
+block pick.small
+  in pick.small: %y1 is [0,2]
+block pick.large
+  in pick.large: %y1 is [6,9]
+block pick.after
+  in pick.after: %y1 is [0,2]|[6,9]
+  deleted: the cast of %c2 in main.entry to [0,9], the derived type already says so
+  deleted: the test in bump.entry, its operands are already decided
+  dead block bump.bad, no path reaches it
+== stage_run: the counters of the run ==
+constraints generated: 9
+blocks changed in the last round: 0
+checks deleted: 2
+dead blocks deleted: 1
+== stage_run: the program after the propagation ==
+function main() entry main.entry
+function bump(%n0: any) entry bump.entry
+function pick(%y1: any) entry pick.entry
+  block main.entry of main
+      %c2 = const 3
+      %x3 = cast [0,9] %c2
+      %r4 = call bump(%x3)
+      print_int %r4
+      %c5 = const 0
+      %c6 = const 7
+      %v7 = + %c5 %c6
+      %x8 = cast [0,9] %v7
+      %r9 = call bump(%x8)
+      print_int %r9
+      %c10 = const 0
+      %c11 = const 2
+      %v12 = + %c10 %c11
+      %r13 = call pick(%v12)
+      return
+  block bump.entry of bump
+      %p14 = typep %n0 [0,9]
+      jump bump.ok
+  block bump.ok of bump
+      %c15 = const 1
+      %v16 = + %n0 %c15
+      return
+  block bump.bad of bump
+      return
+  block pick.entry of pick
+      %c17 = const 3
+      %t18 = cmp < %y1 %c17
+      if %t18 then pick.small else pick.large
+  block pick.small of pick
+      %x19 = cast [0,4] %y1
+      %c20 = const 1
+      %v21 = + %x19 %c20
+      print_int %v21
+      jump pick.after
+  block pick.large of pick
+      %x22 = cast [6,9] %y1
+      %c23 = const 2
+      %v24 = + %x22 %c23
+      print_int %v24
+      jump pick.after
+  block pick.after of pick
+      print_int %y1
+      return

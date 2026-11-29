@@ -121,6 +121,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="734" y="323">cranelift</text>
 <circle class="dn" cx="722" cy="347" r="6"/>
 <text class="n" x="734" y="351">globalisel</text>
+<circle class="dn" cx="722" cy="365" r="6"/>
+<text class="n" x="734" y="369">sbcl</text>
 <circle class="dn" cx="862" cy="291" r="6"/>
 <text class="n" x="874" y="295">ghc</text>
 <circle class="dn" cx="862" cy="319" r="6"/>
