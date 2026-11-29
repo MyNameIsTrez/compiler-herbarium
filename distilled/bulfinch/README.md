@@ -14,7 +14,7 @@ Bulfinch is a sandbox for working out a register machine and a compiler for it. 
 
 This is a different bet from Lua's compiler. `distilled/luac` keeps each expression as a descriptor and allocates registers by expression descent with a free-register stack (`luaK_exp2nextreg`, `freeexp`), because the parser is the code generator and results are produced bottom up. Bulfinch decides the destination top down before the subtree is compiled, so it needs no descriptor kinds and no free-register stack for results, only a high-water mark of temporaries. `distilled/puc-lua` takes the other half of the same Lua design and runs hand-written prototypes; Bulfinch is interesting because the compiler and the VM were written together around the destination convention.
 
-The `window` example makes the register sharing visible: `emit(add(inc(2), var a = 3))` starts `emit`'s frame at the slot that holds `add`'s first argument, and `inc` returns into that same slot.
+The `window` example makes the register sharing visible: in `emit(add(inc(2), var a = 3))`, `emit`'s frame starts at the slot that holds `add`'s result (the argument to `emit`), and `inc` returns into the slot that is `add`'s first argument.
 
 Real Bulfinch has strings only. Its lexer has no number literal, and its VM has no arithmetic, comparison or print. The examples here therefore use primitive functions supplied by this VM, `print`, `add`, `sub`, `mul` and `lt`, and the `expected.txt` of every example is still the output of real Lua 5.4 running its `program.lua`.
 
@@ -41,9 +41,9 @@ There is no lexer or parser: each example's tree is built by hand in `build_<exa
 
 - The resolver is one recursive walk that creates a fresh upvar entry for every reference, as the real `NameResolver` does, so a name used twice appears twice in the upvar list.
 - A discarded `if` tests a temporary instead of the destination, because the real compiler passes `DISCARD` down as the condition register. The `discard` example relies on this.
-- `var` and local assignment copy from the local to a different destination with `MOVE`, as in the real compiler; the case where the two are equal is not emitted.
+- `var` and local assignment copy from the local to a different destination with `MOVE`, as in the real compiler; the equal-destination case is skipped rather than compared, which no example reaches.
 - The VM closes no upvalues on return. No example returns a closure, and the real VM's `RETURN` closes open upvars; here an upvalue is just the absolute stack index of a captured register.
-- Values are integers, strings and closures, and truth is an integer nonzero. Real Bulfinch tests a condition by whether a string is non-empty, and its only falsy value is the empty string.
+- Values are integers, strings and closures, and truth is an integer nonzero. Real Bulfinch tests a condition by whether it is a non-empty string, so every value that is not a non-empty string, closures included, is false there.
 - There is no garbage collector, no `for`, no `while`, no boolean operations and no error handling. Recursion and tail recursion through closures stand in for loops.
 
 ## Fidelity
