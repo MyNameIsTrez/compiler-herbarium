@@ -30,6 +30,8 @@ Reference material used:
 - `Println` stands in for `fmt.Println`: it stores its first element in a global, so its parameter's content leaks.
 - Messages have no source positions.
 
+- `shift` does not abort when a hole would move past one address or one dereference (`derefs < -1` or past the dump table), where the real `escape.go` calls `base.FatalfAt`; the examples never build such a hole, so the dump table would be indexed out of bounds if one did.
+
 ## Regenerating expected.txt
 
 Every `examples/<name>/expected.txt` is the output of real Lua 5.4 on that example's `program.lua`, so it does not rest on this entry. Never edit one by hand. From the repository root:
