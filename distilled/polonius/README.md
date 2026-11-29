@@ -1,6 +1,6 @@
 # polonius
 
-A cut-down copy of Polonius, the Rust borrow checker written as Datalog: a program analysis whose whole logic is a few rules over tables of facts. It is the only entry that computes with relations and the only one that produces a verdict about a program instead of a program.
+A cut-down copy of Polonius, the Rust borrow checker written as Datalog: a program analysis whose whole logic is a few rules over tables of facts. It is a relational analysis that produces a verdict about a program instead of a program.
 
 ## The idea
 
