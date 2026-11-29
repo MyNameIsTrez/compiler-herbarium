@@ -403,6 +403,71 @@ static void build_philoop(void)
     emit(OP_RETURN, 0, 0, 0, 0);
 }
 
+static void build_liveguard(void)
+{
+    int k0, k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, khalf;
+
+    fbegin("main", 16, 0);
+    k1 = kadd(v_smi(1));
+    k2 = kadd(v_smi(2));
+    k3 = kadd(v_smi(3));
+    k4 = kadd(v_smi(4));
+    k5 = kadd(v_smi(5));
+    k6 = kadd(v_smi(6));
+    k7 = kadd(v_smi(7));
+    k8 = kadd(v_smi(8));
+    k9 = kadd(v_smi(9));
+    k10 = kadd(v_smi(10));
+    k0 = kadd(v_smi(0));
+    khalf = kadd(v_double(1.5));
+    emit(OP_LOADK, 0, k1, 0, 0);
+    emit(OP_LOADK, 1, k2, 0, 0);
+    emit(OP_LOADK, 2, k3, 0, 0);
+    emit(OP_LOADK, 3, k4, 0, 0);
+    emit(OP_LOADK, 4, k5, 0, 0);
+    emit(OP_LOADK, 5, k6, 0, 0);
+    emit(OP_LOADK, 6, k7, 0, 0);
+    emit(OP_LOADK, 7, k8, 0, 0);
+    emit(OP_LOADK, 8, k9, 0, 0);
+    emit(OP_LOADK, 9, k10, 0, 0);
+    emit(OP_LOADK, 10, k0, 0, 0);
+    emit(OP_LOADK, 11, k6, 0, 0);
+    emit(OP_LOADK, 13, k1, 0, 0);
+    emit(OP_LOADK, 14, k4, 0, 0);
+    emit(OP_LOADK, 15, khalf, 0, 0);
+    emit(OP_LT, 12, 10, 11, 0);
+    emit(OP_JMPIFNOT, 12, 34, 0, 0);
+    emit(OP_ADD, 0, 0, 1, T_SMI);
+    emit(OP_ADD, 1, 1, 2, T_SMI);
+    emit(OP_ADD, 2, 2, 3, T_SMI);
+    emit(OP_ADD, 3, 3, 4, T_SMI);
+    emit(OP_ADD, 4, 4, 5, T_SMI);
+    emit(OP_ADD, 5, 5, 6, T_SMI);
+    emit(OP_ADD, 6, 6, 7, T_SMI);
+    emit(OP_ADD, 7, 7, 8, T_SMI);
+    emit(OP_ADD, 9, 9, 13, T_SMI);
+    emit(OP_LT, 12, 10, 14, 0);
+    emit(OP_JMPIFNOT, 12, 30, 0, 0);
+    emit(OP_ADD, 0, 0, 10, T_SMI);
+    emit(OP_JMP, 0, 31, 0, 0);
+    emit(OP_ADD, 9, 15, 9, 0);
+    emit(OP_ADD, 8, 9, 8, T_SMI);
+    emit(OP_ADD, 10, 10, 13, T_SMI);
+    emit(OP_JMP, 0, 15, 0, 0);
+    emit(OP_PRINT, 0, 0, 0, 0);
+    emit(OP_PRINT, 1, 0, 0, 0);
+    emit(OP_PRINT, 2, 0, 0, 0);
+    emit(OP_PRINT, 3, 0, 0, 0);
+    emit(OP_PRINT, 4, 0, 0, 0);
+    emit(OP_PRINT, 5, 0, 0, 0);
+    emit(OP_PRINT, 6, 0, 0, 0);
+    emit(OP_PRINT, 7, 0, 0, 0);
+    emit(OP_PRINT, 8, 0, 0, 0);
+    emit(OP_PRINT, 9, 0, 0, 0);
+    emit(OP_PRINT, 10, 0, 0, 0);
+    emit(OP_HALT, 0, 0, 0, 0);
+}
+
 typedef struct {
     const char *name;
     void (*build)(void);
@@ -414,6 +479,7 @@ static const Example examples[] = {
     {"call", build_call},
     {"feedback", build_feedback},
     {"hello", build_hello},
+    {"liveguard", build_liveguard},
     {"loop", build_loop},
     {"philoop", build_philoop}
 };
