@@ -51,5 +51,5 @@ for d in distilled/cir/examples/*/; do lua5.4 "$d/program.lua" > "$d/expected.tx
 
 | Date | Reviewer | References given to the reviewer | Result |
 |------|----------|----------------------------------|--------|
-| | | | |
+| 2026-11-29 | The agent that wrote the entry (self review, no independent reviewer) | The source files listed above, and the entry's own dumps | Checked when the entry landed, before the independent review was added |
 | 2026-11-29 | An independent review (subagent, different session from the author) | `CIRPasses.cpp`, `FlattenCFG.cpp`, `CallConvLoweringPass.cpp`, `HoistAllocas.cpp`, `CIRABIClassifierX86_64.cpp`, `llvm/lib/ABI/Targets/X86.cpp`, `clang/docs/CIR/ABILowering.md`, `flatten-cleanup-scope-multi-exit.cir` and `x86_64-struct-direct.cir`, all at `eb461b1bb3f5325f5f2054c4d9b94a5df03b704b` | The stage mapping, the pass order, the ABI claims and the dumps hold against the source. The two wrong upstream paths (`LowerToLLVM.cpp`, `FoldEmptyBranches.cpp`), "named fields" and the hoist-alloca note were corrected, and a deviation was added for a `break` or `continue` in a cleanup body, which skips the cleanup. The cleanup example does not exercise that exit |

@@ -50,4 +50,4 @@ for d in distilled/lean/examples/*/; do lua5.4 "$d/program.lua" > "$d/expected.t
 
 | Date | Reviewer | References given to the reviewer | Result |
 |------|----------|----------------------------------|--------|
-| | | | |
+| 2026-11-11 | The agent that wrote the entry (self review, no independent reviewer) | The source files listed above, and the entry's own dumps | Checked when the entry landed, before the independent review was added |
