@@ -4,10 +4,10 @@ main = (let compose = (\f. (\g. (\x. (f (g x))))) in (let inc = (\x. (+ x 1)) in
 compose = \f. \g. \x. (f (g x))
 inc = \x. (+ x 1)
 double = \x. (* x 2)
-make_adder = \n. (let m = (+ n 10) in (let k = 3 in ($0 m k)))
-$0 = \m. \k. \x. (+ (+ (inc x) m) k)
+make_adder = \inc. \n. (let m = (+ n 10) in (let k = 3 in ($0 inc m k)))
+$0 = \inc. \m. \k. \x. (+ (+ (inc x) m) k)
 const = \x. \y. x
-main = (let h = (compose inc double) in (print_i (const (h (h 1)) (make_adder 0 2))))
+main = (let h = (compose inc double) in (print_i (const (h (h 1)) (make_adder inc 0 2))))
 == stage_bracket ==
   compose (3 params):
     abstract x over:
@@ -44,17 +44,29 @@ main = (let h = (compose inc double) in (print_i (const (h (h 1)) (make_adder 0 
     result:
       (C * 2)
   = (C * 2)
-  make_adder (1 param):
+  make_adder (2 params):
     abstract n over:
-      (let m = (+ n 10) in (let k = 3 in ($0 m k)))
+      (let m = (+ n 10) in (let k = 3 in ($0 inc m k)))
+    S (K e1) (K e2): (S (K $0) (K inc)) --> (K ($0 inc))
     S (K e1) I: (S (K +) I) --> +
     S e1 (K e2): (S + (K 10)) --> (C + 10)
-    S (K e1) e2: (S (K $0) (C + 10)) --> (B $0 (C + 10))
-    S e1 (K e2): (S (B $0 (C + 10)) (K k)) --> (C (B $0 (C + 10)) k)
+    S (K e1) e2: (S (K ($0 inc)) (C + 10)) --> (B ($0 inc) (C + 10))
+    S e1 (K e2): (S (B ($0 inc) (C + 10)) (K k)) --> (C (B ($0 inc) (C + 10)) k)
     result:
-      (let k = 3 in (C (B $0 (C + 10)) k))
-  = (let k = 3 in (C (B $0 (C + 10)) k))
-  $0 (3 params):
+      (let k = 3 in (C (B ($0 inc) (C + 10)) k))
+    abstract inc over:
+      (let k = 3 in (C (B ($0 inc) (C + 10)) k))
+    S (K e1) I: (S (K $0) I) --> $0
+    S (K e1) e2: (S (K B) $0) --> (B B $0)
+    S (K e1) (K e2): (S (K C) (K +)) --> (K (C +))
+    S (K e1) (K e2): (S (K (C +)) (K 10)) --> (K (C + 10))
+    S e1 (K e2): (S (B B $0) (K (C + 10))) --> (C (B B $0) (C + 10))
+    S (K e1) e2: (S (K C) (C (B B $0) (C + 10))) --> (B C (C (B B $0) (C + 10)))
+    S e1 (K e2): (S (B C (C (B B $0) (C + 10))) (K k)) --> (C (B C (C (B B $0) (C + 10))) k)
+    result:
+      (let k = 3 in (C (B C (C (B B $0) (C + 10))) k))
+  = (let k = 3 in (C (B C (C (B B $0) (C + 10))) k))
+  $0 (4 params):
     abstract x over:
       (+ (+ (inc x) m) k)
     S (K e1) I: (S (K inc) I) --> inc
@@ -87,7 +99,19 @@ main = (let h = (compose inc double) in (print_i (const (h (h 1)) (make_adder 0 
     S (K e1) e2: (S (K C) (B (B +) (C (B + inc)))) --> (B C (B (B +) (C (B + inc))))
     result:
       (B C (B (B +) (C (B + inc))))
-  = (B C (B (B +) (C (B + inc))))
+    abstract inc over:
+      (B C (B (B +) (C (B + inc))))
+    S (K e1) (K e2): (S (K B) (K C)) --> (K (B C))
+    S (K e1) (K e2): (S (K B) (K +)) --> (K (B +))
+    S (K e1) (K e2): (S (K B) (K (B +))) --> (K (B (B +)))
+    S (K e1) (K e2): (S (K B) (K +)) --> (K (B +))
+    S (K e1) I: (S (K (B +)) I) --> (B +)
+    S (K e1) e2: (S (K C) (B +)) --> (B C (B +))
+    S (K e1) e2: (S (K (B (B +))) (B C (B +))) --> (B (B (B +)) (B C (B +)))
+    S (K e1) e2: (S (K (B C)) (B (B (B +)) (B C (B +)))) --> (B (B C) (B (B (B +)) (B C (B +))))
+    result:
+      (B (B C) (B (B (B +)) (B C (B +))))
+  = (B (B C) (B (B (B +)) (B C (B +))))
   const (2 params):
     abstract y over:
       x
@@ -100,77 +124,83 @@ main = (let h = (compose inc double) in (print_i (const (h (h 1)) (make_adder 0 
       K
   = K
   main (0 params):
-  = (let h = (compose inc double) in (print_i (const (h (h 1)) (make_adder 0 2))))
+  = (let h = (compose inc double) in (print_i (const (h (h 1)) (make_adder inc 0 2))))
 == stage_graph ==
-  41 nodes
-  #0    B   shared (6 parents)
-  #1    C   shared (6 parents)
+  47 nodes
+  #0    B   shared (11 parents)
+  #1    C   shared (8 parents)
   #2    +   shared (4 parents)
   #3    AP #1 #2   thunk
   #4    1
-  #5    AP #3 #4   thunk   shared (root)
+  #5    AP #3 #4   thunk   shared (2 parents)
   #6    *
   #7    AP #1 #6   thunk
   #8    2
   #9    AP #7 #8   thunk   shared (root)
   #10   3
   #11   AP #0 #1   thunk
-  #12   AP #0 #2   thunk
-  #13   AP #0 #12   thunk
-  #14   AP #0 #2   thunk
-  #15   inc
-  #16   AP #14 #15   thunk
-  #17   AP #1 #16   thunk
-  #18   AP #13 #17   thunk
-  #19   AP #11 #18   thunk   shared (root)
-  #20   AP #0 #19   thunk
-  #21   AP #1 #2   thunk
-  #22   10
-  #23   AP #21 #22   thunk
-  #24   AP #20 #23   thunk
-  #25   AP #1 #24   thunk
-  #26   AP #25 #10   thunk   shared (root)
-  #27   K   shared (root)
-  #28   AP #0 #5   thunk
-  #29   AP #28 #9   thunk   shared (2 parents)
-  #30   print_i
-  #31   1
-  #32   AP #29 #31   thunk
-  #33   AP #29 #32   thunk
-  #34   AP #27 #33   thunk
-  #35   0
-  #36   AP #26 #35   thunk
-  #37   2
-  #38   AP #36 #37   thunk
-  #39   AP #34 #38   thunk
-  #40   AP #30 #39   thunk   shared (root)
+  #12   AP #0 #0   thunk
+  #13   AP #0 #1   thunk
+  #14   AP #0 #13   thunk
+  #15   AP #0 #2   thunk
+  #16   AP #0 #15   thunk
+  #17   AP #0 #16   thunk
+  #18   AP #0 #1   thunk
+  #19   AP #0 #2   thunk
+  #20   AP #18 #19   thunk
+  #21   AP #17 #20   thunk
+  #22   AP #14 #21   thunk   shared (root)
+  #23   AP #12 #22   thunk
+  #24   AP #1 #23   thunk
+  #25   AP #1 #2   thunk
+  #26   10
+  #27   AP #25 #26   thunk
+  #28   AP #24 #27   thunk
+  #29   AP #11 #28   thunk
+  #30   AP #1 #29   thunk
+  #31   AP #30 #10   thunk   shared (root)
+  #32   K   shared (root)
+  #33   AP #0 #5   thunk
+  #34   AP #33 #9   thunk   shared (2 parents)
+  #35   print_i
+  #36   1
+  #37   AP #34 #36   thunk
+  #38   AP #34 #37   thunk
+  #39   AP #32 #38   thunk
+  #40   AP #31 #5   thunk
+  #41   0
+  #42   AP #40 #41   thunk
+  #43   2
+  #44   AP #42 #43   thunk
+  #45   AP #39 #44   thunk
+  #46   AP #35 #45   thunk   shared (root)
   bindings:
     compose -> #0
     inc -> #5
     double -> #9
-    make_adder -> #26
-    $0 -> #19
-    const -> #27
-    main -> #40
+    make_adder -> #31
+    $0 -> #22
+    const -> #32
+    main -> #46
   main spine stack (1 entries, innermost first):
     head print_i
-    #40 arg AP #34 #38
+    #46 arg AP #39 #44
 == stage_run ==
-  reduce #39 K -> IND #33
-  reduce #33 B -> AP #5 #41
-  reduce #33 C -> AP #42 #4
-  reduce #41 C -> AP #43 #8
-  reduce #32 B -> AP #5 #44
-  reduce #32 C -> AP #45 #4
-  reduce #44 C -> AP #46 #8
-  reduce #44 * -> 2
-  reduce #32 + -> 3
-  reduce #41 * -> 6
-  reduce #33 + -> 7
-  reduce #40 print_i -> AP #30 #39
-  update #40 (shared) -> 0
+  reduce #45 K -> IND #38
+  reduce #38 B -> AP #5 #47
+  reduce #38 C -> AP #48 #4
+  reduce #47 C -> AP #49 #8
+  reduce #37 B -> AP #5 #50
+  reduce #37 C -> AP #51 #4
+  reduce #50 C -> AP #52 #8
+  reduce #50 * -> 2
+  reduce #37 + -> 3
+  reduce #47 * -> 6
+  reduce #38 + -> 7
+  reduce #46 print_i -> AP #35 #45
+  update #46 (shared) -> 0
   result: 0
   reductions: 12
   updates: 1 (shared thunks overwritten once)
-  allocated nodes: 47 (41 in the initial graph, 6 during reduction)
+  allocated nodes: 53 (47 in the initial graph, 6 during reduction)
   maximum spine depth: 10

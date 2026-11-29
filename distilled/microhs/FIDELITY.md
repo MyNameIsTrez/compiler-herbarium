@@ -27,7 +27,6 @@ Reference material used:
 - The reducer is a recursive interpreter. The real `eval.c` is a much larger loop with explicit stack markers, a garbage collector and the I/O and FFI cases, and it loads a serialized combinator module rather than a graph built by hand.
 - The graph has a fixed capacity (65536 nodes) and nothing is ever freed. The real runtime collects.
 - MicroHs was not built or run, so the comparison below is against the read source and not against a real dump.
-- One builder is imprecise: `make_adder` in `compose` refers to `inc` through `c_prim("inc")` rather than to the lifted `inc` binding, so forcing it would not compute `x + 1` (the example never does, because `const` discards its second argument, so no dump depends on that node).
 
 ## Comparison with the real design
 

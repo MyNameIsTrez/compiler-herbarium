@@ -365,7 +365,7 @@ static struct core *make_adder_lambda(void)
     struct core *n = c_var("n");
     struct core *m = c_var("m");
     struct core *k = c_var("k");
-    struct core *inc = c_prim("inc");
+    struct core *inc = c_var("inc");
     struct core *incall = c_app(inc, c_var("x"));
     struct core *body = c_app(c_app(c_prim("+"), incall), m);
     struct core *bound;
