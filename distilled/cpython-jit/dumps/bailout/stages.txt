@@ -1,0 +1,137 @@
+== stage_uops ==
+bytecode (56 instructions):
+   0  LOAD_CONST           (0) 1
+   1  STORE_FAST           (0)
+   2  LOAD_CONST           (1) 2
+   3  STORE_FAST           (1)
+   4  LOAD_CONST           (0) 1
+   5  STORE_FAST           (3)
+   6  LOAD_CONST           (2) 0
+   7  STORE_FAST           (2)
+   8  LOAD_FAST            (3)
+   9  LOAD_FAST            (1)
+  10  COMPARE_OP           
+  11  TO_BOOL              
+  12  POP_JUMP_IF_FALSE    (-> 17)
+  13  LOAD_FAST            (0)
+  14  LOAD_FAST            (1)
+  15  BINARY_OP            (NB_ADD)
+  16  STORE_FAST           (2)
+  17  LOAD_FAST            (1)
+  18  LOAD_FAST            (3)
+  19  COMPARE_OP           
+  20  TO_BOOL              
+  21  POP_JUMP_IF_FALSE    (-> 24)
+  22  LOAD_CONST           (2) 0
+  23  STORE_FAST           (2)
+  24  LOAD_FAST            (3)
+  25  LOAD_FAST            (1)
+  26  BINARY_OP            (NB_MULTIPLY)
+  27  STORE_FAST           (3)
+  28  LOAD_CONST           (1) 2
+  29  LOAD_CONST           (3) 1.5
+  30  BINARY_OP            (NB_MULTIPLY)
+  31  STORE_FAST           (2)
+  32  LOAD_CONST           (3) 1.5
+  33  LOAD_CONST           (1) 2
+  34  BINARY_OP            (NB_MULTIPLY)
+  35  STORE_FAST           (2)
+  36  LOAD_CONST           (3) 1.5
+  37  LOAD_CONST           (4) 0.5
+  38  BINARY_OP            (NB_ADD)
+  39  STORE_FAST           (2)
+  40  LOAD_FAST            (2)
+  41  LOAD_CONST           (3) 1.5
+  42  BINARY_OP            (NB_SUBTRACT)
+  43  STORE_FAST           (2)
+  44  LOAD_FAST            (3)
+  45  LOAD_CONST           (0) 1
+  46  BINARY_OP            (NB_SUBTRACT)
+  47  STORE_FAST           (3)
+  48  PUSH_NULL            
+  49  LOAD_GLOBAL          (print)
+  50  LOAD_FAST            (2)
+  51  LOAD_FAST            (3)
+  52  CALL                 (2)
+  53  POP_TOP              
+  54  LOAD_CONST           (5) None
+  55  RETURN_VALUE         
+trace (9 uops, one path):
+   0  _START_EXECUTOR
+   1  _SET_IP 8
+   2  _CHECK_VALIDITY
+   3  _LOAD_FAST 3
+   4  _GUARD_TOS_INT
+   5  _SET_IP 9
+   6  _LOAD_FAST 1
+   7  _GUARD_TYPE_VERSION float@v4
+   8  _EXIT_TRACE (-> bytecode 10)
+== stage_facts ==
+entry locals:
+  local 0 = UNKNOWN
+  local 1 = UNKNOWN
+  local 2 = UNKNOWN
+  local 3 = UNKNOWN
+   0  _START_EXECUTOR          
+       fact: trace entry, 4 locals
+       stack: (empty)
+   1  _SET_IP                  8
+       fact: bytecode offset 8
+       stack: (empty)
+   2  _CHECK_VALIDITY          
+       fact: the code object is still valid
+       stack: (empty)
+   3  _LOAD_FAST               3
+       fact: local 3 is UNKNOWN
+       stack: UNKNOWN
+   4  _GUARD_TOS_INT           
+       fact: TOS narrowed to int@v2 from the recorded type, watch int
+       stack: TYPE_VERSION int@v2
+   5  _SET_IP                  9
+       fact: bytecode offset 9
+       stack: TYPE_VERSION int@v2
+   6  _LOAD_FAST               1
+       fact: local 1 is UNKNOWN
+       stack: TYPE_VERSION int@v2 | UNKNOWN
+   7  _GUARD_TYPE_VERSION      float@v4
+       fact: TOS narrowed to float@v4 from the recorded type, watch float
+       stack: TYPE_VERSION int@v2 | TYPE_VERSION float@v4
+   8  _EXIT_TRACE              (-> bytecode 10)
+       fact: leaves for bytecode offset 10
+       stack: TYPE_VERSION int@v2 | TYPE_VERSION float@v4
+== stage_optimize ==
+   0  _START_EXECUTOR      
+   1  dropped _SET_IP              8
+   2  dropped _CHECK_VALIDITY      
+   3  _LOAD_FAST           3
+   4  _GUARD_TOS_INT       
+   5  dropped _SET_IP              9
+   6  _LOAD_FAST           1
+   7  _GUARD_TYPE_VERSION  float@v4
+   8  _EXIT_TRACE          (-> bytecode 10)
+optimized trace (6 uops, 0 guard(s) removed):
+   0  _START_EXECUTOR 
+   1  _LOAD_FAST 3
+   2  _GUARD_TOS_INT 
+   3  _LOAD_FAST 1
+   4  _GUARD_TYPE_VERSION float@v4
+   5  _EXIT_TRACE (-> bytecode 10)
+dependencies: {int, float} bloom 0x03
+== stage_stack ==
+   0  _START_EXECUTOR_c0 (depth 0 -> 0)
+   1  _LOAD_FAST_c0 3 (depth 0 -> 1)
+   2  _GUARD_TOS_INT_c1 (depth 1 -> 1)
+   3  _LOAD_FAST_c1 1 (depth 1 -> 2)
+   4  _GUARD_TYPE_VERSION_c2 float@v4 (depth 2 -> 2)
+   5  _EXIT_TRACE_c2 (-> bytecode 10) (depth 2 -> 2)
+cached trace (6 uops):
+   0  _START_EXECUTOR 
+   1  _LOAD_FAST 3
+   2  _GUARD_TOS_INT 
+   3  _LOAD_FAST 1
+   4  _GUARD_TYPE_VERSION float@v4
+   5  _EXIT_TRACE (-> bytecode 10)
+== stage_run ==
+uops traced: 4
+guards removed: 0
+exits taken: 1

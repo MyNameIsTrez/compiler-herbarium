@@ -143,6 +143,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="454" y="487">luau</text>
 <circle class="dn" cx="582" cy="427" r="6"/>
 <text class="n" x="594" y="431">luajit</text>
+<circle class="dn" cx="582" cy="441" r="6"/>
+<text class="n" x="594" y="445">cpython-jit</text>
 <circle class="dn" cx="582" cy="455" r="6"/>
 <text class="n" x="594" y="459">pypy</text>
 <circle class="dn" cx="582" cy="483" r="6"/>
