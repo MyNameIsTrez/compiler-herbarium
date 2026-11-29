@@ -126,6 +126,19 @@ static const struct token call_tokens[] = {
     RB, EOT,
 };
 
+/* { fun sum(n) { if (n < 1) { return 0; } return n + sum(n - 1); } print sum(30); } */
+static const struct token deep_tokens[] = {
+    LB,
+    T(TOKEN_FUN, "fun"), ID("sum"), LP, ID("n"), RP,
+    LB,
+    T(TOKEN_IF, "if"), LP, ID("n"), LT, NUM("1"), RP,
+    LB, T(TOKEN_RETURN, "return"), NUM("0"), SEMI, RB,
+    T(TOKEN_RETURN, "return"), ID("n"), PLUS, ID("sum"), LP, ID("n"), MINUS, NUM("1"), RP, SEMI,
+    RB,
+    PRINT, ID("sum"), LP, NUM("30"), RP, SEMI,
+    RB, EOT,
+};
+
 struct source {
     const char *name;
     const struct token *tokens;
@@ -134,7 +147,7 @@ struct source {
 
 #define SOURCE(n) {#n, n##_tokens, sizeof(n##_tokens) / sizeof(n##_tokens[0])}
 static const struct source sources[] = {
-    SOURCE(hello), SOURCE(arithmetic), SOURCE(branch), SOURCE(loop), SOURCE(call),
+    SOURCE(hello), SOURCE(arithmetic), SOURCE(branch), SOURCE(loop), SOURCE(call), SOURCE(deep),
 };
 
 /* ------------------------------------------------------------------------------------------

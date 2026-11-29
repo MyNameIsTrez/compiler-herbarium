@@ -34,7 +34,7 @@ Reference material used:
 Real clox was built from the same commit with `gcc -O1 c/*.c -lm`, in a scratch clone since removed. `common.h` was edited in the copy (the four `#undef DEBUG_*` lines and the two GC debug defines removed) so that `DEBUG_PRINT_CODE` and `DEBUG_TRACE_EXECUTION` stay on. Each example was translated by hand to Lox: the same program as in `examples/`, wrapped in a block for `branch`, `loop` and `call`, so that its variables are locals as here.
 
 - Command: `./clox <example>.lox`
-- Matches: all five examples print exactly `expected.txt`. After the differences below are normalized away, the disassembly of every function and every line of the stack trace are identical to the stage dumps of this entry, for all five examples.
+- Matches: all five examples print exactly `expected.txt`. After the differences below are normalized away, the disassembly of every function and every line of the stack trace are identical to the stage dumps of this entry, for all five examples. `deep` was added later as a stress case, so it is checked against `lua5.4` and not against the real build.
 - Differs: real clox prints a source line column in the disassembly (`0000    1 OP_CONSTANT`, then `|`), and names a function `== fact ==` where this entry writes `== <fn fact> ==`. `OP_CLOSURE` is followed in real clox by two bytes per upvalue (an `isLocal` flag and the index), so the offsets after it are one larger there. Real clox prints the program's output between the trace lines, and this entry sends it to stdout and the dump to stderr.
 
 ## Regenerating expected.txt
