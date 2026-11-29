@@ -1,0 +1,330 @@
+FUNCTION main: 16 registers, 46 instructions, 12 constants
+  block 0: pc 0..14, 0 predecessor(s)
+  block 1: pc 15..16, 2 predecessor(s), loop header
+  block 2: pc 17..27, 1 predecessor(s)
+  block 3: pc 28..29, 1 predecessor(s)
+  block 4: pc 30..30, 1 predecessor(s)
+  block 5: pc 31..33, 2 predecessor(s)
+  block 6: pc 34..45, 1 predecessor(s)
+      0: loadk   r0, 1
+      1: loadk   r1, 2
+      2: loadk   r2, 3
+      3: loadk   r3, 4
+      4: loadk   r4, 5
+      5: loadk   r5, 6
+      6: loadk   r6, 7
+      7: loadk   r7, 8
+      8: loadk   r8, 9
+      9: loadk   r9, 10
+     10: loadk   r10, 0
+     11: loadk   r11, 6
+     12: loadk   r13, 1
+     13: loadk   r14, 4
+     14: loadk   r15, 1.5
+     15: lt      r12, r10, r11
+     16: jmpifnot r12, 34
+     17: add     r0, r0, r1
+     18: add     r1, r1, r2
+     19: add     r2, r2, r3
+     20: add     r3, r3, r4
+     21: add     r4, r4, r5
+     22: add     r5, r5, r6
+     23: add     r6, r6, r7
+     24: add     r7, r7, r8
+     25: add     r9, r9, r13
+     26: lt      r12, r10, r14
+     27: jmpifnot r12, 30
+     28: add     r0, r0, r10
+     29: jmp     31
+     30: add     r9, r15, r9
+     31: add     r8, r9, r8
+     32: add     r10, r10, r13
+     33: jmp     15
+     34: print   r0
+     35: print   r1
+     36: print   r2
+     37: print   r3
+     38: print   r4
+     39: print   r5
+     40: print   r6
+     41: print   r7
+     42: print   r8
+     43: print   r9
+     44: print   r10
+     45: halt
+  feedback slots:
+    pc 17: binary -> smi
+    pc 18: binary -> smi
+    pc 19: binary -> smi
+    pc 20: binary -> smi
+    pc 21: binary -> smi
+    pc 22: binary -> smi
+    pc 23: binary -> smi
+    pc 24: binary -> smi
+    pc 25: binary -> smi
+    pc 28: binary -> smi
+    pc 31: binary -> smi
+    pc 32: binary -> smi
+  branch targets:
+    pc 16 -> pc 34 (block 6)
+    pc 27 -> pc 30 (block 4)
+    pc 29 -> pc 31 (block 5)
+    pc 33 -> pc 15 (block 1)
+  loop headers:
+    block 1 at pc 15: phis for r0 r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r12
+FUNCTION main: 73 nodes, phi types settle after 3 pass(es)
+  block 0:
+    v0 = const 1 : smi
+    v1 = const 2 : smi
+    v2 = const 3 : smi
+    v3 = const 4 : smi
+    v4 = const 5 : smi
+    v5 = const 6 : smi
+    v6 = const 7 : smi
+    v7 = const 8 : smi
+    v8 = const 9 : smi
+    v9 = const 10 : smi
+    v10 = const 0 : smi
+    v11 = const 6 : smi
+    v12 = const 1 : smi
+    v13 = const 4 : smi
+    v14 = const 1.5 : double
+  block 1 (loop header):
+    v15 = phi r0 (v0, v54) : smi
+    v16 = phi r1 (v1, v33) : smi
+    v17 = phi r2 (v2, v35) : smi
+    v18 = phi r3 (v3, v37) : smi
+    v19 = phi r4 (v4, v39) : smi
+    v20 = phi r5 (v5, v41) : smi
+    v21 = phi r6 (v6, v43) : smi
+    v22 = phi r7 (v7, v45) : smi
+    v23 = phi r8 (v8, v57) : smi
+    v24 = phi r9 (v9, v55) : smi
+    v25 = phi r10 (v10, v59) : smi
+    v26 = phi r12 (v27, v48) : nil|bool
+    v27 = const nil : nil
+    v28 = lt v25, v11 : bool
+    v29 = jmpifnot v28, block 6
+  block 2:
+    v30 = check smi, v15, v16 : deopt pc 17 frame [r0=v15, r1=v16, r2=v17, r3=v18, r4=v19, r5=v20, r6=v21, r7=v22, r8=v23, r9=v24, r10=v25, r11=v11, r12=v28, r13=v12, r14=v13, r15=v14]
+    v31 = add.i32 v15, v16 : smi
+    v32 = check smi, v16, v17 : deopt pc 18 frame [r0=v31, r1=v16, r2=v17, r3=v18, r4=v19, r5=v20, r6=v21, r7=v22, r8=v23, r9=v24, r10=v25, r11=v11, r12=v28, r13=v12, r14=v13, r15=v14]
+    v33 = add.i32 v16, v17 : smi
+    v34 = check smi, v17, v18 : deopt pc 19 frame [r0=v31, r1=v33, r2=v17, r3=v18, r4=v19, r5=v20, r6=v21, r7=v22, r8=v23, r9=v24, r10=v25, r11=v11, r12=v28, r13=v12, r14=v13, r15=v14]
+    v35 = add.i32 v17, v18 : smi
+    v36 = check smi, v18, v19 : deopt pc 20 frame [r0=v31, r1=v33, r2=v35, r3=v18, r4=v19, r5=v20, r6=v21, r7=v22, r8=v23, r9=v24, r10=v25, r11=v11, r12=v28, r13=v12, r14=v13, r15=v14]
+    v37 = add.i32 v18, v19 : smi
+    v38 = check smi, v19, v20 : deopt pc 21 frame [r0=v31, r1=v33, r2=v35, r3=v37, r4=v19, r5=v20, r6=v21, r7=v22, r8=v23, r9=v24, r10=v25, r11=v11, r12=v28, r13=v12, r14=v13, r15=v14]
+    v39 = add.i32 v19, v20 : smi
+    v40 = check smi, v20, v21 : deopt pc 22 frame [r0=v31, r1=v33, r2=v35, r3=v37, r4=v39, r5=v20, r6=v21, r7=v22, r8=v23, r9=v24, r10=v25, r11=v11, r12=v28, r13=v12, r14=v13, r15=v14]
+    v41 = add.i32 v20, v21 : smi
+    v42 = check smi, v21, v22 : deopt pc 23 frame [r0=v31, r1=v33, r2=v35, r3=v37, r4=v39, r5=v41, r6=v21, r7=v22, r8=v23, r9=v24, r10=v25, r11=v11, r12=v28, r13=v12, r14=v13, r15=v14]
+    v43 = add.i32 v21, v22 : smi
+    v44 = check smi, v22, v23 : deopt pc 24 frame [r0=v31, r1=v33, r2=v35, r3=v37, r4=v39, r5=v41, r6=v43, r7=v22, r8=v23, r9=v24, r10=v25, r11=v11, r12=v28, r13=v12, r14=v13, r15=v14]
+    v45 = add.i32 v22, v23 : smi
+    v46 = check smi, v24, v12 : deopt pc 25 frame [r0=v31, r1=v33, r2=v35, r3=v37, r4=v39, r5=v41, r6=v43, r7=v45, r8=v23, r9=v24, r10=v25, r11=v11, r12=v28, r13=v12, r14=v13, r15=v14]
+    v47 = add.i32 v24, v12 : smi
+    v48 = lt v25, v13 : bool
+    v49 = jmpifnot v48, block 4
+  block 3:
+    v50 = check smi, v31, v25 : deopt pc 28 frame [r0=v31, r1=v33, r2=v35, r3=v37, r4=v39, r5=v41, r6=v43, r7=v45, r8=v23, r9=v47, r10=v25, r11=v11, r12=v48, r13=v12, r14=v13, r15=v14]
+    v51 = add.i32 v31, v25 : smi
+    v52 = jmp block 5
+  block 4:
+    v53 = add v14, v47 : unknown
+  block 5:
+    v54 = phi r0 (v51, v31) : smi
+    v55 = phi r9 (v47, v53) : smi
+    v56 = check smi, v55, v23 : deopt pc 31 frame [r0=v54, r1=v33, r2=v35, r3=v37, r4=v39, r5=v41, r6=v43, r7=v45, r8=v23, r9=v55, r10=v25, r11=v11, r12=v48, r13=v12, r14=v13, r15=v14]
+    v57 = add.i32 v55, v23 : smi
+    v58 = check smi, v25, v12 : deopt pc 32 frame [r0=v54, r1=v33, r2=v35, r3=v37, r4=v39, r5=v41, r6=v43, r7=v45, r8=v57, r9=v55, r10=v25, r11=v11, r12=v48, r13=v12, r14=v13, r15=v14]
+    v59 = add.i32 v25, v12 : smi
+    v60 = jmp block 1
+  block 6:
+    v61 = print v15
+    v62 = print v16
+    v63 = print v17
+    v64 = print v18
+    v65 = print v19
+    v66 = print v20
+    v67 = print v21
+    v68 = print v22
+    v69 = print v23
+    v70 = print v24
+    v71 = print v25
+    v72 = halt
+FUNCTION main: 4 registers
+  v0 = const 1 -> r0
+  v1 = const 2 -> r1
+  v2 = const 3 -> r2
+  v3 = const 4 -> r3
+  spill v0 (value) r0 -> slot 0
+  v4 = const 5 -> r0
+  spill v1 (value) r1 -> slot 1
+  v5 = const 6 -> r1
+  spill v2 (value) r2 -> slot 2
+  v6 = const 7 -> r2
+  spill v3 (value) r3 -> slot 3
+  v7 = const 8 -> r3
+  spill v4 (value) r0 -> slot 4
+  v8 = const 9 -> r0
+  spill v5 (value) r1 -> slot 5
+  v9 = const 10 -> r1
+  spill v6 (value) r2 -> slot 6
+  v10 = const 0 -> r2
+  spill v7 (value) r3 -> slot 7
+  v11 = const 6 -> r3
+  spill v8 (value) r0 -> slot 8
+  v12 = const 1 -> r0
+  spill v9 (value) r1 -> slot 9
+  v13 = const 4 -> r1
+  spill v10 (value) r2 -> slot 10
+  v14 = const 1.5 -> r2
+  spill v11 (value) r3 -> slot 11
+  reload v0 -> r3
+  spill v12 (value) r0 -> slot 12
+  v15 = phi r0 -> r0
+  free r3 (v0)
+  reload v1 -> r3
+  spill v13 (value) r1 -> slot 13
+  v16 = phi r1 -> r1
+  free r3 (v1)
+  reload v2 -> r3
+  spill v14 (value) r2 -> slot 14
+  v17 = phi r2 -> r2
+  free r3 (v2)
+  reload v3 -> r3
+  spill v15 (phi) r0 -> slot 15
+  v18 = phi r3 -> r0
+  free r3 (v3)
+  reload v4 -> r3
+  spill v16 (phi) r1 -> slot 16
+  v19 = phi r4 -> r1
+  free r3 (v4)
+  reload v5 -> r3
+  spill v17 (phi) r2 -> slot 17
+  v20 = phi r5 -> r2
+  free r3 (v5)
+  reload v6 -> r3
+  spill v18 (phi) r0 -> slot 18
+  v21 = phi r6 -> r0
+  free r3 (v6)
+  reload v7 -> r3
+  spill v19 (phi) r1 -> slot 19
+  v22 = phi r7 -> r1
+  free r3 (v7)
+  reload v8 -> r3
+  spill v20 (phi) r2 -> slot 20
+  v23 = phi r8 -> r2
+  free r3 (v8)
+  reload v9 -> r3
+  spill v21 (phi) r0 -> slot 21
+  v24 = phi r9 -> r0
+  free r3 (v9)
+  reload v10 -> r3
+  spill v22 (phi) r1 -> slot 22
+  v25 = phi r10 -> r1
+  free r3 (v10)
+  v26 = phi r12 -> r3
+  spill v23 (phi) r2 -> slot 23
+  v27 = const nil -> r2
+  spill v24 (phi) r0 -> slot 24
+  reload v11 -> r0
+  spill v25 (phi) r1 -> slot 25
+  v28 = lt -> r1
+  free r0 (v11)
+  free r1 (v28)
+  reload v15 -> r1
+  reload v16 -> r0
+  spill v26 (phi) r3 -> slot 26
+  v31 = add.i32 -> r3
+  spill v27 (value) r2 -> slot 27
+  reload v17 -> r2
+  spill v16 (phi) r0 -> slot 28
+  v33 = add.i32 -> r0
+  spill v15 (phi) r1 -> slot 29
+  reload v18 -> r1
+  spill v31 (value) r3 -> slot 30
+  v35 = add.i32 -> r3
+  spill v17 (phi) r2 -> slot 31
+  reload v19 -> r2
+  spill v33 (value) r0 -> slot 32
+  v37 = add.i32 -> r0
+  spill v18 (phi) r1 -> slot 33
+  reload v20 -> r1
+  spill v35 (value) r3 -> slot 34
+  v39 = add.i32 -> r3
+  spill v19 (phi) r2 -> slot 35
+  reload v21 -> r2
+  spill v37 (value) r0 -> slot 36
+  v41 = add.i32 -> r0
+  spill v20 (phi) r1 -> slot 37
+  reload v22 -> r1
+  spill v39 (value) r3 -> slot 38
+  v43 = add.i32 -> r3
+  spill v21 (phi) r2 -> slot 39
+  reload v23 -> r2
+  spill v41 (value) r0 -> slot 40
+  v45 = add.i32 -> r0
+  spill v22 (phi) r1 -> slot 41
+  reload v24 -> r1
+  spill v43 (value) r3 -> slot 42
+  reload v12 -> r3
+  spill v23 (phi) r2 -> slot 43
+  v47 = add.i32 -> r2
+  spill v45 (value) r0 -> slot 44
+  reload v25 -> r0
+  spill v24 (phi) r1 -> slot 45
+  reload v13 -> r1
+  spill v12 (value) r3 -> slot 46
+  v48 = lt -> r3
+  free r1 (v13)
+  free r3 (v48)
+  reload v31 -> r3
+  v51 = add.i32 -> r1
+  spill v47 (value) r2 -> slot 47
+  reload v14 -> r2
+  spill v25 (phi) r0 -> slot 48
+  reload v47 -> r0
+  spill v31 (value) r3 -> slot 49
+  v53 = add -> r3
+  free r2 (v14)
+  reload v31 -> r2
+  spill v51 (value) r1 -> slot 50
+  v54 = phi r0 -> r1
+  free r2 (v31)
+  v55 = phi r9 -> r2
+  free r0 (v47)
+  free r3 (v53)
+  reload v23 -> r3
+  v57 = add.i32 -> r0
+  free r2 (v55)
+  reload v25 -> r2
+  spill v54 (phi) r1 -> slot 51
+  reload v12 -> r1
+  spill v23 (phi) r3 -> slot 52
+  v59 = add.i32 -> r3
+  free r1 (v12)
+  reload v15 -> r1
+  free r1 (v15)
+  reload v16 -> r1
+  free r1 (v16)
+  reload v17 -> r1
+  free r1 (v17)
+  reload v18 -> r1
+  free r1 (v18)
+  reload v19 -> r1
+  free r1 (v19)
+  reload v20 -> r1
+  free r1 (v20)
+  reload v21 -> r1
+  free r1 (v21)
+  reload v22 -> r1
+  free r1 (v22)
+  reload v23 -> r1
+  free r1 (v23)
+  reload v24 -> r1
+  free r1 (v24)
+  free r2 (v25)
+  deopt at pc 31 in main: check wanted smi, value is double
+runtime: 234 nodes executed, 14 phis, 12 checks, 1 deopts, 53 spills
