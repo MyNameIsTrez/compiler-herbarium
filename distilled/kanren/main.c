@@ -1071,7 +1071,7 @@ static Goal *r_share(Term *q, Term *unused1, Term *unused2)
 
 struct RelDesc {
     const char *head;
-    const char *clauses[3];
+    const char *clauses[4];
     int nclauses;
 };
 
@@ -1097,8 +1097,8 @@ static const struct RelDesc program[] = {
     { "numeralo/1", { "numeralo(N) :- N = 0", "numeralo(N) :- N = (s M), numeralo(M)" }, 2 },
     { "evalo/2", { "evalo(E, V) :- numeralo(E), V = E",
                    "evalo(E, V) :- E = (add X Y), evalo(X, A), evalo(Y, B), addo(A, B, V)",
-                   "evalo(E, V) :- E = (sub X Y), evalo(X, A), evalo(Y, B), subo(A, B, V)" }, 3 },
-    { "evalo/2", { "evalo(E, V) :- E = (mul X Y), evalo(X, A), evalo(Y, B), mulo(A, B, V)" }, 1 },
+                   "evalo(E, V) :- E = (sub X Y), evalo(X, A), evalo(Y, B), subo(A, B, V)",
+                   "evalo(E, V) :- E = (mul X Y), evalo(X, A), evalo(Y, B), mulo(A, B, V)" }, 4 },
     { "ones/1", { "ones(X) :- X = 1", "ones(X) :- ones(X)" }, 2 },
     { "fives/1", { "fives(X) :- X = 5", "fives(X) :- fives(X)" }, 2 },
     { "pair/1", { "pair(Q) :- Q = (X . Y), X = a, Y = b, X = c",

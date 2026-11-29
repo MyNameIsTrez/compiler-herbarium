@@ -34,8 +34,7 @@ relation evalo/2
   clause 1: evalo(E, V) :- numeralo(E), V = E
   clause 2: evalo(E, V) :- E = (add X Y), evalo(X, A), evalo(Y, B), addo(A, B, V)
   clause 3: evalo(E, V) :- E = (sub X Y), evalo(X, A), evalo(Y, B), subo(A, B, V)
-relation evalo/2
-  clause 1: evalo(E, V) :- E = (mul X Y), evalo(X, A), evalo(Y, B), mulo(A, B, V)
+  clause 4: evalo(E, V) :- E = (mul X Y), evalo(X, A), evalo(Y, B), mulo(A, B, V)
 relation ones/1
   clause 1: ones(X) :- X = 1
   clause 2: ones(X) :- ones(X)
