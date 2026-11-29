@@ -534,14 +534,87 @@ static void parse_call(void)
     fn_end(num(0));
 }
 
+/*
+ * Each loop body writes the same wide expression twice, so global value numbering has something
+ * to fold: the eight terms of the expression all read one t, and the second copy of the whole
+ * expression folds onto the first, so the graph keeps it once with two uses. The three loops run
+ * that body with a different t, which makes the GVN table, the scheduler and the coloring work on
+ * a graph of about a hundred and twenty nodes.
+ *
+ * local acc = (2 + 3) * 4
+ * local i = 1
+ * while i < 6 do
+ *   local t = i + 1
+ *   local a = ((2 * t + 3 * t) + (5 * t + 7 * t)) + ((11 * t + 13 * t) + (17 * t + 19 * t))
+ *   local b = ((2 * t + 3 * t) + (5 * t + 7 * t)) + ((11 * t + 13 * t) + (17 * t + 19 * t))
+ *   acc = acc + a + b
+ *   i = i + 1
+ * end
+ * ... the same loop with i < 11 and t = i + 2, then i < 16 and t = i + 3 ...
+ * print(acc)
+ */
+
+#define SHARING_TERMS 8
+static const int64_t sharing_coefs[SHARING_TERMS] = {2, 3, 5, 7, 11, 13, 17, 19};
+
+/* The sum the example writes twice: one t, eight terms that read it, added in pairs so that the
+ * block and the coloring both stay inside their tables. */
+static struct node *sharing_sum(struct node *t)
+{
+    struct node *pair[SHARING_TERMS / 2];
+    for (int i = 0; i < SHARING_TERMS / 2; i++) {
+        struct node *left = mul(num(sharing_coefs[2 * i]), t);
+        struct node *right = mul(num(sharing_coefs[2 * i + 1]), t);
+        pair[i] = add(left, right);
+    }
+    struct node *low = add(pair[0], pair[1]);
+    struct node *high = add(pair[2], pair[3]);
+    return add(low, high);
+}
+
+static void sharing_loop(int64_t k, int64_t limit)
+{
+    while_begin();
+    while_cond(lt(get("i"), num(limit)));
+    struct node *t = add(get("i"), num(k));
+    /* The source writes the expression twice. The second copy folds onto the first node. */
+    struct node *a = sharing_sum(t);
+    struct node *b = sharing_sum(t);
+    struct node *once = add(get("acc"), a);
+    struct node *twice = add(once, b);
+    set("acc", twice);
+    struct node *next_i = add(get("i"), num(1));
+    set("i", next_i);
+    while_end();
+}
+
+static void parse_sharing(void)
+{
+    fn_begin("main", 0);
+    /* (2 + 3) * 4 is folded to one constant as the graph is built. The operands are made in
+     * separate statements because C does not say which argument is evaluated first. */
+    struct node *two = num(2);
+    struct node *three = num(3);
+    struct node *five = add(two, three);
+    struct node *four = num(4);
+    struct node *twenty = mul(five, four);
+    define("acc", twenty);
+    define("i", num(1));
+    sharing_loop(1, 6);
+    sharing_loop(2, 11);
+    sharing_loop(3, 16);
+    call(NATIVE_PRINT_INT, get("acc"));
+    fn_end(num(0));
+}
+
 struct program {
     const char *name;
     void (*parse)(void);
 };
 
 static const struct program programs[] = {
-    {"hello", parse_hello}, {"arithmetic", parse_arithmetic}, {"branch", parse_branch},
-    {"loop", parse_loop},   {"call", parse_call},
+    {"hello", parse_hello},   {"arithmetic", parse_arithmetic}, {"branch", parse_branch},
+    {"loop", parse_loop},     {"call", parse_call},             {"sharing", parse_sharing},
 };
 
 static const struct program *find_program(const char *name)
@@ -877,7 +950,8 @@ static void stage_inst_select(void)
  * Global code motion. Control nodes, Phis, Parms and Results are pinned to a block. Every
  * other node floats, and goes to the nearest block that dominates all its uses, which sinks it
  * out of paths that do not need it. A use by a Phi counts in the matching predecessor.
- * Simple also schedules early and hoists out of loops; no example has a value to hoist.
+ * Simple also schedules early and hoists loop-invariant values out of loops; here nothing is
+ * hoisted, so the coefficient constants of `sharing` are made again in every iteration.
  * The dominator tree is therefore only used to find the loop depths and the Region inputs.
  * ---------------------------------------------------------------------------------------- */
 

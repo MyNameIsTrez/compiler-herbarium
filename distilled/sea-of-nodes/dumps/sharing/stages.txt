@@ -1,0 +1,812 @@
+== stage_parse: graph as built, constants folded and shared ==
+  N0   Start    ___
+  N1   Stop     ___ N100
+  N2   Fun      N0   main
+  N3   Region   ___ N96
+  N4   Phi      N3 N98
+  N5   Con      N2   #2
+  N6   Con      N2   #3
+  N7   Con      N2   #5
+  N8   Con      N2   #4
+  N9   Con      N2   #20
+  N10  Con      N2   #1
+  N11  Loop     ___ N2 N17
+  N12  Phi      N11 N9 N41
+  N13  Phi      N11 N10 N19
+  N14  Con      N2   #6
+  N15  LT       ___ N13 N14
+  N16  If       N11 N15
+  N17  CProj    N16   true
+  N18  CProj    N16   false
+  N19  Add      ___ N13 N10
+  N20  Mul      ___ N5 N19
+  N21  Mul      ___ N6 N19
+  N22  Add      ___ N20 N21
+  N23  Mul      ___ N7 N19
+  N24  Con      N2   #7
+  N25  Mul      ___ N24 N19
+  N26  Add      ___ N23 N25
+  N27  Con      N2   #11
+  N28  Mul      ___ N27 N19
+  N29  Con      N2   #13
+  N30  Mul      ___ N29 N19
+  N31  Add      ___ N28 N30
+  N32  Con      N2   #17
+  N33  Mul      ___ N32 N19
+  N34  Con      N2   #19
+  N35  Mul      ___ N34 N19
+  N36  Add      ___ N33 N35
+  N37  Add      ___ N22 N26
+  N38  Add      ___ N31 N36
+  N39  Add      ___ N37 N38
+  N40  Add      ___ N12 N39
+  N41  Add      ___ N40 N39
+  N42  Loop     ___ N18 N47
+  N43  Phi      N42 N12 N66
+  N44  Phi      N42 N13 N67
+  N45  LT       ___ N44 N27
+  N46  If       N42 N45
+  N47  CProj    N46   true
+  N48  CProj    N46   false
+  N49  Add      ___ N44 N5
+  N50  Mul      ___ N5 N49
+  N51  Mul      ___ N6 N49
+  N52  Add      ___ N50 N51
+  N53  Mul      ___ N7 N49
+  N54  Mul      ___ N24 N49
+  N55  Add      ___ N53 N54
+  N56  Mul      ___ N27 N49
+  N57  Mul      ___ N29 N49
+  N58  Add      ___ N56 N57
+  N59  Mul      ___ N32 N49
+  N60  Mul      ___ N34 N49
+  N61  Add      ___ N59 N60
+  N62  Add      ___ N52 N55
+  N63  Add      ___ N58 N61
+  N64  Add      ___ N62 N63
+  N65  Add      ___ N43 N64
+  N66  Add      ___ N65 N64
+  N67  Add      ___ N44 N10
+  N68  Loop     ___ N48 N74
+  N69  Phi      N68 N43 N93
+  N70  Phi      N68 N44 N94
+  N71  Con      N2   #16
+  N72  LT       ___ N70 N71
+  N73  If       N68 N72
+  N74  CProj    N73   true
+  N75  CProj    N73   false
+  N76  Add      ___ N70 N6
+  N77  Mul      ___ N5 N76
+  N78  Mul      ___ N6 N76
+  N79  Add      ___ N77 N78
+  N80  Mul      ___ N7 N76
+  N81  Mul      ___ N24 N76
+  N82  Add      ___ N80 N81
+  N83  Mul      ___ N27 N76
+  N84  Mul      ___ N29 N76
+  N85  Add      ___ N83 N84
+  N86  Mul      ___ N32 N76
+  N87  Mul      ___ N34 N76
+  N88  Add      ___ N86 N87
+  N89  Add      ___ N79 N82
+  N90  Add      ___ N85 N88
+  N91  Add      ___ N89 N90
+  N92  Add      ___ N69 N91
+  N93  Add      ___ N92 N91
+  N94  Add      ___ N70 N10
+  N95  Call     N75 N69   print_int
+  N96  CallEnd  N95
+  N97  Result   N96
+  N98  Con      N2   #0
+  N99  XCtrl    ___
+  N100 Return   N3 N4
+== stage_iter: peepholes until nothing changes ==
+N3 Region has one live input, replaced by N96
+== stage_iter: reachable graph ==
+  N0   Start    ___
+  N1   Stop     ___ N100
+  N2   Fun      N0   main
+  N5   Con      N2   #2
+  N6   Con      N2   #3
+  N7   Con      N2   #5
+  N9   Con      N2   #20
+  N10  Con      N2   #1
+  N11  Loop     ___ N2 N17
+  N12  Phi      N11 N9 N41
+  N13  Phi      N11 N10 N19
+  N14  Con      N2   #6
+  N15  LT       ___ N13 N14
+  N16  If       N11 N15
+  N17  CProj    N16   true
+  N18  CProj    N16   false
+  N19  Add      ___ N13 N10
+  N20  Mul      ___ N5 N19
+  N21  Mul      ___ N6 N19
+  N22  Add      ___ N20 N21
+  N23  Mul      ___ N7 N19
+  N24  Con      N2   #7
+  N25  Mul      ___ N24 N19
+  N26  Add      ___ N23 N25
+  N27  Con      N2   #11
+  N28  Mul      ___ N27 N19
+  N29  Con      N2   #13
+  N30  Mul      ___ N29 N19
+  N31  Add      ___ N28 N30
+  N32  Con      N2   #17
+  N33  Mul      ___ N32 N19
+  N34  Con      N2   #19
+  N35  Mul      ___ N34 N19
+  N36  Add      ___ N33 N35
+  N37  Add      ___ N22 N26
+  N38  Add      ___ N31 N36
+  N39  Add      ___ N37 N38
+  N40  Add      ___ N12 N39
+  N41  Add      ___ N40 N39
+  N42  Loop     ___ N18 N47
+  N43  Phi      N42 N12 N66
+  N44  Phi      N42 N13 N67
+  N45  LT       ___ N44 N27
+  N46  If       N42 N45
+  N47  CProj    N46   true
+  N48  CProj    N46   false
+  N49  Add      ___ N44 N5
+  N50  Mul      ___ N5 N49
+  N51  Mul      ___ N6 N49
+  N52  Add      ___ N50 N51
+  N53  Mul      ___ N7 N49
+  N54  Mul      ___ N24 N49
+  N55  Add      ___ N53 N54
+  N56  Mul      ___ N27 N49
+  N57  Mul      ___ N29 N49
+  N58  Add      ___ N56 N57
+  N59  Mul      ___ N32 N49
+  N60  Mul      ___ N34 N49
+  N61  Add      ___ N59 N60
+  N62  Add      ___ N52 N55
+  N63  Add      ___ N58 N61
+  N64  Add      ___ N62 N63
+  N65  Add      ___ N43 N64
+  N66  Add      ___ N65 N64
+  N67  Add      ___ N44 N10
+  N68  Loop     ___ N48 N74
+  N69  Phi      N68 N43 N93
+  N70  Phi      N68 N44 N94
+  N71  Con      N2   #16
+  N72  LT       ___ N70 N71
+  N73  If       N68 N72
+  N74  CProj    N73   true
+  N75  CProj    N73   false
+  N76  Add      ___ N70 N6
+  N77  Mul      ___ N5 N76
+  N78  Mul      ___ N6 N76
+  N79  Add      ___ N77 N78
+  N80  Mul      ___ N7 N76
+  N81  Mul      ___ N24 N76
+  N82  Add      ___ N80 N81
+  N83  Mul      ___ N27 N76
+  N84  Mul      ___ N29 N76
+  N85  Add      ___ N83 N84
+  N86  Mul      ___ N32 N76
+  N87  Mul      ___ N34 N76
+  N88  Add      ___ N86 N87
+  N89  Add      ___ N79 N82
+  N90  Add      ___ N85 N88
+  N91  Add      ___ N89 N90
+  N92  Add      ___ N69 N91
+  N93  Add      ___ N92 N91
+  N94  Add      ___ N70 N10
+  N95  Call     N75 N69   print_int
+  N96  CallEnd  N95
+  N98  Con      N2   #0
+  N100 Return   N96 N98
+== stage_loop_tree: blocks in reverse postorder ==
+  block 0: N2   Fun      idom N-1  idepth 0  loop depth 0
+  block 1: N11  Loop     idom N2   idepth 1  loop depth 1
+  block 2: N18  CProj    idom N11  idepth 2  loop depth 0
+  block 3: N42  Loop     idom N18  idepth 3  loop depth 1
+  block 4: N48  CProj    idom N42  idepth 4  loop depth 0
+  block 5: N68  Loop     idom N48  idepth 5  loop depth 1
+  block 6: N75  CProj    idom N68  idepth 6  loop depth 0
+  block 7: N96  CallEnd  idom N75  idepth 7  loop depth 0
+  block 8: N74  CProj    idom N68  idepth 6  loop depth 1
+  block 9: N47  CProj    idom N42  idepth 4  loop depth 1
+  block 10: N17  CProj    idom N11  idepth 2  loop depth 1
+== stage_inst_select: machine nodes ==
+  N0   Start    ___
+  N1   Stop     ___ N100
+  N2   Fun      N0   main
+  N5   movi     N2   #2
+  N6   movi     N2   #3
+  N7   movi     N2   #5
+  N9   movi     N2   #20
+  N10  movi     N2   #1
+  N11  Loop     ___ N2 N17
+  N12  Phi      N11 N9 N41
+  N13  Phi      N11 N10 N19
+  N15  cmpi     ___ N13   #6
+  N16  jl       N11 N15
+  N17  CProj    N16   true
+  N18  CProj    N16   false
+  N19  addi     ___ N13   #1
+  N20  imul     ___ N5 N19
+  N21  imul     ___ N6 N19
+  N22  add      ___ N20 N21
+  N23  imul     ___ N7 N19
+  N24  movi     N2   #7
+  N25  imul     ___ N24 N19
+  N26  add      ___ N23 N25
+  N27  movi     N2   #11
+  N28  imul     ___ N27 N19
+  N29  movi     N2   #13
+  N30  imul     ___ N29 N19
+  N31  add      ___ N28 N30
+  N32  movi     N2   #17
+  N33  imul     ___ N32 N19
+  N34  movi     N2   #19
+  N35  imul     ___ N34 N19
+  N36  add      ___ N33 N35
+  N37  add      ___ N22 N26
+  N38  add      ___ N31 N36
+  N39  add      ___ N37 N38
+  N40  add      ___ N12 N39
+  N41  add      ___ N40 N39
+  N42  Loop     ___ N18 N47
+  N43  Phi      N42 N12 N66
+  N44  Phi      N42 N13 N67
+  N45  cmpi     ___ N44   #11
+  N46  jl       N42 N45
+  N47  CProj    N46   true
+  N48  CProj    N46   false
+  N49  addi     ___ N44   #2
+  N50  imul     ___ N5 N49
+  N51  imul     ___ N6 N49
+  N52  add      ___ N50 N51
+  N53  imul     ___ N7 N49
+  N54  imul     ___ N24 N49
+  N55  add      ___ N53 N54
+  N56  imul     ___ N27 N49
+  N57  imul     ___ N29 N49
+  N58  add      ___ N56 N57
+  N59  imul     ___ N32 N49
+  N60  imul     ___ N34 N49
+  N61  add      ___ N59 N60
+  N62  add      ___ N52 N55
+  N63  add      ___ N58 N61
+  N64  add      ___ N62 N63
+  N65  add      ___ N43 N64
+  N66  add      ___ N65 N64
+  N67  addi     ___ N44   #1
+  N68  Loop     ___ N48 N74
+  N69  Phi      N68 N43 N93
+  N70  Phi      N68 N44 N94
+  N72  cmpi     ___ N70   #16
+  N73  jl       N68 N72
+  N74  CProj    N73   true
+  N75  CProj    N73   false
+  N76  addi     ___ N70   #3
+  N77  imul     ___ N5 N76
+  N78  imul     ___ N6 N76
+  N79  add      ___ N77 N78
+  N80  imul     ___ N7 N76
+  N81  imul     ___ N24 N76
+  N82  add      ___ N80 N81
+  N83  imul     ___ N27 N76
+  N84  imul     ___ N29 N76
+  N85  add      ___ N83 N84
+  N86  imul     ___ N32 N76
+  N87  imul     ___ N34 N76
+  N88  add      ___ N86 N87
+  N89  add      ___ N79 N82
+  N90  add      ___ N85 N88
+  N91  add      ___ N89 N90
+  N92  add      ___ N69 N91
+  N93  add      ___ N92 N91
+  N94  addi     ___ N70   #1
+  N95  call     N75 N69   print_int
+  N96  CallEnd  N95
+  N98  movi     N2   #0
+  N100 Return   N96 N98
+== stage_schedule: constants shared by several uses get one copy per use ==
+  N101 is a copy of N5 for N50
+  N102 is a copy of N5 for N77
+  N103 is a copy of N6 for N51
+  N104 is a copy of N6 for N78
+  N105 is a copy of N7 for N53
+  N106 is a copy of N7 for N80
+  N107 is a copy of N24 for N54
+  N108 is a copy of N24 for N81
+  N109 is a copy of N27 for N56
+  N110 is a copy of N27 for N83
+  N111 is a copy of N29 for N57
+  N112 is a copy of N29 for N84
+  N113 is a copy of N32 for N59
+  N114 is a copy of N32 for N86
+  N115 is a copy of N34 for N60
+  N116 is a copy of N34 for N87
+== stage_schedule: block of each floating node ==
+  N5   movi  goes to block N17
+  N6   movi  goes to block N17
+  N7   movi  goes to block N17
+  N9   movi  goes to block N2
+  N10  movi  goes to block N2
+  N19  addi  goes to block N17
+  N20  imul  goes to block N17
+  N21  imul  goes to block N17
+  N22  add   goes to block N17
+  N23  imul  goes to block N17
+  N24  movi  goes to block N17
+  N25  imul  goes to block N17
+  N26  add   goes to block N17
+  N27  movi  goes to block N17
+  N28  imul  goes to block N17
+  N29  movi  goes to block N17
+  N30  imul  goes to block N17
+  N31  add   goes to block N17
+  N32  movi  goes to block N17
+  N33  imul  goes to block N17
+  N34  movi  goes to block N17
+  N35  imul  goes to block N17
+  N36  add   goes to block N17
+  N37  add   goes to block N17
+  N38  add   goes to block N17
+  N39  add   goes to block N17
+  N40  add   goes to block N17
+  N41  add   goes to block N17
+  N49  addi  goes to block N47
+  N50  imul  goes to block N47
+  N51  imul  goes to block N47
+  N52  add   goes to block N47
+  N53  imul  goes to block N47
+  N54  imul  goes to block N47
+  N55  add   goes to block N47
+  N56  imul  goes to block N47
+  N57  imul  goes to block N47
+  N58  add   goes to block N47
+  N59  imul  goes to block N47
+  N60  imul  goes to block N47
+  N61  add   goes to block N47
+  N62  add   goes to block N47
+  N63  add   goes to block N47
+  N64  add   goes to block N47
+  N65  add   goes to block N47
+  N66  add   goes to block N47
+  N67  addi  goes to block N47
+  N76  addi  goes to block N74
+  N77  imul  goes to block N74
+  N78  imul  goes to block N74
+  N79  add   goes to block N74
+  N80  imul  goes to block N74
+  N81  imul  goes to block N74
+  N82  add   goes to block N74
+  N83  imul  goes to block N74
+  N84  imul  goes to block N74
+  N85  add   goes to block N74
+  N86  imul  goes to block N74
+  N87  imul  goes to block N74
+  N88  add   goes to block N74
+  N89  add   goes to block N74
+  N90  add   goes to block N74
+  N91  add   goes to block N74
+  N92  add   goes to block N74
+  N93  add   goes to block N74
+  N94  addi  goes to block N74
+  N98  movi  goes to block N96
+  N101 movi  goes to block N47
+  N102 movi  goes to block N74
+  N103 movi  goes to block N47
+  N104 movi  goes to block N74
+  N105 movi  goes to block N47
+  N106 movi  goes to block N74
+  N107 movi  goes to block N47
+  N108 movi  goes to block N74
+  N109 movi  goes to block N47
+  N110 movi  goes to block N74
+  N111 movi  goes to block N47
+  N112 movi  goes to block N74
+  N113 movi  goes to block N47
+  N114 movi  goes to block N74
+  N115 movi  goes to block N47
+  N116 movi  goes to block N74
+== stage_local_sched: nodes in each block, in order ==
+  block N2 (Fun)
+    N9   movi   #20
+    N10  movi   #1
+  block N11 (Loop)
+    N12  Phi    N9 N41
+    N13  Phi    N10 N19
+    N15  cmpi   N13 #6
+    N16  jl     N15
+  block N18 (CProj)
+  block N42 (Loop)
+    N43  Phi    N12 N66
+    N44  Phi    N13 N67
+    N45  cmpi   N44 #11
+    N46  jl     N45
+  block N48 (CProj)
+  block N68 (Loop)
+    N69  Phi    N43 N93
+    N70  Phi    N44 N94
+    N72  cmpi   N70 #16
+    N73  jl     N72
+  block N75 (CProj)
+    N95  call   N69 print_int
+  block N96 (CallEnd)
+    N98  movi   #0
+    N100 Return N98
+  block N74 (CProj)
+    N76  addi   N70 #3
+    N102 movi   #2
+    N77  imul   N102 N76
+    N104 movi   #3
+    N78  imul   N104 N76
+    N79  add    N77 N78
+    N106 movi   #5
+    N80  imul   N106 N76
+    N108 movi   #7
+    N81  imul   N108 N76
+    N82  add    N80 N81
+    N110 movi   #11
+    N83  imul   N110 N76
+    N112 movi   #13
+    N84  imul   N112 N76
+    N85  add    N83 N84
+    N114 movi   #17
+    N86  imul   N114 N76
+    N116 movi   #19
+    N87  imul   N116 N76
+    N88  add    N86 N87
+    N89  add    N79 N82
+    N90  add    N85 N88
+    N91  add    N89 N90
+    N92  add    N69 N91
+    N93  add    N92 N91
+    N94  addi   N70 #1
+  block N47 (CProj)
+    N49  addi   N44 #2
+    N101 movi   #2
+    N50  imul   N101 N49
+    N103 movi   #3
+    N51  imul   N103 N49
+    N52  add    N50 N51
+    N105 movi   #5
+    N53  imul   N105 N49
+    N107 movi   #7
+    N54  imul   N107 N49
+    N55  add    N53 N54
+    N109 movi   #11
+    N56  imul   N109 N49
+    N111 movi   #13
+    N57  imul   N111 N49
+    N58  add    N56 N57
+    N113 movi   #17
+    N59  imul   N113 N49
+    N115 movi   #19
+    N60  imul   N115 N49
+    N61  add    N59 N60
+    N62  add    N52 N55
+    N63  add    N58 N61
+    N64  add    N62 N63
+    N65  add    N43 N64
+    N66  add    N65 N64
+    N67  addi   N44 #1
+  block N17 (CProj)
+    N5   movi   #2
+    N6   movi   #3
+    N7   movi   #5
+    N19  addi   N13 #1
+    N20  imul   N5 N19
+    N21  imul   N6 N19
+    N22  add    N20 N21
+    N23  imul   N7 N19
+    N24  movi   #7
+    N25  imul   N24 N19
+    N26  add    N23 N25
+    N27  movi   #11
+    N28  imul   N27 N19
+    N29  movi   #13
+    N30  imul   N29 N19
+    N31  add    N28 N30
+    N32  movi   #17
+    N33  imul   N32 N19
+    N34  movi   #19
+    N35  imul   N34 N19
+    N36  add    N33 N35
+    N37  add    N22 N26
+    N38  add    N31 N36
+    N39  add    N37 N38
+    N40  add    N12 N39
+    N41  add    N40 N39
+== stage_reg_alloc: rounds ==
+round 1
+  N49 needs a register different from its first input, which stays live
+  split N44 before N49
+round 2
+  N76 needs a register different from its first input, which stays live
+  split N70 before N76
+round 3
+LRGs
+  LRG N98  rax  members: N98
+  LRG N118 r9   members: N118 N76
+  LRG N102 rsi  members: N102 N77 N79 N89 N91
+  LRG N104 rax  members: N104 N78
+  LRG N106 rbx  members: N106 N80 N82
+  LRG N108 rax  members: N108 N81
+  LRG N110 rdx  members: N110 N83 N85 N90
+  LRG N112 rax  members: N112 N84
+  LRG N114 rcx  members: N114 N86 N88
+  LRG N116 rax  members: N116 N87
+  LRG N93  rdi  members: N9 N12 N43 N69 N92 N93 N65 N66 N40 N41
+  LRG N94  r8   members: N10 N13 N44 N70 N94 N67 N19
+  LRG N117 r9   members: N117 N49
+  LRG N101 rsi  members: N101 N50 N52 N62 N64
+  LRG N103 rax  members: N103 N51
+  LRG N105 rbx  members: N105 N53 N55
+  LRG N107 rax  members: N107 N54
+  LRG N109 rdx  members: N109 N56 N58 N63
+  LRG N111 rax  members: N111 N57
+  LRG N113 rcx  members: N113 N59 N61
+  LRG N115 rax  members: N115 N60
+  LRG N5   rsi  members: N5 N20 N22 N37 N39
+  LRG N6   rax  members: N6 N21
+  LRG N7   rbx  members: N7 N23 N26
+  LRG N24  rax  members: N24 N25
+  LRG N27  rdx  members: N27 N28 N31 N38
+  LRG N29  rax  members: N29 N30
+  LRG N32  rcx  members: N32 N33 N36
+  LRG N34  rax  members: N34 N35
+== stage_reg_alloc: registers ==
+  block N2 (Fun)
+    N9   rdi  = movi   #20
+    N10  r8   = movi   #1
+  block N11 (Loop)
+    N12  rdi  = Phi    N9(rdi) N41(rdi)
+    N13  r8   = Phi    N10(r8) N19(r8)
+    N15         cmpi   N13(r8) #6
+    N16         jl     N15
+  block N18 (CProj)
+  block N42 (Loop)
+    N43  rdi  = Phi    N12(rdi) N66(rdi)
+    N44  r8   = Phi    N13(r8) N67(r8)
+    N45         cmpi   N44(r8) #11
+    N46         jl     N45
+  block N48 (CProj)
+  block N68 (Loop)
+    N69  rdi  = Phi    N43(rdi) N93(rdi)
+    N70  r8   = Phi    N44(r8) N94(r8)
+    N72         cmpi   N70(r8) #16
+    N73         jl     N72
+  block N75 (CProj)
+    N95         call   N69(rdi) print_int
+  block N96 (CallEnd)
+    N98  rax  = movi   #0
+    N100        Return N98(rax)
+  block N74 (CProj)
+    N118 r9   = split  N70(r8)
+    N76  r9   = addi   N118(r9) #3
+    N102 rsi  = movi   #2
+    N77  rsi  = imul   N102(rsi) N76(r9)
+    N104 rax  = movi   #3
+    N78  rax  = imul   N104(rax) N76(r9)
+    N79  rsi  = add    N77(rsi) N78(rax)
+    N106 rbx  = movi   #5
+    N80  rbx  = imul   N106(rbx) N76(r9)
+    N108 rax  = movi   #7
+    N81  rax  = imul   N108(rax) N76(r9)
+    N82  rbx  = add    N80(rbx) N81(rax)
+    N110 rdx  = movi   #11
+    N83  rdx  = imul   N110(rdx) N76(r9)
+    N112 rax  = movi   #13
+    N84  rax  = imul   N112(rax) N76(r9)
+    N85  rdx  = add    N83(rdx) N84(rax)
+    N114 rcx  = movi   #17
+    N86  rcx  = imul   N114(rcx) N76(r9)
+    N116 rax  = movi   #19
+    N87  rax  = imul   N116(rax) N76(r9)
+    N88  rcx  = add    N86(rcx) N87(rax)
+    N89  rsi  = add    N79(rsi) N82(rbx)
+    N90  rdx  = add    N85(rdx) N88(rcx)
+    N91  rsi  = add    N89(rsi) N90(rdx)
+    N92  rdi  = add    N69(rdi) N91(rsi)
+    N93  rdi  = add    N92(rdi) N91(rsi)
+    N94  r8   = addi   N70(r8) #1
+  block N47 (CProj)
+    N117 r9   = split  N44(r8)
+    N49  r9   = addi   N117(r9) #2
+    N101 rsi  = movi   #2
+    N50  rsi  = imul   N101(rsi) N49(r9)
+    N103 rax  = movi   #3
+    N51  rax  = imul   N103(rax) N49(r9)
+    N52  rsi  = add    N50(rsi) N51(rax)
+    N105 rbx  = movi   #5
+    N53  rbx  = imul   N105(rbx) N49(r9)
+    N107 rax  = movi   #7
+    N54  rax  = imul   N107(rax) N49(r9)
+    N55  rbx  = add    N53(rbx) N54(rax)
+    N109 rdx  = movi   #11
+    N56  rdx  = imul   N109(rdx) N49(r9)
+    N111 rax  = movi   #13
+    N57  rax  = imul   N111(rax) N49(r9)
+    N58  rdx  = add    N56(rdx) N57(rax)
+    N113 rcx  = movi   #17
+    N59  rcx  = imul   N113(rcx) N49(r9)
+    N115 rax  = movi   #19
+    N60  rax  = imul   N115(rax) N49(r9)
+    N61  rcx  = add    N59(rcx) N60(rax)
+    N62  rsi  = add    N52(rsi) N55(rbx)
+    N63  rdx  = add    N58(rdx) N61(rcx)
+    N64  rsi  = add    N62(rsi) N63(rdx)
+    N65  rdi  = add    N43(rdi) N64(rsi)
+    N66  rdi  = add    N65(rdi) N64(rsi)
+    N67  r8   = addi   N44(r8) #1
+  block N17 (CProj)
+    N5   rsi  = movi   #2
+    N6   rax  = movi   #3
+    N7   rbx  = movi   #5
+    N19  r8   = addi   N13(r8) #1
+    N20  rsi  = imul   N5(rsi) N19(r8)
+    N21  rax  = imul   N6(rax) N19(r8)
+    N22  rsi  = add    N20(rsi) N21(rax)
+    N23  rbx  = imul   N7(rbx) N19(r8)
+    N24  rax  = movi   #7
+    N25  rax  = imul   N24(rax) N19(r8)
+    N26  rbx  = add    N23(rbx) N25(rax)
+    N27  rdx  = movi   #11
+    N28  rdx  = imul   N27(rdx) N19(r8)
+    N29  rax  = movi   #13
+    N30  rax  = imul   N29(rax) N19(r8)
+    N31  rdx  = add    N28(rdx) N30(rax)
+    N32  rcx  = movi   #17
+    N33  rcx  = imul   N32(rcx) N19(r8)
+    N34  rax  = movi   #19
+    N35  rax  = imul   N34(rax) N19(r8)
+    N36  rcx  = add    N33(rcx) N35(rax)
+    N37  rsi  = add    N22(rsi) N26(rbx)
+    N38  rdx  = add    N31(rdx) N36(rcx)
+    N39  rsi  = add    N37(rsi) N38(rdx)
+    N40  rdi  = add    N12(rdi) N39(rsi)
+    N41  rdi  = add    N40(rdi) N39(rsi)
+== stage_encode: machine code, with the offset of each node ==
+  +0x0001    N9   rdi  = movi   #20
+  +0x0008    N10  r8   = movi   #1
+  +0x000f    N12  rdi  = Phi    N9(rdi) N41(rdi)
+  +0x000f    N13  r8   = Phi    N10(r8) N19(r8)
+  +0x000f    N15         cmpi   N13(r8) #6
+  +0x0016    N16         jl     N15
+  +0x001c    N43  rdi  = Phi    N12(rdi) N66(rdi)
+  +0x001c    N44  r8   = Phi    N13(r8) N67(r8)
+  +0x001c    N45         cmpi   N44(r8) #11
+  +0x0023    N46         jl     N45
+  +0x0029    N69  rdi  = Phi    N43(rdi) N93(rdi)
+  +0x0029    N70  r8   = Phi    N44(r8) N94(r8)
+  +0x0029    N72         cmpi   N70(r8) #16
+  +0x0030    N73         jl     N72
+  +0x0036    N95         call   N69(rdi) print_int
+  +0x003b    N98  rax  = movi   #0
+  +0x0042    N100        Return N98(rax)
+  +0x0044    N118 r9   = split  N70(r8)
+  +0x0047    N76  r9   = addi   N118(r9) #3
+  +0x004e    N102 rsi  = movi   #2
+  +0x0055    N77  rsi  = imul   N102(rsi) N76(r9)
+  +0x0059    N104 rax  = movi   #3
+  +0x0060    N78  rax  = imul   N104(rax) N76(r9)
+  +0x0064    N79  rsi  = add    N77(rsi) N78(rax)
+  +0x0067    N106 rbx  = movi   #5
+  +0x006e    N80  rbx  = imul   N106(rbx) N76(r9)
+  +0x0072    N108 rax  = movi   #7
+  +0x0079    N81  rax  = imul   N108(rax) N76(r9)
+  +0x007d    N82  rbx  = add    N80(rbx) N81(rax)
+  +0x0080    N110 rdx  = movi   #11
+  +0x0087    N83  rdx  = imul   N110(rdx) N76(r9)
+  +0x008b    N112 rax  = movi   #13
+  +0x0092    N84  rax  = imul   N112(rax) N76(r9)
+  +0x0096    N85  rdx  = add    N83(rdx) N84(rax)
+  +0x0099    N114 rcx  = movi   #17
+  +0x00a0    N86  rcx  = imul   N114(rcx) N76(r9)
+  +0x00a4    N116 rax  = movi   #19
+  +0x00ab    N87  rax  = imul   N116(rax) N76(r9)
+  +0x00af    N88  rcx  = add    N86(rcx) N87(rax)
+  +0x00b2    N89  rsi  = add    N79(rsi) N82(rbx)
+  +0x00b5    N90  rdx  = add    N85(rdx) N88(rcx)
+  +0x00b8    N91  rsi  = add    N89(rsi) N90(rdx)
+  +0x00bb    N92  rdi  = add    N69(rdi) N91(rsi)
+  +0x00be    N93  rdi  = add    N92(rdi) N91(rsi)
+  +0x00c1    N94  r8   = addi   N70(r8) #1
+  +0x00cd    N117 r9   = split  N44(r8)
+  +0x00d0    N49  r9   = addi   N117(r9) #2
+  +0x00d7    N101 rsi  = movi   #2
+  +0x00de    N50  rsi  = imul   N101(rsi) N49(r9)
+  +0x00e2    N103 rax  = movi   #3
+  +0x00e9    N51  rax  = imul   N103(rax) N49(r9)
+  +0x00ed    N52  rsi  = add    N50(rsi) N51(rax)
+  +0x00f0    N105 rbx  = movi   #5
+  +0x00f7    N53  rbx  = imul   N105(rbx) N49(r9)
+  +0x00fb    N107 rax  = movi   #7
+  +0x0102    N54  rax  = imul   N107(rax) N49(r9)
+  +0x0106    N55  rbx  = add    N53(rbx) N54(rax)
+  +0x0109    N109 rdx  = movi   #11
+  +0x0110    N56  rdx  = imul   N109(rdx) N49(r9)
+  +0x0114    N111 rax  = movi   #13
+  +0x011b    N57  rax  = imul   N111(rax) N49(r9)
+  +0x011f    N58  rdx  = add    N56(rdx) N57(rax)
+  +0x0122    N113 rcx  = movi   #17
+  +0x0129    N59  rcx  = imul   N113(rcx) N49(r9)
+  +0x012d    N115 rax  = movi   #19
+  +0x0134    N60  rax  = imul   N115(rax) N49(r9)
+  +0x0138    N61  rcx  = add    N59(rcx) N60(rax)
+  +0x013b    N62  rsi  = add    N52(rsi) N55(rbx)
+  +0x013e    N63  rdx  = add    N58(rdx) N61(rcx)
+  +0x0141    N64  rsi  = add    N62(rsi) N63(rdx)
+  +0x0144    N65  rdi  = add    N43(rdi) N64(rsi)
+  +0x0147    N66  rdi  = add    N65(rdi) N64(rsi)
+  +0x014a    N67  r8   = addi   N44(r8) #1
+  +0x0156    N5   rsi  = movi   #2
+  +0x015d    N6   rax  = movi   #3
+  +0x0164    N7   rbx  = movi   #5
+  +0x016b    N19  r8   = addi   N13(r8) #1
+  +0x0172    N20  rsi  = imul   N5(rsi) N19(r8)
+  +0x0176    N21  rax  = imul   N6(rax) N19(r8)
+  +0x017a    N22  rsi  = add    N20(rsi) N21(rax)
+  +0x017d    N23  rbx  = imul   N7(rbx) N19(r8)
+  +0x0181    N24  rax  = movi   #7
+  +0x0188    N25  rax  = imul   N24(rax) N19(r8)
+  +0x018c    N26  rbx  = add    N23(rbx) N25(rax)
+  +0x018f    N27  rdx  = movi   #11
+  +0x0196    N28  rdx  = imul   N27(rdx) N19(r8)
+  +0x019a    N29  rax  = movi   #13
+  +0x01a1    N30  rax  = imul   N29(rax) N19(r8)
+  +0x01a5    N31  rdx  = add    N28(rdx) N30(rax)
+  +0x01a8    N32  rcx  = movi   #17
+  +0x01af    N33  rcx  = imul   N32(rcx) N19(r8)
+  +0x01b3    N34  rax  = movi   #19
+  +0x01ba    N35  rax  = imul   N34(rax) N19(r8)
+  +0x01be    N36  rcx  = add    N33(rcx) N35(rax)
+  +0x01c1    N37  rsi  = add    N22(rsi) N26(rbx)
+  +0x01c4    N38  rdx  = add    N31(rdx) N36(rcx)
+  +0x01c7    N39  rsi  = add    N37(rsi) N38(rdx)
+  +0x01ca    N40  rdi  = add    N12(rdi) N39(rsi)
+  +0x01cd    N41  rdi  = add    N40(rdi) N39(rsi)
++0x0018  rel32 314 to +0x0156
++0x0025  rel32 164 to +0x00cd
++0x0032  rel32 14 to +0x0044
++0x0037  rel32 410 to +0x01d5
++0x00c9  rel32 -164 to +0x0029
++0x0152  rel32 -314 to +0x001c
++0x01d1  rel32 -454 to +0x000f
+== stage_encode: final code, 572 bytes ==
++0x0000: 53 48 c7 c7 14 00 00 00 49 c7 c0 01 00 00 00 49
++0x0010: 81 f8 06 00 00 00 0f 8c 3a 01 00 00 49 81 f8 0b
++0x0020: 00 00 00 0f 8c a4 00 00 00 49 81 f8 10 00 00 00
++0x0030: 0f 8c 0e 00 00 00 e8 9a 01 00 00 48 c7 c0 00 00
++0x0040: 00 00 5b c3 4d 89 c1 49 81 c1 03 00 00 00 48 c7
++0x0050: c6 02 00 00 00 49 0f af f1 48 c7 c0 03 00 00 00
++0x0060: 49 0f af c1 48 01 c6 48 c7 c3 05 00 00 00 49 0f
++0x0070: af d9 48 c7 c0 07 00 00 00 49 0f af c1 48 01 c3
++0x0080: 48 c7 c2 0b 00 00 00 49 0f af d1 48 c7 c0 0d 00
++0x0090: 00 00 49 0f af c1 48 01 c2 48 c7 c1 11 00 00 00
++0x00a0: 49 0f af c9 48 c7 c0 13 00 00 00 49 0f af c1 48
++0x00b0: 01 c1 48 01 de 48 01 ca 48 01 d6 48 01 f7 48 01
++0x00c0: f7 49 81 c0 01 00 00 00 e9 5c ff ff ff 4d 89 c1
++0x00d0: 49 81 c1 02 00 00 00 48 c7 c6 02 00 00 00 49 0f
++0x00e0: af f1 48 c7 c0 03 00 00 00 49 0f af c1 48 01 c6
++0x00f0: 48 c7 c3 05 00 00 00 49 0f af d9 48 c7 c0 07 00
++0x0100: 00 00 49 0f af c1 48 01 c3 48 c7 c2 0b 00 00 00
++0x0110: 49 0f af d1 48 c7 c0 0d 00 00 00 49 0f af c1 48
++0x0120: 01 c2 48 c7 c1 11 00 00 00 49 0f af c9 48 c7 c0
++0x0130: 13 00 00 00 49 0f af c1 48 01 c1 48 01 de 48 01
++0x0140: ca 48 01 d6 48 01 f7 48 01 f7 49 81 c0 01 00 00
++0x0150: 00 e9 c6 fe ff ff 48 c7 c6 02 00 00 00 48 c7 c0
++0x0160: 03 00 00 00 48 c7 c3 05 00 00 00 49 81 c0 01 00
++0x0170: 00 00 49 0f af f0 49 0f af c0 48 01 c6 49 0f af
++0x0180: d8 48 c7 c0 07 00 00 00 49 0f af c0 48 01 c3 48
++0x0190: c7 c2 0b 00 00 00 49 0f af d0 48 c7 c0 0d 00 00
++0x01a0: 00 49 0f af c0 48 01 c2 48 c7 c1 11 00 00 00 49
++0x01b0: 0f af c8 48 c7 c0 13 00 00 00 49 0f af c0 48 01
++0x01c0: c1 48 01 de 48 01 ca 48 01 d6 48 01 f7 48 01 f7
++0x01d0: e9 3a fe ff ff 48 89 f8 48 83 ec 20 48 8d 74 24
++0x01e0: 20 48 c7 c1 0a 00 00 00 48 ff ce c6 06 0a 31 d2
++0x01f0: 48 f7 f1 80 c2 30 48 ff ce 88 16 48 85 c0 75 ee
++0x0200: 48 8d 54 24 20 48 29 f2 b8 01 00 00 00 bf 01 00
++0x0210: 00 00 0f 05 48 83 c4 20 c3 0f b6 17 48 8d 77 01
++0x0220: b8 01 00 00 00 bf 01 00 00 00 0f 05 c3 0e 48 65
++0x0230: 6c 6c 6f 2c 20 77 6f 72 6c 64 21 0a
+== stage_export ==
