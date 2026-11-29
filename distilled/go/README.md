@@ -12,7 +12,7 @@ Go lets you write `&x` and return it. The compiler decides afterwards whether `x
 - **Parameter tags.** Functions are analyzed callees first. What a callee does with each parameter is summarized in a tag (leaks to the heap or not), and a caller uses the tag instead of looking inside.
 - **Closures.** A closure captures a variable by reference, which is an address-of edge, so a variable that a closure outlives moves to the heap.
 
-The Lua examples are shown as the Go program a Go implementation of Lua would be: every value an `any`, so every stored number is a box. The verdicts of `stage_escape` and a run that really allocates on the stack or the heap, and dies on a dangling stack pointer, are in `dumps/<example>/stages.txt`.
+The Lua examples are shown as the Go program a Go implementation of Lua would be: every value an `any`, so every stored number is a box. The verdicts of `stage_escape` and a run that really allocates on the stack or the heap are in `dumps/<example>/stages.txt`. The run checks every load and store for a pointer into a frame that has already returned, but no example triggers that check.
 
 ## Fidelity
 

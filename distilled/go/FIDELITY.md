@@ -4,8 +4,8 @@ Real design being mimicked: the escape analysis of the Go compiler (`cmd/compile
 
 Reference material used:
 
-- Source: [golang/go](https://github.com/golang/go) at `26a3c1f26e117eba697ef4ad87dd487aea46e58d` (HEAD of the default branch when fetched; files from `src/cmd/compile/internal/`). Files read: `escape/graph.go` (location, edge, hole, `flow`, `teeHole`), `escape/solve.go` (`walkAll`, `walkOne`, `outlives`), `escape/leaks.go` (the leak encoding), `escape/call.go` (`call`, `tagHole`, `mergedTagHole`), `escape/escape.go` (`Batch`, `initFunc`, `walkFunc`, `flowClosure`, `finish`, `paramTag`, `reportLeaks`), `escape/expr.go` (address-of, dereference, conversion to interface, slice literals, closures), `escape/assign.go`, `escape/stmt.go` (loops, return, declarations).
-- Not read: `ir.VisitFuncsBottomUp`, `ir.ContainsClosure`, the reassignment oracle, `escape/utils.go` in detail, `escape/alias.go`. `ssa/compile.go` and `ssa/regalloc.go` in this tree are small stubs, so the SSA passes and register allocation were not read and are not in this entry.
+- Source: [golang/go](https://github.com/golang/go) at `26a3c1f26e117eba697ef4ad87dd487aea46e58d` (HEAD of the default branch when fetched; files from `src/cmd/compile/internal/`). Files read: `escape/graph.go` (location, edge, hole, `flow`, `teeHole`), `escape/solve.go` (`walkAll`, `walk`, `outlives`), `escape/leaks.go` (the leak encoding), `escape/call.go` (`call`, `tagHole`, `mergedTagHole`), `escape/escape.go` (`Batch`, `initFunc`, `walkFunc`, `flowClosure`, `finish`, `paramTag`, `reportLeaks`), `escape/expr.go` (address-of, dereference, conversion to interface, slice literals, closures), `escape/assign.go`, `escape/stmt.go` (loops, return, declarations).
+- Not read: `ir.VisitFuncsBottomUp`, `ir.ContainsClosure`, `ir.ReassignOracle` and the `rewriteWithLiterals` path that uses it, `escape/utils.go` in detail, `escape/alias.go`. `ssa/compile.go` and `ssa/regalloc.go` in this tree are small stubs, so the SSA passes and register allocation were not read and are not in this entry.
 - Not built or run: the real compiler was not compiled, so its `-m` output was not compared with this entry's.
 
 ## Stage mapping
@@ -22,6 +22,7 @@ Reference material used:
 - The typed trees are built by hand per example. There is no front end and no inlining. The Lua-as-`any` lowering is my own.
 - Batches (the strongly connected components of the call graph, callees first) are listed by hand. The real compiler computes them with `ir.VisitFuncsBottomUp`.
 - Leaks track only the heap. The real bitset also has a bit per result and a bit for mutations and calls. Results are treated as escaping here, and parameters are all pointer-carrying, so no tag is skipped for scalars.
+- No expression is forced to the heap for its own size. The real `Batch` also flows every location whose expression must be heap allocated, such as a large slice (`HeapAllocReason` in `escape/utils.go`), to the heap before it walks.
 - A closure always captures by reference. The real compiler captures by value a variable that is never reassigned and is small, and tracks `reassigned` and `captured`.
 - The solver relaxes all edges until nothing changes. The real one keeps a queue of locations and skips edges whose source already escapes.
 - `outlives` has no rule for closure containment, and `flow` has no fast path and no self-assignment filter.
@@ -44,3 +45,4 @@ for d in distilled/go/examples/*/; do lua5.4 "$d/program.lua" > "$d/expected.txt
 | Date | Reviewer | References given to the reviewer | Result |
 |------|----------|----------------------------------|--------|
 | 2026-11-11 | The agent that wrote the entry (self review, no independent reviewer) | The source files listed above, and the entry's own dumps | Checked when the entry landed, before the independent review was added |
+| 2026-11-29 | An independent review (subagent, different session from the author) | `escape/{graph,solve,leaks,call,escape,expr,assign,stmt,utils,alias}.go`, `ir/scc.go` and `ir/func.go` at 26a3c1f, plus the entry's five dumps | The mapping and the listed deviations hold. Corrected `walkOne` to `walk` (no such function at this commit), the README's claim that a dump dies on a dangling stack pointer (the check never fires), and added the missing deviation for `HeapAllocReason`; the not-read note now names `ir.ReassignOracle` and `rewriteWithLiterals` |
