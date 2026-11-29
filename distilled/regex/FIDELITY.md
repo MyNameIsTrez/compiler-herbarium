@@ -23,7 +23,7 @@ Reference material used:
 - ASCII bytes, not UTF-8 runes. A literal, a class and `.` all stand for one byte, and `.` is `[0x00-0xff]` without RE2's newline option.
 - Leftmost-longest always. That is the POSIX choice of `grep -E` and matches RE2's `longest` mode, not its default leftmost-first mode. Submatch values are the ones the winning thread carried; POSIX has extra rules for submatches that are not implemented.
 - No `{n,m}`. Repetition is exactly `{n}`, expanded during simplification. There is no lazy quantifier syntax.
-- No parser for the full syntax, as listed above. A malformed pattern is not handled: the seven patterns are fixed and each one is well formed.
+- No parser for the full syntax, as listed above. A malformed pattern is not handled: the eight patterns are fixed and each one is well formed.
 - The backtracker is a deliberate extra stage. RE2's point is that it is not needed, so the entry runs both over the same compiled program and prints both step counts.
 - The backtracker's path guard is an addition, not a simplification. Without it the naive engine would recurse forever on a nullable star; with it, the `blowup` pattern still takes 3.9 million steps against the Pike VM's 1392. RE2's own test-only backtracker (`re2/testing/backtrack.cc`) marks every (instruction, position) it has visited in a global bitmap, so it runs in linear time and would not show this blowup.
 - An explicit `jmp` instruction. RE2's `Prog` has no jump opcode: `Compiler::Alt` emits one `Alt` whose arms' exits are patched to the continuation, and `Compiler::Star` patches the body's exits back to the `Alt` itself. This entry emits a `jmp` for the second arm of an alternation and for the star's back edge, which adds instructions to the listing but leaves the reachable states and their priority unchanged.
@@ -36,12 +36,12 @@ Reference material used:
 - The thread ordering, the pc deduplication, the capture copy per thread and the culling of later starts follow `NFA::AddToThreadq`, `NFA::Step` and `NFA::Search`. The entry builds the closure at the current position and then consumes the byte; RE2 steps the current list and seeds afterwards. The two orders visit the same states.
 - The nullable star rewrite is exactly `Compiler::Star`'s `Quest(Plus(a))` for `a.nullable`, and the `(body+)?` wrapper in `dumps/star/stages.txt` is the instructions that rewrite produces (the arm jumps inside the body are the addition noted above).
 - The simplification keeps the parts of `Simplify` this entry can show: `SimplifyRepeat`'s expansion, `CoalesceWalker`'s removal of empty matches, and its own flattening of nested concatenations and alternations (the real parser already builds them flat, in `parse.cc`, which was not read). It does not keep `CoalesceWalker`'s merging of runs of the same repetition, the char class simplifications, or the factoring of alternations.
-- GNU `grep -E -o -b` was run on every haystack with the same pattern. The start and end agree on all 18 haystacks, including the six no-match cases. `a|ab` on `ab` is `0 2` in both, which confirms the leftmost-longest choice.
+- GNU `grep -E -o -b` was run on every haystack with the same pattern. The start and end agree on all 21 haystacks, including the eight no-match cases. `a|ab` on `ab` is `0 2` in both, which confirms the leftmost-longest choice.
 - The step counts are the entry's own measure (closure states plus byte transitions for the Pike VM, recursive calls for the backtracker), not a RE2 counter. They are compared only with each other.
 
 ## Regenerating expected.txt
 
-Each example's `program.lua` is the independent oracle. Regenerate all seven from the repository root with:
+Each example's `program.lua` is the independent oracle. Regenerate all eight from the repository root with:
 
 ```sh
 for d in distilled/regex/examples/*/; do (cd "$d" && lua5.4 program.lua > expected.txt); done
