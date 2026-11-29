@@ -1,0 +1,330 @@
+== stage_source: STG program of chain ==
+build = \  [n acc] ->
+    case n of _ {
+      I# k ->
+        case <# [k 1#] of _ {
+          1# ->
+            acc
+          DEFAULT ->
+            let {
+              acc2 = \  [] ->
+                  case acc of _ {
+                    I# a ->
+                      case +# [a k] of s {
+                        DEFAULT ->
+                          I# [s]
+                      }
+                  }
+              m = \  [] ->
+                  case -# [k 1#] of d {
+                    DEFAULT ->
+                      I# [d]
+                  }
+            } in
+              build m acc2
+        }
+    }
+main =
+    let {
+      z0 = \  [] ->
+          I# [0#]
+      n0 = \  [] ->
+          I# [24#]
+    } in
+      case build n0 z0 of _ {
+        I# r ->
+          putInt# [r]
+      }
+== stage_flags: update flags and constructor closures ==
+build = \r [n acc] ->
+    case n of _ {
+      I# k ->
+        case <# [k 1#] of _ {
+          1# ->
+            acc
+          DEFAULT ->
+            let {
+              acc2 = \u [] ->
+                  case acc of _ {
+                    I# a ->
+                      case +# [a k] of s {
+                        DEFAULT ->
+                          I# [s]
+                      }
+                  }
+              m = \u [] ->
+                  case -# [k 1#] of d {
+                    DEFAULT ->
+                      I# [d]
+                  }
+            } in
+              build m acc2
+        }
+    }
+main =
+    let {
+      z0 = I# [0#]
+      n0 = I# [24#]
+    } in
+      case build n0 z0 of _ {
+        I# r ->
+          putInt# [r]
+      }
+== stage_fvs: variables captured by every closure ==
+build = \r {} [n acc] ->
+    case n of _ {
+      I# k ->
+        case <# [k 1#] of _ {
+          1# ->
+            acc
+          DEFAULT ->
+            let {
+              acc2 = \u {acc k} [] ->
+                  case acc of _ {
+                    I# a ->
+                      case +# [a k] of s {
+                        DEFAULT ->
+                          I# [s]
+                      }
+                  }
+              m = \u {k} [] ->
+                  case -# [k 1#] of d {
+                    DEFAULT ->
+                      I# [d]
+                  }
+            } in
+              build m acc2
+        }
+    }
+main =
+    let {
+      z0 = I# [0#]
+      n0 = I# [24#]
+    } in
+      case build n0 z0 of _ {
+        I# r ->
+          putInt# [r]
+      }
+== stage_run: allocations, calls, jumps, thunk entries and updates ==
+  alloc #1 = FUN build {}
+  alloc #2 = I# 0#
+  alloc #3 = I# 24#
+  call build, stack 1
+  enter #3, already a value
+  alloc #4 = THUNK acc2 {acc=#2 k=24#}
+  alloc #5 = THUNK m {k=24#}
+  call build, stack 1
+  enter thunk #5, push an update frame, stack 3
+  alloc #6 = I# 23#
+  update #5 := indirection to #6, stack 2
+  alloc #7 = THUNK acc2 {acc=#4 k=23#}
+  alloc #8 = THUNK m {k=23#}
+  call build, stack 1
+  enter thunk #8, push an update frame, stack 3
+  alloc #9 = I# 22#
+  update #8 := indirection to #9, stack 2
+  alloc #10 = THUNK acc2 {acc=#7 k=22#}
+  alloc #11 = THUNK m {k=22#}
+  call build, stack 1
+  enter thunk #11, push an update frame, stack 3
+  alloc #12 = I# 21#
+  update #11 := indirection to #12, stack 2
+  alloc #13 = THUNK acc2 {acc=#10 k=21#}
+  alloc #14 = THUNK m {k=21#}
+  call build, stack 1
+  enter thunk #14, push an update frame, stack 3
+  alloc #15 = I# 20#
+  update #14 := indirection to #15, stack 2
+  alloc #16 = THUNK acc2 {acc=#13 k=20#}
+  alloc #17 = THUNK m {k=20#}
+  call build, stack 1
+  enter thunk #17, push an update frame, stack 3
+  alloc #18 = I# 19#
+  update #17 := indirection to #18, stack 2
+  alloc #19 = THUNK acc2 {acc=#16 k=19#}
+  alloc #20 = THUNK m {k=19#}
+  call build, stack 1
+  enter thunk #20, push an update frame, stack 3
+  alloc #21 = I# 18#
+  update #20 := indirection to #21, stack 2
+  alloc #22 = THUNK acc2 {acc=#19 k=18#}
+  alloc #23 = THUNK m {k=18#}
+  call build, stack 1
+  enter thunk #23, push an update frame, stack 3
+  alloc #24 = I# 17#
+  update #23 := indirection to #24, stack 2
+  alloc #25 = THUNK acc2 {acc=#22 k=17#}
+  alloc #26 = THUNK m {k=17#}
+  call build, stack 1
+  enter thunk #26, push an update frame, stack 3
+  alloc #27 = I# 16#
+  update #26 := indirection to #27, stack 2
+  alloc #28 = THUNK acc2 {acc=#25 k=16#}
+  alloc #29 = THUNK m {k=16#}
+  call build, stack 1
+  enter thunk #29, push an update frame, stack 3
+  alloc #30 = I# 15#
+  update #29 := indirection to #30, stack 2
+  alloc #31 = THUNK acc2 {acc=#28 k=15#}
+  alloc #32 = THUNK m {k=15#}
+  call build, stack 1
+  enter thunk #32, push an update frame, stack 3
+  alloc #33 = I# 14#
+  update #32 := indirection to #33, stack 2
+  alloc #34 = THUNK acc2 {acc=#31 k=14#}
+  alloc #35 = THUNK m {k=14#}
+  call build, stack 1
+  enter thunk #35, push an update frame, stack 3
+  alloc #36 = I# 13#
+  update #35 := indirection to #36, stack 2
+  alloc #37 = THUNK acc2 {acc=#34 k=13#}
+  alloc #38 = THUNK m {k=13#}
+  call build, stack 1
+  enter thunk #38, push an update frame, stack 3
+  alloc #39 = I# 12#
+  update #38 := indirection to #39, stack 2
+  alloc #40 = THUNK acc2 {acc=#37 k=12#}
+  alloc #41 = THUNK m {k=12#}
+  call build, stack 1
+  enter thunk #41, push an update frame, stack 3
+  alloc #42 = I# 11#
+  update #41 := indirection to #42, stack 2
+  alloc #43 = THUNK acc2 {acc=#40 k=11#}
+  alloc #44 = THUNK m {k=11#}
+  call build, stack 1
+  enter thunk #44, push an update frame, stack 3
+  alloc #45 = I# 10#
+  update #44 := indirection to #45, stack 2
+  alloc #46 = THUNK acc2 {acc=#43 k=10#}
+  alloc #47 = THUNK m {k=10#}
+  call build, stack 1
+  enter thunk #47, push an update frame, stack 3
+  alloc #48 = I# 9#
+  update #47 := indirection to #48, stack 2
+  alloc #49 = THUNK acc2 {acc=#46 k=9#}
+  alloc #50 = THUNK m {k=9#}
+  call build, stack 1
+  enter thunk #50, push an update frame, stack 3
+  alloc #51 = I# 8#
+  update #50 := indirection to #51, stack 2
+  alloc #52 = THUNK acc2 {acc=#49 k=8#}
+  alloc #53 = THUNK m {k=8#}
+  call build, stack 1
+  enter thunk #53, push an update frame, stack 3
+  alloc #54 = I# 7#
+  update #53 := indirection to #54, stack 2
+  alloc #55 = THUNK acc2 {acc=#52 k=7#}
+  alloc #56 = THUNK m {k=7#}
+  call build, stack 1
+  enter thunk #56, push an update frame, stack 3
+  alloc #57 = I# 6#
+  update #56 := indirection to #57, stack 2
+  alloc #58 = THUNK acc2 {acc=#55 k=6#}
+  alloc #59 = THUNK m {k=6#}
+  call build, stack 1
+  enter thunk #59, push an update frame, stack 3
+  alloc #60 = I# 5#
+  update #59 := indirection to #60, stack 2
+  alloc #61 = THUNK acc2 {acc=#58 k=5#}
+  alloc #62 = THUNK m {k=5#}
+  call build, stack 1
+  enter thunk #62, push an update frame, stack 3
+  alloc #63 = I# 4#
+  update #62 := indirection to #63, stack 2
+  alloc #64 = THUNK acc2 {acc=#61 k=4#}
+  alloc #65 = THUNK m {k=4#}
+  call build, stack 1
+  enter thunk #65, push an update frame, stack 3
+  alloc #66 = I# 3#
+  update #65 := indirection to #66, stack 2
+  alloc #67 = THUNK acc2 {acc=#64 k=3#}
+  alloc #68 = THUNK m {k=3#}
+  call build, stack 1
+  enter thunk #68, push an update frame, stack 3
+  alloc #69 = I# 2#
+  update #68 := indirection to #69, stack 2
+  alloc #70 = THUNK acc2 {acc=#67 k=2#}
+  alloc #71 = THUNK m {k=2#}
+  call build, stack 1
+  enter thunk #71, push an update frame, stack 3
+  alloc #72 = I# 1#
+  update #71 := indirection to #72, stack 2
+  alloc #73 = THUNK acc2 {acc=#70 k=1#}
+  alloc #74 = THUNK m {k=1#}
+  call build, stack 1
+  enter thunk #74, push an update frame, stack 3
+  alloc #75 = I# 0#
+  update #74 := indirection to #75, stack 2
+  enter thunk #73, push an update frame, stack 2
+  enter thunk #70, push an update frame, stack 4
+  enter thunk #67, push an update frame, stack 6
+  enter thunk #64, push an update frame, stack 8
+  enter thunk #61, push an update frame, stack 10
+  enter thunk #58, push an update frame, stack 12
+  enter thunk #55, push an update frame, stack 14
+  enter thunk #52, push an update frame, stack 16
+  enter thunk #49, push an update frame, stack 18
+  enter thunk #46, push an update frame, stack 20
+  enter thunk #43, push an update frame, stack 22
+  enter thunk #40, push an update frame, stack 24
+  enter thunk #37, push an update frame, stack 26
+  enter thunk #34, push an update frame, stack 28
+  enter thunk #31, push an update frame, stack 30
+  enter thunk #28, push an update frame, stack 32
+  enter thunk #25, push an update frame, stack 34
+  enter thunk #22, push an update frame, stack 36
+  enter thunk #19, push an update frame, stack 38
+  enter thunk #16, push an update frame, stack 40
+  enter thunk #13, push an update frame, stack 42
+  enter thunk #10, push an update frame, stack 44
+  enter thunk #7, push an update frame, stack 46
+  enter thunk #4, push an update frame, stack 48
+  enter #2, already a value
+  alloc #76 = I# 24#
+  update #4 := indirection to #76, stack 47
+  alloc #77 = I# 47#
+  update #7 := indirection to #77, stack 45
+  alloc #78 = I# 69#
+  update #10 := indirection to #78, stack 43
+  alloc #79 = I# 90#
+  update #13 := indirection to #79, stack 41
+  alloc #80 = I# 110#
+  update #16 := indirection to #80, stack 39
+  alloc #81 = I# 129#
+  update #19 := indirection to #81, stack 37
+  alloc #82 = I# 147#
+  update #22 := indirection to #82, stack 35
+  alloc #83 = I# 164#
+  update #25 := indirection to #83, stack 33
+  alloc #84 = I# 180#
+  update #28 := indirection to #84, stack 31
+  alloc #85 = I# 195#
+  update #31 := indirection to #85, stack 29
+  alloc #86 = I# 209#
+  update #34 := indirection to #86, stack 27
+  alloc #87 = I# 222#
+  update #37 := indirection to #87, stack 25
+  alloc #88 = I# 234#
+  update #40 := indirection to #88, stack 23
+  alloc #89 = I# 245#
+  update #43 := indirection to #89, stack 21
+  alloc #90 = I# 255#
+  update #46 := indirection to #90, stack 19
+  alloc #91 = I# 264#
+  update #49 := indirection to #91, stack 17
+  alloc #92 = I# 272#
+  update #52 := indirection to #92, stack 15
+  alloc #93 = I# 279#
+  update #55 := indirection to #93, stack 13
+  alloc #94 = I# 285#
+  update #58 := indirection to #94, stack 11
+  alloc #95 = I# 290#
+  update #61 := indirection to #95, stack 9
+  alloc #96 = I# 294#
+  update #64 := indirection to #96, stack 7
+  alloc #97 = I# 297#
+  update #67 := indirection to #97, stack 5
+  alloc #98 = I# 299#
+  update #70 := indirection to #98, stack 3
+  alloc #99 = I# 300#
+  update #73 := indirection to #99, stack 1
