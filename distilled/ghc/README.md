@@ -1,6 +1,6 @@
 # ghc
 
-A cut-down copy of the back end of the Glasgow Haskell Compiler: STG, the small functional language that comes last before machine code, and the machine that runs it. It is the only entry with lazy evaluation.
+A cut-down copy of the back end of the Glasgow Haskell Compiler: STG, the small functional language that comes last before machine code, and the machine that runs it. It is the only entry that shows lazy evaluation through closures and update frames.
 
 ## The idea
 
