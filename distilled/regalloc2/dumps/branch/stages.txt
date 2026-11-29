@@ -1,0 +1,77 @@
+
+== stage_liveranges: main
+block b0: insts 0..3 succ b1 b2 live-in {} live-out {v2 v3} depth 0
+block b1: insts 4..5 succ b3 live-in {} live-out {} depth 0
+block b2: insts 6..7 succ b3 live-in {} live-out {} depth 0
+block b3: insts 8..9 succ live-in {} live-out {} depth 0
+v0:
+  range 0: v0 [4a..4b) use:any@4a
+v1:
+  range 1: v1 [6a..6b) use:any@6a
+v2:
+  range 2: v2 [0b..4a) def:any@0b use:reg@2a use:reg@3a
+v3:
+  range 3: v3 [1b..4a) def:any@1b use:reg@2a use:reg@3a
+v4:
+  range 4: v4 [2b..3b) def:reg@2b use:reg@3a
+v5:
+  range 5: v5 [8b..9b) def:any@8b use:fixed@9a(r0)
+
+== stage_bundles: main
+  merge: blockparam v0 of b1 with v3 on edge b0->b1
+  merge: blockparam v1 of b2 with v2 on edge b0->b2
+bundles:
+bundle 2: prio 5 weight 2400 requirement Register ranges 2 1
+  r2: v2 [0b..4a) def:any@0b use:reg@2a use:reg@3a
+  r1: v1 [6a..6b) use:any@6a
+bundle 3: prio 4 weight 3000 requirement Register ranges 3 0
+  r3: v3 [1b..4a) def:any@1b use:reg@2a use:reg@3a
+  r0: v0 [4a..4b) use:any@4a
+bundle 4: prio 2 weight 4000 requirement Register ranges 4
+  r4: v4 [2b..3b) def:reg@2b use:reg@3a
+bundle 5: prio 2 weight 3500 requirement FixedReg(r0) ranges 5
+  r5: v5 [8b..9b) def:any@8b use:fixed@9a(r0)
+
+== stage_allocate: main
+dequeue bundle 2 (prio 5 weight 2400)
+bundle 2: allocated to r2
+dequeue bundle 3 (prio 4 weight 3000)
+bundle 3: allocated to r1
+dequeue bundle 4 (prio 2 weight 4000)
+bundle 4: allocated to r0
+dequeue bundle 5 (prio 2 weight 3500)
+bundle 5: allocated to r0
+spill slots: 0
+allocation:
+bundle 2: r2 requirement Register weight 2400
+bundle 3: r1 requirement Register weight 3000
+bundle 4: r0 requirement Register weight 4000
+bundle 5: r0 requirement FixedReg weight 3500
+counters: 0 evictions, 0 splits, 0 second chances, 0 slots
+
+== stage_moves: main
+generated 2 moves (2 elided as redundant):
+resolved order:
+cycle breaks: 0
+
+== stage_check: main
+  check 0 (every range has an allocation): 6 counted, 0 violations
+  check 1 (no two ranges in one location overlap): 3 counted, 0 violations
+  check 2 (every operand has a location): 12 counted, 0 violations
+  check 3 (every operand satisfies its constraint): 7 counted, 0 violations
+  check 4 (every edge has its moves): 0 counted, 0 violations
+  check 5 (every abutting range pair has its move): 0 counted, 0 violations
+  checks: 28, violations: 0
+  word 0: 0x1100030000
+  word 1: 0x900050000
+  word 2: 0x9300000005
+  word 3: 0x10830000000d
+  word 4: 0x900000108
+  word 5: 0x10c
+  word 6: 0x1100000208
+  word 7: 0x20c
+  word 8: 0x100000300
+  word 9: 0x10000030b
+
+== stage_check: run
+  main: evictions 0 splits 0 second-chances 0 cycle-breaks 0 spill-slots 0 elided-moves 2 checks 28

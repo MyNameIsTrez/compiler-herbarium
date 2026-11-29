@@ -1,0 +1,38 @@
+
+== stage_liveranges: main
+block b0: insts 0..2 succ live-in {} live-out {} depth 0
+v0:
+  range 0: v0 [1b..2b) def:any@1b use:fixed@2a(r0)
+
+== stage_bundles: main
+bundles:
+bundle 0: prio 2 weight 3500 requirement FixedReg(r0) ranges 0
+  r0: v0 [1b..2b) def:any@1b use:fixed@2a(r0)
+
+== stage_allocate: main
+dequeue bundle 0 (prio 2 weight 3500)
+bundle 0: allocated to r0
+spill slots: 0
+allocation:
+bundle 0: r0 requirement FixedReg weight 3500
+counters: 0 evictions, 0 splits, 0 second chances, 0 slots
+
+== stage_moves: main
+generated 0 moves (0 elided as redundant):
+resolved order:
+cycle breaks: 0
+
+== stage_check: main
+  check 0 (every range has an allocation): 1 counted, 0 violations
+  check 1 (no two ranges in one location overlap): 0 counted, 0 violations
+  check 2 (every operand has a location): 2 counted, 0 violations
+  check 3 (every operand satisfies its constraint): 1 counted, 0 violations
+  check 4 (every edge has its moves): 0 counted, 0 violations
+  check 5 (every abutting range pair has its move): 0 counted, 0 violations
+  checks: 4, violations: 0
+  word 0: 0xa
+  word 1: 0x100000000
+  word 2: 0x10000000b
+
+== stage_check: run
+  main: evictions 0 splits 0 second-chances 0 cycle-breaks 0 spill-slots 0 elided-moves 0 checks 4
