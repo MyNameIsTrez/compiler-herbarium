@@ -310,6 +310,61 @@ static void build_call(void)
     val(f, m0, OP_PRINT, 0, res, -1);
 }
 
+/* Four values are computed from the loop's two carried values before either arm of the inner
+ * branch uses them, so more values are live at once than there are registers: the walk evicts
+ * one by its next use, and a value that only one arm restores is saved in that arm. */
+/* Four values are computed from the loop's two carried values before either arm of the inner
+ * branch reads them, so more values are live at once than there are registers. The walk kicks
+ * out the value it needs farthest away: in each arm the value just computed goes to a stack slot
+ * while the one the arm needs next stays, and the counter's spill is placed in the body block
+ * that reads it rather than in the header that defines it. */
+static void build_pressure(void)
+{
+    struct func *f = begin_func("main");
+    int b0 = new_block(f, B_PLAIN);
+    int b1 = new_block(f, B_IF);
+    int b2 = new_block(f, B_IF);
+    int b3 = new_block(f, B_PLAIN);
+    int b4 = new_block(f, B_PLAIN);
+    int b5 = new_block(f, B_PLAIN);
+    int b6 = new_block(f, B_RET);
+    edge(f, b0, b1);
+    edge(f, b1, b2);
+    edge(f, b1, b6);
+    edge(f, b2, b3);
+    edge(f, b2, b4);
+    edge(f, b3, b5);
+    edge(f, b4, b5);
+    edge(f, b5, b1);
+    f->blocks[b1].likely = 1;
+    int c1 = val(f, b0, OP_CONST, 1, -1, -1);
+    int c2 = val(f, b0, OP_CONST, 2, -1, -1);
+    int a = val(f, b1, OP_PHI, 0, c1, -1);
+    int b = val(f, b1, OP_PHI, 0, c2, -1);
+    int c30 = val(f, b1, OP_CONST, 30, -1, -1);
+    f->blocks[b1].ctrl = val(f, b1, OP_LESS, 0, b, c30);
+    int c1p = val(f, b2, OP_CONST, 1, -1, -1);
+    int p = val(f, b2, OP_ADD, 0, a, c1p);
+    int c2q = val(f, b2, OP_CONST, 2, -1, -1);
+    int q = val(f, b2, OP_ADD, 0, a, c2q);
+    int c3r = val(f, b2, OP_CONST, 3, -1, -1);
+    int r = val(f, b2, OP_ADD, 0, a, c3r);
+    int c4s = val(f, b2, OP_CONST, 4, -1, -1);
+    int s = val(f, b2, OP_ADD, 0, a, c4s);
+    int c15 = val(f, b2, OP_CONST, 15, -1, -1);
+    f->blocks[b2].ctrl = val(f, b2, OP_LESS, 0, b, c15);
+    int a3 = val(f, b3, OP_ADD, 0, p, q);
+    int b3v = val(f, b3, OP_ADD, 0, b, q);
+    int a4 = val(f, b4, OP_ADD, 0, r, s);
+    int b4v = val(f, b4, OP_ADD, 0, b, s);
+    int pa = val(f, b5, OP_PHI, 0, a3, a4);
+    int pb = val(f, b5, OP_PHI, 0, b3v, b4v);
+    f->vals[a].args[1] = pa;
+    f->vals[b].args[1] = pb;
+    int sum = val(f, b6, OP_ADD, 0, a, b);
+    val(f, b6, OP_PRINT, 0, sum, -1);
+}
+
 /* ------------------------------------------------------------------------------------------
  * Printing
  * ---------------------------------------------------------------------------------------- */
@@ -1203,6 +1258,11 @@ static const struct example examples[] = {
     {"loop",
      "local sum = 0\nlocal i = 1\nwhile i < 11 do\n  sum = sum + i\n  i = i + 1\nend\nprint(sum)",
      build_loop},
+    {"pressure",
+     "local a = 1\nlocal b = 2\nwhile b < 30 do\n  local p = a + 1\n  local q = a + 2\n"
+     "  local r = a + 3\n  local s = a + 4\n  if b < 15 then\n    a = p + q\n    b = b + q\n"
+     "  else\n    a = r + s\n    b = b + s\n  end\nend\nprint(a + b)",
+     build_pressure},
 };
 
 static const struct example *stage_source(const char *name)
