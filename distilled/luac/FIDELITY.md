@@ -30,7 +30,6 @@ Reference material used:
 - `luaK_indexed` only accepts an upvalue as the table, since `_ENV` is the only one the examples index, and it has no `VINDEXSTR`/`VINDEXI`. For a key that is not a string constant it moves `_ENV` into a register and uses `GETTABLE`/`SETTABLE`, which is what real Lua does too; the remaining difference is that an integer constant key is loaded into a register for `GETTABLE` where real Lua uses `GETI`/`SETI`.
 - Folding: `tonumeral` has no pending-jump check (a folded operand in these trees is always a bare constant), integer folds use `__builtin_add_overflow` and friends instead of Lua's unsigned casts, so `9223372036854775807 + 1` stays a `LOADK` plus `ADDI` where `luac5.4` folds it to `-9223372036854775808`, and a float fold is rejected when the result is zero so that `-0.0` cannot appear. Since there is no division or subtraction of infinities here, a NaN result cannot arise, so the NaN check is absent.
 - The builders use one shared `_ENV` upvalue whose table holds `print` and the globals the examples assign. An unknown name reads nil instead of raising.
-- The `jumps` tree adds an `if nil then end` that `examples/jumps/program.lua` does not contain, so its listing has one more `LOADNIL`/`TEST`/`JMP` triple than `luac5.4` on that file; the block is empty, so the output is unchanged.
 
 ## Comparison with `lcode.c` and `luac5.4`
 

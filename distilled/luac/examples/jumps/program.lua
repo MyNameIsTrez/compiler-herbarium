@@ -17,6 +17,8 @@ if 2.5 then
 end
 if false then
 end
+if nil then
+end
 local i = 0
 while i < 3 do
   i = i + 1
