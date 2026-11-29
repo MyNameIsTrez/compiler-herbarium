@@ -1,0 +1,109 @@
+== stage_ir1: the IR1 graph ==
+function main() entry main.entry
+function sumto(%i0: any, %s1: any) entry sumto.entry
+  block main.entry of main
+      %c2 = const 1
+      %x3 = cast [1,11] %c2
+      %c4 = const 0
+      %r5 = call sumto(%x3, %c4)
+      print_int %r5
+      return
+  block sumto.entry of sumto
+      %c6 = const 11
+      %t7 = cmp < %i0 %c6
+      if %t7 then sumto.body else sumto.done
+  block sumto.body of sumto
+      %v8 = + %s1 %i0
+      %c9 = const 1
+      %v10 = + %i0 %c9
+      %x11 = cast [1,11] %v10
+      %r12 = call sumto(%x11, %v8)
+      return
+  block sumto.done of sumto
+      return
+== stage_constraints: the constraints the program generates ==
+the constraint universe, hash consed:
+  c0: (typep %c2 [1,11])
+  c1: (< %i0 {11})
+  c2: (not < %i0 {11})
+  c3: (typep %v10 [1,11])
+  c4: (typep %i0 [1,11])
+  c5: (typep %s1 {0})
+block main.entry of main
+  gen {c0}
+  call site of sumto passes c4: (typep %i0 [1,11]) c5: (typep %s1 {0})
+block sumto.entry of sumto
+  gen {}
+  consequent {c1}
+  alternative {c2}
+block sumto.body of sumto
+  gen {c3}
+  call site of sumto passes c4: (typep %i0 [1,11])
+block sumto.done of sumto
+  gen {}
+== stage_propagate: 4 blocks, 3 SCCs of the constraint graph ==
+SCC in topological order: {main.entry}
+    main.entry in {} out {c0}
+SCC in topological order: {sumto.entry, sumto.body} (a cycle, iterated to a fixpoint)
+  round 1
+    sumto.entry in {c0, c4, c5} out {c0, c4, c5}
+    sumto.body in {c0, c1, c4, c5} out {c0, c1, c3, c4, c5}
+  round 2
+    sumto.entry: intersection of 2 predecessors (the call sites)
+      from main.entry {c0, c4, c5}
+      from sumto.body {c0, c3, c4}
+      = {c0, c4}
+    sumto.entry in {c0, c4} out {c0, c4}
+    sumto.body in {c0, c1, c4} out {c0, c1, c3, c4}
+  round 3
+    sumto.entry: intersection of 2 predecessors (the call sites)
+      from main.entry {c0, c4, c5}
+      from sumto.body {c0, c3, c4}
+      = {c0, c4}
+    sumto.entry in {c0, c4} out {c0, c4}
+    sumto.body in {c0, c1, c4} out {c0, c1, c3, c4}
+SCC in topological order: {sumto.done}
+    sumto.done in {c0, c2, c4} out {c0, c2, c4}
+final block sets:
+    main.entry in {} out {c0}
+    sumto.entry in {c0, c4} out {c0, c4}
+    sumto.body in {c0, c1, c4} out {c0, c1, c3, c4}
+    sumto.done in {c0, c2, c4} out {c0, c2, c4}
+last round: 0 block(s) changed
+== stage_derive: the type of every lvar, from its constraint set ==
+block main.entry
+block sumto.entry
+  in sumto.entry: %i0 is [1,11]
+block sumto.body
+  in sumto.body: %i0 is [1,10]
+  in sumto.body: %v10 is [1,11]
+block sumto.done
+  deleted: the cast of %c2 in main.entry to [1,11], the derived type already says so
+== stage_run: the counters of the run ==
+constraints generated: 6
+blocks changed in the last round: 0
+checks deleted: 1
+dead blocks deleted: 0
+== stage_run: the program after the propagation ==
+function main() entry main.entry
+function sumto(%i0: any, %s1: any) entry sumto.entry
+  block main.entry of main
+      %c2 = const 1
+      %x3 = cast [1,11] %c2
+      %c4 = const 0
+      %r5 = call sumto(%x3, %c4)
+      print_int %r5
+      return
+  block sumto.entry of sumto
+      %c6 = const 11
+      %t7 = cmp < %i0 %c6
+      if %t7 then sumto.body else sumto.done
+  block sumto.body of sumto
+      %v8 = + %s1 %i0
+      %c9 = const 1
+      %v10 = + %i0 %c9
+      %x11 = cast [1,11] %v10
+      %r12 = call sumto(%x11, %v8)
+      return
+  block sumto.done of sumto
+      return

@@ -1,0 +1,234 @@
+== stage_ir1: the IR1 graph ==
+function main() entry main.entry
+function probe(%p0: any) entry probe.entry
+function probe2(%q1: any) entry probe2.entry
+  block main.entry of main
+      %c2 = const 0
+      %c3 = const 5
+      %v4 = + %c2 %c3
+      %r5 = call probe(%v4)
+      print_int %r5
+      %c6 = const 0
+      %c7 = const 1
+      %v8 = + %c6 %c7
+      %r9 = call probe(%v8)
+      print_int %r9
+      %c10 = const 0
+      %c11 = const 2
+      %v12 = + %c10 %c11
+      %r13 = call probe2(%v12)
+      print_int %r13
+      %c14 = const 0
+      %c15 = const 5
+      %v16 = + %c14 %c15
+      %r17 = call probe2(%v16)
+      print_int %r17
+      return
+  block probe.entry of probe
+      %c18 = const 3
+      %x19 = cast [1,5] %c18
+      %t20 = cmp < %x19 %p0
+      if %t20 then probe.over else probe.under
+  block probe.over of probe
+      print_int %p0
+      return
+  block probe.under of probe
+      print_int %p0
+      return
+  block probe2.entry of probe2
+      %c21 = const 3
+      %x22 = cast [1,5] %c21
+      %t23 = cmp < %q1 %x22
+      if %t23 then probe2.below else probe2.above
+  block probe2.below of probe2
+      %c24 = const 100
+      %t25 = cmp < %q1 %c24
+      if %t25 then probe2.between else probe2.toohigh
+  block probe2.between of probe2
+      %c26 = const 3
+      %t27 = cmp < %c26 %q1
+      if %t27 then probe2.inrange else probe2.toohigh
+  block probe2.inrange of probe2
+      print_int %q1
+      return
+  block probe2.toohigh of probe2
+      print_int %q1
+      return
+  block probe2.above of probe2
+      print_int %q1
+      return
+== stage_constraints: the constraints the program generates ==
+the constraint universe, hash consed:
+  c0: (typep %c18 [1,5])
+  c1: (> %p0 [1,5])
+  c2: (not > %p0 [1,5])
+  c3: (typep %c21 [1,5])
+  c4: (< %q1 [1,5])
+  c5: (not < %q1 [1,5])
+  c6: (< %q1 {100})
+  c7: (not < %q1 {100})
+  c8: (> %q1 {3})
+  c9: (not > %q1 {3})
+block main.entry of main
+  gen {}
+  call site of probe passes
+  call site of probe passes
+  call site of probe2 passes
+  call site of probe2 passes
+block probe.entry of probe
+  gen {c0}
+  consequent {c1}
+  alternative {c2}
+block probe.over of probe
+  gen {}
+block probe.under of probe
+  gen {}
+block probe2.entry of probe2
+  gen {c3}
+  consequent {c4}
+  alternative {c5}
+block probe2.below of probe2
+  gen {}
+  consequent {c6}
+  alternative {c7}
+block probe2.between of probe2
+  gen {}
+  consequent {c8}
+  alternative {c9}
+block probe2.inrange of probe2
+  gen {}
+block probe2.toohigh of probe2
+  gen {}
+block probe2.above of probe2
+  gen {}
+== stage_propagate: 10 blocks, 10 SCCs of the constraint graph ==
+SCC in topological order: {main.entry}
+    main.entry in {} out {}
+SCC in topological order: {probe.entry}
+    probe.entry: intersection of 2 predecessors (the call sites)
+      from main.entry {}
+      from main.entry {}
+      = {}
+    probe.entry in {} out {c0}
+SCC in topological order: {probe.over}
+    probe.over in {c0, c1} out {c0, c1}
+SCC in topological order: {probe.under}
+    probe.under in {c0, c2} out {c0, c2}
+SCC in topological order: {probe2.entry}
+    probe2.entry: intersection of 2 predecessors (the call sites)
+      from main.entry {}
+      from main.entry {}
+      = {}
+    probe2.entry in {} out {c3}
+SCC in topological order: {probe2.below}
+    probe2.below in {c3, c4} out {c3, c4}
+SCC in topological order: {probe2.between}
+    probe2.between in {c3, c4, c6} out {c3, c4, c6}
+SCC in topological order: {probe2.inrange}
+    probe2.inrange in {c3, c4, c6, c8} out {c3, c4, c6, c8}
+SCC in topological order: {probe2.toohigh}
+    probe2.toohigh: intersection of 2 predecessors
+      from probe2.below {c3, c4, c7}
+      from probe2.between {c3, c4, c6, c9}
+      = {c3, c4}
+      probe2.toohigh: the intersection dropped every constraint on %q1, so join-type-constraints adds c10: (typep %q1 (-inf,3]) from the union of what the paths imply
+    probe2.toohigh in {c3, c4, c10} out {c3, c4, c10}
+SCC in topological order: {probe2.above}
+    probe2.above in {c3, c5} out {c3, c5}
+final block sets:
+    main.entry in {} out {}
+    probe.entry in {} out {c0}
+    probe.over in {c0, c1} out {c0, c1}
+    probe.under in {c0, c2} out {c0, c2}
+    probe2.entry in {} out {c3}
+    probe2.below in {c3, c4} out {c3, c4}
+    probe2.between in {c3, c4, c6} out {c3, c4, c6}
+    probe2.inrange in {c3, c4, c6, c8} out {c3, c4, c6, c8}
+    probe2.toohigh in {c3, c4, c10} out {c3, c4, c10}
+    probe2.above in {c3, c5} out {c3, c5}
+last round: 0 block(s) changed
+== stage_derive: the type of every lvar, from its constraint set ==
+block main.entry
+block probe.entry
+block probe.over
+  in probe.over: %p0 is [2,inf)
+block probe.under
+  in probe.under: %p0 is (-inf,5]
+block probe2.entry
+block probe2.below
+  in probe2.below: %q1 is (-inf,4]
+block probe2.between
+  in probe2.between: %q1 is (-inf,4]
+block probe2.inrange
+  in probe2.inrange: %q1 is {4}
+block probe2.toohigh
+  in probe2.toohigh: %q1 is (-inf,3]
+block probe2.above
+  in probe2.above: %q1 is [1,inf)
+  deleted: the cast of %c18 in probe.entry to [1,5], the derived type already says so
+  deleted: the cast of %c21 in probe2.entry to [1,5], the derived type already says so
+  deleted: the test in probe2.below, its operands are already decided
+== stage_run: the counters of the run ==
+constraints generated: 11
+blocks changed in the last round: 0
+checks deleted: 3
+dead blocks deleted: 0
+== stage_run: the program after the propagation ==
+function main() entry main.entry
+function probe(%p0: any) entry probe.entry
+function probe2(%q1: any) entry probe2.entry
+  block main.entry of main
+      %c2 = const 0
+      %c3 = const 5
+      %v4 = + %c2 %c3
+      %r5 = call probe(%v4)
+      print_int %r5
+      %c6 = const 0
+      %c7 = const 1
+      %v8 = + %c6 %c7
+      %r9 = call probe(%v8)
+      print_int %r9
+      %c10 = const 0
+      %c11 = const 2
+      %v12 = + %c10 %c11
+      %r13 = call probe2(%v12)
+      print_int %r13
+      %c14 = const 0
+      %c15 = const 5
+      %v16 = + %c14 %c15
+      %r17 = call probe2(%v16)
+      print_int %r17
+      return
+  block probe.entry of probe
+      %c18 = const 3
+      %x19 = cast [1,5] %c18
+      %t20 = cmp < %x19 %p0
+      if %t20 then probe.over else probe.under
+  block probe.over of probe
+      print_int %p0
+      return
+  block probe.under of probe
+      print_int %p0
+      return
+  block probe2.entry of probe2
+      %c21 = const 3
+      %x22 = cast [1,5] %c21
+      %t23 = cmp < %q1 %x22
+      if %t23 then probe2.below else probe2.above
+  block probe2.below of probe2
+      %c24 = const 100
+      %t25 = cmp < %q1 %c24
+      jump probe2.between
+  block probe2.between of probe2
+      %c26 = const 3
+      %t27 = cmp < %c26 %q1
+      if %t27 then probe2.inrange else probe2.toohigh
+  block probe2.inrange of probe2
+      print_int %q1
+      return
+  block probe2.toohigh of probe2
+      print_int %q1
+      return
+  block probe2.above of probe2
+      print_int %q1
+      return

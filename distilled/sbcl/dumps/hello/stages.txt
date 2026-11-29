@@ -1,0 +1,27 @@
+== stage_ir1: the IR1 graph ==
+function main() entry main.entry
+  block main.entry of main
+      print_str "Hello, world!"
+      return
+== stage_constraints: the constraints the program generates ==
+the constraint universe, hash consed:
+block main.entry of main
+  gen {}
+== stage_propagate: 1 blocks, 1 SCCs of the constraint graph ==
+SCC in topological order: {main.entry}
+    main.entry in {} out {}
+final block sets:
+    main.entry in {} out {}
+last round: 0 block(s) changed
+== stage_derive: the type of every lvar, from its constraint set ==
+block main.entry
+== stage_run: the counters of the run ==
+constraints generated: 0
+blocks changed in the last round: 0
+checks deleted: 0
+dead blocks deleted: 0
+== stage_run: the program after the propagation ==
+function main() entry main.entry
+  block main.entry of main
+      print_str "Hello, world!"
+      return

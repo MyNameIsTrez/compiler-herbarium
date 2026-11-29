@@ -1,0 +1,147 @@
+== stage_ir1: the IR1 graph ==
+function main() entry main.entry
+function pair(%a0: any, %b1: any) entry pair.entry
+  block main.entry of main
+      %c2 = const 0
+      %c3 = const 2
+      %v4 = + %c2 %c3
+      %x5 = cast [0,5] %v4
+      %r6 = call pair(%x5, %x5)
+      print_int %r6
+      return
+  block pair.entry of pair
+      %x7 = cast [0,5] %a0
+      %t8 = cmp eql %a0 %b1
+      if %t8 then pair.same else pair.diff
+  block pair.same of pair
+      %t9 = cmp eql %a0 %x7
+      if %t9 then pair.both else pair.cdiff
+  block pair.diff of pair
+      %p10 = typep %b1 [3,9]
+      if %p10 then pair.inside else pair.outside
+  block pair.both of pair
+      print_int %a0
+      return
+  block pair.cdiff of pair
+      print_int %b1
+      return
+  block pair.inside of pair
+      print_int %b1
+      return
+  block pair.outside of pair
+      print_int %a0
+      return
+== stage_constraints: the constraints the program generates ==
+the constraint universe, hash consed:
+  c0: (typep %v4 [0,5])
+  c1: (typep %a0 [0,5])
+  c2: (typep %b1 [3,9])
+  c3: (not typep %b1 [3,9])
+  c4: (typep %b1 [0,5])
+block main.entry of main
+  gen {c0}
+  call site of pair passes c1: (typep %a0 [0,5]) c4: (typep %b1 [0,5])
+block pair.entry of pair
+  gen {c1}
+  consequent {}
+  alternative {}
+block pair.same of pair
+  gen {}
+  consequent {}
+  alternative {}
+block pair.diff of pair
+  gen {}
+  consequent {c2}
+  alternative {c3}
+block pair.both of pair
+  gen {}
+block pair.cdiff of pair
+  gen {}
+block pair.inside of pair
+  gen {}
+block pair.outside of pair
+  gen {}
+== stage_propagate: 8 blocks, 8 SCCs of the constraint graph ==
+SCC in topological order: {main.entry}
+    main.entry in {} out {c0}
+SCC in topological order: {pair.entry}
+    pair.entry in {c0, c1, c4} out {c0, c1, c4}
+SCC in topological order: {pair.same}
+    pair.same in {c0, c1, c4} out {c0, c1, c4}
+SCC in topological order: {pair.diff}
+    pair.diff in {c0, c1, c4} out {c0, c1, c4}
+SCC in topological order: {pair.both}
+    pair.both in {c0, c1, c4} out {c0, c1, c4}
+SCC in topological order: {pair.cdiff}
+    pair.cdiff in {c0, c1, c4} out {c0, c1, c4}
+SCC in topological order: {pair.inside}
+    pair.inside in {c0, c1, c2, c4} out {c0, c1, c2, c4}
+SCC in topological order: {pair.outside}
+    pair.outside in {c0, c1, c3, c4} out {c0, c1, c3, c4}
+final block sets:
+    main.entry in {} out {c0}
+    pair.entry in {c0, c1, c4} out {c0, c1, c4}
+    pair.same in {c0, c1, c4} out {c0, c1, c4}
+    pair.diff in {c0, c1, c4} out {c0, c1, c4}
+    pair.both in {c0, c1, c4} out {c0, c1, c4}
+    pair.cdiff in {c0, c1, c4} out {c0, c1, c4}
+    pair.inside in {c0, c1, c2, c4} out {c0, c1, c2, c4}
+    pair.outside in {c0, c1, c3, c4} out {c0, c1, c3, c4}
+last round: 0 block(s) changed
+== stage_derive: the type of every lvar, from its constraint set ==
+block main.entry
+  in main.entry: %v4 is [0,5]
+block pair.entry
+  in pair.entry: %a0 is [0,5]
+  in pair.entry: %b1 is [0,5]
+block pair.same
+  in pair.same: %a0 is [0,5]
+block pair.diff
+  in pair.diff: %b1 is [0,5]
+block pair.both
+  in pair.both: %a0 is [0,5]
+block pair.cdiff
+  in pair.cdiff: %b1 is [0,5]
+block pair.inside
+  in pair.inside: %b1 is [3,5]
+block pair.outside
+  in pair.outside: %a0 is [0,5]
+  deleted: the cast of %a0 in pair.entry to [0,5], the derived type already says so
+== stage_run: the counters of the run ==
+constraints generated: 5
+blocks changed in the last round: 0
+checks deleted: 1
+dead blocks deleted: 0
+== stage_run: the program after the propagation ==
+function main() entry main.entry
+function pair(%a0: any, %b1: any) entry pair.entry
+  block main.entry of main
+      %c2 = const 0
+      %c3 = const 2
+      %v4 = + %c2 %c3
+      %x5 = cast [0,5] %v4
+      %r6 = call pair(%x5, %x5)
+      print_int %r6
+      return
+  block pair.entry of pair
+      %x7 = cast [0,5] %a0
+      %t8 = cmp eql %a0 %b1
+      if %t8 then pair.same else pair.diff
+  block pair.same of pair
+      %t9 = cmp eql %a0 %x7
+      if %t9 then pair.both else pair.cdiff
+  block pair.diff of pair
+      %p10 = typep %b1 [3,9]
+      if %p10 then pair.inside else pair.outside
+  block pair.both of pair
+      print_int %a0
+      return
+  block pair.cdiff of pair
+      print_int %b1
+      return
+  block pair.inside of pair
+      print_int %b1
+      return
+  block pair.outside of pair
+      print_int %a0
+      return

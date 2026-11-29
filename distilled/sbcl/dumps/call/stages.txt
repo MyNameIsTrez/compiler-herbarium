@@ -1,0 +1,99 @@
+== stage_ir1: the IR1 graph ==
+function main() entry main.entry
+function fact(%n0: any) entry fact.entry
+  block main.entry of main
+      %c1 = const 5
+      %r2 = call fact(%c1)
+      print_int %r2
+      return
+  block fact.entry of fact
+      %c3 = const 2
+      %t4 = cmp < %n0 %c3
+      if %t4 then fact.base else fact.rec
+  block fact.base of fact
+      %c5 = const 1
+      return
+  block fact.rec of fact
+      %c6 = const 1
+      %v7 = - %n0 %c6
+      %r8 = call fact(%v7)
+      %v9 = * %n0 %r8
+      return
+== stage_constraints: the constraints the program generates ==
+the constraint universe, hash consed:
+  c0: (< %n0 {2})
+  c1: (not < %n0 {2})
+  c2: (typep %n0 {5})
+block main.entry of main
+  gen {}
+  call site of fact passes c2: (typep %n0 {5})
+block fact.entry of fact
+  gen {}
+  consequent {c0}
+  alternative {c1}
+block fact.base of fact
+  gen {}
+block fact.rec of fact
+  gen {}
+  call site of fact passes
+== stage_propagate: 4 blocks, 3 SCCs of the constraint graph ==
+SCC in topological order: {main.entry}
+    main.entry in {} out {}
+SCC in topological order: {fact.entry, fact.rec} (a cycle, iterated to a fixpoint)
+  round 1
+    fact.entry in {c2} out {c2}
+    fact.rec in {c1, c2} out {c1, c2}
+  round 2
+    fact.entry: intersection of 2 predecessors (the call sites)
+      from main.entry {c2}
+      from fact.rec {}
+      = {}
+    fact.entry in {} out {}
+    fact.rec in {c1} out {c1}
+  round 3
+    fact.entry: intersection of 2 predecessors (the call sites)
+      from main.entry {c2}
+      from fact.rec {}
+      = {}
+    fact.entry in {} out {}
+    fact.rec in {c1} out {c1}
+SCC in topological order: {fact.base}
+    fact.base in {c0} out {c0}
+final block sets:
+    main.entry in {} out {}
+    fact.entry in {} out {}
+    fact.base in {c0} out {c0}
+    fact.rec in {c1} out {c1}
+last round: 0 block(s) changed
+== stage_derive: the type of every lvar, from its constraint set ==
+block main.entry
+block fact.entry
+block fact.base
+block fact.rec
+  in fact.rec: %n0 is [2,inf)
+== stage_run: the counters of the run ==
+constraints generated: 3
+blocks changed in the last round: 0
+checks deleted: 0
+dead blocks deleted: 0
+== stage_run: the program after the propagation ==
+function main() entry main.entry
+function fact(%n0: any) entry fact.entry
+  block main.entry of main
+      %c1 = const 5
+      %r2 = call fact(%c1)
+      print_int %r2
+      return
+  block fact.entry of fact
+      %c3 = const 2
+      %t4 = cmp < %n0 %c3
+      if %t4 then fact.base else fact.rec
+  block fact.base of fact
+      %c5 = const 1
+      return
+  block fact.rec of fact
+      %c6 = const 1
+      %v7 = - %n0 %c6
+      %r8 = call fact(%v7)
+      %v9 = * %n0 %r8
+      return

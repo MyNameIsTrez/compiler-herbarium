@@ -1,0 +1,216 @@
+== stage_ir1: the IR1 graph ==
+function main() entry main.entry
+function pick3(%v0: any, %n1: any) entry pick3.entry
+function dup(%x2: any) entry dup.entry
+  block main.entry of main
+      %c3 = const 0
+      %c4 = const 2
+      %v5 = + %c3 %c4
+      %c6 = const 0
+      %c7 = const 1
+      %v8 = + %c6 %c7
+      %r9 = call pick3(%v5, %v8)
+      print_int %r9
+      %c10 = const 0
+      %c11 = const 2
+      %v12 = + %c10 %c11
+      %r13 = call dup(%v12)
+      print_int %r13
+      return
+  block pick3.entry of pick3
+      %c14 = const 5
+      %t15 = cmp < %n1 %c14
+      if %t15 then pick3.wide else pick3.second
+  block pick3.second of pick3
+      %c16 = const 8
+      %t17 = cmp < %n1 %c16
+      if %t17 then pick3.narrow else pick3.high
+  block pick3.wide of pick3
+      %x18 = cast [0,3]|[7,9] %v0
+      jump pick3.join
+  block pick3.narrow of pick3
+      %x19 = cast [1,2] %v0
+      jump pick3.join
+  block pick3.high of pick3
+      %x20 = cast [10,12] %v0
+      jump pick3.join
+  block pick3.join of pick3
+      print_int %v0
+      return
+  block dup.entry of dup
+      %c21 = const 100
+      %t22 = cmp < %x2 %c21
+      if %t22 then dup.then else dup.else
+  block dup.then of dup
+      %x23 = cast [0,9] %x2
+      jump dup.join
+  block dup.else of dup
+      %x24 = cast [0,9] %x2
+      jump dup.join
+  block dup.join of dup
+      print_int %x2
+      return
+== stage_constraints: the constraints the program generates ==
+the constraint universe, hash consed:
+  c0: (< %n1 {5})
+  c1: (not < %n1 {5})
+  c2: (< %n1 {8})
+  c3: (not < %n1 {8})
+  c4: (typep %v0 [0,3]|[7,9])
+  c5: (typep %v0 [1,2])
+  c6: (typep %v0 [10,12])
+  c7: (< %x2 {100})
+  c8: (not < %x2 {100})
+  c9: (typep %x2 [0,9])
+block main.entry of main
+  gen {}
+  call site of pick3 passes
+  call site of dup passes
+block pick3.entry of pick3
+  gen {}
+  consequent {c0}
+  alternative {c1}
+block pick3.second of pick3
+  gen {}
+  consequent {c2}
+  alternative {c3}
+block pick3.wide of pick3
+  gen {c4}
+block pick3.narrow of pick3
+  gen {c5}
+block pick3.high of pick3
+  gen {c6}
+block pick3.join of pick3
+  gen {}
+block dup.entry of dup
+  gen {}
+  consequent {c7}
+  alternative {c8}
+block dup.then of dup
+  gen {c9}
+block dup.else of dup
+  gen {c9}
+block dup.join of dup
+  gen {}
+== stage_propagate: 11 blocks, 11 SCCs of the constraint graph ==
+SCC in topological order: {main.entry}
+    main.entry in {} out {}
+SCC in topological order: {pick3.entry}
+    pick3.entry in {} out {}
+SCC in topological order: {pick3.second}
+    pick3.second in {c1} out {c1}
+SCC in topological order: {pick3.wide}
+    pick3.wide in {c0} out {c0, c4}
+SCC in topological order: {pick3.narrow}
+    pick3.narrow in {c1, c2} out {c1, c2, c5}
+SCC in topological order: {pick3.high}
+    pick3.high in {c1, c3} out {c1, c3, c6}
+SCC in topological order: {pick3.join}
+    pick3.join: intersection of 3 predecessors
+      from pick3.wide {c0, c4}
+      from pick3.narrow {c1, c2, c5}
+      from pick3.high {c1, c3, c6}
+      = {}
+      pick3.join: the intersection dropped every constraint on %v0, so join-type-constraints adds c10: (typep %v0 [0,3]|[7,12]) from the union of what the paths imply
+    pick3.join in {c10} out {c10}
+SCC in topological order: {dup.entry}
+    dup.entry in {} out {}
+SCC in topological order: {dup.then}
+    dup.then in {c7} out {c7, c9}
+SCC in topological order: {dup.else}
+    dup.else in {c8} out {c8, c9}
+SCC in topological order: {dup.join}
+    dup.join: intersection of 2 predecessors
+      from dup.then {c7, c9}
+      from dup.else {c8, c9}
+      = {c9}
+    dup.join in {c9} out {c9}
+final block sets:
+    main.entry in {} out {}
+    pick3.entry in {} out {}
+    pick3.second in {c1} out {c1}
+    pick3.wide in {c0} out {c0, c4}
+    pick3.narrow in {c1, c2} out {c1, c2, c5}
+    pick3.high in {c1, c3} out {c1, c3, c6}
+    pick3.join in {c10} out {c10}
+    dup.entry in {} out {}
+    dup.then in {c7} out {c7, c9}
+    dup.else in {c8} out {c8, c9}
+    dup.join in {c9} out {c9}
+last round: 0 block(s) changed
+== stage_derive: the type of every lvar, from its constraint set ==
+block main.entry
+block pick3.entry
+block pick3.second
+  in pick3.second: %n1 is [5,inf)
+block pick3.wide
+  in pick3.wide: %v0 is [0,3]|[7,9]
+block pick3.narrow
+  in pick3.narrow: %v0 is [1,2]
+block pick3.high
+  in pick3.high: %v0 is [10,12]
+block pick3.join
+  in pick3.join: %v0 is [0,3]|[7,12]
+block dup.entry
+block dup.then
+  in dup.then: %x2 is [0,9]
+block dup.else
+block dup.join
+  in dup.join: %x2 is [0,9]
+== stage_run: the counters of the run ==
+constraints generated: 11
+blocks changed in the last round: 0
+checks deleted: 0
+dead blocks deleted: 0
+== stage_run: the program after the propagation ==
+function main() entry main.entry
+function pick3(%v0: any, %n1: any) entry pick3.entry
+function dup(%x2: any) entry dup.entry
+  block main.entry of main
+      %c3 = const 0
+      %c4 = const 2
+      %v5 = + %c3 %c4
+      %c6 = const 0
+      %c7 = const 1
+      %v8 = + %c6 %c7
+      %r9 = call pick3(%v5, %v8)
+      print_int %r9
+      %c10 = const 0
+      %c11 = const 2
+      %v12 = + %c10 %c11
+      %r13 = call dup(%v12)
+      print_int %r13
+      return
+  block pick3.entry of pick3
+      %c14 = const 5
+      %t15 = cmp < %n1 %c14
+      if %t15 then pick3.wide else pick3.second
+  block pick3.second of pick3
+      %c16 = const 8
+      %t17 = cmp < %n1 %c16
+      if %t17 then pick3.narrow else pick3.high
+  block pick3.wide of pick3
+      %x18 = cast [0,3]|[7,9] %v0
+      jump pick3.join
+  block pick3.narrow of pick3
+      %x19 = cast [1,2] %v0
+      jump pick3.join
+  block pick3.high of pick3
+      %x20 = cast [10,12] %v0
+      jump pick3.join
+  block pick3.join of pick3
+      print_int %v0
+      return
+  block dup.entry of dup
+      %c21 = const 100
+      %t22 = cmp < %x2 %c21
+      if %t22 then dup.then else dup.else
+  block dup.then of dup
+      %x23 = cast [0,9] %x2
+      jump dup.join
+  block dup.else of dup
+      %x24 = cast [0,9] %x2
+      jump dup.join
+  block dup.join of dup
+      print_int %x2
+      return

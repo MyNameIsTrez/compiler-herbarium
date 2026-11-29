@@ -1,0 +1,154 @@
+== stage_ir1: the IR1 graph ==
+function main() entry main.entry
+function classify(%v0: any) entry classify.entry
+  block main.entry of main
+      %c1 = const 2
+      %c2 = const 2
+      %v3 = + %c1 %c2
+      %x4 = cast [0,12] %v3
+      %r5 = call classify(%x4)
+      print_int %r5
+      return
+  block classify.entry of classify
+      %c6 = const 100
+      %t7 = cmp < %v0 %c6
+      if %t7 then classify.under10 else classify.atleast100
+  block classify.under10 of classify
+      %c8 = const 10
+      %t9 = cmp < %v0 %c8
+      if %t9 then classify.cmp4 else classify.atleast10
+  block classify.cmp4 of classify
+      %c10 = const 4
+      %t11 = cmp eql %v0 %c10
+      if %t11 then classify.result else classify.not4
+  block classify.result of classify
+      %c12 = const 10
+      %v13 = * %v0 %c12
+      return
+  block classify.not4 of classify
+      %c14 = const 0
+      return
+  block classify.atleast10 of classify
+      %c15 = const 0
+      return
+  block classify.atleast100 of classify
+      %c16 = const 0
+      return
+== stage_constraints: the constraints the program generates ==
+the constraint universe, hash consed:
+  c0: (typep %v3 [0,12])
+  c1: (< %v0 {100})
+  c2: (not < %v0 {100})
+  c3: (< %v0 {10})
+  c4: (not < %v0 {10})
+  c5: (eql %v0 4)
+  c6: (not eql %v0 4)
+  c7: (typep %v0 [0,12])
+block main.entry of main
+  gen {c0}
+  call site of classify passes c7: (typep %v0 [0,12])
+block classify.entry of classify
+  gen {}
+  consequent {c1}
+  alternative {c2}
+block classify.under10 of classify
+  gen {}
+  consequent {c3}
+  alternative {c4}
+block classify.cmp4 of classify
+  gen {}
+  consequent {c5}
+  alternative {c6}
+block classify.result of classify
+  gen {}
+block classify.not4 of classify
+  gen {}
+block classify.atleast10 of classify
+  gen {}
+block classify.atleast100 of classify
+  gen {}
+== stage_propagate: 8 blocks, 8 SCCs of the constraint graph ==
+SCC in topological order: {main.entry}
+    main.entry in {} out {c0}
+SCC in topological order: {classify.entry}
+    classify.entry in {c0, c7} out {c0, c7}
+SCC in topological order: {classify.under10}
+    classify.under10 in {c0, c1, c7} out {c0, c1, c7}
+SCC in topological order: {classify.cmp4}
+    classify.cmp4 in {c0, c1, c3, c7} out {c0, c1, c3, c7}
+SCC in topological order: {classify.result}
+    classify.result in {c0, c1, c3, c5, c7} out {c0, c1, c3, c5, c7}
+SCC in topological order: {classify.not4}
+    classify.not4 in {c0, c1, c3, c6, c7} out {c0, c1, c3, c6, c7}
+SCC in topological order: {classify.atleast10}
+    classify.atleast10 in {c0, c1, c4, c7} out {c0, c1, c4, c7}
+SCC in topological order: {classify.atleast100}
+    classify.atleast100 in {c0, c2, c7} out {c0, c2, c7}
+final block sets:
+    main.entry in {} out {c0}
+    classify.entry in {c0, c7} out {c0, c7}
+    classify.under10 in {c0, c1, c7} out {c0, c1, c7}
+    classify.cmp4 in {c0, c1, c3, c7} out {c0, c1, c3, c7}
+    classify.result in {c0, c1, c3, c5, c7} out {c0, c1, c3, c5, c7}
+    classify.not4 in {c0, c1, c3, c6, c7} out {c0, c1, c3, c6, c7}
+    classify.atleast10 in {c0, c1, c4, c7} out {c0, c1, c4, c7}
+    classify.atleast100 in {c0, c2, c7} out {c0, c2, c7}
+last round: 0 block(s) changed
+== stage_derive: the type of every lvar, from its constraint set ==
+block main.entry
+  in main.entry: %v3 is [0,12]
+block classify.entry
+  in classify.entry: %v0 is [0,12]
+block classify.under10
+  in classify.under10: %v0 is [0,12]
+block classify.cmp4
+  widened %v0 from [0,9] to [0,10]
+  in classify.cmp4: %v0 is [0,10]
+block classify.result
+  in classify.result: %v0 is {4}, eql to 4, so refs become the constant leaf 4
+block classify.not4
+block classify.atleast10
+block classify.atleast100
+  deleted: the test in classify.entry, its operands are already decided
+  dead block classify.atleast100, no path reaches it
+== stage_run: the counters of the run ==
+constraints generated: 8
+blocks changed in the last round: 0
+checks deleted: 1
+dead blocks deleted: 1
+== stage_run: the program after the propagation ==
+function main() entry main.entry
+function classify(%v0: any) entry classify.entry
+  block main.entry of main
+      %c1 = const 2
+      %c2 = const 2
+      %v3 = + %c1 %c2
+      %x4 = cast [0,12] %v3
+      %r5 = call classify(%x4)
+      print_int %r5
+      return
+  block classify.entry of classify
+      %c6 = const 100
+      %t7 = cmp < %v0 %c6
+      jump classify.under10
+  block classify.under10 of classify
+      %c8 = const 10
+      %t9 = cmp < %v0 %c8
+      if %t9 then classify.cmp4 else classify.atleast10
+  block classify.cmp4 of classify
+      %c10 = const 4
+      %t11 = cmp eql %v0 %c10
+      if %t11 then classify.result else classify.not4
+  block classify.result of classify
+      %c12 = const 10
+      %v13 = * %v0 %c12
+      return
+  block classify.not4 of classify
+      %c14 = const 0
+      return
+  block classify.atleast10 of classify
+      %c15 = const 0
+      return
+  block classify.atleast100 of classify
+      %c16 = const 0
+      return
