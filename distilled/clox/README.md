@@ -16,4 +16,4 @@ The entry is checked against the five programs in [`examples/`](examples/). The 
 
 ## Fidelity
 
-See [FIDELITY.md](FIDELITY.md) for the mapping to the real source and the list of what was dropped. The short version: no scanner, no globals, strings, classes or garbage collector, calls take one argument, and upvalues only capture a local of the directly enclosing function.
+See [FIDELITY.md](FIDELITY.md) for the mapping to the real source and the list of what was dropped. The short version: no scanner, no globals, no classes, no string concatenation and no garbage collector, calls take one argument, and upvalues only capture a local of the directly enclosing function.
