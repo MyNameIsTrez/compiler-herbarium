@@ -26,7 +26,7 @@ The dumps make the last point visible. `stage_cfg` prints each phi with its `(va
 The five conventional programs are here unchanged, encoded as SSA CFGs that produce the same text. Two more examples exercise the phi copy:
 
 - `swap` is a loop with two phis that trade values on the back edge. From the loop body the next `a` is the old `b` and the next `b` is the old `a`. Entry from `b2` reads `v4` and `v3` into `phitemp[0]` and `phitemp[1]` before writing either phi, so the swap is correct; writing the phis in order would give both the value of `b`.
-- `diamond` is an `if` whose two arms define different values for one variable and join at a phi. Only the arm the condition takes is built at run time, but the CFG and `stage_phis` show both edges, so the dump says which predecessor supplies each value. The other arm is a block in the CFG that never runs, which is exactly what a phi has to describe.
+- `diamond` is an `if` whose two arms define different values for one variable and join at a phi. Only the arm the condition takes runs, but the CFG and `stage_phis` show both edges, so the dump says which predecessor supplies each value. The other arm is a block in the CFG that never runs, which is exactly what a phi has to describe.
 
 ## What it leaves out
 
