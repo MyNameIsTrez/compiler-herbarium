@@ -1,0 +1,79 @@
+== stage_net: the net of share ==
+net: initial, 8 live nodes
+  n0   ROOT  root=w1
+  n1   FUN  print/1  out=w1  arg0=w2
+  n2   DUP #1  in=w3  out0=w4  out1=w5
+  n3   OP2  *  out=w3  lhs=w6  rhs=w7
+  n4   OP2  +  out=w6  lhs=w8  rhs=w9
+  n5   NUM  2  out=w8
+  n6   NUM  3  out=w9
+  n7   NUM  4  out=w7
+  n8   OP2  +  out=w2  lhs=w4  rhs=w5
+wires:
+  w1  : root, n1.out
+  w2  : n1.arg0, n8.out
+  w3  : n2.in, n3.out
+  w4  : n2.out0, n8.lhs
+  w5  : n2.out1, n8.rhs
+  w6  : n3.lhs, n4.out
+  w7  : n3.rhs, n7.out
+  w8  : n4.lhs, n5.out
+  w9  : n4.rhs, n6.out
+root wire: w1
+initial redex bag:
+  redex bag: n2
+  visit stack: empty
+== stage_reduce: local rewrites to normal form ==
+rewrite 1: DUP-NODE at n2
+  (the first rewrite shows the counters; later ones show only the rule)
+  consumed: n2 n3
+  created: n9 n10 n11 n12
+  visit stack: n1 n8 n4 n7 n9 n10 n11 n12
+  redex bag: empty
+rewrite 2: OP2-NUM at n4
+  consumed: n4 n5 n6
+  created: n13
+  visit stack: n1 n8 n7 n9 n10 n11 n13
+  redex bag: n11 n12
+rewrite 3: DUP-VAL at n11
+  consumed: n11 n13
+  created: n14 n15
+  visit stack: n1 n8 n7 n9 n10 n13 n14 n15
+  redex bag: n12
+rewrite 4: DUP-VAL at n12
+  consumed: n12 n7
+  created: n16 n17
+  visit stack: n1 n8 n7 n9 n10 n14 n15 n16 n17
+  redex bag: empty
+rewrite 5: OP2-NUM at n9
+  consumed: n9 n14 n16
+  created: n18
+  visit stack: n1 n8 n14 n15 n16 n17 n18
+  redex bag: n10
+rewrite 6: OP2-NUM at n10
+  consumed: n10 n15 n17
+  created: n19
+  visit stack: n1 n8 n15 n17 n18 n19
+  redex bag: empty
+rewrite 7: OP2-NUM at n8
+  consumed: n8 n18 n19
+  created: n20
+  visit stack: n1 n18 n19 n20
+  redex bag: empty
+== stage_normal: the normal-form net ==
+net: normal form, 2 live nodes
+  n0   ROOT  root=w1
+  n1   FUN  print/1  out=w1  arg0=w2
+  n20  NUM  40  out=w2
+wires:
+  w1  : root, n1.out
+  w2  : n1.arg0, n20.out
+node count: 2
+maximum redex bag: 3
+== stage_readback: the normal form as a term ==
+(print 40)
+== stage_run: print the result and count ==
+rewrites: 7
+nodes allocated: 21
+nodes freed: 18
+maximum redex bag: 3

@@ -153,6 +153,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--
 <text class="n" x="454" y="609">ebpf-verifier</text>
 <circle class="dn" cx="722" cy="605" r="6"/>
 <text class="n" x="734" y="609">egglog</text>
+<circle class="dn" cx="722" cy="94" r="6"/>
+<text class="n" x="734" y="98">hvm</text>
 <circle class="dn" cx="722" cy="629" r="6"/>
 <text class="n" x="734" y="633">go</text>
 <circle class="dn" cx="722" cy="653" r="6"/>

@@ -1,0 +1,245 @@
+== stage_net: the net of call ==
+net: initial, 3 live nodes
+  n0   ROOT  root=w1
+  n1   FUN  print/1  out=w1  arg0=w2
+  n2   REF  def0  out=w2  arg0=w3
+  n3   NUM  5  out=w3
+wires:
+  w1  : root, n1.out
+  w2  : n1.arg0, n2.out
+  w3  : n2.arg0, n3.out
+root wire: w1
+initial redex bag:
+  redex bag: n2
+  visit stack: empty
+== stage_reduce: local rewrites to normal form ==
+rewrite 1: REF-DEF at n2
+  (the first rewrite shows the counters; later ones show only the rule)
+  consumed: n2
+  created: n4 n5 n6 n7 n8 n9 n10 n11 n12 n13
+  visit stack: n1 n3 n4 n5 n6 n7 n8 n9 n10 n11 n12 n13
+  redex bag: empty
+rewrite 2: DUP-VAL at n4
+  consumed: n4 n3
+  created: n14 n15
+  visit stack: n1 n3 n5 n6 n7 n8 n9 n10 n11 n12 n13 n14 n15
+  redex bag: empty
+rewrite 3: DUP-VAL at n5
+  consumed: n5 n14
+  created: n16 n17
+  visit stack: n1 n6 n7 n8 n9 n10 n11 n13 n14 n15 n16 n17
+  redex bag: n12
+rewrite 4: OP2-NUM at n12
+  consumed: n12 n15 n13
+  created: n18
+  visit stack: n1 n6 n8 n9 n10 n11 n13 n15 n16 n17 n18
+  redex bag: n7
+rewrite 5: OP2-NUM at n7
+  consumed: n7 n16 n8
+  created: n19
+  visit stack: n1 n6 n8 n9 n10 n16 n17 n18 n19
+  redex bag: n11
+rewrite 6: REF-DEF at n11
+  consumed: n11
+  created: n20 n21 n22 n23 n24 n25 n26 n27 n28 n29
+  visit stack: n1 n9 n10 n17 n18 n19 n20 n21 n22 n23 n24 n25 n26 n27 n28 n29
+  redex bag: n6
+rewrite 7: FUN-IF at n6
+  consumed: n6
+  created: -
+  visit stack: n1 n9 n10 n17 n18 n19 n21 n22 n23 n24 n25 n26 n27 n28 n29
+  redex bag: n20
+rewrite 8: DUP-VAL at n20
+  consumed: n20 n18
+  created: n30 n31
+  visit stack: n1 n10 n17 n18 n19 n21 n22 n23 n24 n25 n26 n27 n28 n29 n30 n31
+  redex bag: empty
+rewrite 9: DUP-VAL at n21
+  consumed: n21 n30
+  created: n32 n33
+  visit stack: n1 n10 n17 n19 n22 n23 n24 n25 n26 n27 n29 n30 n31 n32 n33
+  redex bag: n28
+rewrite 10: OP2-NUM at n28
+  consumed: n28 n31 n29
+  created: n34
+  visit stack: n1 n10 n17 n19 n22 n24 n25 n26 n27 n29 n31 n32 n33 n34
+  redex bag: n23
+rewrite 11: OP2-NUM at n23
+  consumed: n23 n32 n24
+  created: n35
+  visit stack: n1 n10 n17 n19 n22 n24 n25 n26 n32 n33 n34 n35
+  redex bag: n27
+rewrite 12: REF-DEF at n27
+  consumed: n27
+  created: n36 n37 n38 n39 n40 n41 n42 n43 n44 n45
+  visit stack: n1 n10 n17 n19 n25 n26 n33 n34 n35 n36 n37 n38 n39 n40 n41 n42 n43 n44 n45
+  redex bag: n22
+rewrite 13: FUN-IF at n22
+  consumed: n22
+  created: -
+  visit stack: n1 n10 n17 n19 n25 n26 n33 n34 n35 n37 n38 n39 n40 n41 n42 n43 n44 n45
+  redex bag: n36
+rewrite 14: DUP-VAL at n36
+  consumed: n36 n34
+  created: n46 n47
+  visit stack: n1 n10 n17 n19 n26 n33 n34 n35 n37 n38 n39 n40 n41 n42 n43 n44 n45 n46 n47
+  redex bag: empty
+rewrite 15: DUP-VAL at n37
+  consumed: n37 n46
+  created: n48 n49
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n38 n39 n40 n41 n42 n43 n45 n46 n47 n48 n49
+  redex bag: n44
+rewrite 16: OP2-NUM at n44
+  consumed: n44 n47 n45
+  created: n50
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n38 n40 n41 n42 n43 n45 n47 n48 n49 n50
+  redex bag: n39
+rewrite 17: OP2-NUM at n39
+  consumed: n39 n48 n40
+  created: n51
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n38 n40 n41 n42 n48 n49 n50 n51
+  redex bag: n43
+rewrite 18: REF-DEF at n43
+  consumed: n43
+  created: n52 n53 n54 n55 n56 n57 n58 n59 n60 n61
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n41 n42 n49 n50 n51 n52 n53 n54 n55 n56 n57 n58 n59 n60 n61
+  redex bag: n38
+rewrite 19: FUN-IF at n38
+  consumed: n38
+  created: -
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n41 n42 n49 n50 n51 n53 n54 n55 n56 n57 n58 n59 n60 n61
+  redex bag: n52
+rewrite 20: DUP-VAL at n52
+  consumed: n52 n50
+  created: n62 n63
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n50 n51 n53 n54 n55 n56 n57 n58 n59 n60 n61 n62 n63
+  redex bag: empty
+rewrite 21: DUP-VAL at n53
+  consumed: n53 n62
+  created: n64 n65
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n54 n55 n56 n57 n58 n59 n61 n62 n63 n64 n65
+  redex bag: n60
+rewrite 22: OP2-NUM at n60
+  consumed: n60 n63 n61
+  created: n66
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n54 n56 n57 n58 n59 n61 n63 n64 n65 n66
+  redex bag: n55
+rewrite 23: OP2-NUM at n55
+  consumed: n55 n64 n56
+  created: n67
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n54 n56 n57 n58 n64 n65 n66 n67
+  redex bag: n59
+rewrite 24: REF-DEF at n59
+  consumed: n59
+  created: n68 n69 n70 n71 n72 n73 n74 n75 n76 n77
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n57 n58 n65 n66 n67 n68 n69 n70 n71 n72 n73 n74 n75 n76 n77
+  redex bag: n54
+rewrite 25: FUN-IF at n54
+  consumed: n54
+  created: -
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n57 n58 n65 n66 n67 n69 n70 n71 n72 n73 n74 n75 n76 n77
+  redex bag: n68
+rewrite 26: DUP-VAL at n68
+  consumed: n68 n66
+  created: n78 n79
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n58 n65 n66 n67 n69 n70 n71 n72 n73 n74 n75 n76 n77 n78 n79
+  redex bag: empty
+rewrite 27: DUP-VAL at n69
+  consumed: n69 n78
+  created: n80 n81
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n58 n65 n67 n70 n71 n72 n73 n74 n75 n77 n78 n79 n80 n81
+  redex bag: n76
+rewrite 28: OP2-NUM at n76
+  consumed: n76 n79 n77
+  created: n82
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n58 n65 n67 n70 n72 n73 n74 n75 n77 n79 n80 n81 n82
+  redex bag: n71
+rewrite 29: OP2-NUM at n71
+  consumed: n71 n80 n72
+  created: n83
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n58 n65 n67 n70 n72 n73 n74 n80 n81 n82 n83
+  redex bag: n75
+rewrite 30: REF-DEF at n75
+  consumed: n75
+  created: n84 n85 n86 n87 n88 n89 n90 n91 n92 n93
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n58 n65 n67 n73 n74 n81 n82 n83 n84 n85 n86 n87 n88 n89 n90 n91 n92 n93
+  redex bag: n70
+rewrite 31: FUN-IF at n70
+  consumed: n70
+  created: n94 n95
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n58 n65 n67 n73 n74 n81 n82 n83 n85 n86 n87 n88 n89 n90 n91 n92 n93 n94 n95
+  redex bag: n84
+rewrite 32: DUP-VAL at n84
+  consumed: n84 n82
+  created: n96 n97
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n65 n67 n73 n82 n83 n85 n92 n93 n94 n95 n96 n97
+  redex bag: n58
+rewrite 33: OP2-NUM at n58
+  consumed: n58 n65 n73
+  created: n98
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n42 n49 n51 n65 n67 n73 n83 n93 n94 n95 n96 n97 n98
+  redex bag: n85 n92
+rewrite 34: DUP-VAL at n85
+  consumed: n85 n96
+  created: n99 n100
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n49 n51 n67 n83 n93 n94 n95 n96 n97 n98 n99 n100
+  redex bag: n92 n42
+rewrite 35: OP2-NUM at n92
+  consumed: n92 n97 n93
+  created: n101
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n49 n51 n67 n83 n93 n97 n98 n99 n100 n101
+  redex bag: n42 n94 n95
+rewrite 36: OP2-NUM at n42
+  consumed: n42 n49 n98
+  created: n102
+  visit stack: n1 n10 n17 n19 n26 n33 n35 n49 n51 n67 n83 n98 n99 n100 n101 n102
+  redex bag: n94 n95
+rewrite 37: ERA-X at n94
+  consumed: n94 n99
+  created: -
+  visit stack: n1 n10 n17 n19 n33 n35 n51 n67 n83 n99 n100 n101 n102
+  redex bag: n95 n26
+rewrite 38: ERA-X at n95
+  consumed: n95 n100
+  created: -
+  visit stack: n1 n10 n17 n19 n33 n35 n51 n67 n83 n100 n101 n102
+  redex bag: n26
+rewrite 39: OP2-NUM at n26
+  consumed: n26 n33 n102
+  created: n103
+  visit stack: n1 n10 n17 n19 n33 n35 n51 n67 n83 n101 n102 n103
+  redex bag: empty
+rewrite 40: OP2-NUM at n10
+  consumed: n10 n17 n103
+  created: n104
+  visit stack: n1 n17 n19 n35 n51 n67 n83 n101 n103 n104
+  redex bag: empty
+== stage_normal: the normal-form net ==
+net: normal form, 8 live nodes
+  n0   ROOT  root=w1
+  n1   FUN  print/1  out=w1  arg0=w2
+  n19  NUM  0  out=w3
+  n35  NUM  0  out=w4
+  n51  NUM  0  out=w5
+  n67  NUM  0  out=w6
+  n83  NUM  1  out=w7
+  n101 NUM  -1  out=w8
+  n104 NUM  120  out=w2
+wires:
+  w1  : root, n1.out
+  w2  : n1.arg0, n104.out
+  w3  : n19.out
+  w4  : n35.out
+  w5  : n51.out
+  w6  : n67.out
+  w7  : n83.out
+  w8  : n101.out
+node count: 8
+maximum redex bag: 4
+== stage_readback: the normal form as a term ==
+(print 120)
+== stage_run: print the result and count ==
+rewrites: 40
+nodes allocated: 105
+nodes freed: 96
+maximum redex bag: 4
