@@ -47,7 +47,7 @@ for d in distilled/wam/examples/*/; do lua5.4 "$d/program.lua" > "$d/expected.tx
 
 ## Determinism
 
-The dumps are deterministic: no pointer, address or time is printed, only heap, trail and frame indices, and the trace stops after 60 steps. Every builder statement in `main.c` performs at most one side-effecting call, so the order in which a C compiler evaluates arguments cannot change a variable number or a heap index. GCC and Clang produce byte-identical `stages.txt` for all seven examples.
+The dumps are deterministic: no pointer, address or time is printed, only heap, trail and frame indices, and the trace stops after 60 steps. Every builder statement in `main.c` performs at most one side-effecting call, so the order in which a C compiler evaluates arguments cannot change a variable number or a heap index. GCC and Clang produce byte-identical `stages.txt` for all eight examples.
 
 ## Review
 
