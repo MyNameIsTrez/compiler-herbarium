@@ -381,6 +381,25 @@ static struct program *stage_source(const char *example)
                 ALTS(a_lit(1, step), a_default(done))))));
         program.main = e_let(0, BINDS(b_clo("sum0", NOPARAMS, e_con("I#", ARGS(I(0)))), b_clo("i0", NOPARAMS, e_con("I#", ARGS(I(1))))),
             e_let(1, BINDS(b_clo("loop", PARAMS("sum", "i"), body)), e_app("loop", ARGS(V("sum0"), V("i0")))));
+    } else if (strcmp(example, "chain") == 0) {
+        /* the accumulator is never forced while the counter runs down, so the recursion is a
+         * tail call at constant stack depth that leaves a chain of thunks behind. Forcing the
+         * last one walks the whole chain: every link pushes an update frame and, to reach the
+         * link below it, a case frame, so the stack grows to twice the length of the chain. */
+        const struct expr *add = e_case(e_app("acc", NOARGS), "_",
+            ALTS(a_con("I#", "a", box("s", "+#", V("a"), V("k")))));
+        const struct expr *dec = box("d", "-#", V("k"), I(1));
+        const struct expr *recurse = e_let(0, BINDS(b_clo("acc2", NOPARAMS, add), b_clo("m", NOPARAMS, dec)),
+            e_app("build", ARGS(V("m"), V("acc2"))));
+        const struct expr *body = e_case(e_app("n", NOARGS), "_",
+            ALTS(a_con("I#", "k", e_case(e_op("<#", ARGS(V("k"), I(1))), "_",
+                ALTS(a_lit(1, e_app("acc", NOARGS)), a_default(recurse))))));
+        program.ntop = 1;
+        program.top[0] = b_clo("build", PARAMS("n", "acc"), body);
+        program.main = e_let(0, BINDS(b_clo("z0", NOPARAMS, e_con("I#", ARGS(I(0)))),
+                b_clo("n0", NOPARAMS, e_con("I#", ARGS(I(24))))),
+            e_case(e_app("build", ARGS(V("n0"), V("z0"))), "_",
+                ALTS(a_con("I#", "r", e_op("putInt#", ARGS(V("r")))))));
     } else {
         return NULL;
     }
