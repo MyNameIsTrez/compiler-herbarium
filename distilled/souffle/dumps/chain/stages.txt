@@ -1,0 +1,381 @@
+== stage_datalog: the program of chain ==
+.decl edge(x: symbol/number, y: symbol/number)
+.decl last(x: symbol/number)
+.decl reach(x: symbol/number, y: symbol/number)
+.decl meet(x: symbol/number, y: symbol/number)
+edge(0, 1).
+edge(1, 2).
+edge(2, 3).
+edge(3, 4).
+edge(4, 5).
+edge(5, 6).
+edge(6, 7).
+edge(7, 8).
+edge(8, 9).
+edge(9, 10).
+edge(10, 11).
+edge(11, 12).
+edge(12, 13).
+edge(13, 14).
+edge(14, 15).
+edge(15, 16).
+edge(16, 17).
+edge(17, 18).
+edge(18, 19).
+edge(19, 20).
+edge(20, 21).
+edge(21, 22).
+edge(22, 23).
+edge(23, 24).
+edge(24, 25).
+edge(25, 26).
+edge(26, 27).
+edge(27, 28).
+edge(28, 29).
+edge(29, 30).
+edge(30, 31).
+last(31).
+reach(x, y) :- edge(x, y).
+reach(x, z) :- reach(x, y), edge(y, z).
+reach(x, z) :- edge(x, y), reach(y, z).
+meet(z, y) :- last(l), reach(z, l), reach(z, y).
+.output reach
+== stage_ram: lowering of chain ==
+relation edge
+relation last
+relation reach
+relation meet
+relation @delta_reach
+relation @new_reach
+SEQUENCE
+  ; stratum edge
+    QUERY
+      INSERT (NUMBER(0), NUMBER(1)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(1), NUMBER(2)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(2), NUMBER(3)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(3), NUMBER(4)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(4), NUMBER(5)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(5), NUMBER(6)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(6), NUMBER(7)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(7), NUMBER(8)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(8), NUMBER(9)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(9), NUMBER(10)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(10), NUMBER(11)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(11), NUMBER(12)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(12), NUMBER(13)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(13), NUMBER(14)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(14), NUMBER(15)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(15), NUMBER(16)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(16), NUMBER(17)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(17), NUMBER(18)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(18), NUMBER(19)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(19), NUMBER(20)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(20), NUMBER(21)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(21), NUMBER(22)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(22), NUMBER(23)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(23), NUMBER(24)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(24), NUMBER(25)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(25), NUMBER(26)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(26), NUMBER(27)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(27), NUMBER(28)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(28), NUMBER(29)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(29), NUMBER(30)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(30), NUMBER(31)) INTO edge
+    END QUERY
+  ; stratum last
+    QUERY
+      INSERT (NUMBER(31)) INTO last
+    END QUERY
+  ; stratum reach
+    QUERY
+      FOR t0 IN edge
+        INSERT (t0.0, t0.1) INTO reach
+    END QUERY
+    QUERY
+      FOR t0 IN reach
+        INSERT (t0.0, t0.1) INTO @delta_reach
+    END QUERY
+    LOOP
+      SEQUENCE
+        QUERY
+          FOR t0 IN @delta_reach
+            FOR t1 IN edge
+              IF ((NOT (t0.0,t1.1) IN reach) AND (t1.0 = t0.1))
+                INSERT (t0.0, t1.1) INTO @new_reach
+        END QUERY
+        QUERY
+          FOR t0 IN edge
+            FOR t1 IN @delta_reach
+              IF ((NOT (t0.0,t1.1) IN reach) AND (t1.0 = t0.1))
+                INSERT (t0.0, t1.1) INTO @new_reach
+        END QUERY
+        EXIT ISEMPTY(@new_reach)
+        QUERY
+          FOR t0 IN @new_reach
+            INSERT (t0.0, t0.1) INTO reach
+        END QUERY
+        SWAP @delta_reach WITH @new_reach
+        CLEAR @new_reach
+      END SEQUENCE
+    END LOOP
+    CLEAR @delta_reach
+  ; stratum meet
+    QUERY
+      FOR t0 IN last
+        FOR t1 IN reach
+          IF (t1.1 = t0.0)
+            FOR t2 IN reach
+              IF (t2.0 = t1.0)
+                INSERT (t1.0, t2.1) INTO meet
+    END QUERY
+END SEQUENCE
+== stage_index: index selection for chain ==
+edge searches: {0}
+edge indexes: [0]
+reach searches: {0} {1} {0,1}
+reach indexes: [0,1] [1]
+@delta_reach searches: {0}
+@delta_reach indexes: [0]
+relation edge
+relation last
+relation reach
+relation meet
+relation @delta_reach
+relation @new_reach
+SEQUENCE
+  ; stratum edge
+    QUERY
+      INSERT (NUMBER(0), NUMBER(1)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(1), NUMBER(2)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(2), NUMBER(3)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(3), NUMBER(4)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(4), NUMBER(5)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(5), NUMBER(6)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(6), NUMBER(7)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(7), NUMBER(8)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(8), NUMBER(9)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(9), NUMBER(10)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(10), NUMBER(11)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(11), NUMBER(12)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(12), NUMBER(13)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(13), NUMBER(14)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(14), NUMBER(15)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(15), NUMBER(16)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(16), NUMBER(17)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(17), NUMBER(18)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(18), NUMBER(19)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(19), NUMBER(20)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(20), NUMBER(21)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(21), NUMBER(22)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(22), NUMBER(23)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(23), NUMBER(24)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(24), NUMBER(25)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(25), NUMBER(26)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(26), NUMBER(27)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(27), NUMBER(28)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(28), NUMBER(29)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(29), NUMBER(30)) INTO edge
+    END QUERY
+    QUERY
+      INSERT (NUMBER(30), NUMBER(31)) INTO edge
+    END QUERY
+  ; stratum last
+    QUERY
+      INSERT (NUMBER(31)) INTO last
+    END QUERY
+  ; stratum reach
+    QUERY
+      FOR t0 IN edge
+        INSERT (t0.0, t0.1) INTO reach
+    END QUERY
+    QUERY
+      FOR t0 IN reach
+        INSERT (t0.0, t0.1) INTO @delta_reach
+    END QUERY
+    LOOP
+      SEQUENCE
+        QUERY
+          FOR t0 IN @delta_reach
+            FOR t1 IN edge ON INDEX t1.0 = t0.1
+              IF (NOT (t0.0,t1.1) IN reach)
+                INSERT (t0.0, t1.1) INTO @new_reach
+        END QUERY
+        QUERY
+          FOR t0 IN edge
+            FOR t1 IN @delta_reach ON INDEX t1.0 = t0.1
+              IF (NOT (t0.0,t1.1) IN reach)
+                INSERT (t0.0, t1.1) INTO @new_reach
+        END QUERY
+        EXIT ISEMPTY(@new_reach)
+        QUERY
+          FOR t0 IN @new_reach
+            INSERT (t0.0, t0.1) INTO reach
+        END QUERY
+        SWAP @delta_reach WITH @new_reach
+        CLEAR @new_reach
+      END SEQUENCE
+    END LOOP
+    CLEAR @delta_reach
+  ; stratum meet
+    QUERY
+      FOR t0 IN last
+        FOR t1 IN reach ON INDEX t1.1 = t0.0
+          FOR t2 IN reach ON INDEX t2.0 = t1.0
+            INSERT (t1.0, t2.1) INTO meet
+    END QUERY
+END SEQUENCE
+== stage_run: semi-naive evaluation of chain ==
+  scc edge: 31 tuples
+  scc last: 1 tuples
+  scc reach: 496 tuples
+    round 1: +30
+    round 2: +29
+    round 3: +28
+    round 4: +27
+    round 5: +26
+    round 6: +25
+    round 7: +24
+    round 8: +23
+    round 9: +22
+    round 10: +21
+    round 11: +20
+    round 12: +19
+    round 13: +18
+    round 14: +17
+    round 15: +16
+    round 16: +15
+    round 17: +14
+    round 18: +13
+    round 19: +12
+    round 20: +11
+    round 21: +10
+    round 22: +9
+    round 23: +8
+    round 24: +7
+    round 25: +6
+    round 26: +5
+    round 27: +4
+    round 28: +3
+    round 29: +2
+    round 30: +1
+    round 31: nothing new
+  scc meet: 496 tuples
+  output reach (496 tuples)

@@ -34,7 +34,7 @@ Reference material used:
 - The row and relation arrays are fixed size (`MAX_ROWS`, `MAX_REL`, `MAX_ATTR`). A program beyond them is out of scope rather than dynamically grown.
 - There is no error handling for malformed programs, duplicate relation names, an unbound head variable or a body variable that no atom binds, because the examples are built by this entry and are known to be well formed.
 
-The five conventional examples are copied from `distilled/clang/examples/` unchanged, including their `expected.txt`. `index` and `negation` are this entry's own.
+The five conventional examples are copied from `distilled/clang/examples/` unchanged, including their `expected.txt`. `index`, `negation` and `chain` are this entry's own.
 
 ## Comparison with `distilled/polonius`
 
