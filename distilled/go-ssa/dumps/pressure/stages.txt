@@ -1,0 +1,244 @@
+== stage_source: Lua source of pressure ==
+local a = 1
+local b = 2
+while b < 30 do
+  local p = a + 1
+  local q = a + 2
+  local r = a + 3
+  local s = a + 4
+  if b < 15 then
+    a = p + q
+    b = b + q
+  else
+    a = r + s
+    b = b + s
+  end
+end
+print(a + b)
+== stage_build: the SSA of each function, 2 registers ==
+func main:
+  b0:
+    v0 = CONST 1
+    v1 = CONST 2
+    goto b1
+  b1: (from b0, b5)
+    v2 = PHI v0, v20
+    v3 = PHI v1, v21
+    v4 = CONST 30
+    v5 = LESS v3, v4
+    if v5 goto b2 else b6
+  b2: (from b1)
+    v6 = CONST 1
+    v7 = ADD v2, v6
+    v8 = CONST 2
+    v9 = ADD v2, v8
+    v10 = CONST 3
+    v11 = ADD v2, v10
+    v12 = CONST 4
+    v13 = ADD v2, v12
+    v14 = CONST 15
+    v15 = LESS v3, v14
+    if v15 goto b3 else b4
+  b3: (from b2)
+    v16 = ADD v7, v9
+    v17 = ADD v3, v9
+    goto b5
+  b4: (from b2)
+    v18 = ADD v11, v13
+    v19 = ADD v3, v13
+    goto b5
+  b5: (from b3, b4)
+    v20 = PHI v16, v18
+    v21 = PHI v17, v19
+    goto b1
+  b6: (from b1)
+    v22 = ADD v2, v3
+    v23 = PRINT v22
+    return
+== stage_live: the next use of each value at the end of each block ==
+func main: loop depth and the values live at the end of each block, with the distance to their next use
+  b0 (loop depth 0): v0(10) v1(10)
+  b1 (loop depth 1): v2(2) v3(10)
+  b2 (loop depth 1): v3(11) v7(10) v9(10) v11(10) v13(10)
+  b3 (loop depth 1): v16(10) v17(10)
+  b4 (loop depth 1): v18(10) v19(10)
+  b5 (loop depth 1): v20(10) v21(10)
+  b6 (loop depth 0):
+== stage_regalloc: the greedy walk, the spills are not placed yet ==
+func main:
+  b0:
+    goto b1
+  b1: (from b0, b5)
+    v2 = PHI v0, v20  : R0
+    v3 = PHI v1, v21  : R1
+    v24 = CONST 30  : R0
+    v5 = LESS v3, v24  : R0
+    if v5 goto b2 else b6
+  b2: (from b1)
+    v26 = LOAD v25  : R0
+    v27 = CONST 1  : R1
+    v7 = ADD v26, v27  : R0
+    v28 = LOAD v25  : R1
+    v29 = CONST 2  : R0
+    v9 = ADD v28, v29  : R1
+    v30 = LOAD v25  : R0
+    v31 = CONST 3  : R1
+    v11 = ADD v30, v31  : R0
+    v32 = LOAD v25  : R1
+    v33 = CONST 4  : R0
+    v13 = ADD v32, v33  : R1
+    v35 = LOAD v34  : R0
+    v36 = CONST 15  : R1
+    v15 = LESS v35, v36  : R1
+    if v15 goto b3 else b4
+  b3: (from b2)
+    v41 = LOAD v37  : R1
+    v42 = LOAD v38  : R0
+    v16 = ADD v41, v42  : R1
+    v43 = LOAD v34  : R1
+    v17 = ADD v43, v42  : R1
+    goto b5
+  b4: (from b2)
+    v45 = LOAD v39  : R1
+    v46 = LOAD v40  : R0
+    v18 = ADD v45, v46  : R1
+    v47 = LOAD v34  : R1
+    v19 = ADD v47, v46  : R1
+    goto b5
+  b5: (from b3, b4)
+    v20 = PHI v16, v18  : R0
+    v21 = PHI v17, v19  : R1
+    goto b1
+  b6: (from b1)
+    v49 = LOAD v25  : R0
+    v22 = ADD v49, v3  : R0
+    v23 = PRINT v22
+    return
+  registers at the end of b0:
+  registers at the end of b1: R1=v3
+  registers at the end of b2: R0=v3
+  registers at the end of b3: R1=v17
+  registers at the end of b4: R1=v19
+  registers at the end of b5: R0=v20 R1=v21
+  registers at the end of b6:
+== stage_spills: where each spill goes, and the stack slots ==
+func main:
+  b0:
+    goto b1
+  b1: (from b0, b5)
+    v2 = PHI v0, v20  : R0
+    v3 = PHI v1, v21  : R1
+    v25 = STORE v2  : S0
+    v24 = CONST 30  : R0
+    v5 = LESS v3, v24  : R0
+    if v5 goto b2 else b6
+  b2: (from b1)
+    v34 = STORE v3  : S1
+    v26 = LOAD v25  : R0
+    v27 = CONST 1  : R1
+    v7 = ADD v26, v27  : R0
+    v37 = STORE v7  : S2
+    v28 = LOAD v25  : R1
+    v29 = CONST 2  : R0
+    v9 = ADD v28, v29  : R1
+    v38 = STORE v9  : S3
+    v30 = LOAD v25  : R0
+    v31 = CONST 3  : R1
+    v11 = ADD v30, v31  : R0
+    v39 = STORE v11  : S4
+    v32 = LOAD v25  : R1
+    v33 = CONST 4  : R0
+    v13 = ADD v32, v33  : R1
+    v40 = STORE v13  : S5
+    v35 = LOAD v34  : R0
+    v36 = CONST 15  : R1
+    v15 = LESS v35, v36  : R1
+    if v15 goto b3 else b4
+  b3: (from b2)
+    v41 = LOAD v37  : R1
+    v42 = LOAD v38  : R0
+    v16 = ADD v41, v42  : R1
+    v44 = STORE v16  : S6
+    v43 = LOAD v34  : R1
+    v17 = ADD v43, v42  : R1
+    goto b5
+  b4: (from b2)
+    v45 = LOAD v39  : R1
+    v46 = LOAD v40  : R0
+    v18 = ADD v45, v46  : R1
+    v48 = STORE v18  : S7
+    v47 = LOAD v34  : R1
+    v19 = ADD v47, v46  : R1
+    goto b5
+  b5: (from b3, b4)
+    v20 = PHI v16, v18  : R0
+    v21 = PHI v17, v19  : R1
+    goto b1
+  b6: (from b1)
+    v49 = LOAD v25  : R0
+    v22 = ADD v49, v3  : R0
+    v23 = PRINT v22
+    return
+== stage_shuffle: the moves on the merge edges ==
+func main:
+  b0:
+    v50 = CONST 1  : R0
+    v51 = CONST 2  : R1
+    goto b1
+  b1: (from b0, b5)
+    v2 = PHI v50, v20  : R0
+    v3 = PHI v51, v21  : R1
+    v25 = STORE v2  : S0
+    v24 = CONST 30  : R0
+    v5 = LESS v3, v24  : R0
+    if v5 goto b2 else b6
+  b2: (from b1)
+    v34 = STORE v3  : S1
+    v26 = LOAD v25  : R0
+    v27 = CONST 1  : R1
+    v7 = ADD v26, v27  : R0
+    v37 = STORE v7  : S2
+    v28 = LOAD v25  : R1
+    v29 = CONST 2  : R0
+    v9 = ADD v28, v29  : R1
+    v38 = STORE v9  : S3
+    v30 = LOAD v25  : R0
+    v31 = CONST 3  : R1
+    v11 = ADD v30, v31  : R0
+    v39 = STORE v11  : S4
+    v32 = LOAD v25  : R1
+    v33 = CONST 4  : R0
+    v13 = ADD v32, v33  : R1
+    v40 = STORE v13  : S5
+    v35 = LOAD v34  : R0
+    v36 = CONST 15  : R1
+    v15 = LESS v35, v36  : R1
+    if v15 goto b3 else b4
+  b3: (from b2)
+    v41 = LOAD v37  : R1
+    v42 = LOAD v38  : R0
+    v16 = ADD v41, v42  : R1
+    v44 = STORE v16  : S6
+    v43 = LOAD v34  : R1
+    v17 = ADD v43, v42  : R1
+    v52 = LOAD v44  : R0
+    goto b5
+  b4: (from b2)
+    v45 = LOAD v39  : R1
+    v46 = LOAD v40  : R0
+    v18 = ADD v45, v46  : R1
+    v48 = STORE v18  : S7
+    v47 = LOAD v34  : R1
+    v19 = ADD v47, v46  : R1
+    v53 = LOAD v48  : R0
+    goto b5
+  b5: (from b3, b4)
+    v20 = PHI v52, v53  : R0
+    v21 = PHI v17, v19  : R1
+    goto b1
+  b6: (from b1)
+    v49 = LOAD v25  : R0
+    v22 = ADD v49, v3  : R0
+    v23 = PRINT v22
+    return
+== stage_run: the output of the program ==
