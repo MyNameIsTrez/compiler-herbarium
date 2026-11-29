@@ -16,6 +16,8 @@ The examples are hardcoded as the builder calls a CLIF front end would make. The
 
 The `gvn` example computes `n * 3 + 1 + k` in both arms of an `if` and again in the loop body, with `k` read through a load whose memflags promise `readonly`, `notrap` and `can_move`. The load is pure for the e-graph, so the whole expression is one e-class available at the entry block and the loop body reuses it. The `rewrite` example keeps `x` opaque behind an identity function and then shows every rule firing: reassociation, constant propagation, `x * 8` and `x * 2` strength reduction, `x * 1`, `x + 0`, `x - 0`, `x - x`, and a chain of seven nested adds.
 
+The `saturate` example is the stress case: every value is written in several spellings, so 45 rewrites fire (13 of them subsuming) and 32 union nodes are built, the identity rules subsume a class whose root is already a union, congruence turns the enodes built on the merged operands into GVN hits, and each of twelve doublings unions the doubled and the shifted form of its operand, which is the union root the previous doubling produced. The e-classes therefore nest twelve deep, extraction prices a class whose representations cost up to 98, and the dump shows the thirteen three-representation classes and the growing cost of the chain.
+
 ## Stages
 
 | Stage | What it does |

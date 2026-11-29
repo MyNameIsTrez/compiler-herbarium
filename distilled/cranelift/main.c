@@ -724,9 +724,108 @@ static void build_rewrite(void)
     ret(iconst(0));
 }
 
+/* The same value is written in many spellings, so the rules fire on e-classes that another spelling
+ * already owns: the identity rules subsume back into x's class, congruence turns the enodes built
+ * on the merged operands into GVN hits, reassociation folds the constants it creates, and the
+ * twelve doublings at the end each union three representations of a class whose operand is the
+ * union root that the previous doubling produced. */
+static void build_saturate(void)
+{
+    /* An identity function keeps x opaque, as in rewrite. */
+    const int id = fn_begin("id");
+    ret(blk_param(TY_I64));
+
+    fn_begin("main");
+    const int seven = iconst(7);
+    const int x = call_fn(id, seven);
+
+    /* Three identity rules, each subsuming its enode back into x. */
+    const int zero = iconst(0);
+    const int one = iconst(1);
+    const int a = binop(OP_IADD, x, zero);
+    const int b = binop(OP_IMUL, x, one);
+    const int c = binop(OP_ISUB, x, zero);
+    print_int(a);
+    print_int(b);
+    print_int(c);
+
+    /* The shift is written first, so the strength reduction of x * 8 finds it. The three multiply
+     * enodes below then have operands that have merged into x, so they are hits on that class. */
+    const int three = iconst(3);
+    const int shift3 = binop(OP_ISHL, x, three);
+    print_int(shift3);
+    const int eight = iconst(8);
+    const int m8 = binop(OP_IMUL, x, eight);
+    print_int(m8);
+    print_int(binop(OP_IMUL, a, eight));
+    print_int(binop(OP_IMUL, b, eight));
+    print_int(binop(OP_IMUL, c, eight));
+
+    /* The same rules subsume a class whose root is already a union. */
+    print_int(binop(OP_IMUL, m8, one));
+    print_int(binop(OP_IADD, m8, zero));
+    print_int(binop(OP_ISUB, m8, m8));
+
+    /* x - x in two spellings, and a subsume feeding the next rule. */
+    const int d = binop(OP_ISUB, x, x);
+    print_int(d);
+    print_int(binop(OP_ISUB, a, c));
+    print_int(binop(OP_ISUB, x, d));
+    print_int(binop(OP_IADD, x, d));
+
+    /* Constant propagation on add, sub and mul. The 5 the first fold produces is the same value as
+     * the later iconst 5, so that iconst is a GVN hit at the root scope. */
+    const int two = iconst(2);
+    print_int(binop(OP_IADD, two, three));
+    const int nine = iconst(9);
+    const int four = iconst(4);
+    print_int(binop(OP_ISUB, nine, four));
+    print_int(binop(OP_IMUL, two, three));
+    const int five = iconst(5);
+    print_int(five);
+
+    /* Reassociation, with p shared by two of the chains. The flat form a rule builds can itself be
+     * a GVN hit, since its constant inner add folds first. */
+    const int p = binop(OP_IADD, x, two);
+    print_int(binop(OP_IADD, p, three));
+    print_int(binop(OP_IADD, p, nine));
+    const int r = binop(OP_IADD, x, four);
+    print_int(binop(OP_IADD, r, five));
+
+    /* x * 2 gets three representations, because x << 1 and x + x were written just above and the
+     * two rule results are hits on them. */
+    const int shift1 = binop(OP_ISHL, x, one);
+    print_int(shift1);
+    const int self = binop(OP_IADD, x, x);
+    print_int(self);
+    const int by_two = binop(OP_IMUL, x, two);
+    print_int(by_two);
+    print_int(binop(OP_IMUL, x, two));
+    print_int(binop(OP_IMUL, by_two, four));
+    const int sixteen = iconst(16);
+    print_int(binop(OP_IMUL, x, sixteen));
+    const int six = iconst(6);
+    const int by_six = binop(OP_IMUL, x, six);
+    print_int(by_six);
+    print_int(binop(OP_IMUL, by_six, two));
+    const int diff = binop(OP_ISUB, two, one);
+    print_int(binop(OP_IMUL, x, diff));
+
+    /* Twelve doublings. Each multiply is by a constant 2, so both the doubled and the shifted form
+     * fire, and the operand is the union root the previous iteration produced. */
+    int acc = x;
+    for (int i = 0; i < 12; i++) {
+        acc = binop(OP_IMUL, acc, two);
+        acc = binop(OP_IADD, acc, one);
+        print_int(acc);
+    }
+
+    ret(iconst(0));
+}
+
 static const char *const example_names[] = {"hello",  "arithmetic", "branch",
                                             "loop",   "call",       "gvn",
-                                            "rewrite"};
+                                            "rewrite", "saturate"};
 
 static void build_example(int which)
 {
@@ -750,8 +849,11 @@ static void build_example(int which)
     case 5:
         build_gvn();
         break;
-    default:
+    case 6:
         build_rewrite();
+        break;
+    default:
+        build_saturate();
         break;
     }
 }

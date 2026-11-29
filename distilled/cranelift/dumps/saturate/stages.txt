@@ -1,0 +1,729 @@
+== stage_clif: hand-written typed CLIF, before any pass ==
+function %id() -> i64 {
+block0(v0: i64):
+  return v0
+}
+function %main() -> i64 {
+block0:
+  v0 = iconst.i64 7
+  v1 = call @id(v0)
+  v2 = iconst.i64 0
+  v3 = iconst.i64 1
+  v4 = iadd.i64 v1, v2
+  v5 = imul.i64 v1, v3
+  v6 = isub.i64 v1, v2
+  call @print_int(v4)
+  call @print_int(v5)
+  call @print_int(v6)
+  v7 = iconst.i64 3
+  v8 = ishl.i64 v1, v7
+  call @print_int(v8)
+  v9 = iconst.i64 8
+  v10 = imul.i64 v1, v9
+  call @print_int(v10)
+  v11 = imul.i64 v4, v9
+  call @print_int(v11)
+  v12 = imul.i64 v5, v9
+  call @print_int(v12)
+  v13 = imul.i64 v6, v9
+  call @print_int(v13)
+  v14 = imul.i64 v10, v3
+  call @print_int(v14)
+  v15 = iadd.i64 v10, v2
+  call @print_int(v15)
+  v16 = isub.i64 v10, v10
+  call @print_int(v16)
+  v17 = isub.i64 v1, v1
+  call @print_int(v17)
+  v18 = isub.i64 v4, v6
+  call @print_int(v18)
+  v19 = isub.i64 v1, v17
+  call @print_int(v19)
+  v20 = iadd.i64 v1, v17
+  call @print_int(v20)
+  v21 = iconst.i64 2
+  v22 = iadd.i64 v21, v7
+  call @print_int(v22)
+  v23 = iconst.i64 9
+  v24 = iconst.i64 4
+  v25 = isub.i64 v23, v24
+  call @print_int(v25)
+  v26 = imul.i64 v21, v7
+  call @print_int(v26)
+  v27 = iconst.i64 5
+  call @print_int(v27)
+  v28 = iadd.i64 v1, v21
+  v29 = iadd.i64 v28, v7
+  call @print_int(v29)
+  v30 = iadd.i64 v28, v23
+  call @print_int(v30)
+  v31 = iadd.i64 v1, v24
+  v32 = iadd.i64 v31, v27
+  call @print_int(v32)
+  v33 = ishl.i64 v1, v3
+  call @print_int(v33)
+  v34 = iadd.i64 v1, v1
+  call @print_int(v34)
+  v35 = imul.i64 v1, v21
+  call @print_int(v35)
+  v36 = imul.i64 v1, v21
+  call @print_int(v36)
+  v37 = imul.i64 v35, v24
+  call @print_int(v37)
+  v38 = iconst.i64 16
+  v39 = imul.i64 v1, v38
+  call @print_int(v39)
+  v40 = iconst.i64 6
+  v41 = imul.i64 v1, v40
+  call @print_int(v41)
+  v42 = imul.i64 v41, v21
+  call @print_int(v42)
+  v43 = isub.i64 v21, v3
+  v44 = imul.i64 v1, v43
+  call @print_int(v44)
+  v45 = imul.i64 v1, v21
+  v46 = iadd.i64 v45, v3
+  call @print_int(v46)
+  v47 = imul.i64 v46, v21
+  v48 = iadd.i64 v47, v3
+  call @print_int(v48)
+  v49 = imul.i64 v48, v21
+  v50 = iadd.i64 v49, v3
+  call @print_int(v50)
+  v51 = imul.i64 v50, v21
+  v52 = iadd.i64 v51, v3
+  call @print_int(v52)
+  v53 = imul.i64 v52, v21
+  v54 = iadd.i64 v53, v3
+  call @print_int(v54)
+  v55 = imul.i64 v54, v21
+  v56 = iadd.i64 v55, v3
+  call @print_int(v56)
+  v57 = imul.i64 v56, v21
+  v58 = iadd.i64 v57, v3
+  call @print_int(v58)
+  v59 = imul.i64 v58, v21
+  v60 = iadd.i64 v59, v3
+  call @print_int(v60)
+  v61 = imul.i64 v60, v21
+  v62 = iadd.i64 v61, v3
+  call @print_int(v62)
+  v63 = imul.i64 v62, v21
+  v64 = iadd.i64 v63, v3
+  call @print_int(v64)
+  v65 = imul.i64 v64, v21
+  v66 = iadd.i64 v65, v3
+  call @print_int(v66)
+  v67 = imul.i64 v66, v21
+  v68 = iadd.i64 v67, v3
+  call @print_int(v68)
+  v69 = iconst.i64 0
+  return v69
+}
+== stage_egraph: function id ==
+blocks in dominator order, with their immediate dominator: block0
+loop depths: block0=0
+block0 (scope depth 0):
+layout after removing the pure nodes:
+block0:
+  return v0
+e-classes, as union trees over the values that were not deduplicated:
+e-class v0: 1 representation
+  v0 = block0 param at block0
+rules fired: 0, union nodes: 0
+== stage_extract: function id, cheapest representation per e-class ==
+e-class v0: [ v0 = block0 param cost 0 ]
+  best: v0, cost 0
+== stage_elaborate: function id, chosen nodes back in the layout ==
+dropped 0 unused pure values
+elaborated function:
+function %id() -> i64 {
+block0(v0: i64):
+  return v0
+}
+== stage_egraph: function main ==
+blocks in dominator order, with their immediate dominator: block0
+loop depths: block0=0
+block0 (scope depth 0):
+  v0 = iconst.i64 7: new enode, available at block0
+  v2 = iconst.i64 0: new enode, available at block0
+  v3 = iconst.i64 1: new enode, available at block0
+  v4 = iadd.i64 v1, v2: new enode, available at block0
+  rewrite: v4 = iadd.i64 v1, v2: iadd_x_plus_zero subsume v1
+  v4 is represented by v1 at scope depth 0
+  v5 = imul.i64 v1, v3: new enode, available at block0
+  rewrite: v5 = imul.i64 v1, v3: imul_by_one subsume v1
+  v5 is represented by v1 at scope depth 0
+  v6 = isub.i64 v1, v2: new enode, available at block0
+  rewrite: v6 = isub.i64 v1, v2: isub_x_minus_zero subsume v1
+  v6 is represented by v1 at scope depth 0
+  v7 = iconst.i64 3: new enode, available at block0
+  v8 = ishl.i64 v1, v7: new enode, available at block0
+  v9 = iconst.i64 8: new enode, available at block0
+  v10 = imul.i64 v1, v9: new enode, available at block0
+    new enode v70 is a GVN hit on v8
+  rewrite: v10 = imul.i64 v1, v9: imul_pow2 makes v8 = ishl.i64 v1, v7
+  union v71 = union(v10, v8), available at block0
+  v10 is represented by v71 at scope depth 0
+  v11 = imul.i64 v1, v9: GVN hit, v11 -> v71
+  v12 = imul.i64 v1, v9: GVN hit, v12 -> v71
+  v13 = imul.i64 v1, v9: GVN hit, v13 -> v71
+  v14 = imul.i64 v71, v3: new enode, available at block0
+  rewrite: v14 = imul.i64 v71, v3: imul_by_one subsume v71
+  v14 is represented by v71 at scope depth 0
+  v15 = iadd.i64 v71, v2: new enode, available at block0
+  rewrite: v15 = iadd.i64 v71, v2: iadd_x_plus_zero subsume v71
+  v15 is represented by v71 at scope depth 0
+  v16 = isub.i64 v71, v71: new enode, available at block0
+  rewrite: v16 = isub.i64 v71, v71: isub_x_minus_x subsume v2
+  v16 is represented by v2 at scope depth 0
+  v17 = isub.i64 v1, v1: new enode, available at block0
+  rewrite: v17 = isub.i64 v1, v1: isub_x_minus_x subsume v2
+  v17 is represented by v2 at scope depth 0
+  v18 = isub.i64 v1, v1: GVN hit, v18 -> v2
+  v19 = isub.i64 v1, v2: GVN hit, v19 -> v1
+  v20 = iadd.i64 v1, v2: GVN hit, v20 -> v1
+  v21 = iconst.i64 2: new enode, available at block0
+  v22 = iadd.i64 v21, v7: new enode, available at block0
+  rewrite: v22 = iadd.i64 v21, v7: cprop folds the constants, subsume v72
+  v22 is represented by v72 at scope depth 0
+  v23 = iconst.i64 9: new enode, available at block0
+  v24 = iconst.i64 4: new enode, available at block0
+  v25 = isub.i64 v23, v24: new enode, available at block0
+  rewrite: v25 = isub.i64 v23, v24: cprop folds the constants, subsume v72
+  v25 is represented by v72 at scope depth 0
+  v26 = imul.i64 v21, v7: new enode, available at block0
+  rewrite: v26 = imul.i64 v21, v7: cprop folds the constants, subsume v73
+  v26 is represented by v73 at scope depth 0
+  v27 = iconst.i64 5: GVN hit, v27 -> v72
+  v28 = iadd.i64 v1, v21: new enode, available at block0
+  v29 = iadd.i64 v28, v7: new enode, available at block0
+    new enode v74 is a GVN hit on v72
+  rewrite: v29 = iadd.i64 v28, v7: iadd_reassoc makes v75 = iadd.i64 v1, v72
+  union v76 = union(v29, v75), available at block0
+  v29 is represented by v76 at scope depth 0
+  v30 = iadd.i64 v28, v23: new enode, available at block0
+  rewrite: v77 = iadd.i64 v21, v23: cprop folds the constants, subsume v78
+  rewrite: v30 = iadd.i64 v28, v23: iadd_reassoc makes v79 = iadd.i64 v1, v78
+  union v80 = union(v30, v79), available at block0
+  v30 is represented by v80 at scope depth 0
+  v31 = iadd.i64 v1, v24: new enode, available at block0
+  v32 = iadd.i64 v31, v72: new enode, available at block0
+  rewrite: v81 = iadd.i64 v24, v72: cprop folds the constants, subsume v23
+  rewrite: v32 = iadd.i64 v31, v72: iadd_reassoc makes v82 = iadd.i64 v1, v23
+  union v83 = union(v32, v82), available at block0
+  v32 is represented by v83 at scope depth 0
+  v33 = ishl.i64 v1, v3: new enode, available at block0
+  v34 = iadd.i64 v1, v1: new enode, available at block0
+  v35 = imul.i64 v1, v21: new enode, available at block0
+    new enode v84 is a GVN hit on v34
+  rewrite: v35 = imul.i64 v1, v21: imul_by_two makes v34 = iadd.i64 v1, v1
+    new enode v85 is a GVN hit on v33
+  rewrite: v35 = imul.i64 v1, v21: imul_pow2 makes v33 = ishl.i64 v1, v3
+  union v86 = union(v35, v34), available at block0
+  union v87 = union(v86, v33), available at block0
+  v35 is represented by v87 at scope depth 0
+  v36 = imul.i64 v1, v21: GVN hit, v36 -> v87
+  v37 = imul.i64 v87, v24: new enode, available at block0
+  rewrite: v37 = imul.i64 v87, v24: imul_pow2 makes v88 = ishl.i64 v87, v21
+  union v89 = union(v37, v88), available at block0
+  v37 is represented by v89 at scope depth 0
+  v38 = iconst.i64 16: new enode, available at block0
+  v39 = imul.i64 v1, v38: new enode, available at block0
+  rewrite: v39 = imul.i64 v1, v38: imul_pow2 makes v90 = ishl.i64 v1, v24
+  union v91 = union(v39, v90), available at block0
+  v39 is represented by v91 at scope depth 0
+  v40 = iconst.i64 6: GVN hit, v40 -> v73
+  v41 = imul.i64 v1, v73: new enode, available at block0
+  v42 = imul.i64 v41, v21: new enode, available at block0
+  rewrite: v42 = imul.i64 v41, v21: imul_by_two makes v92 = iadd.i64 v41, v41
+  rewrite: v42 = imul.i64 v41, v21: imul_pow2 makes v93 = ishl.i64 v41, v3
+  union v94 = union(v42, v92), available at block0
+  union v95 = union(v94, v93), available at block0
+  v42 is represented by v95 at scope depth 0
+  v43 = isub.i64 v21, v3: new enode, available at block0
+  rewrite: v43 = isub.i64 v21, v3: cprop folds the constants, subsume v3
+  v43 is represented by v3 at scope depth 0
+  v44 = imul.i64 v1, v3: GVN hit, v44 -> v1
+  v45 = imul.i64 v1, v21: GVN hit, v45 -> v87
+  v46 = iadd.i64 v87, v3: new enode, available at block0
+  v47 = imul.i64 v46, v21: new enode, available at block0
+  rewrite: v47 = imul.i64 v46, v21: imul_by_two makes v96 = iadd.i64 v46, v46
+  rewrite: v47 = imul.i64 v46, v21: imul_pow2 makes v97 = ishl.i64 v46, v3
+  union v98 = union(v47, v96), available at block0
+  union v99 = union(v98, v97), available at block0
+  v47 is represented by v99 at scope depth 0
+  v48 = iadd.i64 v99, v3: new enode, available at block0
+  v49 = imul.i64 v48, v21: new enode, available at block0
+  rewrite: v49 = imul.i64 v48, v21: imul_by_two makes v100 = iadd.i64 v48, v48
+  rewrite: v49 = imul.i64 v48, v21: imul_pow2 makes v101 = ishl.i64 v48, v3
+  union v102 = union(v49, v100), available at block0
+  union v103 = union(v102, v101), available at block0
+  v49 is represented by v103 at scope depth 0
+  v50 = iadd.i64 v103, v3: new enode, available at block0
+  v51 = imul.i64 v50, v21: new enode, available at block0
+  rewrite: v51 = imul.i64 v50, v21: imul_by_two makes v104 = iadd.i64 v50, v50
+  rewrite: v51 = imul.i64 v50, v21: imul_pow2 makes v105 = ishl.i64 v50, v3
+  union v106 = union(v51, v104), available at block0
+  union v107 = union(v106, v105), available at block0
+  v51 is represented by v107 at scope depth 0
+  v52 = iadd.i64 v107, v3: new enode, available at block0
+  v53 = imul.i64 v52, v21: new enode, available at block0
+  rewrite: v53 = imul.i64 v52, v21: imul_by_two makes v108 = iadd.i64 v52, v52
+  rewrite: v53 = imul.i64 v52, v21: imul_pow2 makes v109 = ishl.i64 v52, v3
+  union v110 = union(v53, v108), available at block0
+  union v111 = union(v110, v109), available at block0
+  v53 is represented by v111 at scope depth 0
+  v54 = iadd.i64 v111, v3: new enode, available at block0
+  v55 = imul.i64 v54, v21: new enode, available at block0
+  rewrite: v55 = imul.i64 v54, v21: imul_by_two makes v112 = iadd.i64 v54, v54
+  rewrite: v55 = imul.i64 v54, v21: imul_pow2 makes v113 = ishl.i64 v54, v3
+  union v114 = union(v55, v112), available at block0
+  union v115 = union(v114, v113), available at block0
+  v55 is represented by v115 at scope depth 0
+  v56 = iadd.i64 v115, v3: new enode, available at block0
+  v57 = imul.i64 v56, v21: new enode, available at block0
+  rewrite: v57 = imul.i64 v56, v21: imul_by_two makes v116 = iadd.i64 v56, v56
+  rewrite: v57 = imul.i64 v56, v21: imul_pow2 makes v117 = ishl.i64 v56, v3
+  union v118 = union(v57, v116), available at block0
+  union v119 = union(v118, v117), available at block0
+  v57 is represented by v119 at scope depth 0
+  v58 = iadd.i64 v119, v3: new enode, available at block0
+  v59 = imul.i64 v58, v21: new enode, available at block0
+  rewrite: v59 = imul.i64 v58, v21: imul_by_two makes v120 = iadd.i64 v58, v58
+  rewrite: v59 = imul.i64 v58, v21: imul_pow2 makes v121 = ishl.i64 v58, v3
+  union v122 = union(v59, v120), available at block0
+  union v123 = union(v122, v121), available at block0
+  v59 is represented by v123 at scope depth 0
+  v60 = iadd.i64 v123, v3: new enode, available at block0
+  v61 = imul.i64 v60, v21: new enode, available at block0
+  rewrite: v61 = imul.i64 v60, v21: imul_by_two makes v124 = iadd.i64 v60, v60
+  rewrite: v61 = imul.i64 v60, v21: imul_pow2 makes v125 = ishl.i64 v60, v3
+  union v126 = union(v61, v124), available at block0
+  union v127 = union(v126, v125), available at block0
+  v61 is represented by v127 at scope depth 0
+  v62 = iadd.i64 v127, v3: new enode, available at block0
+  v63 = imul.i64 v62, v21: new enode, available at block0
+  rewrite: v63 = imul.i64 v62, v21: imul_by_two makes v128 = iadd.i64 v62, v62
+  rewrite: v63 = imul.i64 v62, v21: imul_pow2 makes v129 = ishl.i64 v62, v3
+  union v130 = union(v63, v128), available at block0
+  union v131 = union(v130, v129), available at block0
+  v63 is represented by v131 at scope depth 0
+  v64 = iadd.i64 v131, v3: new enode, available at block0
+  v65 = imul.i64 v64, v21: new enode, available at block0
+  rewrite: v65 = imul.i64 v64, v21: imul_by_two makes v132 = iadd.i64 v64, v64
+  rewrite: v65 = imul.i64 v64, v21: imul_pow2 makes v133 = ishl.i64 v64, v3
+  union v134 = union(v65, v132), available at block0
+  union v135 = union(v134, v133), available at block0
+  v65 is represented by v135 at scope depth 0
+  v66 = iadd.i64 v135, v3: new enode, available at block0
+  v67 = imul.i64 v66, v21: new enode, available at block0
+  rewrite: v67 = imul.i64 v66, v21: imul_by_two makes v136 = iadd.i64 v66, v66
+  rewrite: v67 = imul.i64 v66, v21: imul_pow2 makes v137 = ishl.i64 v66, v3
+  union v138 = union(v67, v136), available at block0
+  union v139 = union(v138, v137), available at block0
+  v67 is represented by v139 at scope depth 0
+  v68 = iadd.i64 v139, v3: new enode, available at block0
+  v69 = iconst.i64 0: GVN hit, v69 -> v2
+layout after removing the pure nodes:
+block0:
+  v1 = call @id(v0)
+  call @print_int(v1)
+  call @print_int(v1)
+  call @print_int(v1)
+  call @print_int(v8)
+  call @print_int(v71)
+  call @print_int(v71)
+  call @print_int(v71)
+  call @print_int(v71)
+  call @print_int(v71)
+  call @print_int(v71)
+  call @print_int(v2)
+  call @print_int(v2)
+  call @print_int(v2)
+  call @print_int(v1)
+  call @print_int(v1)
+  call @print_int(v72)
+  call @print_int(v72)
+  call @print_int(v73)
+  call @print_int(v72)
+  call @print_int(v76)
+  call @print_int(v80)
+  call @print_int(v83)
+  call @print_int(v33)
+  call @print_int(v34)
+  call @print_int(v87)
+  call @print_int(v87)
+  call @print_int(v89)
+  call @print_int(v91)
+  call @print_int(v41)
+  call @print_int(v95)
+  call @print_int(v1)
+  call @print_int(v46)
+  call @print_int(v48)
+  call @print_int(v50)
+  call @print_int(v52)
+  call @print_int(v54)
+  call @print_int(v56)
+  call @print_int(v58)
+  call @print_int(v60)
+  call @print_int(v62)
+  call @print_int(v64)
+  call @print_int(v66)
+  call @print_int(v68)
+  return v2
+e-classes, as union trees over the values that were not deduplicated:
+e-class v0: 1 representation
+  v0 = iconst.i64 7 at block0
+e-class v2: 1 representation
+  v2 = iconst.i64 0 at block0
+e-class v3: 1 representation
+  v3 = iconst.i64 1 at block0
+e-class v7: 1 representation
+  v7 = iconst.i64 3 at block0
+e-class v9: 1 representation
+  v9 = iconst.i64 8 at block0
+e-class v21: 1 representation
+  v21 = iconst.i64 2 at block0
+e-class v23: 1 representation
+  v23 = iconst.i64 9 at block0
+e-class v24: 1 representation
+  v24 = iconst.i64 4 at block0
+e-class v28: 1 representation
+  v28 = iadd.i64 v1, v21 at block0
+e-class v31: 1 representation
+  v31 = iadd.i64 v1, v24 at block0
+e-class v38: 1 representation
+  v38 = iconst.i64 16 at block0
+e-class v41: 1 representation
+  v41 = imul.i64 v1, v73 at block0
+e-class v46: 1 representation
+  v46 = iadd.i64 v87, v3 at block0
+e-class v48: 1 representation
+  v48 = iadd.i64 v99, v3 at block0
+e-class v50: 1 representation
+  v50 = iadd.i64 v103, v3 at block0
+e-class v52: 1 representation
+  v52 = iadd.i64 v107, v3 at block0
+e-class v54: 1 representation
+  v54 = iadd.i64 v111, v3 at block0
+e-class v56: 1 representation
+  v56 = iadd.i64 v115, v3 at block0
+e-class v58: 1 representation
+  v58 = iadd.i64 v119, v3 at block0
+e-class v60: 1 representation
+  v60 = iadd.i64 v123, v3 at block0
+e-class v62: 1 representation
+  v62 = iadd.i64 v127, v3 at block0
+e-class v64: 1 representation
+  v64 = iadd.i64 v131, v3 at block0
+e-class v66: 1 representation
+  v66 = iadd.i64 v135, v3 at block0
+e-class v68: 1 representation
+  v68 = iadd.i64 v139, v3 at block0
+e-class v71: 2 representations
+  v10 = imul.i64 v1, v9 at block0
+  v8 = ishl.i64 v1, v7 at block0
+e-class v72: 1 representation
+  v72 = iconst.i64 5 at block0
+e-class v73: 1 representation
+  v73 = iconst.i64 6 at block0
+e-class v76: 2 representations
+  v29 = iadd.i64 v28, v7 at block0
+  v75 = iadd.i64 v1, v72 at block0
+e-class v78: 1 representation
+  v78 = iconst.i64 11 at block0
+e-class v80: 2 representations
+  v30 = iadd.i64 v28, v23 at block0
+  v79 = iadd.i64 v1, v78 at block0
+e-class v83: 2 representations
+  v32 = iadd.i64 v31, v72 at block0
+  v82 = iadd.i64 v1, v23 at block0
+e-class v87: 3 representations
+  v35 = imul.i64 v1, v21 at block0
+  v34 = iadd.i64 v1, v1 at block0
+  v33 = ishl.i64 v1, v3 at block0
+e-class v89: 2 representations
+  v37 = imul.i64 v87, v24 at block0
+  v88 = ishl.i64 v87, v21 at block0
+e-class v91: 2 representations
+  v39 = imul.i64 v1, v38 at block0
+  v90 = ishl.i64 v1, v24 at block0
+e-class v95: 3 representations
+  v42 = imul.i64 v41, v21 at block0
+  v92 = iadd.i64 v41, v41 at block0
+  v93 = ishl.i64 v41, v3 at block0
+e-class v99: 3 representations
+  v47 = imul.i64 v46, v21 at block0
+  v96 = iadd.i64 v46, v46 at block0
+  v97 = ishl.i64 v46, v3 at block0
+e-class v103: 3 representations
+  v49 = imul.i64 v48, v21 at block0
+  v100 = iadd.i64 v48, v48 at block0
+  v101 = ishl.i64 v48, v3 at block0
+e-class v107: 3 representations
+  v51 = imul.i64 v50, v21 at block0
+  v104 = iadd.i64 v50, v50 at block0
+  v105 = ishl.i64 v50, v3 at block0
+e-class v111: 3 representations
+  v53 = imul.i64 v52, v21 at block0
+  v108 = iadd.i64 v52, v52 at block0
+  v109 = ishl.i64 v52, v3 at block0
+e-class v115: 3 representations
+  v55 = imul.i64 v54, v21 at block0
+  v112 = iadd.i64 v54, v54 at block0
+  v113 = ishl.i64 v54, v3 at block0
+e-class v119: 3 representations
+  v57 = imul.i64 v56, v21 at block0
+  v116 = iadd.i64 v56, v56 at block0
+  v117 = ishl.i64 v56, v3 at block0
+e-class v123: 3 representations
+  v59 = imul.i64 v58, v21 at block0
+  v120 = iadd.i64 v58, v58 at block0
+  v121 = ishl.i64 v58, v3 at block0
+e-class v127: 3 representations
+  v61 = imul.i64 v60, v21 at block0
+  v124 = iadd.i64 v60, v60 at block0
+  v125 = ishl.i64 v60, v3 at block0
+e-class v131: 3 representations
+  v63 = imul.i64 v62, v21 at block0
+  v128 = iadd.i64 v62, v62 at block0
+  v129 = ishl.i64 v62, v3 at block0
+e-class v135: 3 representations
+  v65 = imul.i64 v64, v21 at block0
+  v132 = iadd.i64 v64, v64 at block0
+  v133 = ishl.i64 v64, v3 at block0
+e-class v139: 3 representations
+  v67 = imul.i64 v66, v21 at block0
+  v136 = iadd.i64 v66, v66 at block0
+  v137 = ishl.i64 v66, v3 at block0
+rules fired: 32, union nodes: 32
+== stage_extract: function main, cheapest representation per e-class ==
+e-class v0: [ v0 = iconst.i64 7 cost 1 ]
+  best: v0, cost 1
+e-class v2: [ v2 = iconst.i64 0 cost 1 ]
+  best: v2, cost 1
+e-class v3: [ v3 = iconst.i64 1 cost 1 ]
+  best: v3, cost 1
+e-class v7: [ v7 = iconst.i64 3 cost 1 ]
+  best: v7, cost 1
+e-class v9: [ v9 = iconst.i64 8 cost 1 ]
+  best: v9, cost 1
+e-class v21: [ v21 = iconst.i64 2 cost 1 ]
+  best: v21, cost 1
+e-class v23: [ v23 = iconst.i64 9 cost 1 ]
+  best: v23, cost 1
+e-class v24: [ v24 = iconst.i64 4 cost 1 ]
+  best: v24, cost 1
+e-class v28: [ v28 = iadd.i64 v1, v21 cost 4 ]
+  best: v28, cost 4
+e-class v31: [ v31 = iadd.i64 v1, v24 cost 4 ]
+  best: v31, cost 4
+e-class v38: [ v38 = iconst.i64 16 cost 1 ]
+  best: v38, cost 1
+e-class v41: [ v41 = imul.i64 v1, v73 cost 11 ]
+  best: v41, cost 11
+e-class v46: [ v46 = iadd.i64 v87, v3 cost 7 ]
+  best: v46, cost 7
+e-class v48: [ v48 = iadd.i64 v99, v3 cost 15 ]
+  best: v48, cost 15
+e-class v50: [ v50 = iadd.i64 v103, v3 cost 23 ]
+  best: v50, cost 23
+e-class v52: [ v52 = iadd.i64 v107, v3 cost 31 ]
+  best: v52, cost 31
+e-class v54: [ v54 = iadd.i64 v111, v3 cost 39 ]
+  best: v54, cost 39
+e-class v56: [ v56 = iadd.i64 v115, v3 cost 47 ]
+  best: v56, cost 47
+e-class v58: [ v58 = iadd.i64 v119, v3 cost 55 ]
+  best: v58, cost 55
+e-class v60: [ v60 = iadd.i64 v123, v3 cost 63 ]
+  best: v60, cost 63
+e-class v62: [ v62 = iadd.i64 v127, v3 cost 71 ]
+  best: v62, cost 71
+e-class v64: [ v64 = iadd.i64 v131, v3 cost 79 ]
+  best: v64, cost 79
+e-class v66: [ v66 = iadd.i64 v135, v3 cost 87 ]
+  best: v66, cost 87
+e-class v68: [ v68 = iadd.i64 v139, v3 cost 95 ]
+  best: v68, cost 95
+e-class v71: [ v10 = imul.i64 v1, v9 cost 11 ] [ v8 = ishl.i64 v1, v7 cost 4 ]
+  best: v8, cost 4
+e-class v72: [ v72 = iconst.i64 5 cost 1 ]
+  best: v72, cost 1
+e-class v73: [ v73 = iconst.i64 6 cost 1 ]
+  best: v73, cost 1
+e-class v76: [ v29 = iadd.i64 v28, v7 cost 8 ] [ v75 = iadd.i64 v1, v72 cost 4 ]
+  best: v75, cost 4
+e-class v78: [ v78 = iconst.i64 11 cost 1 ]
+  best: v78, cost 1
+e-class v80: [ v30 = iadd.i64 v28, v23 cost 8 ] [ v79 = iadd.i64 v1, v78 cost 4 ]
+  best: v79, cost 4
+e-class v83: [ v32 = iadd.i64 v31, v72 cost 8 ] [ v82 = iadd.i64 v1, v23 cost 4 ]
+  best: v82, cost 4
+e-class v87: [ v35 = imul.i64 v1, v21 cost 11 ] [ v34 = iadd.i64 v1, v1 cost 3 ] [ v33 = ishl.i64 v1, v3 cost 4 ]
+  best: v34, cost 3
+e-class v89: [ v37 = imul.i64 v87, v24 cost 14 ] [ v88 = ishl.i64 v87, v21 cost 7 ]
+  best: v88, cost 7
+e-class v91: [ v39 = imul.i64 v1, v38 cost 11 ] [ v90 = ishl.i64 v1, v24 cost 4 ]
+  best: v90, cost 4
+e-class v95: [ v42 = imul.i64 v41, v21 cost 22 ] [ v92 = iadd.i64 v41, v41 cost 25 ] [ v93 = ishl.i64 v41, v3 cost 15 ]
+  best: v93, cost 15
+e-class v99: [ v47 = imul.i64 v46, v21 cost 18 ] [ v96 = iadd.i64 v46, v46 cost 17 ] [ v97 = ishl.i64 v46, v3 cost 11 ]
+  best: v97, cost 11
+e-class v103: [ v49 = imul.i64 v48, v21 cost 26 ] [ v100 = iadd.i64 v48, v48 cost 33 ] [ v101 = ishl.i64 v48, v3 cost 19 ]
+  best: v101, cost 19
+e-class v107: [ v51 = imul.i64 v50, v21 cost 34 ] [ v104 = iadd.i64 v50, v50 cost 49 ] [ v105 = ishl.i64 v50, v3 cost 27 ]
+  best: v105, cost 27
+e-class v111: [ v53 = imul.i64 v52, v21 cost 42 ] [ v108 = iadd.i64 v52, v52 cost 65 ] [ v109 = ishl.i64 v52, v3 cost 35 ]
+  best: v109, cost 35
+e-class v115: [ v55 = imul.i64 v54, v21 cost 50 ] [ v112 = iadd.i64 v54, v54 cost 81 ] [ v113 = ishl.i64 v54, v3 cost 43 ]
+  best: v113, cost 43
+e-class v119: [ v57 = imul.i64 v56, v21 cost 58 ] [ v116 = iadd.i64 v56, v56 cost 97 ] [ v117 = ishl.i64 v56, v3 cost 51 ]
+  best: v117, cost 51
+e-class v123: [ v59 = imul.i64 v58, v21 cost 66 ] [ v120 = iadd.i64 v58, v58 cost 113 ] [ v121 = ishl.i64 v58, v3 cost 59 ]
+  best: v121, cost 59
+e-class v127: [ v61 = imul.i64 v60, v21 cost 74 ] [ v124 = iadd.i64 v60, v60 cost 129 ] [ v125 = ishl.i64 v60, v3 cost 67 ]
+  best: v125, cost 67
+e-class v131: [ v63 = imul.i64 v62, v21 cost 82 ] [ v128 = iadd.i64 v62, v62 cost 145 ] [ v129 = ishl.i64 v62, v3 cost 75 ]
+  best: v129, cost 75
+e-class v135: [ v65 = imul.i64 v64, v21 cost 90 ] [ v132 = iadd.i64 v64, v64 cost 161 ] [ v133 = ishl.i64 v64, v3 cost 83 ]
+  best: v133, cost 83
+e-class v139: [ v67 = imul.i64 v66, v21 cost 98 ] [ v136 = iadd.i64 v66, v66 cost 177 ] [ v137 = ishl.i64 v66, v3 cost 91 ]
+  best: v137, cost 91
+== stage_elaborate: function main, chosen nodes back in the layout ==
+  place v0 in block0, the latest block of its arguments
+  place v7 in block0, the latest block of its arguments
+  place v8 in block0, the latest block of its arguments
+  place v2 in block0, the latest block of its arguments
+  place v72 in block0, the latest block of its arguments
+  place v73 in block0, the latest block of its arguments
+  place v75 in block0, the latest block of its arguments
+  place v78 in block0, the latest block of its arguments
+  place v79 in block0, the latest block of its arguments
+  place v23 in block0, the latest block of its arguments
+  place v82 in block0, the latest block of its arguments
+  place v34 in block0, the latest block of its arguments
+  place v21 in block0, the latest block of its arguments
+  place v88 in block0, the latest block of its arguments
+  place v24 in block0, the latest block of its arguments
+  place v90 in block0, the latest block of its arguments
+  place v41 in block0, the latest block of its arguments
+  place v3 in block0, the latest block of its arguments
+  place v93 in block0, the latest block of its arguments
+  place v46 in block0, the latest block of its arguments
+  place v97 in block0, the latest block of its arguments
+  place v48 in block0, the latest block of its arguments
+  place v101 in block0, the latest block of its arguments
+  place v50 in block0, the latest block of its arguments
+  place v105 in block0, the latest block of its arguments
+  place v52 in block0, the latest block of its arguments
+  place v109 in block0, the latest block of its arguments
+  place v54 in block0, the latest block of its arguments
+  place v113 in block0, the latest block of its arguments
+  place v56 in block0, the latest block of its arguments
+  place v117 in block0, the latest block of its arguments
+  place v58 in block0, the latest block of its arguments
+  place v121 in block0, the latest block of its arguments
+  place v60 in block0, the latest block of its arguments
+  place v125 in block0, the latest block of its arguments
+  place v62 in block0, the latest block of its arguments
+  place v129 in block0, the latest block of its arguments
+  place v64 in block0, the latest block of its arguments
+  place v133 in block0, the latest block of its arguments
+  place v66 in block0, the latest block of its arguments
+  place v137 in block0, the latest block of its arguments
+  place v68 in block0, the latest block of its arguments
+dropped 4 unused pure values
+elaborated function:
+function %main() -> i64 {
+block0:
+  v0 = iconst.i64 7
+  v1 = call @id(v0)
+  call @print_int(v1)
+  call @print_int(v1)
+  call @print_int(v1)
+  v7 = iconst.i64 3
+  v8 = ishl.i64 v1, v7
+  call @print_int(v8)
+  call @print_int(v8)
+  call @print_int(v8)
+  call @print_int(v8)
+  call @print_int(v8)
+  call @print_int(v8)
+  call @print_int(v8)
+  v2 = iconst.i64 0
+  call @print_int(v2)
+  call @print_int(v2)
+  call @print_int(v2)
+  call @print_int(v1)
+  call @print_int(v1)
+  v72 = iconst.i64 5
+  call @print_int(v72)
+  call @print_int(v72)
+  v73 = iconst.i64 6
+  call @print_int(v73)
+  call @print_int(v72)
+  v75 = iadd.i64 v1, v72
+  call @print_int(v75)
+  v78 = iconst.i64 11
+  v79 = iadd.i64 v1, v78
+  call @print_int(v79)
+  v23 = iconst.i64 9
+  v82 = iadd.i64 v1, v23
+  call @print_int(v82)
+  v34 = iadd.i64 v1, v1
+  call @print_int(v34)
+  call @print_int(v34)
+  call @print_int(v34)
+  call @print_int(v34)
+  v21 = iconst.i64 2
+  v88 = ishl.i64 v34, v21
+  call @print_int(v88)
+  v24 = iconst.i64 4
+  v90 = ishl.i64 v1, v24
+  call @print_int(v90)
+  v41 = imul.i64 v1, v73
+  call @print_int(v41)
+  v3 = iconst.i64 1
+  v93 = ishl.i64 v41, v3
+  call @print_int(v93)
+  call @print_int(v1)
+  v46 = iadd.i64 v34, v3
+  call @print_int(v46)
+  v97 = ishl.i64 v46, v3
+  v48 = iadd.i64 v97, v3
+  call @print_int(v48)
+  v101 = ishl.i64 v48, v3
+  v50 = iadd.i64 v101, v3
+  call @print_int(v50)
+  v105 = ishl.i64 v50, v3
+  v52 = iadd.i64 v105, v3
+  call @print_int(v52)
+  v109 = ishl.i64 v52, v3
+  v54 = iadd.i64 v109, v3
+  call @print_int(v54)
+  v113 = ishl.i64 v54, v3
+  v56 = iadd.i64 v113, v3
+  call @print_int(v56)
+  v117 = ishl.i64 v56, v3
+  v58 = iadd.i64 v117, v3
+  call @print_int(v58)
+  v121 = ishl.i64 v58, v3
+  v60 = iadd.i64 v121, v3
+  call @print_int(v60)
+  v125 = ishl.i64 v60, v3
+  v62 = iadd.i64 v125, v3
+  call @print_int(v62)
+  v129 = ishl.i64 v62, v3
+  v64 = iadd.i64 v129, v3
+  call @print_int(v64)
+  v133 = ishl.i64 v64, v3
+  v66 = iadd.i64 v133, v3
+  call @print_int(v66)
+  v137 = ishl.i64 v66, v3
+  v68 = iadd.i64 v137, v3
+  call @print_int(v68)
+  return v2
+}
+== stage_run: interpreting the elaborated function ==
