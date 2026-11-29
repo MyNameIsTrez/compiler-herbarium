@@ -1,0 +1,128 @@
+== stage_uops ==
+bytecode (10 instructions):
+   0  PUSH_NULL            
+   1  LOAD_GLOBAL          (print)
+   2  PUSH_NULL            
+   3  LOAD_FAST            (0)
+   4  LOAD_CONST           (0) 5
+   5  CALL                 (1)
+   6  CALL                 (1)
+   7  POP_TOP              
+   8  LOAD_CONST           (1) None
+   9  RETURN_VALUE         
+trace (15 uops, one path):
+   0  _START_EXECUTOR
+   1  _SET_IP 0
+   2  _CHECK_VALIDITY
+   3  _PUSH_NULL
+   4  _SET_IP 1
+   5  _LOAD_GLOBAL
+   6  _SET_IP 2
+   7  _PUSH_NULL
+   8  _SET_IP 3
+   9  _LOAD_FAST 0
+  10  _SET_IP 4
+  11  _LOAD_CONST_INLINE 0 5
+  12  _RECORD_TOS_TYPE int
+  13  _GUARD_TOS_INT
+  14  _EXIT_TRACE (-> bytecode 5)
+== stage_facts ==
+entry locals:
+  local 0 = TYPE_VERSION function@v5
+   0  _START_EXECUTOR          
+       fact: trace entry, 1 locals
+       stack: (empty)
+   1  _SET_IP                  0
+       fact: bytecode offset 0
+       stack: (empty)
+   2  _CHECK_VALIDITY          
+       fact: the code object is still valid
+       stack: (empty)
+   3  _PUSH_NULL               
+       fact: pushed NULL
+       stack: NULL
+   4  _SET_IP                  1
+       fact: bytecode offset 1
+       stack: NULL
+   5  _LOAD_GLOBAL             
+       fact: pushed NON_NULL builtin_function_or_method
+       stack: NULL | NON_NULL
+   6  _SET_IP                  2
+       fact: bytecode offset 2
+       stack: NULL | NON_NULL
+   7  _PUSH_NULL               
+       fact: pushed NULL
+       stack: NULL | NON_NULL | NULL
+   8  _SET_IP                  3
+       fact: bytecode offset 3
+       stack: NULL | NON_NULL | NULL
+   9  _LOAD_FAST               0
+       fact: local 0 is TYPE_VERSION function@v5
+       stack: NULL | NON_NULL | NULL | TYPE_VERSION function@v5
+  10  _SET_IP                  4
+       fact: bytecode offset 4
+       stack: NULL | NON_NULL | NULL | TYPE_VERSION function@v5
+  11  _LOAD_CONST_INLINE       0 5
+       fact: KNOWN_VALUE 5
+       stack: NULL | NON_NULL | NULL | TYPE_VERSION function@v5 | KNOWN_VALUE 5
+  12  _RECORD_TOS_TYPE         int
+       fact: recorded TOS type int
+       stack: NULL | NON_NULL | NULL | TYPE_VERSION function@v5 | KNOWN_VALUE 5
+  13  _GUARD_TOS_INT           
+       fact: guard proved: TOS is KNOWN_VALUE 5
+       stack: NULL | NON_NULL | NULL | TYPE_VERSION function@v5 | KNOWN_VALUE 5
+  14  _EXIT_TRACE              (-> bytecode 5)
+       fact: leaves for bytecode offset 5
+       stack: NULL | NON_NULL | NULL | TYPE_VERSION function@v5 | KNOWN_VALUE 5
+== stage_optimize ==
+   0  _START_EXECUTOR      
+   1  dropped _SET_IP              0
+   2  dropped _CHECK_VALIDITY      
+   3  _PUSH_NULL           
+   4  dropped _SET_IP              1
+   5  _LOAD_GLOBAL         
+   6  dropped _SET_IP              2
+   7  _PUSH_NULL           
+   8  dropped _SET_IP              3
+   9  _LOAD_FAST           0
+  10  dropped _SET_IP              4
+  11  _LOAD_CONST_INLINE   0 5
+  12  dropped _RECORD_TOS_TYPE     int
+  13  _GUARD_TOS_INT        -> _NOP, proved by the facts
+  14  _EXIT_TRACE          (-> bytecode 5)
+optimized trace (8 uops, 1 guard(s) removed):
+   0  _START_EXECUTOR 
+   1  _PUSH_NULL 
+   2  _LOAD_GLOBAL 
+   3  _PUSH_NULL 
+   4  _LOAD_FAST 0
+   5  _LOAD_CONST_INLINE 0 5
+   6  _NOP 
+   7  _EXIT_TRACE (-> bytecode 5)
+dependencies: {} bloom 0x00
+== stage_stack ==
+   0  _START_EXECUTOR_c0 (depth 0 -> 0)
+   1  _PUSH_NULL_c0 (depth 0 -> 1)
+   2  _LOAD_GLOBAL_c1 (depth 1 -> 2)
+   3  _SPILL_c2 2 -> 1, spilled the cached top (depth 2 -> 1)
+   4  _PUSH_NULL_c1 (depth 1 -> 2)
+   5  _SPILL_c2 2 -> 1, spilled the cached top (depth 2 -> 1)
+   6  _LOAD_FAST_c1 0 (depth 1 -> 2)
+   7  _SPILL_c2 2 -> 1, spilled the cached top (depth 2 -> 1)
+   8  _LOAD_CONST_INLINE_c1 0 5 (depth 1 -> 2)
+   9  _EXIT_TRACE_c2 (-> bytecode 5) (depth 2 -> 2)
+cached trace (10 uops):
+   0  _START_EXECUTOR 
+   1  _PUSH_NULL 
+   2  _LOAD_GLOBAL 
+   3  _SPILL 2 -> 1, spilled the cached top
+   4  _PUSH_NULL 
+   5  _SPILL 2 -> 1, spilled the cached top
+   6  _LOAD_FAST 0
+   7  _SPILL 2 -> 1, spilled the cached top
+   8  _LOAD_CONST_INLINE 0 5
+   9  _EXIT_TRACE (-> bytecode 5)
+== stage_run ==
+uops traced: 9
+guards removed: 1
+exits taken: 1

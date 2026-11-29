@@ -1,0 +1,552 @@
+== stage_uops ==
+bytecode (38 instructions):
+   0  LOAD_CONST           (0) 3
+   1  STORE_FAST           (0)
+   2  LOAD_CONST           (2) 2.5
+   3  STORE_FAST           (3)
+   4  LOAD_FAST            (0)
+   5  LOAD_CONST           (1) 1
+   6  BINARY_OP            (NB_ADD)
+   7  STORE_FAST           (1)
+   8  PUSH_NULL            
+   9  LOAD_GLOBAL          (print)
+  10  LOAD_FAST            (1)
+  11  CALL                 (1)
+  12  POP_TOP              
+  13  LOAD_FAST            (0)
+  14  LOAD_FAST            (1)
+  15  BINARY_OP            (NB_ADD)
+  16  STORE_FAST           (2)
+  17  PUSH_NULL            
+  18  LOAD_GLOBAL          (print)
+  19  LOAD_FAST            (2)
+  20  CALL                 (1)
+  21  POP_TOP              
+  22  PUSH_NULL            
+  23  LOAD_GLOBAL          (print)
+  24  LOAD_FAST            (3)
+  25  LOAD_CONST           (3) 2.0
+  26  BINARY_OP            (NB_ADD)
+  27  CALL                 (1)
+  28  POP_TOP              
+  29  PUSH_NULL            
+  30  LOAD_GLOBAL          (print)
+  31  LOAD_FAST            (3)
+  32  LOAD_CONST           (3) 2.0
+  33  BINARY_OP            (NB_MULTIPLY)
+  34  CALL                 (1)
+  35  POP_TOP              
+  36  LOAD_CONST           (5) None
+  37  RETURN_VALUE         
+trace (73 uops, one path):
+   0  _START_EXECUTOR
+   1  _SET_IP 4
+   2  _CHECK_VALIDITY
+   3  _LOAD_FAST 0
+   4  _RECORD_TOS_TYPE int
+   5  _GUARD_TYPE_VERSION int@v2
+   6  _SET_IP 5
+   7  _LOAD_CONST_INLINE 1 1
+   8  _SET_IP 6
+   9  _BINARY_OP NB_ADD
+  10  _SET_IP 7
+  11  _STORE_FAST 1
+  12  _SET_IP 8
+  13  _PUSH_NULL
+  14  _SET_IP 9
+  15  _LOAD_GLOBAL
+  16  _SET_IP 10
+  17  _LOAD_FAST 1
+  18  _SET_IP 11
+  19  _CALL 1
+  20  _SET_IP 12
+  21  _POP_TOP
+  22  _SET_IP 13
+  23  _LOAD_FAST 0
+  24  _GUARD_TYPE_VERSION int@v2
+  25  _SET_IP 14
+  26  _LOAD_FAST 1
+  27  _SET_IP 15
+  28  _BINARY_OP NB_ADD
+  29  _SET_IP 16
+  30  _STORE_FAST 2
+  31  _SET_IP 17
+  32  _PUSH_NULL
+  33  _SET_IP 18
+  34  _LOAD_GLOBAL
+  35  _SET_IP 19
+  36  _LOAD_FAST 2
+  37  _SET_IP 20
+  38  _CALL 1
+  39  _SET_IP 21
+  40  _POP_TOP
+  41  _SET_IP 22
+  42  _PUSH_NULL
+  43  _SET_IP 23
+  44  _LOAD_GLOBAL
+  45  _SET_IP 24
+  46  _LOAD_CONST_INLINE 3 2.0
+  47  _SET_IP 25
+  48  _LOAD_FAST 3
+  49  _GUARD_TYPE_VERSION float@v4
+  50  _SET_IP 26
+  51  _BINARY_OP NB_ADD
+  52  _SET_IP 27
+  53  _CALL 1
+  54  _SET_IP 28
+  55  _POP_TOP
+  56  _SET_IP 29
+  57  _PUSH_NULL
+  58  _SET_IP 30
+  59  _LOAD_GLOBAL
+  60  _SET_IP 31
+  61  _LOAD_FAST 3
+  62  _SET_IP 32
+  63  _LOAD_CONST_INLINE 4 2
+  64  _SET_IP 33
+  65  _BINARY_OP NB_MULTIPLY
+  66  _SET_IP 34
+  67  _CALL 1
+  68  _SET_IP 35
+  69  _POP_TOP
+  70  _LOAD_CONST_INLINE 2 2.5
+  71  _GUARD_TOS_INT
+  72  _EXIT_TRACE (-> bytecode 36)
+== stage_facts ==
+entry locals:
+  local 0 = UNKNOWN
+  local 1 = UNKNOWN
+  local 2 = UNKNOWN
+  local 3 = UNKNOWN
+   0  _START_EXECUTOR          
+       fact: trace entry, 4 locals
+       stack: (empty)
+   1  _SET_IP                  4
+       fact: bytecode offset 4
+       stack: (empty)
+   2  _CHECK_VALIDITY          
+       fact: the code object is still valid
+       stack: (empty)
+   3  _LOAD_FAST               0
+       fact: local 0 is UNKNOWN
+       stack: UNKNOWN
+   4  _RECORD_TOS_TYPE         int
+       fact: recorded TOS type int
+       stack: UNKNOWN
+   5  _GUARD_TYPE_VERSION      int@v2
+       fact: TOS narrowed to int@v2 from the recorded type, watch int
+       stack: TYPE_VERSION int@v2
+   6  _SET_IP                  5
+       fact: bytecode offset 5
+       stack: TYPE_VERSION int@v2
+   7  _LOAD_CONST_INLINE       1 1
+       fact: KNOWN_VALUE 1
+       stack: TYPE_VERSION int@v2 | KNOWN_VALUE 1
+   8  _SET_IP                  6
+       fact: bytecode offset 6
+       stack: TYPE_VERSION int@v2 | KNOWN_VALUE 1
+   9  _BINARY_OP               NB_ADD
+       fact: int + int: result is int
+       stack: KNOWN_CLASS int
+  10  _SET_IP                  7
+       fact: bytecode offset 7
+       stack: KNOWN_CLASS int
+  11  _STORE_FAST              1
+       fact: local 1 = KNOWN_CLASS int
+       stack: (empty)
+  12  _SET_IP                  8
+       fact: bytecode offset 8
+       stack: (empty)
+  13  _PUSH_NULL               
+       fact: pushed NULL
+       stack: NULL
+  14  _SET_IP                  9
+       fact: bytecode offset 9
+       stack: NULL
+  15  _LOAD_GLOBAL             
+       fact: pushed NON_NULL builtin_function_or_method
+       stack: NULL | NON_NULL
+  16  _SET_IP                  10
+       fact: bytecode offset 10
+       stack: NULL | NON_NULL
+  17  _LOAD_FAST               1
+       fact: local 1 is KNOWN_CLASS int
+       stack: NULL | NON_NULL | KNOWN_CLASS int
+  18  _SET_IP                  11
+       fact: bytecode offset 11
+       stack: NULL | NON_NULL | KNOWN_CLASS int
+  19  _CALL                    1
+       fact: call of 1 argument(s) returns None
+       stack: NULL
+  20  _SET_IP                  12
+       fact: bytecode offset 12
+       stack: NULL
+  21  _POP_TOP                 
+       fact: NULL
+       stack: (empty)
+  22  _SET_IP                  13
+       fact: bytecode offset 13
+       stack: (empty)
+  23  _LOAD_FAST               0
+       fact: local 0 is TYPE_VERSION int@v2
+       stack: TYPE_VERSION int@v2
+  24  _GUARD_TYPE_VERSION      int@v2
+       fact: guard proved: TOS is TYPE_VERSION int@v2
+       stack: TYPE_VERSION int@v2
+  25  _SET_IP                  14
+       fact: bytecode offset 14
+       stack: TYPE_VERSION int@v2
+  26  _LOAD_FAST               1
+       fact: local 1 is KNOWN_CLASS int
+       stack: TYPE_VERSION int@v2 | KNOWN_CLASS int
+  27  _SET_IP                  15
+       fact: bytecode offset 15
+       stack: TYPE_VERSION int@v2 | KNOWN_CLASS int
+  28  _BINARY_OP               NB_ADD
+       fact: int + int: result is int
+       stack: KNOWN_CLASS int
+  29  _SET_IP                  16
+       fact: bytecode offset 16
+       stack: KNOWN_CLASS int
+  30  _STORE_FAST              2
+       fact: local 2 = KNOWN_CLASS int
+       stack: (empty)
+  31  _SET_IP                  17
+       fact: bytecode offset 17
+       stack: (empty)
+  32  _PUSH_NULL               
+       fact: pushed NULL
+       stack: NULL
+  33  _SET_IP                  18
+       fact: bytecode offset 18
+       stack: NULL
+  34  _LOAD_GLOBAL             
+       fact: pushed NON_NULL builtin_function_or_method
+       stack: NULL | NON_NULL
+  35  _SET_IP                  19
+       fact: bytecode offset 19
+       stack: NULL | NON_NULL
+  36  _LOAD_FAST               2
+       fact: local 2 is KNOWN_CLASS int
+       stack: NULL | NON_NULL | KNOWN_CLASS int
+  37  _SET_IP                  20
+       fact: bytecode offset 20
+       stack: NULL | NON_NULL | KNOWN_CLASS int
+  38  _CALL                    1
+       fact: call of 1 argument(s) returns None
+       stack: NULL
+  39  _SET_IP                  21
+       fact: bytecode offset 21
+       stack: NULL
+  40  _POP_TOP                 
+       fact: NULL
+       stack: (empty)
+  41  _SET_IP                  22
+       fact: bytecode offset 22
+       stack: (empty)
+  42  _PUSH_NULL               
+       fact: pushed NULL
+       stack: NULL
+  43  _SET_IP                  23
+       fact: bytecode offset 23
+       stack: NULL
+  44  _LOAD_GLOBAL             
+       fact: pushed NON_NULL builtin_function_or_method
+       stack: NULL | NON_NULL
+  45  _SET_IP                  24
+       fact: bytecode offset 24
+       stack: NULL | NON_NULL
+  46  _LOAD_CONST_INLINE       3 2.0
+       fact: KNOWN_VALUE 2.0
+       stack: NULL | NON_NULL | KNOWN_VALUE 2.0
+  47  _SET_IP                  25
+       fact: bytecode offset 25
+       stack: NULL | NON_NULL | KNOWN_VALUE 2.0
+  48  _LOAD_FAST               3
+       fact: local 3 is UNKNOWN
+       stack: NULL | NON_NULL | KNOWN_VALUE 2.0 | UNKNOWN
+  49  _GUARD_TYPE_VERSION      float@v4
+       fact: TOS narrowed to float@v4 from the recorded type, watch float
+       stack: NULL | NON_NULL | KNOWN_VALUE 2.0 | TYPE_VERSION float@v4
+  50  _SET_IP                  26
+       fact: bytecode offset 26
+       stack: NULL | NON_NULL | KNOWN_VALUE 2.0 | TYPE_VERSION float@v4
+  51  _BINARY_OP               NB_ADD
+       fact: float addition: result is float
+       stack: NULL | NON_NULL | KNOWN_CLASS float
+  52  _SET_IP                  27
+       fact: bytecode offset 27
+       stack: NULL | NON_NULL | KNOWN_CLASS float
+  53  _CALL                    1
+       fact: call of 1 argument(s) returns None
+       stack: NULL
+  54  _SET_IP                  28
+       fact: bytecode offset 28
+       stack: NULL
+  55  _POP_TOP                 
+       fact: NULL
+       stack: (empty)
+  56  _SET_IP                  29
+       fact: bytecode offset 29
+       stack: (empty)
+  57  _PUSH_NULL               
+       fact: pushed NULL
+       stack: NULL
+  58  _SET_IP                  30
+       fact: bytecode offset 30
+       stack: NULL
+  59  _LOAD_GLOBAL             
+       fact: pushed NON_NULL builtin_function_or_method
+       stack: NULL | NON_NULL
+  60  _SET_IP                  31
+       fact: bytecode offset 31
+       stack: NULL | NON_NULL
+  61  _LOAD_FAST               3
+       fact: local 3 is TYPE_VERSION float@v4
+       stack: NULL | NON_NULL | TYPE_VERSION float@v4
+  62  _SET_IP                  32
+       fact: bytecode offset 32
+       stack: NULL | NON_NULL | TYPE_VERSION float@v4
+  63  _LOAD_CONST_INLINE       4 2
+       fact: KNOWN_VALUE 2
+       stack: NULL | NON_NULL | TYPE_VERSION float@v4 | KNOWN_VALUE 2
+  64  _SET_IP                  33
+       fact: bytecode offset 33
+       stack: NULL | NON_NULL | TYPE_VERSION float@v4 | KNOWN_VALUE 2
+  65  _BINARY_OP               NB_MULTIPLY
+       fact: float multiply: result is float
+       stack: NULL | NON_NULL | KNOWN_CLASS float
+  66  _SET_IP                  34
+       fact: bytecode offset 34
+       stack: NULL | NON_NULL | KNOWN_CLASS float
+  67  _CALL                    1
+       fact: call of 1 argument(s) returns None
+       stack: NULL
+  68  _SET_IP                  35
+       fact: bytecode offset 35
+       stack: NULL
+  69  _POP_TOP                 
+       fact: NULL
+       stack: (empty)
+  70  _LOAD_CONST_INLINE       2 2.5
+       fact: KNOWN_VALUE 2.5
+       stack: KNOWN_VALUE 2.5
+  71  _GUARD_TOS_INT           
+       fact: TOS narrowed to int@v2 from the recorded type, watch int
+       stack: TYPE_VERSION int@v2
+  72  _EXIT_TRACE              (-> bytecode 36)
+       fact: leaves for bytecode offset 36
+       stack: TYPE_VERSION int@v2
+== stage_optimize ==
+   0  _START_EXECUTOR      
+   1  dropped _SET_IP              4
+   2  dropped _CHECK_VALIDITY      
+   3  _LOAD_FAST           0
+   4  dropped _RECORD_TOS_TYPE     int
+   5  _GUARD_TYPE_VERSION  int@v2
+   6  dropped _SET_IP              5
+   7  _LOAD_CONST_INLINE   1 1
+   8  dropped _SET_IP              6
+   9  _BINARY_OP           NB_ADD -> _BINARY_OP_ADD_INT, specialized
+  10  dropped _SET_IP              7
+  11  _STORE_FAST          1
+  12  dropped _SET_IP              8
+  13  _PUSH_NULL           
+  14  dropped _SET_IP              9
+  15  _LOAD_GLOBAL         
+  16  dropped _SET_IP              10
+  17  _LOAD_FAST           1
+  18  dropped _SET_IP              11
+  19  _CALL                1
+  20  dropped _SET_IP              12
+  21  _POP_TOP             
+  22  dropped _SET_IP              13
+  23  _LOAD_FAST           0
+  24  _GUARD_TYPE_VERSION  int@v2 -> _NOP, proved by the facts
+  25  dropped _SET_IP              14
+  26  _LOAD_FAST           1
+  27  dropped _SET_IP              15
+  28  _BINARY_OP           NB_ADD -> _BINARY_OP_ADD_INT, specialized
+  29  dropped _SET_IP              16
+  30  _STORE_FAST          2
+  31  dropped _SET_IP              17
+  32  _PUSH_NULL           
+  33  dropped _SET_IP              18
+  34  _LOAD_GLOBAL         
+  35  dropped _SET_IP              19
+  36  _LOAD_FAST           2
+  37  dropped _SET_IP              20
+  38  _CALL                1
+  39  dropped _SET_IP              21
+  40  _POP_TOP             
+  41  dropped _SET_IP              22
+  42  _PUSH_NULL           
+  43  dropped _SET_IP              23
+  44  _LOAD_GLOBAL         
+  45  dropped _SET_IP              24
+  46  _LOAD_CONST_INLINE   3 2.0
+  47  dropped _SET_IP              25
+  48  _LOAD_FAST           3
+  49  _GUARD_TYPE_VERSION  float@v4
+  50  dropped _SET_IP              26
+  51  _BINARY_OP           NB_ADD -> _BINARY_OP_ADD_FLOAT, specialized
+  52  dropped _SET_IP              27
+  53  _CALL                1
+  54  dropped _SET_IP              28
+  55  _POP_TOP             
+  56  dropped _SET_IP              29
+  57  _PUSH_NULL           
+  58  dropped _SET_IP              30
+  59  _LOAD_GLOBAL         
+  60  dropped _SET_IP              31
+  61  _LOAD_FAST           3
+  62  dropped _SET_IP              32
+  63  _LOAD_CONST_INLINE   4 2
+  64  dropped _SET_IP              33
+  65  _BINARY_OP           NB_MULTIPLY -> _BINARY_OP_MULTIPLY_FLOAT, specialized
+  66  dropped _SET_IP              34
+  67  _CALL                1
+  68  dropped _SET_IP              35
+  69  _POP_TOP             
+  70  _LOAD_CONST_INLINE   2 2.5
+  71  _GUARD_TOS_INT       
+  72  _EXIT_TRACE          (-> bytecode 36)
+optimized trace (39 uops, 1 guard(s) removed):
+   0  _START_EXECUTOR 
+   1  _LOAD_FAST 0
+   2  _GUARD_TYPE_VERSION int@v2
+   3  _LOAD_CONST_INLINE 1 1
+   4  _BINARY_OP_ADD_INT 
+   5  _STORE_FAST 1
+   6  _PUSH_NULL 
+   7  _LOAD_GLOBAL 
+   8  _LOAD_FAST 1
+   9  _CALL 1
+  10  _POP_TOP 
+  11  _LOAD_FAST 0
+  12  _NOP 
+  13  _LOAD_FAST 1
+  14  _BINARY_OP_ADD_INT 
+  15  _STORE_FAST 2
+  16  _PUSH_NULL 
+  17  _LOAD_GLOBAL 
+  18  _LOAD_FAST 2
+  19  _CALL 1
+  20  _POP_TOP 
+  21  _PUSH_NULL 
+  22  _LOAD_GLOBAL 
+  23  _LOAD_CONST_INLINE 3 2.0
+  24  _LOAD_FAST 3
+  25  _GUARD_TYPE_VERSION float@v4
+  26  _BINARY_OP_ADD_FLOAT 
+  27  _CALL 1
+  28  _POP_TOP 
+  29  _PUSH_NULL 
+  30  _LOAD_GLOBAL 
+  31  _LOAD_FAST 3
+  32  _LOAD_CONST_INLINE 4 2
+  33  _BINARY_OP_MULTIPLY_FLOAT 
+  34  _CALL 1
+  35  _POP_TOP 
+  36  _LOAD_CONST_INLINE 2 2.5
+  37  _GUARD_TOS_INT 
+  38  _EXIT_TRACE (-> bytecode 36)
+dependencies: {int, float} bloom 0x03
+== stage_stack ==
+   0  _START_EXECUTOR_c0 (depth 0 -> 0)
+   1  _LOAD_FAST_c0 0 (depth 0 -> 1)
+   2  _GUARD_TYPE_VERSION_c1 int@v2 (depth 1 -> 1)
+   3  _LOAD_CONST_INLINE_c1 1 1 (depth 1 -> 2)
+   4  _BINARY_OP_ADD_INT_c2 (depth 2 -> 1)
+   5  _STORE_FAST_c1 1 (depth 1 -> 0)
+   6  _PUSH_NULL_c0 (depth 0 -> 1)
+   7  _LOAD_GLOBAL_c1 (depth 1 -> 2)
+   8  _SPILL_c2 2 -> 1, spilled the cached top (depth 2 -> 1)
+   9  _LOAD_FAST_c1 1 (depth 1 -> 2)
+  10  _CALL_c2 1 (depth 2 -> 1)
+  11  _POP_TOP_c1 (depth 1 -> 0)
+  12  _LOAD_FAST_c0 0 (depth 0 -> 1)
+  13  _LOAD_FAST_c1 1 (depth 1 -> 2)
+  14  _BINARY_OP_ADD_INT_c2 (depth 2 -> 1)
+  15  _STORE_FAST_c1 2 (depth 1 -> 0)
+  16  _PUSH_NULL_c0 (depth 0 -> 1)
+  17  _LOAD_GLOBAL_c1 (depth 1 -> 2)
+  18  _SPILL_c2 2 -> 1, spilled the cached top (depth 2 -> 1)
+  19  _LOAD_FAST_c1 2 (depth 1 -> 2)
+  20  _CALL_c2 1 (depth 2 -> 1)
+  21  _POP_TOP_c1 (depth 1 -> 0)
+  22  _PUSH_NULL_c0 (depth 0 -> 1)
+  23  _LOAD_GLOBAL_c1 (depth 1 -> 2)
+  24  _SPILL_c2 2 -> 1, spilled the cached top (depth 2 -> 1)
+  25  _LOAD_CONST_INLINE_c1 3 2.0 (depth 1 -> 2)
+  26  _SPILL_c2 2 -> 1, spilled the cached top (depth 2 -> 1)
+  27  _LOAD_FAST_c1 3 (depth 1 -> 2)
+  28  _GUARD_TYPE_VERSION_c2 float@v4 (depth 2 -> 2)
+  29  _BINARY_OP_ADD_FLOAT_c2 (depth 2 -> 1)
+  30  _RELOAD_c1 1 -> 2, reloaded from the stack (depth 1 -> 2)
+  31  _CALL_c2 1 (depth 2 -> 1)
+  32  _POP_TOP_c1 (depth 1 -> 0)
+  33  _PUSH_NULL_c0 (depth 0 -> 1)
+  34  _LOAD_GLOBAL_c1 (depth 1 -> 2)
+  35  _SPILL_c2 2 -> 1, spilled the cached top (depth 2 -> 1)
+  36  _LOAD_FAST_c1 3 (depth 1 -> 2)
+  37  _SPILL_c2 2 -> 1, spilled the cached top (depth 2 -> 1)
+  38  _LOAD_CONST_INLINE_c1 4 2 (depth 1 -> 2)
+  39  _BINARY_OP_MULTIPLY_FLOAT_c2 (depth 2 -> 1)
+  40  _RELOAD_c1 1 -> 2, reloaded from the stack (depth 1 -> 2)
+  41  _CALL_c2 1 (depth 2 -> 1)
+  42  _POP_TOP_c1 (depth 1 -> 0)
+  43  _LOAD_CONST_INLINE_c0 2 2.5 (depth 0 -> 1)
+  44  _GUARD_TOS_INT_c1 (depth 1 -> 1)
+  45  _EXIT_TRACE_c1 (-> bytecode 36) (depth 1 -> 1)
+cached trace (46 uops):
+   0  _START_EXECUTOR 
+   1  _LOAD_FAST 0
+   2  _GUARD_TYPE_VERSION int@v2
+   3  _LOAD_CONST_INLINE 1 1
+   4  _BINARY_OP_ADD_INT 
+   5  _STORE_FAST 1
+   6  _PUSH_NULL 
+   7  _LOAD_GLOBAL 
+   8  _SPILL 2 -> 1, spilled the cached top
+   9  _LOAD_FAST 1
+  10  _CALL 1
+  11  _POP_TOP 
+  12  _LOAD_FAST 0
+  13  _LOAD_FAST 1
+  14  _BINARY_OP_ADD_INT 
+  15  _STORE_FAST 2
+  16  _PUSH_NULL 
+  17  _LOAD_GLOBAL 
+  18  _SPILL 2 -> 1, spilled the cached top
+  19  _LOAD_FAST 2
+  20  _CALL 1
+  21  _POP_TOP 
+  22  _PUSH_NULL 
+  23  _LOAD_GLOBAL 
+  24  _SPILL 2 -> 1, spilled the cached top
+  25  _LOAD_CONST_INLINE 3 2.0
+  26  _SPILL 2 -> 1, spilled the cached top
+  27  _LOAD_FAST 3
+  28  _GUARD_TYPE_VERSION float@v4
+  29  _BINARY_OP_ADD_FLOAT 
+  30  _RELOAD 1 -> 2, reloaded from the stack
+  31  _CALL 1
+  32  _POP_TOP 
+  33  _PUSH_NULL 
+  34  _LOAD_GLOBAL 
+  35  _SPILL 2 -> 1, spilled the cached top
+  36  _LOAD_FAST 3
+  37  _SPILL 2 -> 1, spilled the cached top
+  38  _LOAD_CONST_INLINE 4 2
+  39  _BINARY_OP_MULTIPLY_FLOAT 
+  40  _RELOAD 1 -> 2, reloaded from the stack
+  41  _CALL 1
+  42  _POP_TOP 
+  43  _LOAD_CONST_INLINE 2 2.5
+  44  _GUARD_TOS_INT 
+  45  _EXIT_TRACE (-> bytecode 36)
+== stage_run ==
+uops traced: 44
+guards removed: 1
+exits taken: 1

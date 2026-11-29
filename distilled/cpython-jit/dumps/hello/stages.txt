@@ -1,0 +1,96 @@
+== stage_uops ==
+bytecode (7 instructions):
+   0  PUSH_NULL            
+   1  LOAD_GLOBAL          (print)
+   2  LOAD_CONST           (0) "Hello, world!"
+   3  CALL                 (1)
+   4  POP_TOP              
+   5  LOAD_CONST           (1) None
+   6  RETURN_VALUE         
+trace (11 uops, one path):
+   0  _START_EXECUTOR
+   1  _SET_IP 0
+   2  _CHECK_VALIDITY
+   3  _PUSH_NULL
+   4  _SET_IP 1
+   5  _LOAD_GLOBAL
+   6  _SET_IP 2
+   7  _LOAD_CONST_INLINE 0 "Hello, world!"
+   8  _SET_IP 3
+   9  _CALL 1
+  10  _EXIT_TRACE (-> bytecode 4)
+== stage_facts ==
+entry locals: (none)
+   0  _START_EXECUTOR          
+       fact: trace entry, 0 locals
+       stack: (empty)
+   1  _SET_IP                  0
+       fact: bytecode offset 0
+       stack: (empty)
+   2  _CHECK_VALIDITY          
+       fact: the code object is still valid
+       stack: (empty)
+   3  _PUSH_NULL               
+       fact: pushed NULL
+       stack: NULL
+   4  _SET_IP                  1
+       fact: bytecode offset 1
+       stack: NULL
+   5  _LOAD_GLOBAL             
+       fact: pushed NON_NULL builtin_function_or_method
+       stack: NULL | NON_NULL
+   6  _SET_IP                  2
+       fact: bytecode offset 2
+       stack: NULL | NON_NULL
+   7  _LOAD_CONST_INLINE       0 "Hello, world!"
+       fact: KNOWN_VALUE "Hello, world!"
+       stack: NULL | NON_NULL | KNOWN_VALUE "Hello, world!"
+   8  _SET_IP                  3
+       fact: bytecode offset 3
+       stack: NULL | NON_NULL | KNOWN_VALUE "Hello, world!"
+   9  _CALL                    1
+       fact: call of 1 argument(s) returns None
+       stack: NULL
+  10  _EXIT_TRACE              (-> bytecode 4)
+       fact: leaves for bytecode offset 4
+       stack: NULL
+== stage_optimize ==
+   0  _START_EXECUTOR      
+   1  dropped _SET_IP              0
+   2  dropped _CHECK_VALIDITY      
+   3  _PUSH_NULL           
+   4  dropped _SET_IP              1
+   5  _LOAD_GLOBAL         
+   6  dropped _SET_IP              2
+   7  _LOAD_CONST_INLINE   0 "Hello, world!"
+   8  dropped _SET_IP              3
+   9  _CALL                1
+  10  _EXIT_TRACE          (-> bytecode 4)
+optimized trace (6 uops, 0 guard(s) removed):
+   0  _START_EXECUTOR 
+   1  _PUSH_NULL 
+   2  _LOAD_GLOBAL 
+   3  _LOAD_CONST_INLINE 0 "Hello, world!"
+   4  _CALL 1
+   5  _EXIT_TRACE (-> bytecode 4)
+dependencies: {} bloom 0x00
+== stage_stack ==
+   0  _START_EXECUTOR_c0 (depth 0 -> 0)
+   1  _PUSH_NULL_c0 (depth 0 -> 1)
+   2  _LOAD_GLOBAL_c1 (depth 1 -> 2)
+   3  _SPILL_c2 2 -> 1, spilled the cached top (depth 2 -> 1)
+   4  _LOAD_CONST_INLINE_c1 0 "Hello, world!" (depth 1 -> 2)
+   5  _CALL_c2 1 (depth 2 -> 1)
+   6  _EXIT_TRACE_c1 (-> bytecode 4) (depth 1 -> 1)
+cached trace (7 uops):
+   0  _START_EXECUTOR 
+   1  _PUSH_NULL 
+   2  _LOAD_GLOBAL 
+   3  _SPILL 2 -> 1, spilled the cached top
+   4  _LOAD_CONST_INLINE 0 "Hello, world!"
+   5  _CALL 1
+   6  _EXIT_TRACE (-> bytecode 4)
+== stage_run ==
+uops traced: 6
+guards removed: 0
+exits taken: 1
