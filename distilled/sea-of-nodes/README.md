@@ -9,7 +9,7 @@ Most compilers keep a list of instructions inside each basic block. Here the pro
 - **Control is an edge too.** A node that follows control (a call, a branch, a return) has the control node it follows as input 0. A `Region` merges control and a `Phi` merges the values that arrive there. A `Loop` is a `Region` whose back edge is filled in at the end of the loop body.
 - **Data nodes float.** An `Add` is not in a block. Folding constants and sharing equal nodes happen as the nodes are made, so the graph is never larger than it needs to be (see `peephole` in `main.c`).
 - **Dead control disappears first.** A `Region` with one live input is that input, and a branch on a constant is the side that is taken. `branch` ends up as a straight line with no `If` in it.
-- **Instruction selection rewrites nodes in place.** An `Add` with a constant becomes an `addi`, and everything that used it follows along.
+- **Instruction selection replaces ideal nodes with machine nodes.** An `Add` with a constant becomes an `addi`, and everything that used it follows along.
 - **Global code motion picks blocks.** Only after selection does every floating node get a block, the one nearest its uses, so a value that one path needs is computed on that path.
 - **Registers come from graph coloring.** Values are grouped into live ranges (LRGs). A `Phi` and its inputs share one, and so do a two-address instruction and its first input. Each carries the set of registers it may use. Failure is repaired with copies and a new round, which is how `fact` ends up with its argument in `rbx` across the recursive call.
 
