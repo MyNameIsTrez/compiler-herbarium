@@ -36,7 +36,8 @@ Every distilled entry's `FIDELITY.md` ends with a Review table of two rows: the 
 3. For a distilled entry, run `scripts/check-fidelity.sh <entry-dir>` and `scripts/check-review.sh <entry-dir>`.
 4. Run `scripts/check-cloc.sh --update` and commit the README if the Lines of C column changed.
 5. Run `scripts/check-sorted.sh` after adding or moving a table row.
-6. When an entry is added, update `design-space.svg` and run `scripts/check-map.sh`. Finished distilled entries are filled dots, and `original/` entries are amber diamonds. Cross out a cell only after adding its reason to the note under the map in `README.md`.
+6. Run `scripts/check-links.sh` after adding or renaming a file that another Markdown file links to, such as an entry directory.
+7. When an entry is added, update `design-space.svg` and run `scripts/check-map.sh`. Finished distilled entries are filled dots, and `original/` entries are amber diamonds. Cross out a cell only after adding its reason to the note under the map in `README.md`.
 
 ## DECLINED.md
 
