@@ -1,5 +1,5 @@
 /*
- * salsa: the incremental query system that rustc uses, cut down to a graph of memoized queries.
+ * salsa: the incremental query system Salsa, cut down to a graph of memoized queries.
  *
  * A compiler asks questions such as "the type of this item" or "the parsed text of this module".
  * Salsa memoizes each answer under (query, key) and, while the body runs, records every query it
