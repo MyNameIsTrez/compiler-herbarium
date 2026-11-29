@@ -7,7 +7,7 @@ A cut-down assembler interpreter, after LuaJIT 2.1, with the hooks that connect 
 LuaJIT's interpreter is not C. It is one block of x86-64 assembly written for a fixed assignment of registers: the bytecode pointer, the frame base, the constants and the dispatch table each live in a register for the whole run. Nothing is saved across handlers.
 
 - **Dispatch at the end of every handler.** There is no central loop. Each handler ends with the same few instructions that load the next word, split out the opcode and A, advance the pc and jump through a table. Every handler has its own indirect jump, which the branch predictor likes.
-- **The table is the mode switch.** To record a trace, the VM replaces every entry of the dispatch table with one routine that calls the recorder first. A second, static table keeps the real handlers, and the instruction that is being recorded runs through it.
+- **The table is the mode switch.** To record a trace, the VM replaces every instruction entry of the dispatch table, below the function-header opcodes, with one routine that calls the recorder first. A second, static table keeps the real handlers, and the instruction that is being recorded runs through it.
 - **Twin instructions.** `LOOP` counts how often it runs, `ILOOP` is the same without counting, and `JLOOP` jumps into a trace. The recorder patches the bytecode from one to the other. `FUNCF` and `IFUNCF` are the same for calls.
 - **Hot counters.** A small table of 16-bit counters, indexed by a hash of the pc. A counter that underflows leaves the interpreter and calls C.
 - **Exits.** A trace that fails a guard jumps to a stub that pushes its number and joins a handler. The handler saves the registers, calls C, and the interpreter resumes at the pc that C returns.
