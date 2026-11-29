@@ -24,16 +24,17 @@ A regex engine answers one question: where does a pattern match in a string? The
 
 ## What it runs on
 
-Not the five Lua programs. A regex engine's input is a pattern and a haystack, and no Lua program is a pattern, so the [`examples/`](examples/) are seven patterns: `literal`, `classes`, `alternation`, `star`, `captures`, `anchors` and `blowup`. Each directory holds a `program.lua`, an independent matcher written directly over the pattern tree that prints the same leftmost-longest lines, and `expected.txt` generated from it with `lua5.4 program.lua > expected.txt`. The C engine must agree with the Lua oracle on every line.
+Not the five Lua programs. A regex engine's input is a pattern and a haystack, and no Lua program is a pattern, so the [`examples/`](examples/) are eight patterns: `literal`, `classes`, `alternation`, `star`, `captures`, `anchors`, `blowup` and `threads`. Each directory holds a `program.lua`, an independent matcher written directly over the pattern tree that prints the same leftmost-longest lines, and `expected.txt` generated from it with `lua5.4 program.lua > expected.txt`. The C engine must agree with the Lua oracle on every line.
 
 The two engines tell the same story as the step counts:
 
 - `star`, `(a?b|c?)*d`: on the 21 byte haystack the Pike VM takes 338 steps, the backtracker 144. On the same haystack without the final `d` the Pike VM takes 323 and the backtracker 1693.
 - `blowup`, `(a?){18}a{18}|x*`: on 18 `a`s the Pike VM takes 1392 steps and the backtracker 3932160, about 2800 times as many, and the gap grows by about a factor of four for every two more `a`s.
+- `threads`, `((a|b|...|_|~)*)@`: the alternation has 77 single-byte arms, one for each literal byte it can use, so the Pike VM's thread list holds 78 threads with their own capture slots at every position. The 64 byte haystack takes 13374 steps and its first 32 bytes take 7278, which is about 190 steps per byte plus a fixed start-up cost, so the work is linear in the haystack; the backtracker takes 411710 steps on the 64 bytes.
 
 ## Checked against grep -E
 
-Every haystack was also fed to GNU `grep -E -o -b` with the same pattern. The first match's start and length agree with the entry on all 18 haystacks, including the no-match cases. This works because the entry makes the same leftmost-longest choice as POSIX `grep`: `a|ab` on `ab` is `0 2`, not the `0 1` a Perl-style leftmost-first engine would give.
+Every haystack was also fed to GNU `grep -E -o -b` with the same pattern. The first match's start and length agree with the entry on all 21 haystacks, including the eight no-match cases. This works because the entry makes the same leftmost-longest choice as POSIX `grep`: `a|ab` on `ab` is `0 2`, not the `0 1` a Perl-style leftmost-first engine would give.
 
 ## Fidelity
 
