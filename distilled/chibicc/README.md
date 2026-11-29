@@ -27,7 +27,7 @@ The entry is checked against the five programs in [`examples/`](examples/). The 
 
 ## What it leaves out
 
-No tokenizer, preprocessor or grammar. Only `int`: no pointers, structs, floats, casts or arrays other than string literals. Only `if` and `while`. The generated text is the same as the real compiler's for the examples, and the comparison is in the fidelity file.
+No tokenizer, preprocessor or grammar. Only `int` values: no pointer types in the source, no structs, floats, casts, or arrays other than string literals. Only `if` and `while`. The generated text is the same as the real compiler's for the examples, and the comparison is in the fidelity file.
 
 ## Fidelity
 
