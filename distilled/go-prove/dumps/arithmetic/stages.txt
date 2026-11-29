@@ -1,0 +1,104 @@
+== stage_ssa: the SSA of each function ==
+func main(p0): 17 values, 2 blocks
+b0: (entry)
+    v0 = Param 0 :int
+    v1 = Const 2 :int
+    v2 = Const 3 :int
+    v3 = Const 4 :int
+    v4 = Const 6 :int
+    v5 = Add v1 v2 :int
+    v6 = Mul v5 v3 :int
+    v7 = Sub v6 v4 :int
+    v8 = PrintInt v7 :void
+    v9 = Sub v0 v1 :int
+    v10 = Mul v9 v2 :int
+    v11 = Add v10 v0 :int
+    v12 = Div v0 v1 :int
+    v13 = Sub v1 v4 :int
+    v14 = Sub v1 v0 :int
+    v15 = Div v1 v9 :int
+    goto b1
+b1: (from b0)
+    v16 = Ret v7 :int
+    exit
+== stage_idom: immediate dominators, the dominator tree, and each tree edge's branch ==
+func main:
+  b0: entry
+  b1: idom b0 via no unique branch
+  dominator tree:
+  b0 (entry)
+    b1 (no unique branch)
+== stage_walk: the facts walked down the dominator tree ==
+func main: 17 values, 2 blocks
+    checkpoint depth 1
+  enter b0 (entry)
+    checkpoint depth 2
+    facts on the branch into it:
+    (nothing learned yet)
+    v0 = Param 0 :int
+    v1 = Const 2 :int
+    v2 = Const 3 :int
+    v3 = Const 4 :int
+    v4 = Const 6 :int
+    v5 = Add v1 v2 :int
+      -> sm=[5,5] um=[5,5]
+    v6 = Mul v5 v3 :int
+      -> sm=[20,20] um=[20,20]
+    v7 = Sub v6 v4 :int
+      -> sm=[14,14] um=[14,14]
+    v8 = PrintInt v7 :void
+    v9 = Sub v0 v1 :int
+      -> sm=[-9223372036854775808,9223372036854775805] um=[0,18446744073709551613]
+    v10 = Mul v9 v2 :int
+    v11 = Add v10 v0 :int
+    v12 = Div v0 v1 :int
+    v13 = Sub v1 v4 :int
+      -> sm=[-4,-4] um=[18446744073709551612,18446744073709551612]
+    v14 = Sub v1 v0 :int
+      -> sm=[0,2] um=[0,2]
+    v15 = Div v1 v9 :int
+  enter b1 from b0 (no unique branch)
+    checkpoint depth 3
+    facts on the branch into it:
+    lim v5 sm=[5,5] um=[5,5]
+    lim v6 sm=[20,20] um=[20,20]
+    lim v7 sm=[14,14] um=[14,14]
+    lim v9 sm=[-9223372036854775808,9223372036854775805] um=[0,18446744073709551613]
+    lim v13 sm=[-4,-4] um=[18446744073709551612,18446744073709551612]
+    lim v14 sm=[0,2] um=[0,2]
+    v16 = Ret v7 :int
+    restore to depth 2: undid 0 relations
+    restore to depth 1: undid 0 relations
+    restore to depth 0: undid 0 relations
+  depth 0 again: every fact learned in the tree is undone
+17 value visits in the walk
+== stage_trim: outgoing edges re-tested, impossible ones removed, checks folded ==
+func main:
+0 edge(s) removed, 0 check(s) folded
+== the CFG after trimming ==
+func main(p0): 17 values, 2 blocks
+b0: (entry)
+    v0 = Param 0 :int
+    v1 = Const 2 :int
+    v2 = Const 3 :int
+    v3 = Const 4 :int
+    v4 = Const 6 :int
+    v5 = Add v1 v2 :int
+    v6 = Mul v5 v3 :int
+    v7 = Sub v6 v4 :int
+    v8 = PrintInt v7 :void
+    v9 = Sub v0 v1 :int
+    v10 = Mul v9 v2 :int
+    v11 = Add v10 v0 :int
+    v12 = Div v0 v1 :int
+    v13 = Sub v1 v4 :int
+    v14 = Sub v1 v0 :int
+    v15 = Div v1 v9 :int
+    goto b1
+b1: (from b0)
+    v16 = Ret v7 :int
+    exit
+== stage_run: the program run on its fixed input, before and after the walk ==
+  before the walk: 14
+  after the walk:  14
+  the two runs agree
