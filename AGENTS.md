@@ -27,11 +27,13 @@ Do not update it for edits that leave all of that alone, such as fixing a commen
 
 `scripts/check-fidelity.sh` checks the mechanical part in CI: every `stage_*` function in `main.c` must appear in the mapping table of `FIDELITY.md`, and the other way around. It cannot tell whether a deviation entry is still accurate, so that is your judgment call.
 
+Every distilled entry's `FIDELITY.md` ends with a Review table of two rows: the author's self review, and an independent review by someone who did not write the entry. The reviewer re-reads the pinned source and checks the stage mapping, the deviations and the entry `README.md` against it, and fixes wrong documentation rather than the code. `scripts/check-review.sh` checks only that the second row exists; what it says is a judgment call.
+
 ## Before committing a change to an entry
 
 1. Run `scripts/check-entry.sh <entry-dir>`. If the intermediate form legitimately changed, run it with `--update` and commit the regenerated `dumps/`.
 2. Run `scripts/coverage-entry.sh <entry-dir>`.
-3. For a distilled entry, run `scripts/check-fidelity.sh <entry-dir>`.
+3. For a distilled entry, run `scripts/check-fidelity.sh <entry-dir>` and `scripts/check-review.sh <entry-dir>`.
 4. Run `scripts/check-cloc.sh --update` and commit the README if the Lines of C column changed.
 5. Run `scripts/check-sorted.sh` after adding or moving a table row.
 6. When an entry is added, update `design-space.svg` and run `scripts/check-map.sh`. Finished distilled entries are filled dots, and `original/` entries are amber diamonds. Cross out a cell only after adding its reason to the note under the map in `README.md`.

@@ -39,6 +39,9 @@ Give the exact commands that regenerate every `examples/*/expected.txt` of this 
 
 ## Review
 
+Two rows: the author's self review, and a review by someone who did not write the entry, who checks the stage mapping, the deviations and the entry `README.md` against the pinned source. `scripts/check-review.sh` checks that the second row exists.
+
 | Date | Reviewer | References given to the reviewer | Result |
 |------|----------|----------------------------------|--------|
 | | | | |
+| | An independent review | | |

@@ -185,6 +185,17 @@ Each entry follows the same shape, so the same file names can be opened in diffe
 
 Entries keep the same section order and the same `stage_*` function naming, so two `main.c` files can be diffed against each other.
 
+## How to read an entry
+
+The files are ordered for reading, not for building:
+
+1. `README.md` states the idea and what this version leaves out, in a page.
+2. `dumps/<example>/stages.txt` shows the program after every stage, so the design can be followed without reading C.
+3. `main.c` is the whole compiler: the hardcoded input, then one section per stage, in the order the dumps show them.
+4. `FIDELITY.md` maps each stage to the real source at a pinned commit, lists what was read and left out, and records the author's self review and an independent review.
+
+To compare designs, read their stage lists and dumps side by side. [COMPARISONS.md](COMPARISONS.md) does that for a few themes, such as register allocation and analysis.
+
 ## Building, running and checking
 
 Every entry builds with plain gcc and plain clang, with no flags, for example `gcc distilled/cpython/main.c`, and is then run as `./a.out <example> [code.bin]`, where `<example>` is the name of a directory in the entry's own `examples/`:
@@ -235,13 +246,16 @@ A distilled entry is a toy version of a real design, so "done" has to mean more 
 - `scripts/check-entry.sh` passes, which means the output is correct and the committed dumps are up to date.
 - `scripts/coverage-entry.sh` passes, which means 100% line and branch coverage.
 - `scripts/check-fidelity.sh` passes, which means every `stage_*` function in `main.c` is in the `FIDELITY.md` mapping table and the other way around.
+- `scripts/check-review.sh` passes, which means its `FIDELITY.md` records an independent review below the author's self review.
 - `scripts/check-cloc.sh` passes, so the Lines of C column of the README tables is current. Run it with `--update` after changing a `main.c`.
 - Every stage that defines the design is present, in the same order as in the real compiler. For example, GCC lowers from GIMPLE to RTL, and LuaJIT records a trace, builds trace IR and then emits machine code.
 - Every stage is simplified, never dropped. A toy keeps the full pipeline and shrinks each stage, for example a register allocator that colors an interference graph but does no live-range splitting or coalescing, instead of leaving out register allocation or replacing it with a stack slot per value.
 - Its `FIDELITY.md` is filled in. Each stage is mapped to the real compiler's stage name and a location in the real source, and every deliberate deviation is listed with a reason.
-- A review pass has been done against the real source and, where the real tool can print its own intermediate forms, against those dumps. Useful tools are `clang -emit-llvm` with `-mllvm -print-after-all`, `gcc -fdump-tree-all` and `-fdump-rtl-all`, `luac -l -l`, and LuaJIT's `-jbc` and `-jdump`. Output will not be identical, but the stages, their order and the shape of the data should match.
+- Its `FIDELITY.md` Review table holds two rows: the author's self review, and an independent review by someone who did not write the entry. The independent reviewer re-reads the pinned source, checks the stage mapping, the deviations and the entry `README.md` against it, and records what was checked, what was corrected and what was not read. `scripts/check-review.sh` checks only that the row exists; what the row says is a judgment call.
 
-A reviewer, human or LLM, is given those references and checks specific claims. Asking a model from memory whether a design matches is not enough, because it can misremember how the real compiler works. An LLM is useful for the mechanical checks, such as filling in the stage mapping, spotting missing stages and confirming that the listed deviations match the code. Whether the remaining deviations are acceptable is a human decision.
+A review is done against the real source and, where the real tool can print its own intermediate forms, against those dumps. Useful tools are `clang -emit-llvm` with `-mllvm -print-after-all`, `gcc -fdump-tree-all` and `-fdump-rtl-all`, `luac -l -l`, and LuaJIT's `-jbc` and `-jdump`. Output will not be identical, but the stages, their order and the shape of the data should match.
+
+A reviewer, human or LLM, is given those references and checks specific claims. Asking a model from memory whether a design matches is not enough, because it can misremember how the real compiler works. An LLM is useful for the mechanical checks, such as filling in the stage mapping, spotting missing stages and confirming that the listed deviations match the code. Whether the remaining deviations are acceptable is a human decision. The author's own review is not a substitute for the independent row: a claim that is wrong is hardest to see for the person who wrote it.
 
 An original entry has no real counterpart to check against, so it is done when `scripts/check-entry.sh` and `scripts/coverage-entry.sh` pass and its `README.md` states the idea, the distilled entries it builds on and how it differs from them.
 
