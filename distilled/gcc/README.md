@@ -34,7 +34,7 @@ The entry is checked against the five programs in [`examples/`](examples/). Ever
 
 ## What it leaves out
 
-No front end, and no optimization pass between SSA and expand, so the code has the unoptimized shape (the real compiler folds all of the examples away). No loop optimizer, alias analysis, scheduler, spilling, live range splitting or shrink-wrapping. Only `int` values, and `+`, `*`, and `<` or `<=`. Out of SSA has no copies on edges, because the examples need none.
+No front end, and no optimization pass between SSA and expand, so the code has the unoptimized shape (the real compiler folds the arithmetic, branch and loop examples away, and keeps a call in `hello` and `call`). No loop optimizer, alias analysis, scheduler, spilling, live range splitting or shrink-wrapping. Only `int` values, and `+`, `*`, and `<` or `<=`. Out of SSA has no copies on edges, because the examples need none.
 
 ## Fidelity
 
